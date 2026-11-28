@@ -108,3 +108,19 @@
 0C6548	10	accepted	30/30 try=2 rel=- 375s
 13296A	10	weak	empty function passes the capture
 14F95A	10	fail	0/30 undec=0 try=2 rel=- 369s
+0A7F4E	12	fail	no code block rel=- 359s
+0C0068	12	accepted	30/30 try=0 rel=- 73s
+131BE8	12	accepted	30/30 try=0 rel=- 62s
+131C04	12	accepted	30/30 try=0 rel=- 66s
+13836A	12	accepted	30/30 try=0 rel=- 55s
+003BE6	14	fail	no code block rel=- 681s
+003BF4	14	fail	COMPILE ERROR: try=2 rel=- 416s
+003C02	14	fail	0/10 undec=0 try=1 rel=- 214s
+003C10	14	fail	0/20 undec=0 try=1 rel=- 163s
+0A827A	14	fail	0/30 undec=0 try=1 rel=- 134s
+0B01B0	14	fail	0/3 undec=0 try=2 rel=- 402s
+0B9528	14	fail	COMPILE ERROR: try=2 rel=- 381s
+0B99F4	14	fail	no output try=1 rel=- 141s
+0BFA38	14	accepted	30/30 try=0 rel=- 59s
+005C72	20	fail	COMPILE ERROR: try=2 rel=00466E 457s
+005CC4	20	fail	0/19 undec=0 try=2 rel=00466E 394s

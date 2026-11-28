@@ -57,3 +57,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 ## 20:50
 - 169/1600 (19.9%). Injection: scripts/inject_game.sh (hooks = once-per-frame routines on different task stacks), batch over elvactr/work/inject_todo.txt (557) -> elvactr/work/inject_log.tsv (6 parallel, MAXF 60). Trial 3/6 strong. ea_pick.py must also read inject_log.tsv once it fills.
 - Wave 9 codewhale cw47-50, wave 10 codex cw51-54.
+
+## 21:55
+- 208/1600 (21.6%). Injection batch done: 430/557 with pairs (inject_log.tsv). Waves 11 codewhale cw55-60, 12 codex cw61-66 (60 each). Accept with scripts/ea_accept_all.sh (run in background; >10 min).

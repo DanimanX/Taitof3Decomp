@@ -56,3 +56,4 @@
     { "Ea 0x14E8A8 auto", "elvactr/work/ram/fn_14E8A8", Ea_14E8A8, ALLREGS },
     { "Ea 0x1550F4 auto", "elvactr/work/ram/fn_1550F4", Ea_1550F4, ALLREGS },
     { "Ea 0x158724 auto", "elvactr/work/ram/fn_158724", Ea_158724, ALLREGS },
+    { "Ea 0x0B9F90 auto", "elvactr/work/ram/fn_0B9F90", Ea_0B9F90, ALLREGS },

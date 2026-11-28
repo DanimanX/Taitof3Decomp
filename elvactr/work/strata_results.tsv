@@ -56,3 +56,13 @@
 00460C	4	weak	empty function passes the capture
 0AF03C	4	fail	0/4 undec=0 try=2 rel=- 307s
 0B9F96	4	fail	COMPILE/LINK ERROR: try=2 rel=- 335s
+0045D6	6	fail	no code block rel=- 645s
+0A8900	6	fail	0/9 undec=0 try=1 rel=- 113s
+0A8906	6	fail	0/18 undec=0 try=2 rel=- 360s
+0A890C	6	fail	0/15 undec=0 try=1 rel=- 81s
+0B01AA	6	fail	0/3 undec=0 try=2 rel=- 405s
+0B9F90	6	accepted	5/5 try=0 rel=- 37s
+0B9F9A	6	fail	COMPILE/LINK ERROR: try=2 rel=- 386s
+0C3A08	6	fail	0/21 undec=0 try=2 rel=- 380s
+131BC8	6	fail	0/30 undec=0 try=2 rel=- 372s
+154F8C	6	fail	no output try=2 rel=- 377s

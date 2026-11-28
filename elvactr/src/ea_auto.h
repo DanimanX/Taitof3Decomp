@@ -67,5 +67,6 @@ int Ea_13807A(const f3mem_t *m, f3regs_t *r); /* ROM 0x13807A */
 int Ea_14E8A8(const f3mem_t *m, f3regs_t *r); /* ROM 0x14E8A8 */
 int Ea_1550F4(const f3mem_t *m, f3regs_t *r); /* ROM 0x1550F4 */
 int Ea_158724(const f3mem_t *m, f3regs_t *r); /* ROM 0x158724 */
+int Ea_0B9F90(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B9F90 */
 /* END generated */
 #endif

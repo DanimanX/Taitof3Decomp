@@ -42,3 +42,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 17:10
 - 63/1600 (11.8%). Wave 4: cw13-20 on 80 routines (drafts/wave4.txt). Refill: python3 scripts/ea_pick.py 80 > drafts/waveN.txt; bash scripts/ea_lanes.sh <n> drafts/waveN.txt
+
+## 18:10
+- DeepSeek balance exhausted (codewhale wave 4 died at start). Lanes now codex: LANE=codex bash scripts/ea_lanes.sh <n> drafts/waveN.txt. Wave 5: cw21-24 (40 routines, drafts/wave5.txt).

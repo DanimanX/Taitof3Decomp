@@ -45,3 +45,8 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 18:10
 - DeepSeek balance exhausted (codewhale wave 4 died at start). Lanes now codex: LANE=codex bash scripts/ea_lanes.sh <n> drafts/waveN.txt. Wave 5: cw21-24 (40 routines, drafts/wave5.txt).
+
+## 18:40
+- DeepSeek credits back: wave 7 codewhale cw33-38 (60 routines); codex wave 6 cw25-32 (80) still running.
+- ea_pick.py now skips every routine listed in drafts/wave*.txt; args: N [lo hi] size bounds.
+- Strata as a codewhale agent (--profile strata --max-turns 8) failed: hit the 64K output limit without a tool call. Strata stays as the one-shot loop (strata_game_loop.sh, 15 accepted / 82).

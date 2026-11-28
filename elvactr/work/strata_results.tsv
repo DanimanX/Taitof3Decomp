@@ -66,3 +66,14 @@
 0C3A08	6	fail	0/21 undec=0 try=2 rel=- 380s
 131BC8	6	fail	0/30 undec=0 try=2 rel=- 372s
 154F8C	6	fail	no output try=2 rel=- 377s
+00491C	8	fail	COMPILE ERROR: try=2 rel=- 678s
+004924	8	fail	no code block rel=- 673s
+0A8056	8	accepted	30/30 try=0 rel=- 33s
+0A826A	8	weak	empty function passes the capture
+0A83D0	8	accepted	5/5 try=0 rel=- 28s
+0AED62	8	accepted	5/5 try=0 rel=- 37s
+0B0044	8	accepted	3/3 try=0 rel=- 44s
+0BFF6C	8	weak	empty function passes the capture
+0BFF7E	8	weak	empty function passes the capture
+0C0196	8	fail	COMPILE ERROR: try=2 rel=- 370s
+0C0792	8	fail	no code block rel=- 352s

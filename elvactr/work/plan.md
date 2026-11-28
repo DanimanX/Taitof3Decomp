@@ -50,3 +50,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 - DeepSeek credits back: wave 7 codewhale cw33-38 (60 routines); codex wave 6 cw25-32 (80) still running.
 - ea_pick.py now skips every routine listed in drafts/wave*.txt; args: N [lo hi] size bounds.
 - Strata as a codewhale agent (--profile strata --max-turns 8) failed: hit the 64K output limit without a tool call. Strata stays as the one-shot loop (strata_game_loop.sh, 15 accepted / 82).
+
+## 19:45
+- 149/1600 (19.1%). Wave 8 codex cw39-46 (80). Captured pool nearly used up (413 left, 25.7 KB): 50% needs injected captures for uncaptured routines (next step, dariusg F3_INJECT recipes).

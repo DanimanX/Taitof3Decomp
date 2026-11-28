@@ -77,3 +77,13 @@
 0BFF7E	8	weak	empty function passes the capture
 0C0196	8	fail	COMPILE ERROR: try=2 rel=- 370s
 0C0792	8	fail	no code block rel=- 352s
+0C205A	8	fail	0/30 undec=0 try=2 rel=- 350s
+0C272C	8	weak	empty function passes the capture
+131BCE	8	fail	0/30 undec=0 try=1 rel=- 194s
+158F04	8	accepted	4/4 try=0 rel=- 50s
+158F0C	8	accepted	5/5 try=0 rel=- 58s
+15908C	8	accepted	3/3 try=0 rel=- 101s
+15BA3E	8	accepted	3/3 try=0 rel=- 660s
+15BA46	8	accepted	3/3 try=0 rel=- 406s
+15BA4E	8	accepted	3/3 try=0 rel=- 500s
+15BA56	8	accepted	3/3 try=0 rel=- 50s

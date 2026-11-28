@@ -174,6 +174,12 @@ Taitof3Decomp/
 
 ---
 
+## Author
+
+DanimanX · X: [@DanimanX](https://x.com/DanimanX)
+
+---
+
 ## Legal Notice
 
 > [!IMPORTANT]

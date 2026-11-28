@@ -53,3 +53,7 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 19:45
 - 149/1600 (19.1%). Wave 8 codex cw39-46 (80). Captured pool nearly used up (413 left, 25.7 KB): 50% needs injected captures for uncaptured routines (next step, dariusg F3_INJECT recipes).
+
+## 20:50
+- 169/1600 (19.9%). Injection: scripts/inject_game.sh (hooks = once-per-frame routines on different task stacks), batch over elvactr/work/inject_todo.txt (557) -> elvactr/work/inject_log.tsv (6 parallel, MAXF 60). Trial 3/6 strong. ea_pick.py must also read inject_log.tsv once it fills.
+- Wave 9 codewhale cw47-50, wave 10 codex cw51-54.

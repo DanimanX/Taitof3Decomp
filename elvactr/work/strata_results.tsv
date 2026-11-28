@@ -87,3 +87,24 @@
 15BA46	8	accepted	3/3 try=0 rel=- 406s
 15BA4E	8	accepted	3/3 try=0 rel=- 500s
 15BA56	8	accepted	3/3 try=0 rel=- 50s
+15BA5E	8	accepted	3/3 try=0 rel=- 50s
+15D8D4	8	accepted	5/5 try=0 rel=- 46s
+15D8DC	8	accepted	5/5 try=0 rel=- 43s
+15D8E4	8	accepted	5/5 try=0 rel=- 42s
+15D8EC	8	accepted	5/5 try=0 rel=- 40s
+15D8F4	8	accepted	5/5 try=0 rel=- 47s
+15D8FC	8	accepted	5/5 try=0 rel=- 53s
+16AC32	8	fail	0/30 undec=0 try=2 rel=- 419s
+0AEE76	10	weak	empty function passes the capture
+0AF058	10	fail	no code block rel=- 710s
+0C0080	10	weak	empty function passes the capture
+0C2904	10	fail	2/30 undec=0 try=2 rel=- 405s
+0C2922	10	weak	empty function passes the capture
+0C292C	10	weak	empty function passes the capture
+0C2A0C	10	fail	0/30 undec=0 try=2 rel=- 393s
+0C2A16	10	weak	empty function passes the capture
+0C2A2A	10	weak	empty function passes the capture
+0C3EE0	10	accepted	21/21 try=0 rel=- 50s
+0C6548	10	accepted	30/30 try=2 rel=- 375s
+13296A	10	weak	empty function passes the capture
+14F95A	10	fail	0/30 undec=0 try=2 rel=- 369s

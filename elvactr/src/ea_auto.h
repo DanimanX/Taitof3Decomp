@@ -40,5 +40,32 @@ int Ea_12FF6C(const f3mem_t *m, f3regs_t *r); /* ROM 0x12FF6C */
 int Ea_1321DE(const f3mem_t *m, f3regs_t *r); /* ROM 0x1321DE */
 int Ea_137584(const f3mem_t *m, f3regs_t *r); /* ROM 0x137584 */
 int Ea_15655C(const f3mem_t *m, f3regs_t *r); /* ROM 0x15655C */
+int Ea_0039E0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0039E0 */
+int Ea_003DC4(const f3mem_t *m, f3regs_t *r); /* ROM 0x003DC4 */
+int Ea_00311E(const f3mem_t *m, f3regs_t *r); /* ROM 0x00311E */
+int Ea_0008EC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0008EC */
+int Ea_00123E(const f3mem_t *m, f3regs_t *r); /* ROM 0x00123E */
+int Ea_003AAC(const f3mem_t *m, f3regs_t *r); /* ROM 0x003AAC */
+int Ea_0A8A7A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A8A7A */
+int Ea_0BD8CE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BD8CE */
+int Ea_0BD9F2(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BD9F2 */
+int Ea_0BE53A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BE53A */
+int Ea_0BEF1A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BEF1A */
+int Ea_0C00A2(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C00A2 */
+int Ea_0C177A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C177A */
+int Ea_0C1BDC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C1BDC */
+int Ea_0C57F0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C57F0 */
+int Ea_0CE834(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CE834 */
+int Ea_0CFB96(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CFB96 */
+int Ea_0D0D0E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D0D0E */
+int Ea_13190C(const f3mem_t *m, f3regs_t *r); /* ROM 0x13190C */
+int Ea_131ACA(const f3mem_t *m, f3regs_t *r); /* ROM 0x131ACA */
+int Ea_132724(const f3mem_t *m, f3regs_t *r); /* ROM 0x132724 */
+int Ea_1332BA(const f3mem_t *m, f3regs_t *r); /* ROM 0x1332BA */
+int Ea_134FCE(const f3mem_t *m, f3regs_t *r); /* ROM 0x134FCE */
+int Ea_13807A(const f3mem_t *m, f3regs_t *r); /* ROM 0x13807A */
+int Ea_14E8A8(const f3mem_t *m, f3regs_t *r); /* ROM 0x14E8A8 */
+int Ea_1550F4(const f3mem_t *m, f3regs_t *r); /* ROM 0x1550F4 */
+int Ea_158724(const f3mem_t *m, f3regs_t *r); /* ROM 0x158724 */
 /* END generated */
 #endif

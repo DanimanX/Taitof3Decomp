@@ -39,3 +39,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 - Lanes cw1-6 finished. Wave 3: cw7-12 (PIDs 784920 785157 785523 785716 785819 786153) on 60 routines
   (elvactr/work/drafts/wave3.txt, largest first; 409 captured untried routines = 64,678 B remain).
 - Each check: accept loop over elvactr/work/drafts/ea_*.c with scripts/check_ea.py accept, then refill lanes.
+
+## 17:10
+- 63/1600 (11.8%). Wave 4: cw13-20 on 80 routines (drafts/wave4.txt). Refill: python3 scripts/ea_pick.py 80 > drafts/waveN.txt; bash scripts/ea_lanes.sh <n> drafts/waveN.txt

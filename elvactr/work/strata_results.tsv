@@ -32,3 +32,27 @@
 003B9A	12	fail	0/30 undec=0 try=2 rel=- 422s
 003C3E	12	fail	COMPILE ERROR: try=2 rel=- 409s
 003D08	12	fail	0/20 undec=0 try=1 rel=- 111s
+00411A	12	fail	COMPILE ERROR: try=2 rel=- 373s
+0041B2	12	fail	COMPILE ERROR: try=2 rel=- 406s
+004070	14	fail	0/30 undec=0 try=2 rel=- 394s
+0039E0	16	accepted	15/15 try=0 rel=- 64s
+003C24	16	fail	no code block rel=- 701s
+003DC4	16	accepted	30/30 try=0 rel=- 44s
+003F26	16	fail	0/5 undec=0 try=2 rel=- 396s
+004100	16	fail	0/30 undec=0 try=1 rel=- 110s
+004216	16	weak	empty function passes the capture
+003C4A	18	fail	0/22 undec=0 try=2 rel=- 373s
+00311E	22	accepted	3/3 try=0 rel=003B4E 103s
+0C3B60	0	fail	27/30 undec=0 try=2 rel=- 357s
+0045D4	2	weak	empty function passes the capture
+004610	2	weak	empty function passes the capture
+004618	2	weak	empty function passes the capture
+00461A	2	weak	empty function passes the capture
+0C6558	2	weak	empty function passes the capture
+0C8006	2	weak	empty function passes the capture
+131BD6	2	weak	empty function passes the capture
+1355D2	2	weak	empty function passes the capture
+14FCDA	2	weak	empty function passes the capture
+00460C	4	weak	empty function passes the capture
+0AF03C	4	fail	0/4 undec=0 try=2 rel=- 307s
+0B9F96	4	fail	COMPILE/LINK ERROR: try=2 rel=- 335s

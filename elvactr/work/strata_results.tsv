@@ -395,3 +395,15 @@
 135858	94	weak	empty function passes the capture
 0A3C22	168	fail	0/0 undec=0 try=4 rel=0B7FF8 640s
 0BFF10	10	weak	empty function passes the capture
+0C6406	18	fail	0/10 undec=0 try=4 rel=- 495s
+0CAFB2	32	accepted	30/30 try=0 rel=- 87s
+1364A6	96	accepted	30/30 try=2 rel=- 434s
+13659A	96	fail	29/30 undec=0 try=4 rel=- 488s
+0A41B8	98	fail	0/0 undec=0 try=4 rel=- 531s
+0CB7E2	98	weak	empty function passes the capture
+137F66	100	accepted	30/30 try=0 rel=- 112s
+14F392	102	fail	27/30 undec=0 try=4 rel=- 480s
+1503F8	102	accepted	30/30 try=0 rel=- 125s
+0BD546	104	fail	8/30 undec=0 try=4 rel=- 497s
+13B894	104	weak	empty function passes the capture
+143610	108	accepted	11/11 try=0 rel=- 166s

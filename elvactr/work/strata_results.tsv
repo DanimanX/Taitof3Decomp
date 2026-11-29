@@ -187,3 +187,11 @@
 0C1A8C	18	accepted	30/30 try=1 rel=- 120s
 0C2204	18	weak	empty function passes the capture
 0C2948	18	weak	empty function passes the capture
+0C29AE	18	fail	0/30 undec=0 try=1 rel=- 259s
+0C29C0	18	fail	16/30 undec=0 try=1 rel=- 201s
+0CFFC0	18	fail	0/20 undec=0 try=2 rel=- 473s
+131BB4	18	fail	no code block rel=- 661s
+1429AE	18	accepted	20/20 try=0 rel=- 80s
+1433C4	18	weak	empty function passes the capture
+16AFE8	18	accepted	20/20 try=0 rel=- 88s
+005DA6	20	fail	0/0 undec=0 try=2 rel=- 385s

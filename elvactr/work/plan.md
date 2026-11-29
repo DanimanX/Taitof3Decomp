@@ -79,3 +79,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 - Recipe lanes (scripts/ea_recipe_lanes.sh): rc1-3 on the 24 largest of elvactr/work/recipe_todo.txt (426 routines, 58 KB need recipes). Their captures land in work/ram directly; drafts in drafts/ -> ea_accept_all.sh picks them up.
 - check builds now link cached objects (build/ea_obj): 13 s -> 0.2 s.
 - codewhale wave 16 cw89-96.
+
+## 01:55
+- 531/1600 (53.3% decompiled, 50.3% verified). DeepSeek balance exhausted again (rc1-3, wave 16 partly). Codex out until 12-04. Only Strata loop runs. 5 recipes in elvactr/work/recipes.

@@ -463,3 +463,6 @@
     { "Ea 0x15F9F2 auto", "elvactr/work/ram/fn_15F9F2", Ea_15F9F2, ALLREGS },
     { "Ea 0x0A8238 auto", "elvactr/work/ram/fn_0A8238", Ea_0A8238, ALLREGS },
     { "Ea 0x0B0224 auto", "elvactr/work/ram/fn_0B0224", Ea_0B0224, ALLREGS },
+    { "Ea 0x0CDB0E auto", "elvactr/work/ram/fn_0CDB0E", Ea_0CDB0E, ALLREGS },
+    { "Ea 0x142B44 auto", "elvactr/work/ram/fn_142B44", Ea_142B44, ALLREGS },
+    { "Ea 0x142B32 auto", "elvactr/work/ram/fn_142B32", Ea_142B32, ALLREGS },

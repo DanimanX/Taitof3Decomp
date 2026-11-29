@@ -229,3 +229,18 @@
 0B9E38	24	fail	0/5 undec=0 try=1 rel=- 157s
 0BEB2E	24	fail	0/20 undec=0 try=1 rel=- 141s
 0BFEE0	24	fail	0/20 undec=0 try=2 rel=- 408s
+0BFEF8	24	fail	no code block rel=- 686s
+0C412E	24	fail	0/30 undec=0 try=1 rel=- 125s
+0C555A	24	fail	0/30 undec=0 try=2 rel=- 362s
+0CBA5A	24	weak	empty function passes the capture
+0CDA24	24	fail	0/30 undec=0 try=2 rel=- 411s
+0CDB0E	24	accepted	20/20 try=0 rel=- 83s
+0CDED2	24	fail	0/30 undec=0 try=2 rel=- 372s
+137064	24	fail	0/30 undec=0 try=1 rel=- 139s
+142B44	24	accepted	20/20 try=1 rel=- 119s
+15073C	24	weak	empty function passes the capture
+169BAA	24	fail	19/20 undec=0 try=2 rel=- 386s
+003CDE	26	fail	0/28 undec=0 try=2 rel=- 421s
+142B32	18	accepted	20/20 try=0 rel=- 68s
+004188	26	fail	0/30 undec=0 try=2 rel=- 390s
+0A42EE	26	fail	0/20 undec=0 try=2 rel=- 351s

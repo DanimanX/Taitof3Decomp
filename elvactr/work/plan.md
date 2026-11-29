@@ -129,3 +129,7 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 ## agy quota (2026-11-29 14:05 UTC): Sonnet/GPT-OSS third-party quota resets in ~143 h, Gemini individual quota in ~91 h. 87 routines back in drafts/pending_quota.txt. Only Strata runs until DeepSeek credits return (codex 12-04).
 
 ## 17:00 UTC Sun: DeepSeek recharged. cw211-221 pending_quota (87), cw222-230 retry5 (53 failed drafts, 6.6 KB), rc56-68 rwave8 (104 weak/uncaptured, 10.3 KB). That is everything left.
+
+## 18:45 UTC
+- 1551/1600, 95.6%. 23 one-instruction / rts / bra-to-rts / constant-load routines with weak captures accepted after hand review vs ROM bytes (check_ea.py accept-reviewed; header says so).
+- Last mile with CW_PROFILE=hithink (profile reasoning_effort=high): cw231-242 retry6 (36), rc69-75 rwave9 (13 weak/uncaptured).

@@ -334,3 +334,9 @@
 130BB8	70	accepted	30/30 try=2 rel=- 423s
 149486	70	weak	empty function passes the capture
 003706	72	accepted	30/30 try=0 rel=- 125s
+0B9536	72	fail	no code block rel=- 1065s
+0BD5D8	72	fail	0/30 undec=0 try=4 rel=- 699s
+0BD642	72	fail	0/30 undec=0 try=4 rel=- 580s
+1323C8	72	fail	0/6 undec=0 try=4 rel=- 465s
+1351AE	72	accepted	30/30 try=0 rel=- 100s
+13622A	72	accepted	30/30 try=0 rel=- 127s

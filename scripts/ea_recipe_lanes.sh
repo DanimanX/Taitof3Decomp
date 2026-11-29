@@ -23,7 +23,7 @@ Tools:
 - Strength check: write a draft elvactr/work/drafts/ea_\$a.c (translate the routine; conventions in the prompt file) and run python3 scripts/check_ea.py check \$a elvactr/work/drafts/ea_\$a.c. A capture is strong when a correct translation is BIT-EXACT and an empty function would not be (the inputs must make the routine actually do its work: take its branches, write memory).
 Pick inputs that drive the routine down its real paths (from the callers), capture, translate, iterate (max ~6 captures). When done write elvactr/work/recipes/\$a.env with the exact env assignments (one line, e.g. INJ_STATE=P_play5000 INJ_HOOKS=0105B8 F3_INJECT_REGS=...). Last line: \$a RECIPE|NONE pairs=N BIT-EXACT|MISMATCH."
   echo "=== \$a \$(date +%T)"
-  codewhale ${CW_PROFILE:+--profile $CW_PROFILE} exec --auto --sandbox workspace-write "\$P" </dev/null
+  codewhale --profile ${CW_PROFILE:-lowthink} exec --auto --sandbox workspace-write "\$P" </dev/null
 done
 EOF
 nohup bash build/lane_rc$n.sh > elvactr/work/drafts/rc$n.log 2>&1 &

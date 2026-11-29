@@ -113,3 +113,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 10:55 A/B reasoning effort
 - 20 solved routines (120-500 B) re-translated from scratch: lowthink (0BEB9A 0C44CA 0BDB38 173E34 004E38 005DC4 0A56A4 13019A 0A7F5A 0BC0BA) vs auto (006670 0D0D0E 0C9A9A 0A4B32 0C1BDC 13190C 0C24D4 15A10C 15ADEA 0BF87A), runner $S/ab/run.sh, results $S/ab/{lowthink,auto}/results.txt (addr, seconds, RESULT). Compare hit rate + session cost (~/.codewhale/sessions cost per session newer than $S/ab/start). Adopt CW_PROFILE=lowthink as default if hit rate is about equal.
+
+## 14:30 UTC
+- A/B on 20 failed drafts: auto 9/10, lowthink 10/10 accepted -> lanes default to --profile lowthink (CW_PROFILE=<profile> to override). 1034/1600, 79.4%.

@@ -271,3 +271,11 @@
 0C92A8	30	fail	0/20 undec=0 try=4 rel=- 437s
 0C997E	30	weak	empty function passes the capture
 0CD1B0	30	accepted	20/20 try=0 rel=- 78s
+0D0052	30	fail	0/20 undec=0 try=4 rel=- 398s
+135CE6	30	accepted	30/30 try=1 rel=- 123s
+13B876	30	accepted	20/20 try=0 rel=- 81s
+143E20	30	weak	empty function passes the capture
+157CAA	30	accepted	20/20 try=0 rel=- 41s
+15FB70	30	fail	0/6 undec=0 try=4 rel=- 407s
+165538	30	accepted	20/20 try=0 rel=- 83s
+16AC3A	30	fail	0/30 undec=0 try=4 rel=- 947s

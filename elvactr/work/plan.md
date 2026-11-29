@@ -91,3 +91,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 05:20
 - DeepSeek credits back. cw97-102 new (wave17, 60), cw103-106 retry of the 40 largest failed drafts (drafts/retry1.txt; prompt now carries the old draft), rc4-6 recipes (rwave2 = recipe_todo lines 25-48). rwave1 routines without drafts were released: redo them in a later recipe wave.
+
+## 07:00
+- Strata model: Qwen3.6-35B-A3B failed large routines (17063E: compile errors after 25 min). Switched to dense Qwen3.6-27B Q3_K_M (unsloth, 13.6 GB; UD-Q4_K_XL 17.6 GB does not fit 16 GB VRAM: RustingStrata offloads only MoE experts). Start: RS_MODEL=~/models/gguf/Qwen3.6-27B-Q3_K_M.gguf RS_ALIAS=qwen3.6-27b RS_CTX=65536 strata-local start. strata_game.py alias via STRATA_ALIAS (default qwen3.6-27b). Old 35B file kept; to go back: strata-local stop; strata-local start; STRATA_ALIAS=qwen3.6-35b-a3b.

@@ -168,7 +168,7 @@ Disassembly:
 
 def ask(msgs, think=None):
     think = THINK if think is None else think
-    body = {"model": "qwen3.6-35b-a3b", "messages": msgs, "temperature": 0.2, "max_tokens": 32000,
+    body = {"model": os.environ.get("STRATA_ALIAS", "qwen3.6-27b"), "messages": msgs, "temperature": 0.2, "max_tokens": 32000,
             "stream": False, "chat_template_kwargs": {"enable_thinking": think},
             "reasoning_effort": "medium" if think else "none"}
     req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})

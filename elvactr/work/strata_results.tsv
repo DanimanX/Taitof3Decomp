@@ -329,3 +329,5 @@
 0C04AC	68	fail	0/30 undec=0 try=4 rel=- 576s
 0C76EA	68	fail	0/5 undec=0 try=4 rel=- 467s
 0C993A	68	weak	empty function passes the capture
+0B00E2	70	fail	0/4 undec=0 try=4 rel=- 518s
+0CB4E6	70	weak	empty function passes the capture

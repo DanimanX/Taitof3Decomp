@@ -871,5 +871,6 @@ int Ea_00380C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00380C */
 int Ea_1399EC(const f3mem_t *m, f3regs_t *r); /* ROM 0x1399EC */
 int Ea_0BC356(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BC356 */
 int Ea_006978(const f3mem_t *m, f3regs_t *r); /* ROM 0x006978 */
+int Ea_132378(const f3mem_t *m, f3regs_t *r); /* ROM 0x132378 */
 /* END generated */
 #endif

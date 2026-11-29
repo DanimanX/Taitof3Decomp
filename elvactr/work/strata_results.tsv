@@ -356,3 +356,18 @@
 000668	22	accepted	20/20 try=0 rel=000B76 85s
 00067E	22	accepted	20/20 try=0 rel=000B8C 47s
 171994	94	fail	0/0 undec=0 try=4 rel=19F4A6 589s
+171878	284	fail	0/0 undec=0 try=4 rel=19F38A 848s
+01074A	2	weak	empty function passes the capture
+0BF444	2	weak	empty function passes the capture
+0BF470	2	weak	empty function passes the capture
+0C000C	2	weak	empty function passes the capture
+0C80EA	2	weak	empty function passes the capture
+1356D0	2	weak	empty function passes the capture
+14275E	2	weak	empty function passes the capture
+005CBE	6	weak	empty function passes the capture
+000400	2	weak	empty function passes the capture
+0C644A	8	weak	empty function passes the capture
+143D0E	12	accepted	9/9 try=2 rel=- 352s
+0A4F02	20	fail	0/0 undec=0 try=4 rel=- 393s
+0C0018	26	fail	COMPILE ERROR: try=4 rel=- 397s
+0C5DDE	42	accepted	10/10 try=0 rel=- 133s

@@ -236,6 +236,9 @@ def accept(G, a, src):
     if os.path.exists(dst):
         return
     code = open(src).read()
+    # static helpers named Ea_<callee> would clash with ea_auto.h once that callee is accepted
+    for nm in set(re.findall(r'static\s+[\w\s\*]*?\b(Ea_[0-9A-F]{6})\s*\(', code)):
+        code = re.sub(r'\b' + nm + r'\b', 's' + nm, code)
     if f"ROM 0x{A}" not in code:
         code = f"/* ROM 0x{A}: drafted by Strata (scripts/strata_game.py), bit-exact on its capture. */\n" + code
     open(dst, "w").write(code)

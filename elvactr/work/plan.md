@@ -85,3 +85,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 02:55
 - gcov credit: scripts/gcov_elvactr.sh -> elvactr/work/gcov_exec.tsv (run after accepts, before coverage). 532/1600, 53.3% decompiled / 53.0% verified. DeepSeek still out; Strata only.
+
+## 04:10
+- Strata loop restarted: MAX=2000 RETRIES=3 (PID in $S/ea_strata.pid); prompt now includes failed agent drafts (drafts/ea_<A>.c) as a starting point.

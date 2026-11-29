@@ -244,3 +244,20 @@
 142B32	18	accepted	20/20 try=0 rel=- 68s
 004188	26	fail	0/30 undec=0 try=2 rel=- 390s
 0A42EE	26	fail	0/20 undec=0 try=2 rel=- 351s
+0A59C4	26	accepted	30/30 try=0 rel=- 99s
+0BE4A8	26	accepted	30/30 try=0 rel=- 88s
+0C1B98	26	fail	0/20 undec=0 try=2 rel=- 390s
+0C1D98	26	fail	0/30 undec=0 try=1 rel=- 133s
+13AB4C	26	weak	empty function passes the capture
+1429D2	26	weak	empty function passes the capture
+005C88	28	fail	COMPILE ERROR: try=2 rel=- 447s
+005CDA	28	fail	0/0 undec=0 try=2 rel=- 401s
+005D7C	28	fail	no code block rel=- 773s
+006DC2	28	accepted	20/20 try=1 rel=- 162s
+0A813A	28	accepted	30/30 try=0 rel=- 56s
+0A8156	28	weak	empty function passes the capture
+0B0128	28	accepted	5/5 try=0 rel=- 72s
+0B0144	28	weak	empty function passes the capture
+0B966C	28	weak	empty function passes the capture
+0C1B7C	28	fail	11/30 undec=0 try=4 rel=- 443s
+0C6238	28	fail	0/30 undec=0 try=4 rel=- 417s

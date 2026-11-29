@@ -127,3 +127,5 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 ## agy lanes (user, 2026-11-29): LANE=agy (Claude Sonnet 5.5 (Medium), --sandbox, no auto mode on this account). Wave 25: 100 pending_quota routines on cw201-210.
 
 ## agy quota (2026-11-29 14:05 UTC): Sonnet/GPT-OSS third-party quota resets in ~143 h, Gemini individual quota in ~91 h. 87 routines back in drafts/pending_quota.txt. Only Strata runs until DeepSeek credits return (codex 12-04).
+
+## 17:00 UTC Sun: DeepSeek recharged. cw211-221 pending_quota (87), cw222-230 retry5 (53 failed drafts, 6.6 KB), rc56-68 rwave8 (104 weak/uncaptured, 10.3 KB). That is everything left.

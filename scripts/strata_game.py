@@ -130,6 +130,11 @@ def prompt(G, a):
                     "elvactr listing above (the instructions may differ slightly: the elvactr listing wins).\n"
                     f"```\n{disasm(DROM, d, DFUNCS[d], 'DARIUSG ' + format(d, '06X'))}\n```\n"
                     f"dariusg C ({dc[0]}, its helpers are NOT available here: inline them):\n```c\n{dc[1][:7000]}\n```\n")
+    pd = f"{G.g}/work/drafts/ea_{a:06X}.c"
+    if os.path.exists(pd) and not G.done(a) and os.environ.get("STRATA_PREV", "1") == "1":
+        base += ("\nA previous attempt by another model is below. It compiles but is NOT bit-exact on the capture "
+                 "(or not proven). Use it as a starting point: check every block against the disassembly and fix it.\n"
+                 f"```c\n{open(pd).read()[:14000]}\n```\n")
     return f"""Translate ROM routine 0x{a:06X} of Elevator Action Returns (Taito F3, MC68EC020) to C, register-faithful.
 
 Write ONE C file with exactly this entry point:

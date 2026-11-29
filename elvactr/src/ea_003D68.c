@@ -140,7 +140,9 @@ static uint16_t ea_sBDE8C(const f3mem_t *m, uint32_t a5, uint16_t d0, uint16_t d
     d0 = (uint16_t)(int16_t)((int16_t)d0 >> 3);            /* 0x0BDE9C */
     if ((uint16_t)d0 >= rd16(m, a5 + 0x09A8u))             /* 0x0BDE9E bcc 0x0BDEB4 */
         return 0u;
-    a0 = rd32(m, a5 + 0x09A0u + (uint32_t)((int32_t)(int16_t)t * 4)); /* 0x0BDEA8 */
+    /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0: memory-indirect post-indexed --
+     * the long at A5+0x9A0 is a table of row pointers, the index picks one. */
+    a0 = rd32(m, rd32(m, a5 + 0x09A0u) + (uint32_t)((int32_t)(int16_t)t * 4));
     return (uint16_t)((rd32(m, a0) >> 28) & 0xFu);         /* 0x0BDEAE bfextu (a0){0:4} */
 }
 

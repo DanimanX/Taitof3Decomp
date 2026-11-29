@@ -253,7 +253,7 @@ static uint32_t Sub_BDE8C(const f3mem_t *m, uint32_t a5, uint32_t d0_in,
     off = (uint32_t)(int32_t)(int16_t)d0 * 4u;       /* 0x0BDEA4 ext.l ; lsl.l #2 */
     /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0: post-indexed indirect -- the row
      * base comes from the long at A5+0x9A0, then the row index * 4. */
-    a0 = rd32(m, a5 + 0x09A0u) + (uint32_t)(int32_t)(int16_t)d1 * 4u;
+    a0 = rd32(m, rd32(m, a5 + 0x09A0u) + (uint32_t)(int32_t)(int16_t)d1 * 4u);
     *pa0 = a0;
     /* 0x0BDEAE bfextu (a0){D0:4},d0 */
     {

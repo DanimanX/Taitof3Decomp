@@ -42,8 +42,8 @@ static uint32_t s_150B26(const f3mem_t *m, f3regs_t *r)
 }
 
 /* ROM 0x0BDE8C: map-cell nibble for the point (D0,D1), or 0 off the map.
- * D1 supplies the row, the nibble of the cell byte at [A5+0x9A0] + D1.w*4 is
- * the result. The ext.l/lsl.l on D0 in the ROM is dead: bfextu overwrites it. */
+ * D1 supplies the row, the long at A5+0x9A0 is the row-pointer table, and the
+ * ext.l/lsl.l #2 on D0 is the 4-bit cell's bit offset for bfextu (a0){D0:4}. */
 static uint32_t s_0BDE8C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -58,8 +58,17 @@ static uint32_t s_0BDE8C(const f3mem_t *m, f3regs_t *r)
     col = (int16_t)(col >> 3);                                            /* 0x0BDE9C */
     if ((uint16_t)col >= rd16(m, a5 + 0x09A8u))                           /* 0x0BDE9E bcc */
         return 0u;
-    a0 = rd32(m, a5 + 0x09A0u) + (uint32_t)(int32_t)row * 4u;             /* 0x0BDEA8 */
-    return (uint32_t)(rd8(m, a0) >> 4);                                   /* 0x0BDEAE bfextu */
+    /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0: memory-indirect post-indexed --
+     * the long at A5+0x9A0 is the row-pointer table, the index selects a row. */
+    a0 = rd32(m, rd32(m, a5 + 0x09A0u) + (uint32_t)(int32_t)row * 4u);
+    /* 0x0BDEAE bfextu (a0){D0:4}: 4-bit cell at bit offset row-independent
+     * column*4 (what the ext.l/lsl.l #2 above computed). */
+    {
+        uint32_t off = (uint32_t)(int32_t)col * 4u;
+        uint16_t bits = rd16(m, a0 + (off >> 3));
+
+        return (uint32_t)((bits >> (16u - (off & 7u) - 4u)) & 0xFu);
+    }
 }
 
 /* ROM 0x002E8C: flush the record staged at A5-0x7E2C into the sound DPRAM at

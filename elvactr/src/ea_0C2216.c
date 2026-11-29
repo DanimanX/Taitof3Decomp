@@ -6,7 +6,10 @@
  * pointer at [A3+0xAE]+0xC has bit 14) takes the pose from A3+0x82. It then
  * samples the pose twice through 0x0BFA46 to get the X/Y of the two frames,
  * accumulates the deltas into A4+0xA0/0xA4, and rebuilds the interpolation
- * windows through 0x0BFA96, 0x0C019E and 0x0C04A2. */
+ * windows through 0x0BFA96, 0x0C019E and 0x0C04A2.
+ *
+ * The two `movea.l ([$9c,a4]),a0` sites (0x0C01DC in 0x0C019E and 0x0C04CA in
+ * 0x0C04A2) are memory-indirect DOUBLE loads: A0 = rd32(rd32(A4+0x9C)). */
 #include "ea_auto.h"
 
 /* 0x0BFA46: read one frame slot of a pose record. Args at SP+4 (long record),
@@ -161,7 +164,8 @@ static void s_c019e(const f3mem_t *m, f3regs_t *r)
     d3 |= (uint16_t)(int16_t)(int8_t)rd8(m, a0);     /* 0x0C01D2 */
 
     if (rd16(m, a4 + 0x006Au) != 0u) {               /* 0x0C01D6 tst.w/beq */
-        a0 = rd32(m, a4 + 0x009Cu);                  /* 0x0C01DC movea.l ([$9c,a4]),a0 */
+        a0 = rd32(m, rd32(m, a4 + 0x009Cu));         /* 0x0C01DC movea.l ([$9c,a4]),a0:
+                                                      * memory indirect, double load */
         d4 = set_word(0u, rd16(m, a0 + 0x0002u));    /* 0x0C01E2 */
         d4 = set_word(d4, (uint16_t)((uint16_t)d4 + 1u)); /* 0x0C01E6 */
         d4 = set_word(d4, (uint16_t)((uint16_t)d4 << 4)); /* 0x0C01E8 */
@@ -244,7 +248,8 @@ static void s_c04a2(const f3mem_t *m, f3regs_t *r)
         d0 = set_word(d0, (uint16_t)((uint16_t)d0 + (uint16_t)d1)); /* 0x0C04C0 */
         d0 = set_word(d0, (uint16_t)((int16_t)(uint16_t)d0 >> 1)); /* 0x0C04C2 asr.w */
         if (rd16(m, a4 + 0x006Au) != 0u) {           /* 0x0C04C4 tst.w/beq */
-            a0 = rd32(m, a4 + 0x009Cu);              /* 0x0C04CA */
+            a0 = rd32(m, rd32(m, a4 + 0x009Cu));     /* 0x0C04CA movea.l ([$9c,a4]),a0:
+                                                      * memory indirect, double load */
             d1 = set_word(d1, rd16(m, a0 + 0x0002u)); /* 0x0C04D0 */
             d1 = set_word(d1, (uint16_t)((uint16_t)d1 + 1u)); /* 0x0C04D4 */
             d1 = set_word(d1, (uint16_t)((uint16_t)d1 << 4)); /* 0x0C04D6 */

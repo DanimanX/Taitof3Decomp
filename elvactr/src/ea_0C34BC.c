@@ -435,7 +435,8 @@ static void h_0C2226(const f3mem_t *m, f3regs_t *r, uint32_t a0)
     wr16(m, a4 + 0x007Cu, 0u);                       /* 0x0C2232 */
     wr16(m, a4 + 0x0080u, 0xFFFFu);                  /* 0x0C2236 */
     wr32(m, a4 + 0x0076u, rd32(m, a0 + 8u));         /* 0x0C223C */
-    a0 = rd32(m, a4 + 0x0072u);                      /* 0x0C2242 movea.l ([$72,a4]),a0 */
+    a0 = rd32(m, rd32(m, a4 + 0x0072u));             /* 0x0C2242 movea.l ([$72,a4]),a0:
+                                                      * memory indirect, double load */
     r->a[0] = a0;
     wr16(m, a4 + 0x007Eu, 0xFFFFu);                  /* 0x0C2248 */
     wr16(m, a4 + 0x0834u, 0u);                       /* 0x0C224E */

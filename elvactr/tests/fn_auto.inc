@@ -1534,3 +1534,4 @@
     { "Ea 0x15A3A4 auto", "elvactr/work/ram/fn_15A3A4", Ea_15A3A4, SEGREGS },
     { "Ea 0x171994 auto", "elvactr/work/ram/fn_171994", Ea_171994, SEGREGS },
     { "Ea 0x0C30FE auto", "elvactr/work/ram/fn_0C30FE", Ea_0C30FE, SEGREGS },
+    { "Ea 0x003B9A auto", "elvactr/work/ram/fn_003B9A", Ea_003B9A, ALLREGS },

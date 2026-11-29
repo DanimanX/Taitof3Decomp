@@ -1,7 +1,7 @@
 /* ROM 0x0D00F0: hand the sound/effect slot selected by A4 to the dispatcher
  * 0x0BF810: index = bits 6-8 of the word at A4+0x10 picks the word in the
- * A4+0x12 table (word index, scale 2), which becomes the dispatcher's index
- * argument; A4+0x1A is its object pointer.
+ * table whose base pointer sits at A4+0x12 (word index, scale 2), which becomes
+ * the dispatcher's index argument; A4+0x1A is its object pointer.
  *
  *   0D00F0  move.w $10(a4),d0 ; lsr.w #$6,d0 ; andi.w #$7,d0
  *   0D00FA  move.w ([$12,a4],d0.w*2),d0
@@ -23,8 +23,9 @@ int Ea_0D00F0(const f3mem_t *m, f3regs_t *r)
     d0 = (uint16_t)(d0 & 0x0007u);               /* 0x0D00F6 andi.w #$7,d0 */
     r->d[0] = set_word(r->d[0], d0);
 
-    /* 0x0D00FA move.w ([$12,a4],d0.w*2),d0 */
-    d0 = rd16(m, a4 + 0x0012u + (uint32_t)d0 * 2u);
+    /* 0x0D00FA move.w ([$12,a4],d0.w*2),d0 -- memory-indirect post-indexed: the
+     * long at A4+0x12 is the base of the word table, D0.w*2 indexes it. */
+    d0 = rd16(m, rd32(m, a4 + 0x0012u) + (uint32_t)d0 * 2u);
     r->d[0] = set_word(r->d[0], d0);
 
     push_word(m, r, d0);                         /* 0x0D0100 move.w d0,-(a7) */

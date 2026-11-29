@@ -49,9 +49,10 @@ static void h_0BDE8C(const f3mem_t *m, f3regs_t *r)
     r->d[0] <<= 2;                                              /* 0x0BDEA6 lsl.l #2 */
 
     {
-        /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0 -- memory indirect */
-        uint32_t a0 = rd32(m, rd32(m, a5 + 0x09A0u
-                                  + (uint32_t)(int32_t)(int16_t)d1 * 4u));
+        /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0 -- memory indirect post-indexed:
+         * the long at A5+0x9A0 is the row-pointer table, D1.w*4 indexes it. */
+        uint32_t a0 = rd32(m, rd32(m, a5 + 0x09A0u)
+                          + (uint32_t)(int32_t)(int16_t)d1 * 4u);
         /* 0x0BDEAE bfextu (a0){d0:4},d0: signed bit offset, 4 bits from the
          * MSB of the long at the adjusted address. */
         int32_t off = (int32_t)r->d[0];

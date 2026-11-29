@@ -10,7 +10,7 @@
  *                                                           load is discarded)
  *   0C04C0  D0 = (D0 + D1) ; asr.w #1,D0                     (signed average)
  *   0C04C4  tst.w A4+0x6A ; beq 0C04DE
- *   0C04CA  A0 = long at A4+0x9C                             movea.l ([$9c,a4]),a0
+ *   0C04CA  A0 = long at (long at A4+0x9C)              movea.l ([$9c,a4]),a0
  *   0C04D0  D1 = ((word at A0+2) + 1) << 4 - 1 ; D0 = -D0 + D1
  *   0C04DE  A4+0x8E = D0.w ; A4+0x90 = D2.w ; A4+0x92 = D0.w ; A4+0x94 = D2.w
  *   0C04EE  rts
@@ -52,8 +52,9 @@ int Ea_0C04AC(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0C04C4 tst.w $6a(a4) ; 0x0C04C8 beq 0C04DE */
     if (rd16(m, a4 + 0x006Au) != 0u) {
-        /* 0x0C04CA movea.l ([$9c,a4]),a0 : plain indirect load */
-        a0 = rd32(m, a4 + 0x009Cu);
+        /* 0x0C04CA movea.l ([$9c,a4]),a0 : memory indirect - A0 is the long
+         * STORED AT the (long A4+0x9C) pointer, i.e. a double load. */
+        a0 = rd32(m, rd32(m, a4 + 0x009Cu));
 
         /* 0x0C04D0 move.w $2(a0),d1 */
         d1 = (d1 & 0xFFFF0000u) | rd16(m, a0 + 2u);

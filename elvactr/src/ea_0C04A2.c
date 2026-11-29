@@ -1,6 +1,9 @@
 /* ROM 0x0C04A2: recompute the two span endpoints at A4+0x8E..0x94 from the
  * object pointer at A4+0x9C (clamped to the limits at A4+0xE6..0xF0), or take
- * the short script-pair path when the flag at [A4+0x72]+0xC is clear. */
+ * the short script-pair path when the flag at [A4+0x72]+0xC is clear.
+ *
+ * 0x0C04CA `movea.l ([$9c,a4]),a0` is a memory-indirect DOUBLE load:
+ * A0 = rd32(rd32(A4+0x9C)), not the frame pointer at A4+0x9C itself. */
 #include "ea_auto.h"
 
 int Ea_0C04A2(const f3mem_t *m, f3regs_t *r)
@@ -36,7 +39,9 @@ int Ea_0C04A2(const f3mem_t *m, f3regs_t *r)
            | (uint16_t)((int16_t)(d0 & 0xFFFFu) >> 1);   /* 0x0C04C2 asr.w #1 */
 
         if (rd16(m, a4 + 0x6Au) != 0) {               /* 0x0C04C4/0x0C04C8 */
-            a0 = rd32(m, a4 + 0x9Cu);                 /* 0x0C04CA */
+            a0 = rd32(m, rd32(m, a4 + 0x9Cu));        /* 0x0C04CA movea.l ([$9c,a4]),a0:
+                                                       * memory indirect - A0 = the long
+                                                       * AT the (long A4+0x9C) pointer */
             d1 = (d1 & 0xFFFF0000u) | rd16(m, a0 + 2u);   /* 0x0C04D0 */
             d1 = (d1 & 0xFFFF0000u) | ((d1 + 1u) & 0xFFFFu); /* 0x0C04D4 */
             d1 = (d1 & 0xFFFF0000u) | ((d1 << 4) & 0xFFFFu); /* 0x0C04D6 lsl.w #4 */

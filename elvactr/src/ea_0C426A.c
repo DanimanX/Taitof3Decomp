@@ -114,8 +114,8 @@ scan:
     return 0;
 }
 
-/* 0x0BDE8C: cell lookup for the display record, D0.w/D1.w in, D0 = bit 4 of the
- * cell byte (0/1) or 0 when out of the A5+0x9A4.. map bounds. */
+/* 0x0BDE8C: 4-bit cell attribute at (D0.w, D1.w) of the map strip at
+ * A5+0x9A4/A5+0x9A6 (cell 8, bounds A5+0x9A8/0x9AA), 0 when off the map. */
 static uint16_t s_bde8c(const f3mem_t *m, uint32_t a5, uint32_t d0w, uint32_t d1w)
 {
     uint16_t w0, w1;
@@ -129,9 +129,16 @@ static uint16_t s_bde8c(const f3mem_t *m, uint32_t a5, uint32_t d0w, uint32_t d1
     w0 = (uint16_t)((int16_t)w0 >> 3);                       /* 0x0BDE9C asr.w #3 */
     if (w0 >= rd16(m, a5 + 0x09A8u))                         /* 0x0BDE9E bcc */
         return 0u;
-    /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0 ; 0x0BDEAE bfextu (a0){0:4},d0 */
-    a0 = rd32(m, a5 + 0x09A0u + (uint32_t)(int32_t)(int16_t)w1 * 4u);
-    return (uint16_t)(rd8(m, a0) >> 4);
+    /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0 ; 0x0BDEAE bfextu (a0){D0:4},d0 --
+     * the long at A5+0x9A0 is the row-pointer table, and the ANDed A5+0x9A4
+     * ext.l/lsl.l #2 result is the 4-bit cell's bit offset, not dead code. */
+    a0 = rd32(m, rd32(m, a5 + 0x09A0u) + (uint32_t)(int32_t)(int16_t)w1 * 4u);
+    {
+        uint32_t off = (uint32_t)(int32_t)(int16_t)w0 * 4u;
+        uint16_t bits = rd16(m, a0 + (off >> 3));
+
+        return (uint16_t)((bits >> (16u - (off & 7u) - 4u)) & 0xFu);
+    }
 }
 
 /* 0x0034A0: trigger sound effect (D2.w = record id, D3.b = variant). Builds the

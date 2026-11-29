@@ -167,3 +167,23 @@
 0BFED0	16	accepted	30/30 try=0 rel=- 67s
 0C03CC	16	fail	0/30 undec=0 try=2 rel=- 448s
 0CDEAE	16	fail	COMPILE ERROR: try=2 rel=- 443s
+0CE028	16	fail	0/30 undec=0 try=2 rel=- 392s
+0CEC4E	16	accepted	20/20 try=0 rel=- 93s
+131BF4	16	accepted	30/30 try=0 rel=- 61s
+1329F6	16	accepted	30/30 try=0 rel=- 68s
+15AF5A	16	accepted	3/3 try=0 rel=- 76s
+15AF6A	16	accepted	3/3 try=0 rel=- 75s
+168EA4	16	weak	empty function passes the capture
+0031EE	18	fail	no code block rel=- 733s
+004126	18	fail	0/30 undec=0 try=2 rel=- 450s
+0068D8	18	accepted	20/20 try=2 rel=- 421s
+0A81F0	18	accepted	30/30 try=0 rel=- 89s
+0A8202	18	accepted	30/30 try=0 rel=- 81s
+0A8214	18	accepted	30/30 try=1 rel=- 146s
+0A8226	18	accepted	30/30 try=0 rel=- 96s
+0B0160	18	accepted	3/3 try=1 rel=- 154s
+0BF1B6	18	accepted	20/20 try=0 rel=- 69s
+0C03F0	18	weak	empty function passes the capture
+0C1A8C	18	accepted	30/30 try=1 rel=- 120s
+0C2204	18	weak	empty function passes the capture
+0C2948	18	weak	empty function passes the capture

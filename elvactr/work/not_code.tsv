@@ -1,2 +1,4 @@
 # entry	reason
 146027	odd address: no 68k instruction can start here (Ghidra artefact inside 0x146026)
+146000	data: gfx record table 0x145B1C-0x1462E4 (records 04 00 hi lo), never executed, not referenced
+146026	data: inside the same gfx record table

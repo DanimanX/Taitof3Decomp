@@ -5,8 +5,8 @@
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1599 / 1599 | 172,914 / 172,914 | **100.0%** |
-| …of which verified bit-exact vs MAME | 1593 | 172,668 | 99.9% |
+| Decompiled to C | 1597 / 1597 | 172,166 / 172,166 | **100.0%** |
+| …of which verified bit-exact vs MAME | 1592 | 171,960 | 99.9% |
 | **Remaining** | 0 | 0 | **0.0%** |
 
 ## Map by 64 KiB ROM bank
@@ -24,9 +24,9 @@
 | `0x0E0000` | 3/3 | 138 | 100.0% | `████████████████████` |
 | `0x120000` | 14/14 | 8,940 | 100.0% | `████████████████████` |
 | `0x130000` | 147/147 | 23,800 | 100.0% | `████████████████████` |
-| `0x140000` | 125/125 | 14,634 | 100.0% | `████████████████████` |
+| `0x140000` | 123/123 | 13,886 | 100.0% | `████████████████████` |
 | `0x150000` | 233/233 | 18,432 | 100.0% | `████████████████████` |
 | `0x160000` | 71/71 | 4,800 | 100.0% | `████████████████████` |
 | `0x170000` | 40/40 | 12,420 | 100.0% | `████████████████████` |
 
-Code bytes = instruction bytes of the 1599 Ghidra functions in maincpu (172,914 of 173,776 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`elvactr/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `elvactr/src/`. Regenerate with `make coverage-elvactr`.
+Code bytes = instruction bytes of the 1597 Ghidra functions in maincpu (172,166 of 173,776 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`elvactr/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `elvactr/src/`. Regenerate with `make coverage-elvactr`.

@@ -116,3 +116,7 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 14:30 UTC
 - A/B on 20 failed drafts: auto 9/10, lowthink 10/10 accepted -> lanes default to --profile lowthink (CW_PROFILE=<profile> to override). 1034/1600, 79.4%.
+
+## 15:35 UTC
+- 1158/1600, 81.0%. Found 109 routines (14.6 KB) assigned to waves whose lanes died (quota) without drafts, plus small ones Strata failed: wave24 (291) on cw155-179; 58 Strata-weak to recipe lanes rc50-55 (rweak2).
+- Remaining after that: ~33 failed drafts with capture, ~46 weak, ~10 uncaptured.

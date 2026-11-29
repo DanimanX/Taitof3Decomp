@@ -177,6 +177,19 @@ def code_of(reply):
     return max(m, key=len) if m else None
 
 
+def obj_of(G, f, inc):
+    """Cached -O1 object of an accepted ea_*.c (rebuilt when the .c is newer; ea_auto.h only grows prototypes)."""
+    os.makedirs("build/ea_obj", exist_ok=True)
+    o = f"build/ea_obj/{os.path.basename(f)[:-2]}.o"
+    if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(f):
+        tmp = f"{o}.{os.getpid()}"
+        if subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, "-c", f, "-o", tmp]).returncode == 0:
+            os.replace(tmp, o)
+        else:
+            return f
+    return o
+
+
 def build_run(G, a, src):
     A = f"{a:06X}"
     exe = f"build/ea1_{A}"
@@ -185,7 +198,7 @@ def build_run(G, a, src):
                          "-c", src, "-o", "/dev/null"], capture_output=True, text=True)
     if c0.returncode:
         return None, "COMPILE ERROR:\n" + (c0.stderr or c0.stdout)[:3000]
-    others = [f for f in glob.glob(f"{G.g}/src/ea_*.c") if not f.endswith(f"ea_{A}.c")]
+    others = [obj_of(G, f, inc) for f in glob.glob(f"{G.g}/src/ea_*.c") if not f.endswith(f"ea_{A}.c")]
     c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, f"-DFN1=Ea_{A}", f'-DFN1_ADDR="{A}"',
                         f'-DFN1_DIR="{G.g}/work/ram/fn_"', f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
                         "-o", exe, "tests/test_fn.c", src, *others, "build/libf3.a"], capture_output=True, text=True)

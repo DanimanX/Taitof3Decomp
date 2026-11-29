@@ -74,3 +74,8 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 00:00
 - 337/1600 (35.1%). Codex out of quota until 2026-12-04 08:45: codewhale only (wave 15 cw81-88). Injection retry from A_attract1000 gave 2/127: remaining need F3_INJECT_REGS recipes.
+
+## 00:50
+- Recipe lanes (scripts/ea_recipe_lanes.sh): rc1-3 on the 24 largest of elvactr/work/recipe_todo.txt (426 routines, 58 KB need recipes). Their captures land in work/ram directly; drafts in drafts/ -> ea_accept_all.sh picks them up.
+- check builds now link cached objects (build/ea_obj): 13 s -> 0.2 s.
+- codewhale wave 16 cw89-96.

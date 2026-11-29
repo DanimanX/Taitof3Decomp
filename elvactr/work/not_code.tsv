@@ -1,0 +1,2 @@
+# entry	reason
+146027	odd address: no 68k instruction can start here (Ghidra artefact inside 0x146026)

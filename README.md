@@ -56,16 +56,16 @@ Per-bank map: [`docs/COVERAGE.md`](docs/COVERAGE.md). Code bytes = instruction b
 <!-- coverage:elvactr:start -->
 ### Decompilation progress — Elevator Action Returns (`elvactr`)
 
-**98.6% decompiled · 1.4% remaining**  
-`███████████████████████████████████████░`
+**99.9% decompiled · 0.1% remaining**  
+`████████████████████████████████████████`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1586 / 1600 | 170,434 / 172,914 | **98.6%** |
-| …of which verified bit-exact vs MAME | 1580 | 170,188 | 98.4% |
-| **Remaining** | 14 | 2,480 | **1.4%** |
+| Decompiled to C | 1598 / 1599 | 172,784 / 172,914 | **99.9%** |
+| …of which verified bit-exact vs MAME | 1592 | 172,538 | 99.8% |
+| **Remaining** | 1 | 130 | **0.1%** |
 
-Per-bank map: [`elvactr/docs/COVERAGE.md`](elvactr/docs/COVERAGE.md). Code bytes = instruction bytes of the 1600 Ghidra functions in maincpu (172,914 of 173,776 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`elvactr/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `elvactr/src/`. Regenerate with `make coverage-elvactr`.
+Per-bank map: [`elvactr/docs/COVERAGE.md`](elvactr/docs/COVERAGE.md). Code bytes = instruction bytes of the 1599 Ghidra functions in maincpu (172,914 of 173,776 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`elvactr/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `elvactr/src/`. Regenerate with `make coverage-elvactr`.
 <!-- coverage:elvactr:end -->
 
 ---

@@ -301,3 +301,31 @@
 142BA8	36	weak	empty function passes the capture
 143470	36	weak	empty function passes the capture
 0043B2	38	weak	empty function passes the capture
+00380C	40	accepted	25/25 try=0 rel=- 101s
+0BE260	42	fail	0/30 undec=0 try=4 rel=- 562s
+0BF446	42	weak	empty function passes the capture
+1356D2	44	weak	empty function passes the capture
+142D48	44	weak	empty function passes the capture
+16431C	46	weak	empty function passes the capture
+0C296C	48	weak	empty function passes the capture
+0B9A22	6	fail	0/30 undec=0 try=4 rel=- 366s
+0B0078	26	weak	empty function passes the capture
+1399EC	28	accepted	20/20 try=0 rel=- 89s
+0C60C8	50	weak	empty function passes the capture
+0C6516	50	weak	empty function passes the capture
+0C989A	50	weak	empty function passes the capture
+16AD2E	52	weak	empty function passes the capture
+0BC356	54	accepted	8/8 try=0 rel=- 92s
+0C1A56	54	weak	empty function passes the capture
+0C7832	54	weak	empty function passes the capture
+0C1A1E	56	weak	empty function passes the capture
+0CBBF8	56	weak	empty function passes the capture
+16FE4C	56	weak	empty function passes the capture
+0069BA	58	fail	0/0 undec=0 try=4 rel=- 513s
+000A98	62	weak	empty function passes the capture
+0CAFD2	64	weak	empty function passes the capture
+006978	66	accepted	8/8 try=0 rel=- 128s
+0B3DDE	68	weak	empty function passes the capture
+0C04AC	68	fail	0/30 undec=0 try=4 rel=- 576s
+0C76EA	68	fail	0/5 undec=0 try=4 rel=- 467s
+0C993A	68	weak	empty function passes the capture

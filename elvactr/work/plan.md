@@ -1,4 +1,4 @@
-# elvactr plan (goal: at least 50% decompiled, Strata first; started 2026-11-28)
+# elvactr plan (goal: 100% decompiled and verified, set 2026-11-28 evening; was 50%. Strata + codewhale + codex)
 
 Metric: make coverage-elvactr (code bytes of elvactr/work/functions.tsv, 1600 functions, 172,914 B).
 50% = 86,457 B. 70% of the bytes are in functions <= 400 B (Strata), 31% in 52 functions > 400 B
@@ -60,3 +60,11 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 21:55
 - 208/1600 (21.6%). Injection batch done: 430/557 with pairs (inject_log.tsv). Waves 11 codewhale cw55-60, 12 codex cw61-66 (60 each). Accept with scripts/ea_accept_all.sh (run in background; >10 min).
+
+## Toward 100% (after the captured pool is used)
+- Failed drafts (MISMATCH): second wave with the other lane (codewhale <-> codex), prompt includes the last mismatch.
+- Weak / pairs<=1 / uncaptured (127 of the injection batch): other INJ_HOOKS and INJ_STATE (A_attract*, P_select),
+  then F3_INJECT_REGS/STACK recipes written by codewhale from the callers' disassembly (dariusg recipes15-18).
+- Never-returning code / task bodies: F3_INJECT_ABORT + F3_EXIT; TRAP/IRQ handlers: F3_INJECT_EXC.
+- One-instruction routines: single_insn check against ROM bytes (as dariusg work/single_insn.tsv).
+- Helpers run inside the passing suite: gcov credit (elvactr/work/gcov_exec.tsv).

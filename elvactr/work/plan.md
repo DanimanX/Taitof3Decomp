@@ -82,3 +82,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 01:55
 - 531/1600 (53.3% decompiled, 50.3% verified). DeepSeek balance exhausted again (rc1-3, wave 16 partly). Codex out until 12-04. Only Strata loop runs. 5 recipes in elvactr/work/recipes.
+
+## 02:55
+- gcov credit: scripts/gcov_elvactr.sh -> elvactr/work/gcov_exec.tsv (run after accepts, before coverage). 532/1600, 53.3% decompiled / 53.0% verified. DeepSeek still out; Strata only.

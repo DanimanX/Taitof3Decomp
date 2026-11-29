@@ -195,3 +195,21 @@
 1433C4	18	weak	empty function passes the capture
 16AFE8	18	accepted	20/20 try=0 rel=- 88s
 005DA6	20	fail	0/0 undec=0 try=2 rel=- 385s
+0A3F78	20	fail	no code block rel=- 671s
+0A3F8C	20	fail	0/20 undec=0 try=2 rel=- 463s
+0B30D2	20	weak	empty function passes the capture
+0B9FA6	20	fail	0/30 undec=0 try=2 rel=- 435s
+0C008E	20	weak	empty function passes the capture
+1473E6	20	weak	empty function passes the capture
+006168	54	accepted	20/20 try=0 rel=004C42 102s
+0C1B68	20	fail	21/24 undec=0 try=2 rel=- 403s
+0C38F0	20	weak	empty function passes the capture
+1476A0	20	weak	empty function passes the capture
+154EEE	20	fail	1/30 undec=0 try=2 rel=- 403s
+15AD9A	20	fail	0/3 undec=0 try=2 rel=- 404s
+169290	20	weak	empty function passes the capture
+16AFFA	20	weak	empty function passes the capture
+005986	22	fail	0/20 undec=0 try=2 rel=- 371s
+005CA6	22	fail	0/0 undec=0 try=1 rel=- 142s
+0068EA	22	fail	0/20 undec=0 try=1 rel=- 144s
+0BF320	22	accepted	20/20 try=1 rel=- 127s

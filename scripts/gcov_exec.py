@@ -8,8 +8,11 @@ comment just above its definition. Writes work/gcov_exec.tsv (addr, C name,
 file, count). coverage.py counts these as verified: their C was executed
 inside differential tests that pass bit-exact against MAME captures.
 """
-import glob, gzip, json, os, re
+import glob, gzip, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# optional: <gcov json dir> <output tsv> (default build/gcovj, work/gcov_exec.tsv)
+GDIR = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/build/gcovj"
+OUT = sys.argv[2] if len(sys.argv) > 2 else f"{ROOT}/work/gcov_exec.tsv"
 hit = {}
 lines_cache = {}
 def src_lines(p):
@@ -17,7 +20,7 @@ def src_lines(p):
         try: lines_cache[p] = open(p).read().split("\n")
         except OSError: lines_cache[p] = []
     return lines_cache[p]
-for j in glob.glob(f"{ROOT}/build/gcovj/*.gcov.json.gz"):
+for j in glob.glob(f"{GDIR}/*.gcov.json.gz"):
     d = json.load(gzip.open(j))
     for f in d["files"]:
         path = os.path.normpath(os.path.join(d.get("current_working_directory", ""), f["file"]))
@@ -43,7 +46,7 @@ for j in glob.glob(f"{ROOT}/build/gcovj/*.gcov.json.gz"):
                 a = a.zfill(6).upper()
                 if a not in hit or hit[a][2] < fn["execution_count"]:
                     hit[a] = (fn["name"], os.path.relpath(path, ROOT), fn["execution_count"])
-with open(f"{ROOT}/work/gcov_exec.tsv", "w") as o:
+with open(OUT, "w") as o:
     o.write("# ROM routine whose C ran in the passing bit-exact suites (scripts/gcov_exec.py)\n")
     for a in sorted(hit):
         o.write(f"{a}\t{hit[a][0]}\t{hit[a][1]}\t{hit[a][2]}\n")

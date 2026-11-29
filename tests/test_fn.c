@@ -276,7 +276,11 @@ static int ad_task_timeline_init(const f3mem_t *m, f3regs_t *r) { return Fn_13F2
 #endif
 int FN1(const f3mem_t *m, f3regs_t *r);
 static const fn_entry_t fns[] = {
+#ifdef FN1_SEG   /* segment capture (F3_EXIT=<pcs> F3_EXITPC=1): the C sets r->pc to the exit reached */
+    { "Fn 0x" FN1_ADDR " draft", FN1_DIR FN1_ADDR, FN1, SEGREGS },
+#else
     { "Fn 0x" FN1_ADDR " draft", FN1_DIR FN1_ADDR, FN1, ALLREGS },
+#endif
 };
 #elif defined(GAME_INC)
 /* Another F3 game (e.g. elvactr): its own ROM, prototypes and test table.

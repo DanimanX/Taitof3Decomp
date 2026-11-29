@@ -136,3 +136,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 19:40 UTC
 - 1563/1600, 96.3%. 37 left (6.4 KB). Many had (0,0,0): every pair crosses a frame and test_fn skipped them. test_fn now tests pairs when ALL pairs advance the frame by exactly 1 (routine itself or VBlank-side); long boot loops interrupted by IRQ (005C88, 005CDA, 005D7C, 005DA6: VRAM clears) still fail -> need IRQ replay or segment captures (F3_EXIT inside the loop).
+
+## 20:45 UTC
+- 1565/1600, 96.5%. Most of the rest are multi-frame task routines (frame advance 2-17 per call, TRAP #5 yields). Segment pipeline: elvactr/work/SEGMENT_HOWTO.md, scripts/ea_seg_lanes.sh (sg1-11, hithink, list elvactr/work/seg_routines.txt), SEG=1 check/accept (FN1_SEG -> SEGREGS, inc line SEGREGS); ea_accept_all.sh sets SEG=1 for routines in seg_routines.txt.

@@ -205,7 +205,7 @@ def build_run(G, a, src):
         return None, "COMPILE ERROR:\n" + (c0.stderr or c0.stdout)[:3000]
     others = [obj_of(G, f, inc) for f in glob.glob(f"{G.g}/src/ea_*.c") if not f.endswith(f"ea_{A}.c")]
     c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, f"-DFN1=Ea_{A}", f'-DFN1_ADDR="{A}"',
-                        f'-DFN1_DIR="{G.g}/work/ram/fn_"', f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
+                        f'-DFN1_DIR="{G.g}/work/ram/fn_"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
                         "-o", exe, "tests/test_fn.c", src, *others, "build/libf3.a"], capture_output=True, text=True)
     if c.returncode:
         return None, "COMPILE/LINK ERROR:\n" + (c.stderr or c.stdout)[:3000]
@@ -248,7 +248,8 @@ def accept(G, a, src):
     if proto not in h:
         open(hp, "w").write(h.replace("/* END generated */", proto + "/* END generated */"))
     ip = f"{G.g}/tests/fn_auto.inc"
-    line = f'    {{ "Ea 0x{A} auto", "{G.g}/work/ram/fn_{A}", Ea_{A}, ALLREGS }},\n'
+    regs = "SEGREGS" if os.environ.get("SEG") == "1" else "ALLREGS"
+    line = f'    {{ "Ea 0x{A} auto", "{G.g}/work/ram/fn_{A}", Ea_{A}, {regs} }},\n'
     if line not in open(ip).read():
         open(ip, "a").write(line)
 

@@ -282,3 +282,22 @@
 17063E	1168	fail	COMPILE ERROR: try=4 rel=- 2754s
 0A88C2	8	fail	0/30 undec=0 try=4 rel=- 1161s
 0B08CA	8	fail	COMPILE/LINK ERROR: try=3 rel=- 726s
+14F988	10	fail	0/30 undec=0 try=4 rel=- 338s
+157C1C	12	fail	0/30 undec=0 try=4 rel=- 371s
+0A66EC	18	accepted	30/30 try=0 rel=- 76s
+14F97C	18	fail	0/30 undec=0 try=4 rel=- 360s
+0B0000	20	fail	0/20 undec=0 try=4 rel=- 379s
+15415E	20	fail	0/0 undec=0 try=4 rel=- 386s
+0BE522	24	accepted	30/30 try=0 rel=- 81s
+0BE3BC	26	fail	0/20 undec=0 try=4 rel=- 445s
+0D00F0	30	accepted	20/20 try=0 rel=- 99s
+16F018	30	fail	10/20 undec=0 try=3 rel=- 740s
+0039C0	32	accepted	15/15 try=0 rel=- 106s
+005048	32	accepted	30/30 try=0 rel=- 72s
+0B9B0C	32	accepted	30/30 try=0 rel=- 103s
+0C9A04	32	weak	empty function passes the capture
+0C1BB2	34	weak	empty function passes the capture
+0A3744	36	weak	empty function passes the capture
+142BA8	36	weak	empty function passes the capture
+143470	36	weak	empty function passes the capture
+0043B2	38	weak	empty function passes the capture

@@ -110,3 +110,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 - Output (69% of it reasoning) ~53% of cost, cache reads 30%, cache misses 17%. Peak (2x): Mon-Fri 01-04 and 06-10 UTC.
 - Lanes now wait for off-peak (scripts/deepseek_offpeak_wait.sh, codewhale only).
 - A/B on reasoning: cw143-144 default (abA.txt), cw145-146 CW_PROFILE=lowthink (abB.txt, profile in ~/.codewhale/config.toml). Compare accepted counts and cost next check; if low is not worse, use CW_PROFILE=lowthink for all lanes.
+
+## 10:55 A/B reasoning effort
+- 20 solved routines (120-500 B) re-translated from scratch: lowthink (0BEB9A 0C44CA 0BDB38 173E34 004E38 005DC4 0A56A4 13019A 0A7F5A 0BC0BA) vs auto (006670 0D0D0E 0C9A9A 0A4B32 0C1BDC 13190C 0C24D4 15A10C 15ADEA 0BF87A), runner $S/ab/run.sh, results $S/ab/{lowthink,auto}/results.txt (addr, seconds, RESULT). Compare hit rate + session cost (~/.codewhale/sessions cost per session newer than $S/ab/start). Adopt CW_PROFILE=lowthink as default if hit rate is about equal.

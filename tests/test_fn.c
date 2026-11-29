@@ -486,11 +486,19 @@ static int run(const fn_entry_t *e, const uint8_t *rom)
         return 1;
     }
     int ok = 0, undec = 0, irq = 0, budget = 12;
+    /* A routine whose every captured call advances the frame counter by
+     * exactly one is the one that advances it (a VBlank-side helper, as the
+     * dariusg handlers below): test those pairs instead of skipping them. A
+     * routine that merely waits across a frame would also see the IRQ's
+     * writes mid-call, which its C cannot reproduce, so it still fails. */
+    int all_one = c.pairs > 0;
+    for (int i = 0; i < c.pairs; i++)
+        if ((unsigned)(c.fpost[i] - c.fpre[i]) != 1u) { all_one = 0; break; }
     for (int i = 0; i < c.pairs; i++) {
         /* The IRQ handler's writes are in captures that cross frames.
          * Task 0 replays its interrupt. The VBlank handlers also advance
          * the frame counter by one when tested directly. */
-        int vb = e->fn == ad_k_00222E || e->fn == ad_k_001A34 || e->fn == ad_k_001A54;
+        int vb = all_one || e->fn == ad_k_00222E || e->fn == ad_k_001A34 || e->fn == ad_k_001A54;
         unsigned frame_advance = c.fpost[i] - c.fpre[i];
         if (!task0 && frame_advance != 0 && !(vb && frame_advance == 1)) { irq++; continue; }
         task0_frame_advance = frame_advance;

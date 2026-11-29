@@ -133,3 +133,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 ## 18:45 UTC
 - 1551/1600, 95.6%. 23 one-instruction / rts / bra-to-rts / constant-load routines with weak captures accepted after hand review vs ROM bytes (check_ea.py accept-reviewed; header says so).
 - Last mile with CW_PROFILE=hithink (profile reasoning_effort=high): cw231-242 retry6 (36), rc69-75 rwave9 (13 weak/uncaptured).
+
+## 19:40 UTC
+- 1563/1600, 96.3%. 37 left (6.4 KB). Many had (0,0,0): every pair crosses a frame and test_fn skipped them. test_fn now tests pairs when ALL pairs advance the frame by exactly 1 (routine itself or VBlank-side); long boot loops interrupted by IRQ (005C88, 005CDA, 005D7C, 005DA6: VRAM clears) still fail -> need IRQ replay or segment captures (F3_EXIT inside the loop).

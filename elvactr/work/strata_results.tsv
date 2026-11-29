@@ -124,3 +124,31 @@
 0BFA38	14	accepted	30/30 try=0 rel=- 59s
 005C72	20	fail	COMPILE ERROR: try=2 rel=00466E 457s
 005CC4	20	fail	0/19 undec=0 try=2 rel=00466E 394s
+005D66	20	fail	no output try=1 rel=00466E 180s
+00150C	22	fail	0/0 undec=0 try=1 rel=001F62 159s
+17267E	26	accepted	20/20 try=0 rel=1A006C 89s
+000B00	30	accepted	20/20 try=0 rel=001016 118s
+002EAC	32	accepted	20/20 try=0 rel=0039B8 122s
+000A0C	34	accepted	20/20 try=0 rel=000F1C 94s
+0A3968	34	fail	0/20 undec=0 try=2 rel=0B7D52 394s
+0032A4	38	fail	0/20 undec=0 try=2 rel=003CBA 433s
+00077C	42	fail	0/20 undec=0 try=2 rel=000C8A 368s
+0A2F4A	42	weak	empty function passes the capture
+006C3A	44	accepted	20/20 try=0 rel=0058AE 96s
+006138	48	accepted	20/20 try=0 rel=004C12 73s
+000402	52	fail	0/20 undec=0 try=1 rel=000910 250s
+002E54	56	fail	0/20 undec=0 try=2 rel=003960 469s
+006A6E	58	accepted	20/20 try=1 rel=0056E0 256s
+0A3174	62	fail	0/20 undec=0 try=2 rel=0B73E2 538s
+0060F8	64	fail	0/0 undec=0 try=2 rel=004BD2 454s
+171CA0	66	fail	0/20 undec=0 try=1 rel=19F684 307s
+006B22	70	weak	empty function passes the capture
+0033DE	80	weak	empty function passes the capture
+006E58	86	accepted	20/20 try=1 rel=005AB6 340s
+0035D6	88	weak	empty function passes the capture
+003574	98	weak	empty function passes the capture
+0011D2	108	weak	empty function passes the capture
+007774	112	fail	0/20 undec=0 try=2 rel=006422 487s
+15163C	118	accepted	20/20 try=0 rel=1768CA 218s
+150D78	120	fail	19/20 undec=0 try=2 rel=176198 524s
+172602	124	fail	0/20 undec=0 try=1 rel=19FFF0 274s

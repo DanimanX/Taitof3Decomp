@@ -68,3 +68,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 - Never-returning code / task bodies: F3_INJECT_ABORT + F3_EXIT; TRAP/IRQ handlers: F3_INJECT_EXC.
 - One-instruction routines: single_insn check against ROM bytes (as dariusg work/single_insn.tsv).
 - Helpers run inside the passing suite: gcov credit (elvactr/work/gcov_exec.tsv).
+
+## 22:40
+- 253/1600 (29.7%). codewhale wave 13 cw67-74 (80). Codex rate-limited until 22:41: one-shot cron 22:47 launches wave 14. Injection retry from A_attract1000 over the 127 weak/uncaptured -> inject_log2.tsv. Refused (weak) drafts accumulate in elvactr/work/weak_refused.txt (recapture these).

@@ -125,3 +125,5 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 - 1359/1600, 86.5%. DeepSeek balance out again mid wave24: 101 routines never attempted -> elvactr/work/drafts/pending_quota.txt (relaunch with PER=12 bash scripts/ea_lanes.sh <n> drafts/pending_quota.txt when credits return).
 
 ## agy lanes (user, 2026-11-29): LANE=agy (Claude Sonnet 5.5 (Medium), --sandbox, no auto mode on this account). Wave 25: 100 pending_quota routines on cw201-210.
+
+## agy quota (2026-11-29 14:05 UTC): Sonnet/GPT-OSS third-party quota resets in ~143 h, Gemini individual quota in ~91 h. 87 routines back in drafts/pending_quota.txt. Only Strata runs until DeepSeek credits return (codex 12-04).

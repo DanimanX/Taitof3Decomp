@@ -340,3 +340,18 @@
 1323C8	72	fail	0/6 undec=0 try=4 rel=- 465s
 1351AE	72	accepted	30/30 try=0 rel=- 100s
 13622A	72	accepted	30/30 try=0 rel=- 127s
+13724A	72	fail	0/30 undec=0 try=4 rel=- 462s
+004226	74	accepted	30/30 try=0 rel=- 126s
+14F5BA	74	fail	18/30 undec=0 try=4 rel=- 457s
+15FA74	74	fail	0/12 undec=0 try=4 rel=- 437s
+004CB0	76	weak	empty function passes the capture
+0C3A90	76	fail	0/30 undec=0 try=4 rel=- 621s
+143580	76	weak	empty function passes the capture
+14E402	76	fail	23/30 undec=0 try=4 rel=- 477s
+0C7868	8	accepted	8/8 try=0 rel=16AB62 30s
+164424	8	accepted	20/20 try=0 rel=16AB62 28s
+16442C	8	accepted	16/16 try=0 rel=16AB62 38s
+164434	8	accepted	8/8 try=0 rel=16AB62 31s
+16443C	8	accepted	16/16 try=0 rel=16AB62 24s
+000668	22	accepted	20/20 try=0 rel=000B76 85s
+00067E	22	accepted	20/20 try=0 rel=000B8C 47s

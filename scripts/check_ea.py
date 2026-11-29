@@ -20,7 +20,7 @@ if cmd == "listing":
     sys.exit(0)
 src = sys.argv[3]
 res, out = sg.build_run(G, a, src)
-print(out[-1500:])
+print(out[-int(os.environ.get("CHECK_TAIL", "700")):])
 ok = bool(res and res[1] > 0 and res[0] == res[1])
 print(f"RESULT {a:06X}: {res} {'BIT-EXACT' if ok else 'MISMATCH'}")
 if cmd == "accept":

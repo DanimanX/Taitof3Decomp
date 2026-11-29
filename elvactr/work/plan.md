@@ -101,3 +101,7 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 10:30
 - DeepSeek back. Captured pool empty. rc22-29 recipes (rwave6, 64 of 197 left), cw134-138 retry3 (49 failed drafts), rc30-32 recipes for weak-refused (rweak1a, 24 of 47).
+
+## 11:00 cost cuts (DeepSeek cost is ~99% input tokens)
+- ea_lanes.sh: one fresh session per routine, max 5 checks, agents told not to explore other files; check_ea mismatch dump 700 chars (CHECK_TAIL).
+- Order: Strata first for < 150 B; weak captures go to recipe lanes, never to draft retries. Top up DeepSeek 20-30 USD at once.

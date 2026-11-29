@@ -279,3 +279,6 @@
 15FB70	30	fail	0/6 undec=0 try=4 rel=- 407s
 165538	30	accepted	20/20 try=0 rel=- 83s
 16AC3A	30	fail	0/30 undec=0 try=4 rel=- 947s
+17063E	1168	fail	COMPILE ERROR: try=4 rel=- 2754s
+0A88C2	8	fail	0/30 undec=0 try=4 rel=- 1161s
+0B08CA	8	fail	COMPILE/LINK ERROR: try=3 rel=- 726s

@@ -94,3 +94,7 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 07:00
 - Strata model: Qwen3.6-35B-A3B failed large routines (17063E: compile errors after 25 min). Switched to dense Qwen3.6-27B Q3_K_M (unsloth, 13.6 GB; UD-Q4_K_XL 17.6 GB does not fit 16 GB VRAM: RustingStrata offloads only MoE experts). Start: RS_MODEL=~/models/gguf/Qwen3.6-27B-Q3_K_M.gguf RS_ALIAS=qwen3.6-27b RS_CTX=65536 strata-local start. strata_game.py alias via STRATA_ALIAS (default qwen3.6-27b). Old 35B file kept; to go back: strata-local stop; strata-local start; STRATA_ALIAS=qwen3.6-35b-a3b.
+
+## 08:30
+- 27B Q3_K_M verdict: 17063E still COMPILE ERROR after 46 min, and 0A88C2/0B08CA (8 B) failed at ~20 min each (34 tok/s with thinking). Back to the 35B-A3B (default strata-local start). Model file kept in ~/models/gguf.
+- 862/1600, 73.6%.

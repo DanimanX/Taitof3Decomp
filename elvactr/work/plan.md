@@ -105,3 +105,8 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 ## 11:00 cost cuts (DeepSeek cost is ~99% input tokens)
 - ea_lanes.sh: one fresh session per routine, max 5 checks, agents told not to explore other files; check_ea mismatch dump 700 chars (CHECK_TAIL).
 - Order: Strata first for < 150 B; weak captures go to recipe lanes, never to draft retries. Top up DeepSeek 20-30 USD at once.
+
+## 13:55 UTC cost (subtask on the DeepSeek price table)
+- Output (69% of it reasoning) ~53% of cost, cache reads 30%, cache misses 17%. Peak (2x): Mon-Fri 01-04 and 06-10 UTC.
+- Lanes now wait for off-peak (scripts/deepseek_offpeak_wait.sh, codewhale only).
+- A/B on reasoning: cw143-144 default (abA.txt), cw145-146 CW_PROFILE=lowthink (abB.txt, profile in ~/.codewhale/config.toml). Compare accepted counts and cost next check; if low is not worse, use CW_PROFILE=lowthink for all lanes.

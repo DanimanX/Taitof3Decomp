@@ -9,6 +9,7 @@ cat > build/lane_cw$n.sh <<EOF
 cd /PROCESOS/Taitof3Decomp
 for a in $grp; do
   [ -e elvactr/src/ea_\$a.c ] && continue
+  [ "${LANE:-codewhale}" = codex ] || scripts/deepseek_offpeak_wait.sh
   python3 scripts/check_ea.py listing \$a > elvactr/work/drafts/\$a.prompt.md
   P="Translate one Taito F3 68020 routine of Elevator Action Returns (ADDR \$a) to register-faithful C. Work in /PROCESOS/Taitof3Decomp; write only elvactr/work/drafts/ea_\$a.c (no commits; elvactr/work/ram is a symlink, do not touch it).
 Read elvactr/work/drafts/\$a.prompt.md: it has everything (rules, a verified style example, disassembly, callees, captured registers). Do not explore other files. Write elvactr/work/drafts/ea_\$a.c, then run:
@@ -16,7 +17,7 @@ Read elvactr/work/drafts/\$a.prompt.md: it has everything (rules, a verified sty
 It prints the first mismatches and 'RESULT \$a: (ok, total, undecompiled) BIT-EXACT|MISMATCH'. Fix and re-run, at most ${MAXTRY:-5} checks, then stop. Untranslated callees are static helpers in your file (no other non-static Ea_ symbol). Never read capture files to hardcode outputs. Last line: \$a BIT-EXACT|MISMATCH (ok/total)."
   echo "=== \$a \$(date +%T)"
   if [ "${LANE:-codewhale}" = codex ]; then codex exec -s workspace-write -m "${CODEX_MODEL:-gpt-6.2-sol}" -c model_reasoning_effort="${CODEX_EFFORT:-medium}" -C /PROCESOS/Taitof3Decomp "\$P" </dev/null
-  else codewhale exec --auto --sandbox workspace-write "\$P" </dev/null; fi
+  else codewhale ${CW_PROFILE:+--profile $CW_PROFILE} exec --auto --sandbox workspace-write "\$P" </dev/null; fi
 done
 EOF
 nohup bash build/lane_cw$n.sh > elvactr/work/drafts/cw$n.log 2>&1 &

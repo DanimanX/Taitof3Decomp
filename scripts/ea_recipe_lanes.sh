@@ -13,6 +13,7 @@ cat > build/lane_rc$n.sh <<EOF
 cd /PROCESOS/Taitof3Decomp
 for a in $grp; do
   [ -e elvactr/src/ea_\$a.c ] && continue
+  scripts/deepseek_offpeak_wait.sh
   python3 scripts/check_ea.py listing \$a > elvactr/work/drafts/\$a.prompt.md
   P="Goal: get a STRONG MAME capture for Elevator Action Returns routine \$a, which gameplay never reaches with useful inputs. Work in /PROCESOS/Taitof3Decomp (elvactr/work/ram is a symlink; do not commit; write only elvactr/work/recipes/ and elvactr/work/drafts/).
 Tools:

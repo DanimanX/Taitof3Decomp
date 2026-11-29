@@ -152,3 +152,18 @@
 15163C	118	accepted	20/20 try=0 rel=1768CA 218s
 150D78	120	fail	19/20 undec=0 try=2 rel=176198 524s
 172602	124	fail	0/20 undec=0 try=1 rel=19FFF0 274s
+00619E	142	fail	no code block rel=004C78 784s
+1515A4	152	fail	0/0 undec=0 try=2 rel=176832 588s
+0007A6	166	weak	empty function passes the capture
+006B68	166	weak	empty function passes the capture
+0A30C0	180	fail	0/0 undec=0 try=1 rel=0B7332 278s
+00104A	278	fail	0/30 undec=0 try=2 rel=001A78 577s
+003FEA	14	accepted	30/30 try=0 rel=- 92s
+0C656E	14	weak	empty function passes the capture
+0C657C	14	weak	empty function passes the capture
+174478	48	fail	0/20 undec=0 try=2 rel=1A1BA6 475s
+15DA7C	14	fail	no code block rel=- 720s
+15F9E4	14	accepted	30/30 try=0 rel=- 57s
+0BFED0	16	accepted	30/30 try=0 rel=- 67s
+0C03CC	16	fail	0/30 undec=0 try=2 rel=- 448s
+0CDEAE	16	fail	COMPILE ERROR: try=2 rel=- 443s

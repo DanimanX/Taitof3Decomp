@@ -71,3 +71,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 22:40
 - 253/1600 (29.7%). codewhale wave 13 cw67-74 (80). Codex rate-limited until 22:41: one-shot cron 22:47 launches wave 14. Injection retry from A_attract1000 over the 127 weak/uncaptured -> inject_log2.tsv. Refused (weak) drafts accumulate in elvactr/work/weak_refused.txt (recapture these).
+
+## 00:00
+- 337/1600 (35.1%). Codex out of quota until 2026-12-04 08:45: codewhale only (wave 15 cw81-88). Injection retry from A_attract1000 gave 2/127: remaining need F3_INJECT_REGS recipes.

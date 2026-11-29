@@ -88,3 +88,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 
 ## 04:10
 - Strata loop restarted: MAX=2000 RETRIES=3 (PID in $S/ea_strata.pid); prompt now includes failed agent drafts (drafts/ea_<A>.c) as a starting point.
+
+## 05:20
+- DeepSeek credits back. cw97-102 new (wave17, 60), cw103-106 retry of the 40 largest failed drafts (drafts/retry1.txt; prompt now carries the old draft), rc4-6 recipes (rwave2 = recipe_todo lines 25-48). rwave1 routines without drafts were released: redo them in a later recipe wave.

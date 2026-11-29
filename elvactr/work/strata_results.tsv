@@ -386,3 +386,12 @@
 13660E	90	fail	29/30 undec=0 try=4 rel=- 498s
 006CDE	92	accepted	3/3 try=0 rel=- 118s
 006D3A	92	accepted	3/3 try=0 rel=- 138s
+0B974C	92	fail	0/4 undec=0 try=3 rel=- 513s
+0BE034	92	fail	0/7 undec=0 try=4 rel=- 541s
+142CDC	92	weak	empty function passes the capture
+172698	92	fail	0/0 undec=0 try=4 rel=- 630s
+00508A	94	fail	0/30 undec=0 try=4 rel=- 461s
+0C446C	94	fail	0/30 undec=0 try=4 rel=- 557s
+135858	94	weak	empty function passes the capture
+0A3C22	168	fail	0/0 undec=0 try=4 rel=0B7FF8 640s
+0BFF10	10	weak	empty function passes the capture

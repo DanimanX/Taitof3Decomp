@@ -415,3 +415,9 @@
 153F0A	160	fail	0/0 undec=0 try=4 rel=- 558s
 1358D6	172	weak	empty function passes the capture
 0C30FE	130	fail	26/30 undec=0 try=4 rel=- 671s
+1362A2	178	fail	0/30 undec=0 try=4 rel=- 817s
+1381DE	180	fail	0/30 undec=0 try=4 rel=- 535s
+0C2892	182	fail	COMPILE ERROR: try=4 rel=- 462s
+0C7774	190	weak	empty function passes the capture
+135A72	196	accepted	30/30 try=1 rel=- 248s
+0CB3DC	234	accepted	6/6 try=0 rel=- 150s

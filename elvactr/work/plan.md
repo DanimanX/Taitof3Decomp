@@ -120,3 +120,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 ## 15:35 UTC
 - 1158/1600, 81.0%. Found 109 routines (14.6 KB) assigned to waves whose lanes died (quota) without drafts, plus small ones Strata failed: wave24 (291) on cw155-179; 58 Strata-weak to recipe lanes rc50-55 (rweak2).
 - Remaining after that: ~33 failed drafts with capture, ~46 weak, ~10 uncaptured.
+
+## 16:30 UTC
+- 1359/1600, 86.5%. DeepSeek balance out again mid wave24: 101 routines never attempted -> elvactr/work/drafts/pending_quota.txt (relaunch with PER=12 bash scripts/ea_lanes.sh <n> drafts/pending_quota.txt when credits return).

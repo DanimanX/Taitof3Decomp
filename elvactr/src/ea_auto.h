@@ -1546,5 +1546,6 @@ int Ea_146026(const f3mem_t *m, f3regs_t *r); /* ROM 0x146026 */
 int Ea_15415E(const f3mem_t *m, f3regs_t *r); /* ROM 0x15415E */
 int Ea_15A3A4(const f3mem_t *m, f3regs_t *r); /* ROM 0x15A3A4 */
 int Ea_171994(const f3mem_t *m, f3regs_t *r); /* ROM 0x171994 */
+int Ea_0C30FE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C30FE */
 /* END generated */
 #endif

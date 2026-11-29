@@ -141,7 +141,9 @@ static void ea_c04ac(const f3mem_t *m, uint32_t a4)
     d0 = (uint16_t)(d0 + d1);                                 /* 0x0C04C0 */
     d0 = (uint16_t)((int16_t)d0 >> 1);                        /* 0x0C04C2 asr.w #1 */
     if (rd16(m, a4 + 0x6Au) != 0u) {                          /* 0x0C04C4 */
-        uint32_t p = rd32(m, a4 + 0x9Cu);                     /* 0x0C04CA */
+        uint32_t p = rd32(m, rd32(m, a4 + 0x9Cu));            /* 0x0C04CA movea.l ([$9c,a4]),a0:
+                                                               * memory indirect - the long AT
+                                                               * the animation pointer */
         d1 = rd16(m, p + 2u);                                 /* 0x0C04D0 */
         d1 = (uint16_t)(d1 + 1u);
         d1 = (uint16_t)(d1 << 4);

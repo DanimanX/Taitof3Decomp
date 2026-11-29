@@ -74,10 +74,10 @@ int Ea_0C019E(const f3mem_t *m, f3regs_t *r)
 
         /* 0x0C01D6 tst.w $6a(a4) ; 0x0C01DA beq.b $c0200 */
         if (rd16(m, a4 + 0x06Au) != 0u) {
-            uint32_t p = rd32(m, a4 + 0x09Cu);          /* 0x0C01DC movea.l $9c(a4),a0 */
-            a0 = p;
+            uint32_t p = rd32(m, a4 + 0x09Cu);          /* 0x0C01DC movea.l ([$9c,a4]),a0 */
+            a0 = rd32(m, p);        /* memory indirect: the long AT the animation pointer */
             /* d4 = ((word (a0+2)) + 1) << 4) - 1, word ops only */
-            d4 = (d4 & 0xFFFF0000u) | (uint16_t)(rd16(m, p + 2u) + 1u); /* 0x0C01E2..0x0C01E6 */
+            d4 = (d4 & 0xFFFF0000u) | (uint16_t)(rd16(m, a0 + 2u) + 1u); /* 0x0C01E2..0x0C01E6 */
             d4 = (d4 & 0xFFFF0000u) | (uint16_t)((uint16_t)(d4 & 0xFFFFu) << 4); /* 0x0C01E8 */
             d4 = (d4 & 0xFFFF0000u) | (uint16_t)((d4 & 0xFFFFu) - 1u); /* 0x0C01EA */
             /* 0x0C01EC..0x0C01FE: mirror d0/d2 inside a d4-sized cell */

@@ -78,6 +78,10 @@ static void Sub_BFA96(const f3mem_t *m, f3regs_t *r, uint32_t a4)
         wr16(m, a4 + off[i], (uint16_t)o0);          /* 0x0BFAB4/0x0BFACC/... */
         wr16(m, a4 + off[i] + 2u, (uint16_t)o1);     /* 0x0BFAB8/0x0BFAD0/... */
     }
+    /* 0x0BFB1E rts: D3 = the frame record and D4 = the A4+0x6A flip word are
+     * left behind (0x0BFB20's 0x0C04A2 call reads that D4). */
+    r->d[3] = d3;
+    r->d[4] = set_word(r->d[4], (uint16_t)d4);
 }
 
 /* 0x0C0068: the "on a lift" hook -- 0x0C2A68 when A4+0x106 is positive. */
@@ -211,27 +215,45 @@ static uint32_t Sub_C29xx(const f3mem_t *m, uint32_t a4, uint32_t tgt)
     }
 }
 
+/* Z flag (CCR bit 2) the last Sub_C29D8 call left behind: 0x0BFB54 branches on
+ * the callee's condition codes, not on D0. */
+static int Sub_C29D8_z;
+
 /* 0x0C29D8: scan the A4+0xE tile flags around the player cell. D0 = 0xFF when
- * one of the tested bits is set, else the last cell index it computed. */
+ * one of the tested bits is set, else the last cell index it computed.
+ *
+ * The caller's `beq 0x0BFB46` tests the flags the rts leaves, so this returns
+ * the Z bit separately: 0x0C28E4 `moveq #0,d0` sets Z, 0x0C28E8 `moveq #-1,d0`
+ * clears it, and the normal loop exit at 0x0C2A06 leaves Z SET because the last
+ * `addq.w #2,d1` at 0x0C2A02 makes D1 zero (D1 starts at 0xFFE8 and steps by 2,
+ * so the exit is always at D1 == 0) even though D0 is then a non-zero cell
+ * index. Testing D0 == 0 instead (the old model) stopped the 0x0BFB20 hook scan
+ * one frame entry too early. */
 static uint32_t Sub_C29D8(const f3mem_t *m, uint32_t a4)
 {
     uint32_t d0, d1 = 0xFFFFFFE8u, d2;
 
     d0 = rd16(m, a4 + 0x006Au) != 0u ? 0x00FFu : 0u; /* 0x0C29D8 sne.b ; ext.w */
-    if (rd16(m, a4 + 0x0036u + 2u * d0) != 0u)      /* 0x0C29E0 bne 0x0C28E4 */
-        return 0u;                                   /* 0x0C28E4 moveq #0,d0 */
+    if (rd16(m, a4 + 0x0036u + 2u * d0) != 0u) {    /* 0x0C29E0 bne 0x0C28E4 */
+        Sub_C29D8_z = 1;                             /* 0x0C28E4 moveq #0,d0: Z */
+        return 0u;
+    }
     d2 = 3u + d0;                                    /* 0x0C29E8/0x0C29EA */
     for (;;) {
         uint32_t cell = ((uint32_t)(uint16_t)rd16(m, a4 + 0x000Cu) +
                          (uint32_t)(uint16_t)d1) & 0x001Eu; /* 0x0C29F2/0x0C29F4 */
 
-        if (((rd8(m, a4 + 0x000Eu + cell) >> (d2 & 7u)) & 1u) != 0u) /* 0x0C29F8 */
+        if (((rd8(m, a4 + 0x000Eu + cell) >> (d2 & 7u)) & 1u) != 0u) { /* 0x0C29F8 */
+            Sub_C29D8_z = 0;                         /* 0x0C28E8 moveq #-1,d0: NZ */
             return 0xFFu;                            /* 0x0C29FC bne 0x0C28E8 */
+        }
         cell = (uint16_t)(cell + 2u);                /* 0x0C2A00 addq.w #2,d0 */
         d0 = set_word(0u, (uint16_t)cell);
         d1 = (uint32_t)((uint16_t)d1 + 2u);          /* 0x0C2A02 */
-        if ((int16_t)(uint16_t)d1 >= 0)              /* 0x0C2A04 bmi 0x0C29F4 */
+        if ((int16_t)(uint16_t)d1 >= 0) {            /* 0x0C2A04 bmi 0x0C29F4 */
+            Sub_C29D8_z = 1;                         /* D1 just became 0: Z set */
             return d0;                               /* 0x0C2A06 rts */
+        }
     }
 }
 
@@ -679,7 +701,11 @@ static void Sub_C04A2(const f3mem_t *m, f3regs_t *r, uint32_t a4)
         d0 = set_word(d0, (uint16_t)d2);             /* 0x0C0544 */
     wr16(m, a4 + 0x008Eu, (uint16_t)d0);             /* 0x0C0546 */
     wr16(m, a4 + 0x0090u, (uint16_t)d1);             /* 0x0C054A */
-    d4 = set_word(0u, rd16(m, a4 + 0x0084u));        /* D4 comes from 0x0BFBEA */
+    /* 0x0C054E cmpi.w #3,d4 tests the live D4. Between 0x0BFBEA and here the
+     * only writer is 0x0BFA96 (0x0BFAA2 `move.w $6a(a4),d4`), so D4 is the
+     * A4+0x6A flip word; reading A4+0x84 (the frame timer) picked the wrong
+     * tile side whenever the two differed. */
+    d4 = set_word(0u, (uint16_t)r->d[4]);
     if ((uint16_t)d4 <= 3u) {                        /* 0x0C054E bhi 0x0C0598 */
         d4 = set_word(d4, (uint16_t)((uint16_t)d4 ^ 1u)); /* 0x0C0556 */
         push_word(m, r, rd16(m, a4 + 0x006Au));      /* 0x0C055A */
@@ -771,7 +797,12 @@ int Ea_0BFB20(const f3mem_t *m, f3regs_t *r)
         d1 = r->d[1];
         d2 = r->d[2];
         a0 = r->a[0];
-        if ((uint16_t)d0 == 0u)                      /* 0x0BFB54 beq 0x0BFB46 */
+        /* 0x0BFB54 beq 0x0BFB46 branches on the condition codes the hook left.
+         * Every hook in these chains ends in `moveq #0,d0` / `moveq #-1,d0`,
+         * where Z == (D0.w == 0); 0x0C29D8 also leaves Z set on its non-zero
+         * loop exit, so its Z bit is taken from the helper. */
+        if (tgt == 0x000C29D8u ? Sub_C29D8_z != 0
+                               : (uint16_t)d0 == 0u)
             continue;
         break;
     }

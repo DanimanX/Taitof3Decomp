@@ -112,7 +112,9 @@ int Ea_0C0196(const f3mem_t *m, f3regs_t *r)
 
         /* 0x0C01D6 tst.w $6a(a4) ; 0x0C01DA beq.b $c0200 */
         if (rd16(m, a4 + 0x06Au) != 0u) {
-            a0 = rd32(m, a4 + 0x09Cu);                 /* 0x0C01DC movea.l $9c(a4),a0 */
+            a0 = rd32(m, rd32(m, a4 + 0x09Cu));        /* 0x0C01DC movea.l ([$9c,a4]),a0:
+                                                        * memory indirect - the long AT the
+                                                        * animation pointer, not the pointer */
 
             /* 0x0C01E2..0x0C01EA: D4.w = (((word (a0+2)) + 1) << 4) - 1 */
             d4 = wset(d4, (uint16_t)(rd16(m, a0 + 2u) + 1u));

@@ -98,3 +98,6 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 ## 08:30
 - 27B Q3_K_M verdict: 17063E still COMPILE ERROR after 46 min, and 0A88C2/0B08CA (8 B) failed at ~20 min each (34 tok/s with thinking). Back to the 35B-A3B (default strata-local start). Model file kept in ~/models/gguf.
 - 862/1600, 73.6%.
+
+## 10:30
+- DeepSeek back. Captured pool empty. rc22-29 recipes (rwave6, 64 of 197 left), cw134-138 retry3 (49 failed drafts), rc30-32 recipes for weak-refused (rweak1a, 24 of 47).

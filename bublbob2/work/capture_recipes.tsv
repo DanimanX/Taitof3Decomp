@@ -2,3 +2,4 @@
 00606A	P_play3500	F3_POKE32=404DA2=DEADBEEF,404E12=DEADBEEF,404DB6=12345678,404E26=12345678
 00D522	P_play3500	F3_POKE8=<0x403B48+0x40*i=FF, i<24>
 016ADE	P_play3500	CAP_N=300 (box hits are rare: 30 pairs are all misses)
+04534A	P_play3500	CAP_N=100 (both blink phases: bit 6 of the frame counter)

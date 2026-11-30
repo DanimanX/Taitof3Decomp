@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check (and optionally accept) a hand/agent draft of one elvactr routine.
+"""Check (and optionally accept) a hand/agent draft of one routine of a second game
+(GAME=elvactr default, or GAME=bublbob2: prefix bb_/Bb_).
 
   scripts/check_ea.py listing <ADDR>          print the disassembly + callee listings + Darius relative
   scripts/check_ea.py check <ADDR> <draft.c>  build against the capture, report bit-exact calls
@@ -37,5 +38,5 @@ if cmd in ("accept", "accept-reviewed"):
         print("REFUSED: an empty function also passes this capture (weak capture)")
         sys.exit(2)
     sg.accept(G, a, src)
-    print(f"ACCEPTED {G.g}/src/ea_{a:06X}.c")
+    print(f"ACCEPTED {G.g}/src/{G.p}_{a:06X}.c")
 sys.exit(0 if ok else 1)

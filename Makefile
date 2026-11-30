@@ -85,6 +85,10 @@ build/test_fn: tests/test_fn.c tests/capture.h tests/fn_auto.inc src/common/f3me
 	@mkdir -p build
 	$(CC) $(CFLAGS) -o $@ tests/test_fn.c $(SRC)
 
+.PHONY: coverage-bublbob2
+coverage-bublbob2:
+	python3 scripts/coverage_game.py bublbob2 "Bubble Bobble II"
+
 .PHONY: coverage-elvactr
 coverage-elvactr:
 	python3 scripts/coverage_game.py elvactr "Elevator Action Returns"
@@ -98,3 +102,13 @@ build/test_elvactr: tests/test_fn.c tests/capture.h elvactr/tests/fn_auto.inc el
 .PHONY: test-elvactr
 test-elvactr: build/test_elvactr
 	timeout 1800 ./build/test_elvactr 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1
+
+# Bubble Bobble II: register-level routines in bublbob2/src, tested against
+# bublbob2/work/ram captures (run from the repository root).
+BB_SRC := $(wildcard bublbob2/src/*.c)
+build/test_bublbob2: tests/test_fn.c tests/capture.h bublbob2/tests/fn_auto.inc bublbob2/src/bb_auto.h $(BB_SRC) build/libf3.a
+	$(CC) $(CFLAGS) -Wno-type-limits -Wno-unused-function -iquote src/auto -DGAME_INC='"../bublbob2/tests/fn_auto.inc"' -DGAME_HDR='"../bublbob2/src/bb_auto.h"' \
+	  -DGAME_ROM='"bublbob2/work/maincpu.bin"' -o $@ tests/test_fn.c $(BB_SRC) build/libf3.a
+.PHONY: test-bublbob2
+test-bublbob2: build/test_bublbob2
+	timeout 1800 ./build/test_bublbob2 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1

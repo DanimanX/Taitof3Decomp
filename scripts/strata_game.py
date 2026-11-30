@@ -24,7 +24,9 @@ md = capstone.Cs(capstone.CS_ARCH_M68K, capstone.CS_MODE_BIG_ENDIAN | capstone.C
 md.detail = True
 DROM = open("work/maincpu.bin", "rb").read()
 SYSTEM = "You translate Motorola 68020 assembly to exact, compilable C11. Output one ```c code block and nothing else."
-REF = open("src/auto/fn_004216.c").read().replace("Fn_004216", "Ea_004216").replace('"fn_auto.h"', '"ea_auto.h"')
+REF0 = open("src/auto/fn_004216.c").read()
+# per-game file/function prefix and title (elvactr: ea_/Ea_)
+GAMES = {"elvactr": ("ea", "Elevator Action Returns"), "bublbob2": ("bb", "Bubble Bobble II")}
 PIT = open("work/zcap/pitfalls.txt").read() if os.path.exists("work/zcap/pitfalls.txt") else ""
 
 
@@ -70,6 +72,8 @@ def callees(rom, a, n):
 class Game:
     def __init__(self, g):
         self.g = g
+        self.p, self.title = GAMES[g]
+        self.P = self.p.capitalize()
         self.rom = open(f"{g}/work/maincpu.bin", "rb").read()
         self.funcs = load_funcs(f"{g}/work/functions.tsv")
         self.rel = {}
@@ -83,7 +87,7 @@ class Game:
                     self.rel[int(q[0], 16)] = (int(q[2], 16), float(q[3]))
 
     def done(self, a):
-        return os.path.exists(f"{self.g}/src/ea_{a:06X}.c")
+        return os.path.exists(f"{self.g}/src/{self.p}_{a:06X}.c")
 
     def npairs(self, a):
         p = f"{self.g}/work/ram/fn_{a:06X}_regs.tsv"
@@ -116,7 +120,7 @@ def prompt(G, a):
     parts, protos = [disasm(G.rom, a, n, f"ROUTINE {a:06X}")], []
     for c in sorted(cs):
         if G.done(c):
-            protos.append(f"int Ea_{c:06X}(const f3mem_t *m, f3regs_t *r);  /* ROM 0x{c:06X}, already in ea_auto.h: call it */")
+            protos.append(f"int {G.P}_{c:06X}(const f3mem_t *m, f3regs_t *r);  /* ROM 0x{c:06X}, already in {G.p}_auto.h: call it */")
         elif c in G.funcs:
             parts.append(disasm(G.rom, c, G.funcs[c], f"CALLEE {c:06X} (not translated: write it as a static helper in this file)"))
     base = ""
@@ -127,22 +131,22 @@ def prompt(G, a):
             base = (f"\nThis routine is a port of dariusg (Darius Gaiden, same Taito F3 OS) routine 0x{d:06X} "
                     f"(similarity {s:.2f}). Its verified C and its disassembly follow. Port it: keep the "
                     "logic, change every address, A5 offset, constant and callee to the ones in the "
-                    "elvactr listing above (the instructions may differ slightly: the elvactr listing wins).\n"
+                    f"{G.g} listing above (the instructions may differ slightly: the {G.g} listing wins).\n"
                     f"```\n{disasm(DROM, d, DFUNCS[d], 'DARIUSG ' + format(d, '06X'))}\n```\n"
                     f"dariusg C ({dc[0]}, its helpers are NOT available here: inline them):\n```c\n{dc[1][:7000]}\n```\n")
-    pd = f"{G.g}/work/drafts/ea_{a:06X}.c"
+    pd = f"{G.g}/work/drafts/{G.p}_{a:06X}.c"
     if os.path.exists(pd) and not G.done(a) and os.environ.get("STRATA_PREV", "1") == "1":
         base += ("\nA previous attempt by another model is below. It compiles but is NOT bit-exact on the capture "
                  "(or not proven). Use it as a starting point: check every block against the disassembly and fix it.\n"
                  f"```c\n{open(pd).read()[:14000]}\n```\n")
-    return f"""Translate ROM routine 0x{a:06X} of Elevator Action Returns (Taito F3, MC68EC020) to C, register-faithful.
+    return f"""Translate ROM routine 0x{a:06X} of {G.title} (Taito F3, MC68EC020) to C, register-faithful.
 
 Write ONE C file with exactly this entry point:
-    int Ea_{a:06X}(const f3mem_t *m, f3regs_t *r)
-- Start the file with:  /* ROM 0x{a:06X}: <one line on what it does> */  then  #include "ea_auto.h"
+    int {G.P}_{a:06X}(const f3mem_t *m, f3regs_t *r)
+- Start the file with:  /* ROM 0x{a:06X}: <one line on what it does> */  then  #include "{G.p}_auto.h"
 - r->d[0..7], r->a[0..7] are the 68k registers at entry; r->a[7] = SP points at the return address (stack args at SP+4..). On return leave every register exactly as the ROM leaves it after its rts (a[7] = entry SP + 4, the rts pops the return address). Return 0.
-- Memory: rd8/rd16/rd32/wr8/wr16/wr32(m, addr) (big-endian; Work RAM 0x400000-0x41FFFF, ROM < 0x200000 reads the real elvactr ROM, so read tables from ROM with rd*). A5 = 0x408000 (F3_A5); d16(A5) offsets are SIGNED.
-- Helpers from ea_auto.h: push_long(m, r, v), push_word(m, r, w), set_word(reg, w).
+- Memory: rd8/rd16/rd32/wr8/wr16/wr32(m, addr) (big-endian; Work RAM 0x400000-0x41FFFF, ROM < 0x200000 reads the real {G.g} ROM, so read tables from ROM with rd*). A5 = 0x408000 (F3_A5); d16(A5) offsets are SIGNED.
+- Helpers from {G.p}_auto.h: push_long(m, r, v), push_word(m, r, w), set_word(reg, w).
 - A call (jsr/bsr): push_long(m, r, <address of the next instruction>); then call the callee (it pops that return address itself, like rts). Callees:
 {chr(10).join(protos) or "(none already translated)"}
 - {"The routine has an indirect call (jsr (An) / jsr table): emulate the dispatch for the targets the listing shows; return -1 for a target you do not have." if indirect else "No indirect calls."}
@@ -154,7 +158,7 @@ Known pitfalls (from the dariusg work):
 
 Style reference (a verified routine from the dariusg port, same conventions):
 ```c
-{REF}
+{REF0.replace("Fn_004216", G.P + "_004216").replace('"fn_auto.h"', '"' + G.p + '_auto.h"')}
 ```
 {base}
 Captured registers (first calls; columns pair which frame D0-D7 A0-A6 SP):
@@ -184,8 +188,8 @@ def code_of(reply):
 
 def obj_of(G, f, inc):
     """Cached -O1 object of an accepted ea_*.c (rebuilt when the .c is newer; ea_auto.h only grows prototypes)."""
-    os.makedirs("build/ea_obj", exist_ok=True)
-    o = f"build/ea_obj/{os.path.basename(f)[:-2]}.o"
+    os.makedirs(f"build/{G.p}_obj", exist_ok=True)
+    o = f"build/{G.p}_obj/{os.path.basename(f)[:-2]}.o"
     if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(f):
         tmp = f"{o}.{os.getpid()}"
         if subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, "-c", f, "-o", tmp]).returncode == 0:
@@ -197,14 +201,14 @@ def obj_of(G, f, inc):
 
 def build_run(G, a, src):
     A = f"{a:06X}"
-    exe = f"build/ea1_{A}"
+    exe = f"build/{G.p}1_{A}"
     inc = ["-iquote", "src/auto", "-iquote", f"{G.g}/src"]
     c0 = subprocess.run(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", *inc,
                          "-c", src, "-o", "/dev/null"], capture_output=True, text=True)
     if c0.returncode:
         return None, "COMPILE ERROR:\n" + (c0.stderr or c0.stdout)[:3000]
-    others = [obj_of(G, f, inc) for f in glob.glob(f"{G.g}/src/ea_*.c") if not f.endswith(f"ea_{A}.c")]
-    c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, f"-DFN1=Ea_{A}", f'-DFN1_ADDR="{A}"',
+    others = [obj_of(G, f, inc) for f in glob.glob(f"{G.g}/src/{G.p}_*.c") if not f.endswith(f"{G.p}_{A}.c")]
+    c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, f"-DFN1={G.P}_{A}", f'-DFN1_ADDR="{A}"',
                         f'-DFN1_DIR="{G.g}/work/ram/fn_"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
                         "-o", exe, "tests/test_fn.c", src, *others, "build/libf3.a"], capture_output=True, text=True)
     if c.returncode:
@@ -224,32 +228,32 @@ def build_run(G, a, src):
 
 
 def null_passes(G, a):
-    p = f"build/ea_null_{a:06X}.c"
-    open(p, "w").write(f'#include "ea_auto.h"\nint Ea_{a:06X}(const f3mem_t *m, f3regs_t *r) {{ (void)m; r->a[7] += 4u; return 0; }}\n')
+    p = f"build/{G.p}_null_{a:06X}.c"
+    open(p, "w").write(f'#include "{G.p}_auto.h"\nint {G.P}_{a:06X}(const f3mem_t *m, f3regs_t *r) {{ (void)m; r->a[7] += 4u; return 0; }}\n')
     res, _ = build_run(G, a, p)
     return bool(res and res[1] > 0 and res[0] == res[1])
 
 
 def accept(G, a, src):
     A = f"{a:06X}"
-    dst = f"{G.g}/src/ea_{A}.c"
+    dst = f"{G.g}/src/{G.p}_{A}.c"
     if os.path.exists(dst):
         return
     code = open(src).read()
     # static helpers named Ea_<callee> would clash with ea_auto.h once that callee is accepted
-    for nm in set(re.findall(r'static\s+[\w\s\*]*?\b(Ea_[0-9A-F]{6})\s*\(', code)):
+    for nm in set(re.findall(r'static\s+[\w\s\*]*?\b(' + G.P + r'_[0-9A-F]{6})\s*\(', code)):
         code = re.sub(r'\b' + nm + r'\b', 's' + nm, code)
     if f"ROM 0x{A}" not in code:
         code = f"/* ROM 0x{A}: drafted by Strata (scripts/strata_game.py), bit-exact on its capture. */\n" + code
     open(dst, "w").write(code)
-    hp = f"{G.g}/src/ea_auto.h"
+    hp = f"{G.g}/src/{G.p}_auto.h"
     h = open(hp).read()
-    proto = f"int Ea_{A}(const f3mem_t *m, f3regs_t *r); /* ROM 0x{A} */\n"
+    proto = f"int {G.P}_{A}(const f3mem_t *m, f3regs_t *r); /* ROM 0x{A} */\n"
     if proto not in h:
         open(hp, "w").write(h.replace("/* END generated */", proto + "/* END generated */"))
     ip = f"{G.g}/tests/fn_auto.inc"
     regs = "SEGREGS" if os.environ.get("SEG") == "1" else "ALLREGS"
-    line = f'    {{ "Ea 0x{A} auto", "{G.g}/work/ram/fn_{A}", Ea_{A}, {regs} }},\n'
+    line = f'    {{ "{G.P} 0x{A} auto", "{G.g}/work/ram/fn_{A}", {G.P}_{A}, {regs} }},\n'
     if line not in open(ip).read():
         open(ip, "a").write(line)
 
@@ -301,7 +305,7 @@ def main():
             except Exception as e:
                 verdict, detail = "error", repr(e)[:200]; break
             code = code_of(reply)
-            src = f"build/ea_draft_{A}.c"
+            src = f"build/{G.p}_draft_{A}.c"
             if not code:
                 detail, nothink = "no code block", True; continue
             open(src, "w").write(code)

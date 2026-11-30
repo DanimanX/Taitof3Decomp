@@ -60,3 +60,9 @@ elvactr/work/ghidra_bootstrap.log
 elvactr/work/ram/
 elvactr/work/strata_loop.log
 elvactr/work/drafts/
+
+# Third game (bublbob2): Ghidra DB holds the ROM bytes
+bublbob2/ghidra_proj/
+bublbob2/work/ghidra_bootstrap.log
+bublbob2/work/ram/
+bublbob2/work/drafts/

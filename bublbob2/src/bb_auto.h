@@ -19,6 +19,11 @@ int Bb_042E30_at(const f3mem_t *m, f3regs_t *r, uint32_t entry);
 void Bb_0062D4_draw(const f3mem_t *m, f3regs_t *r);
 /* 0x0B67D0 name-entry letters (bb_0B6284.c) */
 void Bb_0B67D0_draw(const f3mem_t *m, f3regs_t *r);
+int Bb_0A9F54(const f3mem_t *m, f3regs_t *r);
+/* 0x018554 walk script pick (bb_01B308.c); caller stores the movem frame */
+void Bb_018554_walk(const f3mem_t *m, f3regs_t *r);
+int Bb_0BD80A_at(const f3mem_t *m, f3regs_t *r, uint32_t entry); /* entries 0BD80A/0BD812 */
+int Bb_0BD9E8_jump(const f3mem_t *m, f3regs_t *r); /* in bb_0BD71C.c */
 /* BEGIN generated */
 int Bb_0F4FB4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0F4FB4 */
 int Bb_0F4238(const f3mem_t *m, f3regs_t *r); /* ROM 0x0F4238 */
@@ -111,5 +116,22 @@ int Bb_017578(const f3mem_t *m, f3regs_t *r); /* ROM 0x017578 */
 int Bb_0E9AEC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0E9AEC */
 int Bb_0EEF92(const f3mem_t *m, f3regs_t *r); /* ROM 0x0EEF92 */
 int Bb_0ED7EA(const f3mem_t *m, f3regs_t *r); /* ROM 0x0ED7EA */
+int Bb_0015D0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0015D0 */
+int Bb_00E4CA(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E4CA */
+int Bb_01754C(const f3mem_t *m, f3regs_t *r); /* ROM 0x01754C */
+int Bb_0AF058(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AF058 */
+int Bb_0AD974(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AD974 */
+int Bb_01BA8E(const f3mem_t *m, f3regs_t *r); /* ROM 0x01BA8E */
+int Bb_0ED8DA(const f3mem_t *m, f3regs_t *r); /* ROM 0x0ED8DA */
+int Bb_045AB2(const f3mem_t *m, f3regs_t *r); /* ROM 0x045AB2 */
+int Bb_0ACB0E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0ACB0E */
+int Bb_00D92C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D92C */
+int Bb_0ED81E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0ED81E */
+int Bb_01B7D2(const f3mem_t *m, f3regs_t *r); /* ROM 0x01B7D2 */
+int Bb_01BEAC(const f3mem_t *m, f3regs_t *r); /* ROM 0x01BEAC */
+int Bb_018D64(const f3mem_t *m, f3regs_t *r); /* ROM 0x018D64 */
+int Bb_017A6E(const f3mem_t *m, f3regs_t *r); /* ROM 0x017A6E */
+int Bb_0BD71C(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BD71C */
+int Bb_0BDA2A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BDA2A */
 /* END generated */
 #endif

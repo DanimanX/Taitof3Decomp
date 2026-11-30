@@ -49,13 +49,16 @@ static void turn(const f3mem_t *m, uint32_t a6)
     wr8(m, a6 + 0x6Au, (uint8_t)(rd8(m, a6 + 0x6Au) + 1u)); /* addq.b #1,$6a(a6) */
 }
 
-int Bb_0BD80A(const f3mem_t *m, f3regs_t *r)
+/* entry 0x0BD80A, or 0x0BD812 (the walking half, used directly by the enemy
+ * movement tables) */
+int Bb_0BD80A_at(const f3mem_t *m, f3regs_t *r, uint32_t entry)
 {
     uint32_t a6 = r->a[6];
     uint16_t v, w;
     int i;
 
-    if (rd8(m, a6 + 0x67u) == 0u) {             /* 0x0BD80A tst.b $67(a6) ; bne 0x0BD8D2 */
+    if (entry == 0x000BD812u || rd8(m, a6 + 0x67u) == 0u) { /* 0x0BD80A tst.b $67(a6) ; bne 0x0BD8D2 */
+        /* ROM 0x0BD812: walking: */
         int left = rd8(m, a6 + 0x66u) != 0u;    /* 0x0BD812 tst.b $66(a6) ; bne 0x0BD874 */
         uint32_t ret = left ? 0x000BD8B0u : 0x000BD858u;
 
@@ -129,4 +132,9 @@ dec6b:
 out:
     r->a[7] += 4u;                              /* rts */
     return 0;
+}
+
+int Bb_0BD80A(const f3mem_t *m, f3regs_t *r)
+{
+    return Bb_0BD80A_at(m, r, 0x000BD80Au);
 }

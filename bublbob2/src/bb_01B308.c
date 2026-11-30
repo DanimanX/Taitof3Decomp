@@ -6,7 +6,7 @@
 
 /* ROM 0x018554: walk script from the table 0x018590 row (+0x6E + +0x66) * 32,
  * column = the speed byte A5+0x266+(+0x7A) */
-static void h_018554(const f3mem_t *m, f3regs_t *r)
+void Bb_018554_walk(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6], a0;
     uint16_t d0;
@@ -38,7 +38,7 @@ int Bb_01B308(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] - 8u, r->d[0]);        /* 0x018554 movem.l d0/a0,-(a7) */
         wr32(m, r->a[7] - 4u, a0);
         push_long(m, r, 0x0001B33Cu);          /* 0x01B336 jsr 0x018554 */
-        h_018554(m, r);
+        Bb_018554_walk(m, r);
     }
     wr32(m, a6 + 0x2Au, rd32(m, a6 + 0x26u));  /* 0x01B33C */
     wr16(m, a6 + 0x2Eu, 0u);                   /* 0x01B342 */

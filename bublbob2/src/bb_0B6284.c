@@ -65,7 +65,7 @@ static void h_0B63D0(const f3mem_t *m, f3regs_t *r)
  * from A0+0x34 (10 bytes apart: glyph long from 0x0B55DC, flag word 6, colour
  * byte 9 = *(0x0B585C+2*D1), or 0x2C/-1 for a non-letter), then recolour the
  * 3 records 0x6E bytes further on. */
-static void h_0B67D0(const f3mem_t *m, f3regs_t *r)
+void Bb_0B67D0_draw(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1, a2 = r->a[2];
     uint16_t d2, d5;
@@ -173,7 +173,7 @@ draw:                                          /* 0x0B62B0 */
     r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, a5 + 0x6DFCu + (uint32_t)(int32_t)(int16_t)r->d[6]); /* 0x0B62C2 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (r->d[1] & 7u); /* 0x0B62C8 andi.w #7 */
     push_long(m, r, 0x000B62D0u);              /* 0x0B62CC bsr.w 0x0B67D0 */
-    h_0B67D0(m, r);
+    Bb_0B67D0_draw(m, r);
 out:
     r->a[7] += 4u;                             /* 0x0B62D0 rts */
     return 0;

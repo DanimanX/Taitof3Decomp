@@ -18,7 +18,7 @@
  * zeroes get the blank glyph 0x065860 (the last digit always shows), a
  * non-zero attribute byte SP+4 is stored at record+9. Every register is
  * saved and restored. */
-static void h_0062D4(const f3mem_t *m, f3regs_t *r)
+void Bb_0062D4_draw(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7] - 32u;                /* 0x0062D4 movem.l d0-d4/a3-a4/a6,-(a7) */
     uint32_t sv[8] = { r->d[0], r->d[1], r->d[2], r->d[3], r->d[4], r->a[3], r->a[4], r->a[6] };
@@ -70,7 +70,7 @@ static void digits(const f3mem_t *m, f3regs_t *r, uint32_t dest, uint32_t glyphs
     r->a[7] -= 4u; wr32(m, r->a[7], val);       /* move.l d1,-(a7) */
     r->a[7] -= 2u; wr16(m, r->a[7], 0u);        /* move.w #0,-(a7) */
     push_long(m, r, ret);                       /* bsr.w 0x0062D4 */
-    h_0062D4(m, r);
+    Bb_0062D4_draw(m, r);
     r->a[7] += 16u;                             /* adda.w #$10,a7 */
 }
 

@@ -22,3 +22,5 @@
     { "Bb 0x00606A auto", "bublbob2/work/ram/fn_00606A", Bb_00606A, ALLREGS },
     { "Bb 0x045A9C auto", "bublbob2/work/ram/fn_045A9C", Bb_045A9C, ALLREGS },
     { "Bb 0x00D522 auto", "bublbob2/work/ram/fn_00D522", Bb_00D522, ALLREGS },
+    { "Bb 0x00D29C auto", "bublbob2/work/ram/fn_00D29C", Bb_00D29C, ALLREGS },
+    { "Bb 0x0EECCC auto", "bublbob2/work/ram/fn_0EECCC", Bb_0EECCC, ALLREGS },

@@ -9,6 +9,8 @@
 #include "../../src/common/f3mem.h"
 #include "../../src/common/f3regs.h"
 #include "../../src/auto/fn_call_frames.h"   /* push_long, push_word, set_word */
+/* 0x0433CC air-current scan, also entered at 0x0433D8 (bb_04322E.c) */
+void Bb_0433CC_scan(const f3mem_t *m, f3regs_t *r, int swap);
 /* BEGIN generated */
 int Bb_0F4FB4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0F4FB4 */
 int Bb_0F4238(const f3mem_t *m, f3regs_t *r); /* ROM 0x0F4238 */
@@ -48,5 +50,13 @@ int Bb_0F44B6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0F44B6 */
 int Bb_045B74(const f3mem_t *m, f3regs_t *r); /* ROM 0x045B74 */
 int Bb_045B5C(const f3mem_t *m, f3regs_t *r); /* ROM 0x045B5C */
 int Bb_04534A(const f3mem_t *m, f3regs_t *r); /* ROM 0x04534A */
+int Bb_045E74(const f3mem_t *m, f3regs_t *r); /* ROM 0x045E74 */
+int Bb_0B2E60(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B2E60 */
+int Bb_0A7760(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A7760 */
+int Bb_0B6284(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B6284 */
+int Bb_0431AE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0431AE */
+int Bb_04322E(const f3mem_t *m, f3regs_t *r); /* ROM 0x04322E */
+int Bb_042E30(const f3mem_t *m, f3regs_t *r); /* ROM 0x042E30 */
+int Bb_0AFC24(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AFC24 */
 /* END generated */
 #endif

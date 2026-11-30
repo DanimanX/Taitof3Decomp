@@ -141,3 +141,5 @@ Push: temp GIT_ASKPASS script printing ~/.token.bak, deleted after. Commits end 
 - 1565/1600, 96.5%. Most of the rest are multi-frame task routines (frame advance 2-17 per call, TRAP #5 yields). Segment pipeline: elvactr/work/SEGMENT_HOWTO.md, scripts/ea_seg_lanes.sh (sg1-11, hithink, list elvactr/work/seg_routines.txt), SEG=1 check/accept (FN1_SEG -> SEGREGS, inc line SEGREGS); ea_accept_all.sh sets SEG=1 for routines in seg_routines.txt.
 
 ## Strata stopped by the user (2026-11-29 ~21:20 UTC): 118 accepted / 423 tries, 3.8 KB (2.2%). Do not relaunch the loop in hourly checks.
+
+## DONE 2026-11-29 ~23:00 UTC: 100% decompiled, 100% verified (1597 functions; 0x146000/0x146026/0x146027 are data, elvactr/work/not_code.tsv).

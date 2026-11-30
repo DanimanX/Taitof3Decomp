@@ -18,7 +18,7 @@ static void push16(const f3mem_t *m, f3regs_t *r, uint16_t v) { r->a[7] -= 2u; w
  * 0x100 apart, written by 0x01B48C, or mirrored by 0x01B496 when attribute
  * bit 14 is set. A NULL src clears 0x2000 bytes from dest instead.
  * d0-d3/a0-a3 are saved and restored. */
-static void h_01B434(const f3mem_t *m, f3regs_t *r)
+void Bb_01B434_copy(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sv[8] = { r->d[0], r->d[1], r->d[2], r->d[3], r->a[0], r->a[1], r->a[2], r->a[3] };
     uint32_t sp, a0, a1, a3;
@@ -135,7 +135,7 @@ static void block(const f3mem_t *m, f3regs_t *r, uint32_t dest, uint16_t attr, u
     push16(m, r, attr);                         /* move.w #attr,-(a7) */
     push32(m, r, dest);                         /* move.l #dest,-(a7) */
     push32(m, r, ret);                          /* jsr 0x01B434 */
-    h_01B434(m, r);
+    Bb_01B434_copy(m, r);
     r->a[7] += 10u;                             /* adda.w #$a,a7 */
 }
 

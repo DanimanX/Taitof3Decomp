@@ -9,7 +9,6 @@
  * (animation 0x045064, state 3) when its lifetime ends. */
 #include "bb_auto.h"
 
-static int und;                                /* set when the untranslated catch path of 0x01BB92 is taken */
 
 static void pushl(const f3mem_t *m, f3regs_t *r, uint32_t v) { r->a[7] -= 4u; wr32(m, r->a[7], v); }
 
@@ -19,50 +18,6 @@ static void anim(const f3mem_t *m, f3regs_t *r, uint32_t ret)
     push_long(m, r, ret);                      /* bsr.w 0x0431AE */
     Bb_0431AE(m, r);
     r->a[7] += 4u;                             /* adda.w #4,a7 */
-}
-
-/* 0x01BB92 (catch path not translated yet, not counted): does the bubble SP+4 catch one of the 16 enemies at A5-0x3EB8
- * (0x80 apart; alive, not caught, not dying, catchable state)? On a box hit
- * (0x016ADE) the enemy is linked to the bubble and put in state 1. */
-static void h_01BB92(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t sp = r->a[7] - 20u;
-    uint32_t a1 = rd32(m, r->a[7] + 4u), a0 = r->a[5] - 0x3EB8u;
-    uint32_t d2 = 0u;
-    uint16_t d0 = 0x0Fu, d1;
-
-    wr32(m, sp, r->d[0]); wr32(m, sp + 4u, r->d[1]); wr32(m, sp + 8u, r->d[2]); /* 0x01BB92 movem.l */
-    wr32(m, sp + 12u, r->a[0]); wr32(m, sp + 16u, r->a[1]);
-    r->a[7] = sp;
-    for (;;) {
-        if ((rd8(m, a0) & 0x80u) && !(rd8(m, a0 + 1u) & 0x40u) && !(rd8(m, a0 + 3u) & 0x80u)) { /* 0x01BBA4-0x01BBB6 */
-            uint16_t s = rd16(m, a0 + 0x58u);
-
-            if (rd16(m, a0 + 0x3Eu) != 0u || s == 0u || s == 4u || s == 5u) { /* 0x01BBC0-0x01BBDC */
-                pushl(m, r, a0);               /* 0x01BBDE pea (a0) */
-                pushl(m, r, a1);               /* 0x01BBE0 pea (a1) */
-                r->a[7] -= 2u; wr16(m, r->a[7], 0u); /* 0x01BBE2 */
-                r->d[0] = (r->d[0] & 0xFFFF0000u) | d0; r->d[2] = d2;
-                r->a[0] = a0; r->a[1] = a1;
-                push_long(m, r, 0x0001BBECu);  /* 0x01BBE6 jsr 0x016ADE */
-                Bb_016ADE(m, r);
-                d1 = rd16(m, r->a[7]);         /* 0x01BBEC */
-                r->a[7] += 0x0Au;
-                if (d1 != 0u) {                /* 0x01BBF4 */
-                    und = 1;                   /* catch path: not translated yet */
-                    break;
-                }
-            }
-        }
-        d2 += 1u;                              /* 0x01BC4A */
-        a0 += 0x80u;
-        d0 = (uint16_t)(d0 - 1u);              /* dbra */
-        if (d0 == 0xFFFFu)
-            break;
-    }
-    r->d[0] = rd32(m, sp); r->d[1] = rd32(m, sp + 4u); r->d[2] = rd32(m, sp + 8u); /* 0x01BC54 movem.l (a7)+ */
-    r->a[0] = rd32(m, sp + 12u); r->a[1] = rd32(m, sp + 16u);
-    r->a[7] = sp + 24u;                        /* rts */
 }
 
 /* ROM 0x0430E6: colour by remaining lifetime: >= 300 unchanged, >= 180
@@ -99,13 +54,16 @@ out:
 }
 
 /* ROM 0x04314C: wobble: the counters A5+0x432+D7 / A5+0x44A+D7 count down and
- * index (x16/10) the scale tables 0x04318C / 0x04319D into +0x11 / +0x10 */
+ * index (x16/10) the scale tables 0x04318C / 0x04319D into +0x11 / +0x10;
+ * not while the bubble carries an enemy */
 static void h_04314C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], a6 = r->a[6], d7 = (uint32_t)(int32_t)(int16_t)r->d[7];
     uint32_t d0;
     int k;
 
+    if (rd32(m, a6 + 0x22u) != 0u)             /* 0x04314C tst.l $22(a6) ; bne rts */
+        goto out;
     for (k = 0; k < 2; k++) {
         uint32_t c = a5 + (k ? 0x44Au : 0x432u) + d7;
 
@@ -117,23 +75,32 @@ static void h_04314C(const f3mem_t *m, f3regs_t *r)
         wr8(m, a6 + (k ? 0x10u : 0x11u), rd8(m, (k ? 0x0004319Du : 0x0004318Cu) + (uint32_t)(int32_t)(int16_t)d0));
     }
     r->d[0] = d0;
+out:
     r->a[7] += 4u;                             /* 0x04318A rts */
 }
 
-int Bb_042E30(const f3mem_t *m, f3regs_t *r)
+/* the bubble state handlers of the table 0x042E14 that start inside this
+ * routine: 0 shot 0x042E30, 1 float 0x042EF8, 2 pop 0x042F4C, 3 popping
+ * 0x042F86 */
+int Bb_042E30_at(const f3mem_t *m, f3regs_t *r, uint32_t entry)
 {
     uint32_t a5 = r->a[5], a6 = r->a[6];
     uint32_t d7 = (uint32_t)(int32_t)(int16_t)r->d[7];
     uint32_t tm = a5 + 0x402u + d7 * 2u, a0;
     uint32_t d0, d1;
 
-    und = 0;
+    switch (entry) {
+    case 0x00042E30u: break;
+    case 0x00042EF8u: goto floating;
+    case 0x00042F4Cu: goto pop;
+    case 0x00042F86u: goto popping;
+    default: return -1;
+    }
+
     pushl(m, r, a6);                           /* 0x042E30 pea (a6) */
     push_long(m, r, 0x00042E38u);              /* 0x042E32 jsr 0x01BB92 */
-    h_01BB92(m, r);
+    Bb_01BB92(m, r);
     r->a[7] += 4u;                             /* 0x042E38 */
-    if (und)
-        return -1;
     if (!(rd8(m, a6 + 1u) & 0x02u) && rd32(m, a6 + 0x22u) == 0u) { /* 0x042E3C / 0x042E44 */
         uint8_t t = rd8(m, tm);                /* 0x042E4A */
 
@@ -182,7 +149,7 @@ int Bb_042E30(const f3mem_t *m, f3regs_t *r)
         r->d[7] = sv7; r->a[4] = sv4; r->a[6] = sv6; /* 0x042EE6 movem.l (a7)+ */
         r->a[7] += 12u;
     }
-    /* 0x042EF8 */
+floating:                                      /* 0x042EF8 */
     if ((rd8(m, a6 + 3u) & 0x20u) && rd32(m, a6 + 0x22u) == 0u)
         goto pop;
     push_long(m, r, 0x00042F0Cu);              /* 0x042F08 bsr.w 0x0430E6 */
@@ -214,6 +181,7 @@ pop:
     r->a[0] = a0;
     if (a0 != 0u)
         wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) & ~0x40u)); /* 0x042F80 */
+popping:
     anim(m, r, 0x00042F8Cu);                   /* 0x042F86-0x042F8C */
     if (rd8(m, a6 + 2u) & 0x80u) {             /* 0x042F90 */
         wr8(m, a6, (uint8_t)(rd8(m, a6) & ~0x80u)); /* 0x042F9A */
@@ -222,4 +190,9 @@ pop:
 out:
     r->a[7] += 4u;                             /* 0x0430E4 rts */
     return 0;
+}
+
+int Bb_042E30(const f3mem_t *m, f3regs_t *r)
+{
+    return Bb_042E30_at(m, r, 0x00042E30u);
 }

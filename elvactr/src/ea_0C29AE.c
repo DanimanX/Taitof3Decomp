@@ -28,9 +28,9 @@ int Ea_0C29AE(const f3mem_t *m, f3regs_t *r)
     idx = (int16_t)(int8_t)b;                      /* 0x0C29B4 ext.w D0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)idx;
 
-    /* 0x0C29B6 tst.w $36(A4,D0.w): brief extension word, .w index,
-     * no scale, signed -> base = A4 + 0x36 - 1 or A4 + 0x36. */
-    w = rd16(m, a4 + 0x0036u + (uint32_t)(int32_t)idx);
+    /* 0x0C29B6 tst.w $36(A4,D0.w*2): brief extension word, .w index,
+     * scale 2, signed -> base = A4 + 0x36 - 2 or A4 + 0x36. */
+    w = rd16(m, a4 + 0x0036u + (uint32_t)(int32_t)idx * 2u);
     b = (w & 0x8000u) ? 0x00u : 0xFFu;             /* 0x0C29BA spl.b D0 (V=0 -> PL = N==0) */
     d0 = (d0 & 0xFFFFFF00u) | (uint32_t)b;
     idx = (int16_t)(int8_t)b;                      /* 0x0C29BC ext.w D0 */

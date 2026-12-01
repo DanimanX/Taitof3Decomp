@@ -24,6 +24,7 @@ int Ea_0C2948(const f3mem_t *m, f3regs_t *r)
      * spl = set if plus: the byte becomes 0xFF when N is clear. */
     v = rd16(m, a4 + off);
     r->d[0] = hi | ((v & 0x8000u) ? 0u : 0xFFFFu);
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((v & 0x8000u) ? 0x0004u : 0x0008u));
 
     /* 0x0C2958 rts */
     r->a[7] = r->a[7] + 4u;

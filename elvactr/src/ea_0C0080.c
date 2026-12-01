@@ -18,6 +18,7 @@ int Ea_0C0080(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0C0084 seq.b d0 ; 0x0C0086 ext.w d0: only the low word is replaced */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (field == 0u ? 0x0000FFFFu : 0u);
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | (field == 0u ? 0x0008u : 0x0004u));
 
     r->a[7] = sp + 4u;                             /* 0x0C0088 rts */
     return 0;

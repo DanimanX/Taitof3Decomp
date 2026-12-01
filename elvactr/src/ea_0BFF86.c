@@ -34,11 +34,13 @@ int Ea_0BFF86(const f3mem_t *m, f3regs_t *r)
         sEa_0C2A0C(m, r, r->a[4]);
         if ((uint16_t)(r->d[0] & 0xFFFFu) != 0u) {  /* 0x0BFF94 beq.b */
             r->d[0] = 0xFFFFFFFFu;                 /* 0x0BFF96 moveq #$ff */
+            r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
             r->a[7] += 4u;                         /* rts */
             return 0;
         }
     }
     r->d[0] = 0u;                                  /* 0x0BFF9A moveq #$0 */
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
     r->a[7] += 4u;                                 /* rts */
     return 0;
 }

@@ -22,6 +22,7 @@ int Ea_0C296C(const f3mem_t *m, f3regs_t *r)
 
     if (rd16(m, a4 + 0x0036u + (uint32_t)(int32_t)(int16_t)(uint16_t)d0 * 2u) != 0u) {
         r->d[0] = 0u;                                      /* 0x0C28E4 moveq #$0,d0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] += 4u;                                     /* 0x0C28E6 rts */
         return 0;
     }
@@ -42,6 +43,7 @@ int Ea_0C296C(const f3mem_t *m, f3regs_t *r)
             r->d[0] = 0xFFFFFFFFu;                         /* 0x0C28E8 moveq #$ff,d0 */
             r->d[1] = d1;
             r->d[2] = d2;
+            r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
             r->a[7] += 4u;                                 /* 0x0C28EA rts */
             return 0;
         }
@@ -54,6 +56,7 @@ int Ea_0C296C(const f3mem_t *m, f3regs_t *r)
     r->d[0] = d0;
     r->d[1] = d1;
     r->d[2] = d2;
+    r->sr = (uint16_t)((r->sr & ~0x001Fu) | ((uint16_t)d1 == 0u ? 0x0015u : 0u));
     r->a[7] += 4u;                                         /* 0x0C299A rts */
     return 0;
 }

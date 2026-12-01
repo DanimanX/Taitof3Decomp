@@ -30,6 +30,7 @@ int Ea_0BFF10(const f3mem_t *m, f3regs_t *r)
      * when its result word is zero (the probe word at A4+0x30 was negative). */
     if ((d0 & 0xFFFFu) == 0u) {
         r->d[0] = 0u;                             /* 0x0BFF9A moveq #0,D0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] = sp + 4u;                        /* rts */
         return 0;
     }
@@ -37,6 +38,7 @@ int Ea_0BFF10(const f3mem_t *m, f3regs_t *r)
     /* 0x0BFF1A cmpi.w #1,A4+$B2 ; 0x0BFF20 bne.b 0x0BFF9A */
     if (rd16(m, a4 + 0x00B2u) != 1u) {
         r->d[0] = 0u;                             /* 0x0BFF9A */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] = sp + 4u;
         return 0;
     }
@@ -44,6 +46,7 @@ int Ea_0BFF10(const f3mem_t *m, f3regs_t *r)
     /* 0x0BFF22 cmpi.w #$B,A4+$108 ; 0x0BFF28 bge.b 0x0BFF9A (signed) */
     if ((int16_t)rd16(m, a4 + 0x0108u) >= 0xB) {
         r->d[0] = 0u;                             /* 0x0BFF9A */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] = sp + 4u;
         return 0;
     }
@@ -55,6 +58,7 @@ int Ea_0BFF10(const f3mem_t *m, f3regs_t *r)
     d0 = (d0 & 0xFFFFFF00u) | ((w & 0x8000u) ? 0x00u : 0xFFu); /* spl.b d0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(int16_t)(int8_t)(d0 & 0xFFu); /* ext.w */
     r->d[0] = d0;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((w & 0x8000u) ? 0x0004u : 0x0008u));
     r->a[7] = sp + 4u;                            /* 0x0C2A16 rts */
     return 0;
 }

@@ -34,12 +34,14 @@ int Ea_0BFF6C(const f3mem_t *m, f3regs_t *r)
 
     /* 0BFF96 moveq #$ff,D0 ; 0BFF98 rts */
     r->d[0] = 0xFFFFFFFFu;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
     r->a[7] += 4u;
     return 0;
 
 zero:
     /* 0BFF9A moveq #$0,D0 ; 0BFF9C rts */
     r->d[0] = 0u;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
     r->a[7] += 4u;
     return 0;
 }

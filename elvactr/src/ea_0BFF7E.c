@@ -26,6 +26,7 @@ int Ea_0BFF7E(const f3mem_t *m, f3regs_t *r)
     /* 0x0BFF7E cmpi.w #$2,0xB2(A4) ; 0x0BFF84 bne -> 0x0BFF9A */
     if (rd16(m, a4 + 0x00B2u) != 2u) {
         r->d[0] = 0u;                           /* 0x0BFF9A moveq #0,D0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] = sp + 4u;                      /* 0x0BFF9C rts */
         return 0;
     }
@@ -33,6 +34,7 @@ int Ea_0BFF7E(const f3mem_t *m, f3regs_t *r)
     /* 0x0BFF86 cmpi.w #$0B,0x108(A4) ; 0x0BFF8C bge (signed) -> 0x0BFF9A */
     if ((int16_t)rd16(m, a4 + 0x0108u) >= 0x000B) {
         r->d[0] = 0u;                           /* 0x0BFF9A moveq #0,D0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] = sp + 4u;
         return 0;
     }
@@ -42,11 +44,13 @@ int Ea_0BFF7E(const f3mem_t *m, f3regs_t *r)
     sub_0C2A0C(m, r);
     if ((uint16_t)r->d[0] == 0u) {
         r->d[0] = 0u;                           /* 0x0BFF9A moveq #0,D0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] = sp + 4u;
         return 0;
     }
 
     r->d[0] = 0xFFFFFFFFu;                      /* 0x0BFF96 moveq #-1,D0 */
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
     r->a[7] = sp + 4u;                          /* 0x0BFF98 rts */
     return 0;
 }

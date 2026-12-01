@@ -30,12 +30,14 @@ int Ea_0BFF1A(const f3mem_t *m, f3regs_t *r)
         uint16_t v = rd16(m, a4 + 0x0038u);
 
         d0 &= 0xFFFF0000u;
-        d0 |= (v & 0x8000u) ? 0xFFFFu : 0x0000u;   /* spl.b + ext.w */
+        d0 |= (v & 0x8000u) ? 0x0000u : 0xFFFFu;   /* spl.b + ext.w */
         r->d[0] = d0;
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((v & 0x8000u) ? 0x0004u : 0x0008u));
         /* 0x0C2A16 rts: the tail call returns straight to our caller */
     } else {
         /* 0x0BFF9A moveq #0,D0 ; rts: whole D0 cleared */
         r->d[0] = 0u;
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
     }
 
     r->a[7] = sp + 4u;                            /* the single rts pops the PC */

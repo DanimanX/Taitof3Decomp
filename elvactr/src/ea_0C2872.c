@@ -21,6 +21,7 @@ int Ea_0C2872(const f3mem_t *m, f3regs_t *r)
     d0 = (d0 & 0xFFFFFF00u) | (uint32_t)lo;
     d0 ^= 0xFFu;                                   /* 0x0C288E not.b d0 */
     r->d[0] = d0;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((d0 & 0x80u) ? 0x0008u : 0u) | ((d0 & 0xFFu) == 0u ? 0x0004u : 0u));
     r->a[7] += 4u;                                 /* 0x0C2890 rts */
     return 0;
 }

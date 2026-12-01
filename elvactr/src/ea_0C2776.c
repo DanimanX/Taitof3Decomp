@@ -211,6 +211,7 @@ int Ea_0C2776(const f3mem_t *m, f3regs_t *r)
     res = s_bd546(m, r);
     if (res != 0) {                                    /* 0x0C27B2 bne.b $c27c4 */
         r->d[0] = 0xFFFFFFFFu;                         /* 0x0C27C4 moveq #$ff,d0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
         r->a[7] += 4u;                                 /* 0x0C27C6 rts */
         return 0;
     }
@@ -221,6 +222,7 @@ int Ea_0C2776(const f3mem_t *m, f3regs_t *r)
     res = s_bd546(m, r);
     if (res != 0) {                                    /* 0x0C27BE beq.b $c27c8 */
         r->d[0] = 0xFFFFFFFFu;                         /* 0x0C27C0 moveq #$ff,d0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
         r->a[7] += 4u;                                 /* 0x0C27C2 rts */
         return 0;
     }
@@ -232,11 +234,13 @@ int Ea_0C2776(const f3mem_t *m, f3regs_t *r)
     res = s_bd546(m, r);
     if (res != 0) {                                    /* 0x0C27D4 beq.w $c27dc */
         r->d[0] = 0xFFFFFFFFu;                         /* 0x0C27D8 moveq #$ff,d0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
         r->a[7] += 4u;                                 /* 0x0C27DA rts */
         return 0;
     }
 
     r->d[0] = 0u;                                      /* 0x0C27DC moveq #$0,d0 */
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
     r->a[7] += 4u;                                     /* 0x0C27DE rts */
     return 0;
 }

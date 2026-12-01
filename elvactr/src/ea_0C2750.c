@@ -233,14 +233,18 @@ int Ea_0C2750(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0C2756u);                         /* 0x0C2750 jsr $c29c0 */
     if (s_0C29C0(m, r)) {                               /* 0x0C2756 bne.b $c2762 */
         r->d[0] = 0xFFFFFFFFu;                          /* 0x0C2762 moveq #$ff,d0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
         r->a[7] = sp + 4u;                              /* 0x0C2764 rts */
         return 0;
     }
 
     push_long(m, r, 0x0C275Eu);                         /* 0x0C2758 jsr $c2776 */
     s_0C2776(m, r);
-    r->d[0] = (r->d[0] & 0xFFFF0000u)                   /* 0x0C275E not.w d0 */
-            | (uint16_t)~(uint16_t)r->d[0];
+    {
+        uint16_t nw = (uint16_t)~(uint16_t)r->d[0];     /* 0x0C275E not.w d0 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | nw;
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((nw & 0x8000u) ? 0x0008u : 0u) | (nw == 0u ? 0x0004u : 0u));
+    }
     r->a[7] = sp + 4u;                                  /* 0x0C2760 rts */
     return 0;
 }

@@ -60,6 +60,10 @@ int Ea_0C2ECC(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a4 + 0x082Cu, (uint16_t)r->d[0]);        /* 0x0C2F18 move.w d0,$82c(a4) */
     wr16(m, a4 + 0x082Eu, (uint16_t)r->d[1]);        /* 0x0C2F1C move.w d1,$82e(a4) */
+    {
+        uint16_t w = (uint16_t)r->d[1];
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((w & 0x8000u) ? 0x0008u : 0u) | (w == 0u ? 0x0004u : 0u));
+    }
 
     r->a[7] += 4u;                                   /* 0x0C2F20 rts */
     return 0;

@@ -20,6 +20,7 @@ int Ea_0C273C(const f3mem_t *m, f3regs_t *r)
         return -1;
     if ((uint16_t)r->d[0] == 0u) {                 /* 0x0C2742 beq.b $c274c */
         r->d[0] = 0u;                              /* 0x0C274C moveq #$0,d0 */
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
         r->a[7] += 4u;                             /* 0x0C274E rts */
         return 0;
     }

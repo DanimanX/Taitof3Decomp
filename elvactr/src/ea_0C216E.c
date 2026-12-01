@@ -166,6 +166,7 @@ out:
     r->d[2] = d2;
     r->d[3] = d3;
     r->a[0] = a0;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | (d2 ? 0x0008u : 0x0004u));
     r->a[7] = sp + 4u;
     return 0;
 }

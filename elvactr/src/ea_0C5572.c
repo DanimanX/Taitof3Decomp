@@ -177,11 +177,13 @@ int Ea_0C5572(const f3mem_t *m, f3regs_t *r)
 
 ret_zero:                                                  /* 0x0C561A moveq #0,d0 */
     r->d[0] = 0u;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
     r->a[7] = sp + 4u;
     return 0;
 
 ret_minus1:                                                /* 0x0C561E moveq #$ff,d0 */
     r->d[0] = 0xFFFFFFFFu;                                 /* moveq sign-extends */
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
     r->a[7] = sp + 4u;
     return 0;
 }

@@ -18,6 +18,7 @@ int Ea_0C2922(const f3mem_t *m, f3regs_t *r)
     uint16_t v = (uint16_t)(int16_t)b;             /* 0x0C2928 ext.w d0     */
 
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint32_t)v;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | (v ? 0x0008u : 0x0004u));
     r->a[7] += 4u;                                 /* 0x0C292A rts */
     return 0;
 }

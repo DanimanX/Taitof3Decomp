@@ -90,6 +90,7 @@ ready:
 ret_zero:
     /* 0x0BF542 moveq #$0,d0 ; 0x0BF544 rts */
     r->d[0] = 0u;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);   /* N=0 Z=1 V=0 C=0 */
     r->a[7] = sp + 4u;
     return 0;
 
@@ -105,6 +106,7 @@ drop_hard:
     Ea_0C38F0(m, r);
     /* 0x0BF558 moveq #$ff,d0 ; 0x0BF55A rts */
     r->d[0] = 0xFFFFFFFFu;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);   /* N=1 Z=0 V=0 C=0 */
     r->a[7] = sp + 4u;
     return 0;
 
@@ -114,6 +116,7 @@ expired:
     wr32(m, a4 + 0x56u, 0u);
     /* 0x0BF564 moveq #$ff,d0 ; 0x0BF566 rts */
     r->d[0] = 0xFFFFFFFFu;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);   /* N=1 Z=0 V=0 C=0 */
     r->a[7] = sp + 4u;
     return 0;
 }

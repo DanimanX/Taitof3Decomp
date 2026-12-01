@@ -37,6 +37,7 @@ int Ea_0C29AE(const f3mem_t *m, f3regs_t *r)
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)idx;
 
     r->d[0] = d0;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | (idx ? 0x0008u : 0x0004u));
     r->a[7] += 4u;                                 /* 0x0C29BE rts pops the caller's PC */
     return 0;
 }

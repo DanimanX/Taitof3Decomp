@@ -24,6 +24,7 @@ int Ea_0C2904(const f3mem_t *m, f3regs_t *r)
     /* 0x0C290A ext.w d0: sign-extend the byte into D0's low word */
     d0 = (d0 & 0xFFFF0000u) | ((b & 0x80u) ? (0xFF00u | (uint32_t)b) : (uint32_t)b);
     r->d[0] = d0;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((b & 0x80u) ? 0x0008u : 0x0004u));
 
     r->a[7] = r->a[7] + 4u;                         /* 0x0C290C rts */
     return 0;

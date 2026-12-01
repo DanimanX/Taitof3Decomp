@@ -226,12 +226,14 @@ int Ea_0C20D6(const f3mem_t *m, f3regs_t *r)
     /* 0x0C2164 neg.w d3 ; 0x0C2166 moveq #$ff,d2 ; 0x0C2168 rts */
     r->d[3] = set_word(r->d[3], (uint16_t)(0u - (uint16_t)r->d[3]));
     r->d[2] = 0xFFFFFFFFu;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
     r->a[7] = sp + 4u;
     return 0;
 
 ret_zero:
     /* 0x0C216A moveq #$0,d2 ; 0x0C216C rts */
     r->d[2] = 0u;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0004u);
     r->a[7] = sp + 4u;
     return 0;
 }

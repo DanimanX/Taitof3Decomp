@@ -30,6 +30,7 @@ int Ea_0C29C0(const f3mem_t *m, f3regs_t *r)
     /* 0x0C29CC..0x0C29CE: smi.b d0 ; ext.w d0 */
     d0 = (d0 & 0xFFFF0000u) | (((w & 0x8000u) != 0u) ? 0xFFFFu : 0u);
     r->d[0] = d0;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | (((w & 0x8000u) != 0u) ? 0x0008u : 0x0004u));
 
     r->a[7] = r->a[7] + 4u;                        /* 0x0C29D0 rts */
     return 0;

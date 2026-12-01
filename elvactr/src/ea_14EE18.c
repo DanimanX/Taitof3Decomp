@@ -23,6 +23,10 @@ int Ea_14EE18(const f3mem_t *m, f3regs_t *r)
     }
 
     /* 0x14EE50 tst.w $3732(a5): condition codes only */
+    {
+        uint16_t v = rd16(m, a5 + 0x3732u);
+        r->sr = (uint16_t)((r->sr & ~0x000Fu) | ((v & 0x8000u) ? 0x0008u : 0u) | (v == 0u ? 0x0004u : 0u));
+    }
     r->d[1] = d1;
     r->a[7] = r->a[7] + 4u;                            /* 0x14EE54 rts */
     return 0;

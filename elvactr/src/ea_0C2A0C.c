@@ -20,6 +20,7 @@ int Ea_0C2A0C(const f3mem_t *m, f3regs_t *r)
     w = (v == 0u) ? 0xFFFFu : 0x0000u;             /* 0x0C2A10 seq.b d0 */
                                                     /* 0x0C2A12 ext.w d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) | (w ? 0x0008u : 0x0004u));
 
     r->a[7] = r->a[7] + 4u;                         /* 0x0C2A14 rts */
     return 0;

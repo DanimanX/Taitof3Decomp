@@ -1,13 +1,13 @@
 # Decompilation coverage — Bubble Bobble II (maincpu)
 
-**27.3% decompiled · 72.7% remaining**  
+**28.6% decompiled · 71.4% remaining**  
 `███████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 401 / 2205 | 45,744 / 167,750 | **27.3%** |
-| …of which verified bit-exact vs MAME | 303 | 38,088 | 22.7% |
-| **Remaining** | 1804 | 122,006 | **72.7%** |
+| Decompiled to C | 424 / 2205 | 47,946 / 167,750 | **28.6%** |
+| …of which verified bit-exact vs MAME | 326 | 40,290 | 24.0% |
+| **Remaining** | 1781 | 119,804 | **71.4%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,7 +15,7 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 37/306 | 15,222 |  13.6% | `███░░░░░░░░░░░░░░░░░` |
+| `0x000000` | 60/306 | 15,222 |  28.1% | `██████░░░░░░░░░░░░░░` |
 | `0x010000` | 66/177 | 17,678 |  32.5% | `██████░░░░░░░░░░░░░░` |
 | `0x040000` | 35/124 | 10,826 |  42.7% | `█████████░░░░░░░░░░░` |
 | `0x050000` | 0/1 | 10 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |

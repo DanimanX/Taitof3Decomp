@@ -1,13 +1,13 @@
 # Decompilation coverage — Bubble Bobble II (maincpu)
 
-**10.7% decompiled · 89.3% remaining**  
-`████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░`
+**11.3% decompiled · 88.7% remaining**  
+`█████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 189 / 2205 | 17,922 / 167,750 | **10.7%** |
-| …of which verified bit-exact vs MAME | 132 | 12,910 | 7.7% |
-| **Remaining** | 2016 | 149,828 | **89.3%** |
+| Decompiled to C | 205 / 2205 | 18,988 / 167,750 | **11.3%** |
+| …of which verified bit-exact vs MAME | 140 | 13,078 | 7.8% |
+| **Remaining** | 2000 | 148,762 | **88.7%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,17 +15,17 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 25/306 | 15,222 |   9.9% | `██░░░░░░░░░░░░░░░░░░` |
-| `0x010000` | 56/177 | 17,678 |  29.8% | `██████░░░░░░░░░░░░░░` |
+| `0x000000` | 28/306 | 15,222 |  10.6% | `██░░░░░░░░░░░░░░░░░░` |
+| `0x010000` | 60/177 | 17,678 |  30.3% | `██████░░░░░░░░░░░░░░` |
 | `0x040000` | 31/124 | 10,826 |  41.0% | `████████░░░░░░░░░░░░` |
 | `0x050000` | 0/1 | 10 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x060000` | 0/3 | 32 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x090000` | 0/25 | 2,122 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
-| `0x0A0000` | 19/327 | 22,440 |   6.5% | `█░░░░░░░░░░░░░░░░░░░` |
+| `0x0A0000` | 23/327 | 22,440 |   7.0% | `█░░░░░░░░░░░░░░░░░░░` |
 | `0x0B0000` | 22/192 | 18,490 |  10.7% | `██░░░░░░░░░░░░░░░░░░` |
-| `0x0C0000` | 4/374 | 38,266 |   1.7% | `░░░░░░░░░░░░░░░░░░░░` |
+| `0x0C0000` | 7/374 | 38,266 |   2.5% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x0D0000` | 2/383 | 26,868 |   0.3% | `░░░░░░░░░░░░░░░░░░░░` |
-| `0x0E0000` | 18/243 | 12,408 |  13.2% | `███░░░░░░░░░░░░░░░░░` |
+| `0x0E0000` | 20/243 | 12,408 |  16.9% | `███░░░░░░░░░░░░░░░░░` |
 | `0x0F0000` | 12/50 | 3,388 |  26.7% | `█████░░░░░░░░░░░░░░░` |
 
 Code bytes = instruction bytes of the 2205 Ghidra functions in maincpu (167,750 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `bublbob2/src/`. Regenerate with `make coverage-bublbob2`.

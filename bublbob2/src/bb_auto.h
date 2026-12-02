@@ -361,5 +361,32 @@ int Bb_00B9EE(const f3mem_t *m, f3regs_t *r); /* ROM 0x00B9EE */
 int Bb_00C1E4(const f3mem_t *m, f3regs_t *r); /* ROM 0x00C1E4 */
 int Bb_00C2D2(const f3mem_t *m, f3regs_t *r); /* ROM 0x00C2D2 */
 int Bb_00C324(const f3mem_t *m, f3regs_t *r); /* ROM 0x00C324 */
+int Bb_042B4E(const f3mem_t *m, f3regs_t *r); /* ROM 0x042B4E */
+int Bb_042C46(const f3mem_t *m, f3regs_t *r); /* ROM 0x042C46 */
+int Bb_042DB6(const f3mem_t *m, f3regs_t *r); /* ROM 0x042DB6 */
+int Bb_04309E(const f3mem_t *m, f3regs_t *r); /* ROM 0x04309E */
+int Bb_043BFE(const f3mem_t *m, f3regs_t *r); /* ROM 0x043BFE */
+int Bb_043CD8(const f3mem_t *m, f3regs_t *r); /* ROM 0x043CD8 */
+int Bb_043D3A(const f3mem_t *m, f3regs_t *r); /* ROM 0x043D3A */
+int Bb_043E1C(const f3mem_t *m, f3regs_t *r); /* ROM 0x043E1C */
+int Bb_043EDC(const f3mem_t *m, f3regs_t *r); /* ROM 0x043EDC */
+int Bb_043F5E(const f3mem_t *m, f3regs_t *r); /* ROM 0x043F5E */
+int Bb_044222(const f3mem_t *m, f3regs_t *r); /* ROM 0x044222 */
+int Bb_044468(const f3mem_t *m, f3regs_t *r); /* ROM 0x044468 */
+int Bb_044666(const f3mem_t *m, f3regs_t *r); /* ROM 0x044666 */
+int Bb_0446A6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0446A6 */
+int Bb_0446E4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0446E4 */
+int Bb_044766(const f3mem_t *m, f3regs_t *r); /* ROM 0x044766 */
+int Bb_0448D0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0448D0 */
+int Bb_045204(const f3mem_t *m, f3regs_t *r); /* ROM 0x045204 */
+int Bb_045904(const f3mem_t *m, f3regs_t *r); /* ROM 0x045904 */
+int Bb_045958(const f3mem_t *m, f3regs_t *r); /* ROM 0x045958 */
+int Bb_00E666(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E666 */
+int Bb_00E67E(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E67E */
+int Bb_00E8D0(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E8D0 */
+int Bb_00E93C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E93C */
+int Bb_00E9EE(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E9EE */
+int Bb_00ED58(const f3mem_t *m, f3regs_t *r); /* ROM 0x00ED58 */
+int Bb_00EDB8(const f3mem_t *m, f3regs_t *r); /* ROM 0x00EDB8 */
 /* END generated */
 #endif

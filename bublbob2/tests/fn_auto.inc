@@ -427,3 +427,7 @@
     { "Bb 0x0180BC auto", "bublbob2/work/ram/fn_0180BC", Bb_0180BC, ALLREGS },
     { "Bb 0x018158 auto", "bublbob2/work/ram/fn_018158", Bb_018158, ALLREGS },
     { "Bb 0x018370 auto", "bublbob2/work/ram/fn_018370", Bb_018370, ALLREGS },
+    { "Bb 0x01BEDC auto", "bublbob2/work/ram/fn_01BEDC", Bb_01BEDC, ALLREGS },
+    { "Bb 0x01C086 auto", "bublbob2/work/ram/fn_01C086", Bb_01C086, ALLREGS },
+    { "Bb 0x01C132 auto", "bublbob2/work/ram/fn_01C132", Bb_01C132, ALLREGS },
+    { "Bb 0x01C78C auto", "bublbob2/work/ram/fn_01C78C", Bb_01C78C, ALLREGS },

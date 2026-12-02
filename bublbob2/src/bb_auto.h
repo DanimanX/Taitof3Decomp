@@ -388,5 +388,34 @@ int Bb_00E93C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E93C */
 int Bb_00E9EE(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E9EE */
 int Bb_00ED58(const f3mem_t *m, f3regs_t *r); /* ROM 0x00ED58 */
 int Bb_00EDB8(const f3mem_t *m, f3regs_t *r); /* ROM 0x00EDB8 */
+int Bb_00D20C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D20C */
+int Bb_00D244(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D244 */
+int Bb_00D272(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D272 */
+int Bb_00D49A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D49A */
+int Bb_00D4BE(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D4BE */
+int Bb_00D57A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D57A */
+int Bb_00D5BC(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D5BC */
+int Bb_00D69A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D69A */
+int Bb_00D6D8(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D6D8 */
+int Bb_00D706(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D706 */
+int Bb_00D736(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D736 */
+int Bb_00D950(const f3mem_t *m, f3regs_t *r); /* ROM 0x00D950 */
+int Bb_00DA6C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00DA6C */
+int Bb_00DA92(const f3mem_t *m, f3regs_t *r); /* ROM 0x00DA92 */
+int Bb_00DBDA(const f3mem_t *m, f3regs_t *r); /* ROM 0x00DBDA */
+int Bb_00DC54(const f3mem_t *m, f3regs_t *r); /* ROM 0x00DC54 */
+int Bb_00DF80(const f3mem_t *m, f3regs_t *r); /* ROM 0x00DF80 */
+int Bb_00E1CE(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E1CE */
+int Bb_00E29A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E29A */
+int Bb_00F036(const f3mem_t *m, f3regs_t *r); /* ROM 0x00F036 */
+int Bb_015048(const f3mem_t *m, f3regs_t *r); /* ROM 0x015048 */
+int Bb_015256(const f3mem_t *m, f3regs_t *r); /* ROM 0x015256 */
+int Bb_015312(const f3mem_t *m, f3regs_t *r); /* ROM 0x015312 */
+int Bb_0153DE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0153DE */
+int Bb_01547A(const f3mem_t *m, f3regs_t *r); /* ROM 0x01547A */
+int Bb_015516(const f3mem_t *m, f3regs_t *r); /* ROM 0x015516 */
+int Bb_0155BC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0155BC */
+int Bb_01564A(const f3mem_t *m, f3regs_t *r); /* ROM 0x01564A */
+int Bb_0156CC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0156CC */
 /* END generated */
 #endif

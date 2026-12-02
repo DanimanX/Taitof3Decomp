@@ -1,0 +1,53 @@
+/* ROM 0x0153DE: ceiling collision check (type 5, direction D5 = 3) for object A6
+ * with hitbox A4 against map A5-0xB22. Computes top rows (A6+0xA / A6+0x1E + y0) >> 3;
+ * when both lie in [2, 0x1B] and differ, scans new row across hitbox X columns
+ * [2..0x25]. On any solid tile (0), snaps A6+0xA below that row (preserving D7
+ * entry high word as fraction) and sets bit 0 of +2 and bit 0 of +1. */
+#include "bb_auto.h"
+
+#define MI(a, b) (((uint16_t)((uint16_t)(a) - (uint16_t)(b))) & 0x8000u)
+#define ASR3(x) ((uint16_t)((int16_t)(uint16_t)(x) >> 3))
+#define SX(x) ((uint32_t)(int32_t)(int16_t)(uint16_t)(x))
+
+int Bb_0153DE(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a4 = r->a[4], a5 = r->a[5], a6 = r->a[6];
+    uint16_t y0 = rd16(m, a4 + 4u);
+    uint16_t x = rd16(m, a6 + 6u);
+    uint16_t d7 = rd16(m, a6 + 0x0Au);
+    uint16_t py = rd16(m, a6 + 0x1Eu);
+    uint16_t d6, d4, d5;
+    uint32_t a0;
+
+    if (d7 == py)                               /* 0x0153E6-0x0153EC */
+        d7 = (uint16_t)(d7 - 1u);
+    d7 = ASR3((uint16_t)(d7 + y0));             /* 0x0153EE-0x0153F2 */
+    if (MI(d7, 2u) || !MI(d7, 0x1Cu))           /* 0x0153F4-0x0153FE */
+        goto out;
+    d6 = ASR3((uint16_t)(py + y0));             /* 0x015400-0x015408 */
+    if (MI(d6, 2u) || !MI(d6, 0x1Cu) || d6 == d7) /* 0x01540A-0x015418 */
+        goto out;
+    d4 = (uint16_t)((uint16_t)(rd16(m, a4) + x) >> 3); /* 0x01541A-0x015420 */
+    if (MI(d4, 2u))                             /* 0x015422-0x015428 */
+        d4 = 2u;
+    d5 = (uint16_t)((uint16_t)(rd16(m, a4 + 2u) + x) >> 3); /* 0x01542C-0x015434 */
+    if (!MI(d5, 0x26u))                         /* 0x015436-0x01543C */
+        d5 = 0x25u;
+    d5 = (uint16_t)(d5 - d4);                   /* 0x015440 */
+    d6 = (uint16_t)((uint32_t)d7 * 0x24u + d4); /* 0x015442-0x015448 */
+    a0 = a5 - 0x0B22u + SX(d6);                 /* 0x01544A lea $f4de(a5,d6.w),a0 */
+    for (;;) {
+        if (rd8(m, a0++) == 0u) {               /* 0x015450-0x015452 */
+            d7 = (uint16_t)((uint16_t)(d7 << 3) + 8u - y0); /* 0x01545A-0x01545E */
+            wr32(m, a6 + 0x0Au, ((uint32_t)d7 << 16) | (r->d[7] >> 16)); /* 0x015462-0x015464 */
+            wr8(m, a6 + 2u, (uint8_t)(rd8(m, a6 + 2u) | 0x01u)); /* 0x015468 */
+            wr8(m, a6 + 1u, (uint8_t)(rd8(m, a6 + 1u) | 0x01u)); /* 0x01546E */
+            break;
+        }
+        if (d5-- == 0u)                         /* 0x015454 */
+            break;
+    }
+out:
+    r->a[7] += 4u;                              /* 0x015474-0x015478 */
+    return 0;
+}

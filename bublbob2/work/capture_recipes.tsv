@@ -6,3 +6,4 @@
 04322E	P_play3500	CAP_N=400 CAP_MAXF=3000 (map scans need cell changes)
 01BB92	A_attract1000	CAP_N=600 CAP_MAXF=4000 (catches are rare: 4 of 59)
 042E02	A_attract1000	CAP_N=1500 CAP_MAXF=4000 (bursts and catches)
+01D332	A_attract1000	CAP_N=1500 CAP_MAXF=4000	chain path rare

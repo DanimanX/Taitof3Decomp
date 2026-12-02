@@ -24,6 +24,12 @@ int Bb_0A9F54(const f3mem_t *m, f3regs_t *r);
 void Bb_018554_walk(const f3mem_t *m, f3regs_t *r);
 int Bb_0BD80A_at(const f3mem_t *m, f3regs_t *r, uint32_t entry); /* entries 0BD80A/0BD812 */
 int Bb_0BD9E8_jump(const f3mem_t *m, f3regs_t *r); /* in bb_0BD71C.c */
+int Bb_015C7A(const f3mem_t *m, f3regs_t *r); /* in bb_0150E4.c */
+int Bb_0163C6(const f3mem_t *m, f3regs_t *r); /* in bb_0150E4.c */
+int Bb_016510(const f3mem_t *m, f3regs_t *r); /* in bb_0150E4.c */
+int Bb_015FD4(const f3mem_t *m, f3regs_t *r); /* in bb_0150E4.c */
+int Bb_016152(const f3mem_t *m, f3regs_t *r); /* in bb_0150E4.c */
+int Bb_015134(const f3mem_t *m, f3regs_t *r); /* in bb_0150E4.c */
 /* BEGIN generated */
 int Bb_0F4FB4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0F4FB4 */
 int Bb_0F4238(const f3mem_t *m, f3regs_t *r); /* ROM 0x0F4238 */
@@ -133,5 +139,19 @@ int Bb_018D64(const f3mem_t *m, f3regs_t *r); /* ROM 0x018D64 */
 int Bb_017A6E(const f3mem_t *m, f3regs_t *r); /* ROM 0x017A6E */
 int Bb_0BD71C(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BD71C */
 int Bb_0BDA2A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BDA2A */
+int Bb_01D332(const f3mem_t *m, f3regs_t *r); /* ROM 0x01D332 */
+int Bb_00657A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00657A */
+int Bb_018F20(const f3mem_t *m, f3regs_t *r); /* ROM 0x018F20 */
+int Bb_0ABD68(const f3mem_t *m, f3regs_t *r); /* ROM 0x0ABD68 */
+int Bb_0EF10A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0EF10A */
+int Bb_0AF03A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AF03A */
+int Bb_0ED5CC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0ED5CC */
+int Bb_00F01C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00F01C */
+int Bb_00E60A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E60A */
+int Bb_01B6E0(const f3mem_t *m, f3regs_t *r); /* ROM 0x01B6E0 */
+int Bb_01D484(const f3mem_t *m, f3regs_t *r); /* ROM 0x01D484 */
+int Bb_0456D4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0456D4 */
+int Bb_0150E4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0150E4 */
+int Bb_014FEC(const f3mem_t *m, f3regs_t *r); /* ROM 0x014FEC */
 /* END generated */
 #endif

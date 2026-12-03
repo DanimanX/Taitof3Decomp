@@ -525,5 +525,7 @@ int Bb_0A5CD8(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A5CD8 */
 int Bb_0A5CF4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A5CF4 */
 int Bb_0A5D16(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A5D16 */
 int Bb_0A5D38(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A5D38 */
+int Bb_0A5D74(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A5D74 */
+int Bb_0A5D90(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A5D90 */
 /* END generated */
 #endif

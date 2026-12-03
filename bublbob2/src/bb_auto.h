@@ -904,5 +904,6 @@ int Bb_0D1866(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D1866 */
 int Bb_0D1914(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D1914 */
 int Bb_0D1CE0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D1CE0 */
 int Bb_0D1D58(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D1D58 */
+int Bb_00099A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00099A */
 /* END generated */
 #endif

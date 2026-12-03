@@ -1050,5 +1050,6 @@ int Bb_0CE9DC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CE9DC */
 int Bb_0CEA10(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CEA10 */
 int Bb_0CEA1A(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CEA1A */
 int Bb_0CEF2E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CEF2E */
+int Bb_0CFE98(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CFE98 */
 /* END generated */
 #endif

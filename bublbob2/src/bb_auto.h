@@ -720,5 +720,13 @@ int Bb_0BF016(const f3mem_t *m, f3regs_t *r); /* ROM 0x0BF016 */
 int Bb_0CCAA8(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CCAA8 */
 int Bb_0CCBBE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CCBBE */
 int Bb_0CCC52(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CCC52 */
+int Bb_0B9C52(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B9C52 */
+int Bb_0B9D16(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B9D16 */
+int Bb_0B9D7C(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B9D7C */
+int Bb_0B9E0E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B9E0E */
+int Bb_0C9EDE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C9EDE */
+int Bb_0C9F04(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C9F04 */
+int Bb_0C9F80(const f3mem_t *m, f3regs_t *r); /* ROM 0x0C9F80 */
+int Bb_0CA1E0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0CA1E0 */
 /* END generated */
 #endif

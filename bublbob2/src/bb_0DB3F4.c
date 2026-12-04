@@ -1,0 +1,104 @@
+/* ROM 0x0DB3F4: initialize the enemy in mode 4 with a cached palette,
+ * a cycling animation offset and the shared enemy timers. */
+#include "bb_auto.h"
+
+/* ROM 0x01BC70: return the cached palette slot or zero when the pool is full. */
+static int cached_palette(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp = r->a[7], a5 = r->a[5];
+    int32_t group = (int16_t)rd16(m, sp + 4u); /* 0x01BC70-0x01BC74 */
+    uint8_t slot = rd8(m, a5 + 0x32Bu + (uint32_t)group); /* 0x01BC78 */
+
+    if (slot != 0u) {                         /* 0x01BC7E */
+        wr16(m, sp + 4u, (uint16_t)((r->d[2] & 0xFF00u) | slot)); /* 0x01BCCA-0x01BCCE */
+    } else if ((uint8_t)(rd8(m, a5 + 0x32Au) - 8u) & 0x80u) { /* 0x01BC80-0x01BC8A */
+        /* 0x01BC8C-0x01BCC8 (no capture reaches it yet, not counted): Line-A palette upload. */
+        return -1;
+    } else {
+        wr16(m, sp + 4u, 0u);                 /* 0x01BCD0 */
+    }
+    r->a[7] += 4u;                             /* 0x01BCD6-0x01BCDA */
+    return 0;
+}
+
+/* ROM 0x0C95AA: select timing and speed from the cyclic ROM tables. */
+static void load_parameters(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t counters = r->a[5] + 0x6EC8u;
+    uint8_t timing = rd8(m, counters);
+    uint8_t speed = rd8(m, counters + 1u);
+
+    if ((int8_t)timing > 0x14) timing = 0u;    /* 0x0C95AA-0x0C95BA */
+    if ((int8_t)speed > 0x14) speed = 0u;      /* 0x0C95BE-0x0C95C6 */
+    uint16_t value = rd16(m, 0x0C94F4u + 2u * timing); /* 0x0C95CA-0x0C95CE */
+    if (value & 0x80u) {                       /* 0x0C95D4-0x0C95DC */
+        timing = 0u;
+        value = rd16(m, 0x0C94F4u);
+    }
+    wr16(m, r->a[6] + 0x7Au, value);          /* 0x0C95E0 */
+    uint16_t index = (uint16_t)((value & 0xFF00u) | speed); /* 0x0C95E4 */
+    value = rd16(m, 0x0C951Eu + (uint32_t)((int16_t)index * 2)); /* 0x0C95E8 */
+    if (value & 0x80u) {                       /* 0x0C95EE-0x0C95F6 */
+        speed = 0u;
+        value = rd16(m, 0x0C951Eu);
+    }
+    wr16(m, r->a[6] + 0x78u, value);          /* 0x0C95FA */
+    wr8(m, counters, (uint8_t)(timing + 1u));  /* 0x0C95FE */
+    wr8(m, counters + 1u, (uint8_t)(speed + 1u)); /* 0x0C9602 */
+    r->a[7] += 4u;                             /* 0x0C9606-0x0C960A */
+}
+
+int Bb_0DB3F4(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t obj = r->a[6], counter = r->a[5] + 0x6E7Au;
+    uint32_t sp = r->a[7], saved_d0 = r->d[0], saved_a0 = r->a[0];
+
+    push_movem(m, r, 0x0101u); /* 0x0DB3F4 */
+    push_long(m, r, 0x0DB48Eu); /* 0x0DB3F8 */
+    push_word(m, r, 1u); /* 0x0DB3FC */
+    push_long(m, r, 0x0DB406u); /* 0x0DB400 */
+    if (cached_palette(m, r) < 0)
+        return -1;
+    uint16_t palette = rd16(m, r->a[7]); /* 0x0DB406 */
+    r->a[7] += 6u; /* 0x0DB408 */
+    if (palette == 0u) { /* 0x0DB40C-0x0DB40E */
+        wr32(m, obj, 0u); /* 0x0DB412 */
+        goto restore; /* 0x0DB414 */
+    }
+
+    wr8(m, obj + 0xEu, (uint8_t)palette); /* 0x0DB416 */
+    wr8(m, obj + 0x5Eu, (uint8_t)palette); /* 0x0DB41A */
+    wr16(m, obj + 4u, 0x14u); /* 0x0DB41E */
+    wr16(m, obj + 0x10u, 0u); /* 0x0DB424 */
+    wr16(m, obj + 0x12u, 0x100u); /* 0x0DB42A */
+    wr8(m, obj + 0xEu, 0u); /* 0x0DB430 */
+    wr16(m, obj + 0x18u, 0x8388u); /* 0x0DB436 */
+    uint16_t sequence = rd16(m, counter); /* 0x0DB43C */
+    r->d[0] = set_word(r->d[0], sequence & 0x3Fu); /* 0x0DB440 */
+    wr16(m, obj + 0x12u, 0x100u + (sequence & 0x3Fu)); /* 0x0DB444 */
+    wr16(m, counter, (uint16_t)(sequence + 2u)); /* 0x0DB448 */
+
+    push_long(m, r, obj); /* 0x0DB44C */
+    push_word(m, r, 4u); /* 0x0DB44E */
+    push_long(m, r, 0x0DB458u); /* 0x0DB452 */
+    if (Bb_01BE54(m, r) < 0)
+        return -1;
+    r->a[7] += 6u; /* 0x0DB458 */
+    push_long(m, r, 0x0DB462u); /* 0x0DB45C */
+    load_parameters(m, r);
+
+    wr8(m, obj + 2u, rd8(m, obj + 2u) | 4u); /* 0x0DB462 */
+    wr16(m, obj + 0x76u, 0u); /* 0x0DB468 */
+    wr8(m, obj + 0x66u, 0u); /* 0x0DB46C */
+    wr8(m, obj + 0x60u, 0u); /* 0x0DB470 */
+    wr8(m, obj + 0x61u, 0u); /* 0x0DB474 */
+    wr16(m, obj + 0x62u, rd16(m, obj + 0x78u)); /* 0x0DB478 */
+    wr16(m, obj + 0x64u, rd16(m, obj + 0x7Au)); /* 0x0DB47E */
+    wr16(m, obj + 0x68u, 0u); /* 0x0DB484 */
+
+restore:
+    r->d[0] = saved_d0; /* 0x0DB488 */
+    r->a[0] = saved_a0;
+    r->a[7] = sp + 4u; /* 0x0DB48C */
+    return 0;
+}

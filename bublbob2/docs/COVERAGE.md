@@ -1,13 +1,13 @@
 # Decompilation coverage — Bubble Bobble II (maincpu)
 
-**87.5% decompiled · 12.5% remaining**  
+**87.8% decompiled · 12.2% remaining**  
 `███████████████████████████████████░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1760 / 2205 | 146,714 / 167,750 | **87.5%** |
-| …of which verified bit-exact vs MAME | 6 | 1,280 | 0.8% |
-| **Remaining** | 445 | 21,036 | **12.5%** |
+| Decompiled to C | 1764 / 2205 | 147,206 / 167,750 | **87.8%** |
+| …of which verified bit-exact vs MAME | 11 | 1,786 | 1.1% |
+| **Remaining** | 441 | 20,544 | **12.2%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -25,7 +25,7 @@
 | `0x0B0000` | 162/192 | 18,490 |  90.6% | `██████████████████░░` |
 | `0x0C0000` | 362/374 | 38,266 |  98.1% | `████████████████████` |
 | `0x0D0000` | 352/383 | 26,868 |  92.2% | `██████████████████░░` |
-| `0x0E0000` | 137/243 | 12,408 |  71.0% | `██████████████░░░░░░` |
-| `0x0F0000` | 41/50 | 3,388 |  87.3% | `█████████████████░░░` |
+| `0x0E0000` | 139/243 | 12,408 |  72.7% | `███████████████░░░░░` |
+| `0x0F0000` | 43/50 | 3,388 |  95.4% | `███████████████████░` |
 
 Code bytes = instruction bytes of the 2205 Ghidra functions in maincpu (167,750 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `bublbob2/src/`. Regenerate with `make coverage-bublbob2`.

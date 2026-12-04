@@ -1233,5 +1233,6 @@ int Bb_0DA6C4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0DA6C4 */
 int Bb_0D7738(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D7738 */
 int Bb_0D7768(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D7768 */
 int Bb_0D7798(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D7798 */
+int Bb_0D790E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0D790E */
 /* END generated */
 #endif

@@ -1,13 +1,13 @@
 # Decompilation coverage — Bubble Bobble II (maincpu)
 
-**94.2% decompiled · 5.8% remaining**  
+**94.4% decompiled · 5.6% remaining**  
 `██████████████████████████████████████░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1912 / 2205 | 158,080 / 167,750 | **94.2%** |
-| …of which verified bit-exact vs MAME | 1526 | 133,208 | 79.4% |
-| **Remaining** | 293 | 9,670 | **5.8%** |
+| Decompiled to C | 1918 / 2205 | 158,316 / 167,750 | **94.4%** |
+| …of which verified bit-exact vs MAME | 1535 | 133,428 | 79.5% |
+| **Remaining** | 287 | 9,434 | **5.6%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -17,15 +17,15 @@
 |---|---:|---:|---:|---|
 | `0x000000` | 192/306 | 15,222 |  87.5% | `█████████████████░░░` |
 | `0x010000` | 163/177 | 17,678 |  96.3% | `███████████████████░` |
-| `0x040000` | 105/124 | 10,826 |  89.9% | `██████████████████░░` |
+| `0x040000` | 108/124 | 10,826 |  90.9% | `██████████████████░░` |
 | `0x050000` | 0/1 | 10 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x060000` | 0/3 | 32 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x090000` | 14/25 | 2,122 |  69.7% | `██████████████░░░░░░` |
 | `0x0A0000` | 304/327 | 22,440 |  93.0% | `███████████████████░` |
-| `0x0B0000` | 173/192 | 18,490 |  96.0% | `███████████████████░` |
+| `0x0B0000` | 174/192 | 18,490 |  96.1% | `███████████████████░` |
 | `0x0C0000` | 363/374 | 38,266 |  98.1% | `████████████████████` |
 | `0x0D0000` | 361/383 | 26,868 |  95.6% | `███████████████████░` |
-| `0x0E0000` | 193/243 | 12,408 |  92.3% | `██████████████████░░` |
+| `0x0E0000` | 195/243 | 12,408 |  93.0% | `███████████████████░` |
 | `0x0F0000` | 44/50 | 3,388 |  96.1% | `███████████████████░` |
 
 Code bytes = instruction bytes of the 2205 Ghidra functions in maincpu (167,750 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `bublbob2/src/`. Regenerate with `make coverage-bublbob2`.

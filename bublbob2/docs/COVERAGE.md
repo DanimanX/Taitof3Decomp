@@ -6,7 +6,7 @@
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
 | Decompiled to C | 1874 / 2205 | 150,504 / 167,750 | **89.7%** |
-| …of which verified bit-exact vs MAME | 111 | 4,200 | 2.5% |
+| …of which verified bit-exact vs MAME | 1463 | 123,772 | 73.8% |
 | **Remaining** | 331 | 17,246 | **10.3%** |
 
 ## Map by 64 KiB ROM bank

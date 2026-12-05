@@ -5,9 +5,9 @@
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1828 / 2205 | 149,738 / 167,750 | **89.3%** |
-| …of which verified bit-exact vs MAME | 65 | 3,930 | 2.3% |
-| **Remaining** | 377 | 18,012 | **10.7%** |
+| Decompiled to C | 1834 / 2205 | 149,822 / 167,750 | **89.3%** |
+| …of which verified bit-exact vs MAME | 72 | 4,028 | 2.4% |
+| **Remaining** | 371 | 17,928 | **10.7%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -25,7 +25,7 @@
 | `0x0B0000` | 163/192 | 18,490 |  90.7% | `██████████████████░░` |
 | `0x0C0000` | 363/374 | 38,266 |  98.1% | `████████████████████` |
 | `0x0D0000` | 359/383 | 26,868 |  93.9% | `███████████████████░` |
-| `0x0E0000` | 174/243 | 12,408 |  85.0% | `█████████████████░░░` |
+| `0x0E0000` | 180/243 | 12,408 |  85.7% | `█████████████████░░░` |
 | `0x0F0000` | 44/50 | 3,388 |  96.1% | `███████████████████░` |
 
 Code bytes = instruction bytes of the 2205 Ghidra functions in maincpu (167,750 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `bublbob2/src/`. Regenerate with `make coverage-bublbob2`.

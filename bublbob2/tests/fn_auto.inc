@@ -1488,3 +1488,5 @@
     { "Bb 0x0EDCD8 auto", "bublbob2/work/ram/fn_0EDCD8", Bb_0EDCD8, ALLREGS },
     { "Bb 0x0F4278 auto", "bublbob2/work/ram/fn_0F4278", Bb_0F4278, ALLREGS },
     { "Bb 0x0F4580 auto", "bublbob2/work/ram/fn_0F4580", Bb_0F4580, ALLREGS },
+    { "Bb 0x0ECBBA auto", "bublbob2/work/ram/fn_0ECBBA", Bb_0ECBBA, ALLREGS },
+    { "Bb 0x0ECCF0 auto", "bublbob2/work/ram/fn_0ECCF0", Bb_0ECCF0, ALLREGS },

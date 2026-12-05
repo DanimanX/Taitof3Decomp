@@ -385,7 +385,7 @@ static void sub_150DF0(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
     const uint32_t a6 = r->a[7] - 4u;           /* 0x150DF0 link.w a6,#0 */
     const uint16_t lo = rd16(m, 0x00150E6Eu), hi = rd16(m, 0x00150E70u);
-    uint32_t a0, d0, d5, d6, d7;
+    uint32_t a0, d0 = r->d[0], d5, d6, d7;
 
     /* 0x150DF4 movem.l d5-d7,-(a7) */
     wr32(m, a6 - 12u, r->d[5]);

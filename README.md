@@ -71,14 +71,14 @@ Per-bank map: [`elvactr/docs/COVERAGE.md`](elvactr/docs/COVERAGE.md). Code bytes
 <!-- coverage:bublbob2:start -->
 ### Decompilation progress — Bubble Bobble II (`bublbob2`)
 
-**94.7% decompiled · 5.3% remaining**  
+**94.8% decompiled · 5.2% remaining**  
 `██████████████████████████████████████░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1995 / 2205 | 158,856 / 167,750 | **94.7%** |
-| …of which verified bit-exact vs MAME | 1693 | 140,338 | 83.7% |
-| **Remaining** | 210 | 8,894 | **5.3%** |
+| Decompiled to C | 1999 / 2205 | 159,078 / 167,750 | **94.8%** |
+| …of which verified bit-exact vs MAME | 1696 | 140,514 | 83.8% |
+| **Remaining** | 206 | 8,672 | **5.2%** |
 
 Per-bank map: [`bublbob2/docs/COVERAGE.md`](bublbob2/docs/COVERAGE.md). Code bytes = instruction bytes of the 2205 Ghidra functions in maincpu (167,750 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `bublbob2/src/`. Regenerate with `make coverage-bublbob2`.
 <!-- coverage:bublbob2:end -->

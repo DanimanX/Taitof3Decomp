@@ -1696,5 +1696,6 @@ int Bb_00CF18(const f3mem_t *m, f3regs_t *r); /* ROM 0x00CF18 */
 int Bb_00CF24(const f3mem_t *m, f3regs_t *r); /* ROM 0x00CF24 */
 int Bb_00CF46(const f3mem_t *m, f3regs_t *r); /* ROM 0x00CF46 */
 int Bb_00CF74(const f3mem_t *m, f3regs_t *r); /* ROM 0x00CF74 */
+int Bb_0004BA(const f3mem_t *m, f3regs_t *r); /* ROM 0x0004BA */
 /* END generated */
 #endif

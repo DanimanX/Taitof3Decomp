@@ -1,0 +1,48 @@
+/* ROM 0x00CEC8: palette-copy task step — pop the delay word, queue the copy
+ * 0x000FD88C -> 0x446000 (count 0x200, both steps 4, mode 4) through Line-A
+ * 0xA01F (0x0EA2BC -> 0x0ED85C) and stop at the segment end 0x00CEEA, which
+ * discards the 16 argument bytes (adda.w #$10,a7) and yields (0xA010). */
+#include "bb_auto.h"
+
+/* Queue one copy job through Line-A 0xA01F (0x0EA2BC -> 0x0ED85C); the 16
+ * argument bytes (src, dst, count, src step, dst step, mode) are already
+ * pushed. 0x0ED85C stores its result at A6-8, which is exactly the handler's
+ * own D0 save slot, so the restored D0 is that result, not the caller's D0.
+ * The argument bytes are left on the stack: the ROM discards them in the next
+ * segment (0x00CEEA). */
+static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
+{
+    uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
+
+    r->a[7] -= 8u;                             /* 0x0EA2BC the Line-A frame */
+    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr32(m, r->a[7] + 2u, ret_pc);
+    wr16(m, r->a[7] + 6u, 0x0028u);
+    push_long(m, r, r->a[6]);                  /* 0x0EA2BC link.w a6,#0 */
+    frame = r->a[7];
+    r->a[6] = frame;
+    r->a[7] -= 8u;                             /* 0x0EA2C0 movem.l d0/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_a0);
+    r->d[0] = 0x0000001Fu;                     /* 0x0EA2D0 andi.w #$7f,d0 */
+    push_long(m, r, 0x000EA2DAu);              /* 0x0EA2D4 jsr 0x0ED85C */
+    Bb_0ED85C(m, r);
+    r->d[0] = rd32(m, frame - 8u);             /* 0x0EA2DC movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, frame - 4u);
+    r->a[6] = rd32(m, frame);                  /* 0x0EA2E0 unlk a6 ; rte */
+    r->a[7] = sp0;
+}
+
+int Bb_00CEC8(const f3mem_t *m, f3regs_t *r)
+{
+    r->a[7] += 2u;                             /* 0x00CEC8 addq.l #$2,a7 */
+    push_long(m, r, 0x000FD88Cu);              /* 0x00CECA pea.l $fd88c.l */
+    push_long(m, r, 0x00446000u);              /* 0x00CED0 pea.l $446000.l */
+    push_word(m, r, 0x0200u);                  /* 0x00CED6 move.w #$200,-(a7) */
+    push_word(m, r, 4u);                       /* 0x00CEDA move.w #$4,-(a7) */
+    push_word(m, r, 4u);                       /* 0x00CEDE move.w #$4,-(a7) */
+    push_word(m, r, 4u);                       /* 0x00CEE2 move.w #$4,-(a7) */
+    queue_copy(m, r, 0x0000CEE8u);             /* 0x00CEE6 dc.w $a01f ; 0x00CEE8 nop */
+    /* 0x00CEEA: end of this segment; the capture's post state is taken here. */
+    return 0;
+}

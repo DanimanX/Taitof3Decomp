@@ -1910,5 +1910,10 @@ int Bb_01CBC4(const f3mem_t *m, f3regs_t *r); /* ROM 0x01CBC4 */
 int Bb_09DD8C(const f3mem_t *m, f3regs_t *r); /* ROM 0x09DD8C */
 int Bb_0E9A18(const f3mem_t *m, f3regs_t *r); /* ROM 0x0E9A18 */
 int Bb_0EDBBE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0EDBBE */
+int Bb_0A5F0E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A5F0E */
+int Bb_0E9000(const f3mem_t *m, f3regs_t *r); /* ROM 0x0E9000 */
+int Bb_0E9520(const f3mem_t *m, f3regs_t *r); /* ROM 0x0E9520 */
+int Bb_0ED52C(const f3mem_t *m, f3regs_t *r); /* ROM 0x0ED52C */
+int Bb_0EA590(const f3mem_t *m, f3regs_t *r); /* ROM 0x0EA590 */
 /* END generated */
 #endif

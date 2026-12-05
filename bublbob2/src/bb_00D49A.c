@@ -20,7 +20,7 @@ int Bb_00D49A(const f3mem_t *m, f3regs_t *r)
             break;
     }
     r->d[0] = d0;
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
+    r->d[1] = d1;                              /* moveq cleared the high word: d1 = 0x0000FFFF */
     r->d[2] = d2;
     r->a[7] += 4u;                             /* 0x00D4B4 rts */
     return 0;

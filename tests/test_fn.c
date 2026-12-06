@@ -271,6 +271,11 @@ static int ad_task_timeline_init(const f3mem_t *m, f3regs_t *r) { return Fn_13F2
 #define ALLREGS { { CR_D0, 0xFFFFFFFFu }, { CR_D0 + 1, 0xFFFFFFFFu }, { CR_A0, 0xFFFFFFFFu }, { CR_A0 + 1, 0xFFFFFFFFu } }
 /* D0-D7, A0-A6 and SP (bublbob2): every general register the routine leaves. */
 #define FULLREGS { CPU_REGS }
+/* FULLREGS plus the condition codes in `ccr` (X=10 N=8 Z=4 V=2 C=1) after the
+ * call: for routines whose callers branch on the flags they return
+ * (scripts/flag_users.py -> bublbob2/work/flag_users.tsv). Needs the SR in
+ * the capture (_sr.tsv sidecar or SR column). */
+#define FULLREGS_CCR(ccr) { CPU_REGS, { CR_SR, (ccr) } }
 #ifdef FN1
 /* One-routine build for drafting (scripts/strata_fn.py):
  * cc -DFN1=Fn_ADDR -DFN1_ADDR='"ADDR"' tests/test_fn.c draft.c build/libf3.a */
@@ -567,6 +572,11 @@ static int run(const fn_entry_t *e, const uint8_t *rom)
                 got = r.pc;
                 want = c.pcpost[i];
             } else if (x == CR_SR) {
+                if (!c.srpost) {
+                    if (budget-- > 0) printf("  %s pair %d SR not in the capture\n", e->name, i);
+                    d++;
+                    continue;
+                }
                 got = r.sr;
                 want = c.srpost[i];
             } else {

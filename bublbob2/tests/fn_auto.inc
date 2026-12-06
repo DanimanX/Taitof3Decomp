@@ -44,7 +44,8 @@
     { "Bb 0x0431AE auto", "bublbob2/work/ram/fn_0431AE", Bb_0431AE, FULLREGS },
     { "Bb 0x04322E auto", "bublbob2/work/ram/fn_04322E", Bb_04322E, FULLREGS },
     { "Bb 0x042E30 auto", "bublbob2/work/ram/fn_042E30", Bb_042E30, FULLREGS },
-    { "Bb 0x0AFC24 auto", "bublbob2/work/ram/fn_0AFC24", Bb_0AFC24, FULLREGS },
+    { "Bb 0x0AFC24 auto", "bublbob2/work/ram/fn_0AFC24", Bb_0AFC24, FULLREGS_CCR(0x01) },
+    { "Bb 0x0AFC24 carry", "bublbob2/work/ram/fn_0AFC24c", Bb_0AFC24, FULLREGS_CCR(0x01) }, /* pool full: carry set */
     { "Bb 0x0A4810 auto", "bublbob2/work/ram/fn_0A4810", Bb_0A4810, FULLREGS },
     { "Bb 0x01B34E auto", "bublbob2/work/ram/fn_01B34E", Bb_01B34E, FULLREGS },
     { "Bb 0x01B308 auto", "bublbob2/work/ram/fn_01B308", Bb_01B308, FULLREGS },
@@ -65,7 +66,8 @@
     { "Bb 0x017AF8 auto", "bublbob2/work/ram/fn_017AF8", Bb_017AF8, FULLREGS },
     { "Bb 0x0ED85C auto", "bublbob2/work/ram/fn_0ED85C", Bb_0ED85C, FULLREGS },
     { "Bb 0x018EB0 auto", "bublbob2/work/ram/fn_018EB0", Bb_018EB0, FULLREGS },
-    { "Bb 0x0A9DA0 auto", "bublbob2/work/ram/fn_0A9DA0", Bb_0A9DA0, FULLREGS },
+    { "Bb 0x0A9DA0 auto", "bublbob2/work/ram/fn_0A9DA0", Bb_0A9DA0, FULLREGS_CCR(0x01) },
+    { "Bb 0x0A9DA0 carry", "bublbob2/work/ram/fn_0A9DA0c", Bb_0A9DA0, FULLREGS_CCR(0x01) }, /* goal reached: carry set */
     { "Bb 0x0EE11C auto", "bublbob2/work/ram/fn_0EE11C", Bb_0EE11C, FULLREGS },
     { "Bb 0x0EE180 auto", "bublbob2/work/ram/fn_0EE180", Bb_0EE180, FULLREGS },
     { "Bb 0x0C10DE auto", "bublbob2/work/ram/fn_0C10DE", Bb_0C10DE, FULLREGS },
@@ -524,7 +526,8 @@
     { "Bb 0x0A999E auto", "bublbob2/work/ram/fn_0A999E", Bb_0A999E, FULLREGS },
     { "Bb 0x0A99E0 auto", "bublbob2/work/ram/fn_0A99E0", Bb_0A99E0, FULLREGS },
     { "Bb 0x0A9B02 auto", "bublbob2/work/ram/fn_0A9B02", Bb_0A9B02, FULLREGS },
-    { "Bb 0x0A9DF8 auto", "bublbob2/work/ram/fn_0A9DF8", Bb_0A9DF8, FULLREGS },
+    { "Bb 0x0A9DF8 auto", "bublbob2/work/ram/fn_0A9DF8", Bb_0A9DF8, FULLREGS_CCR(0x01) },
+    { "Bb 0x0A9DF8 carry", "bublbob2/work/ram/fn_0A9DF8c", Bb_0A9DF8, FULLREGS_CCR(0x01) }, /* condition met: carry set */
     { "Bb 0x0A5E74 auto", "bublbob2/work/ram/fn_0A5E74", Bb_0A5E74, FULLREGS },
     { "Bb 0x0A5E8C auto", "bublbob2/work/ram/fn_0A5E8C", Bb_0A5E8C, FULLREGS },
     { "Bb 0x0A6B18 auto", "bublbob2/work/ram/fn_0A6B18", Bb_0A6B18, FULLREGS },
@@ -579,7 +582,7 @@
     { "Bb 0x0AFD58 auto", "bublbob2/work/ram/fn_0AFD58", Bb_0AFD58, FULLREGS },
     { "Bb 0x0B0402 auto", "bublbob2/work/ram/fn_0B0402", Bb_0B0402, FULLREGS },
     { "Bb 0x0B043E auto", "bublbob2/work/ram/fn_0B043E", Bb_0B043E, FULLREGS },
-    { "Bb 0x0B05F2 auto", "bublbob2/work/ram/fn_0B05F2", Bb_0B05F2, FULLREGS },
+    { "Bb 0x0B05F2 auto", "bublbob2/work/ram/fn_0B05F2", Bb_0B05F2, FULLREGS_CCR(0x01) },
     { "Bb 0x0B08B4 auto", "bublbob2/work/ram/fn_0B08B4", Bb_0B08B4, FULLREGS },
     { "Bb 0x0B5F5A auto", "bublbob2/work/ram/fn_0B5F5A", Bb_0B5F5A, FULLREGS },
     { "Bb 0x0B6034 auto", "bublbob2/work/ram/fn_0B6034", Bb_0B6034, FULLREGS },

@@ -230,19 +230,19 @@ int Ea_159CE2(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
     uint32_t a5 = r->a[5];
     uint32_t a4 = r->a[4];
-    uint32_t d3, d4, d2, d5, a0;
+    uint32_t a0;
     uint16_t w;
 
     if (rd16(m, a5 + 0x4DC8u) != 0)                    /* 0x159CE2 tst.w ; bne $159dfe */
         goto fail;
 
     wr16(m, a4 + 0x00DCu, 0x0000u);                    /* 0x159CEA move.w #0,$dc(a4) */
-    d3 = (uint16_t)rd16(m, a4 + 0x0046u);              /* 0x159CF0 move.w $46(a4),d3 */
-    d4 = (uint16_t)((uint16_t)rd16(m, a4 + 0x004Au) - 4u); /* 0x159CF4/58 subq.w #4 */
+    r->d[3] = set_word(r->d[3], rd16(m, a4 + 0x0046u));         /* 0x159CF0 move.w $46(a4),d3 */
+    r->d[4] = set_word(r->d[4], (uint16_t)(rd16(m, a4 + 0x004Au) - 4u)); /* 0x159CF4/58 subq.w #4 */
 
     /* 0x159CFA..0x159CFE jsr $bd642 (D1 = y-4, D0 = x) */
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | d4;
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d3;
+    r->d[1] = set_word(r->d[1], (uint16_t)r->d[4]);
+    r->d[0] = set_word(r->d[0], (uint16_t)r->d[3]);
     Sub_BD642(m, r);
     r->d[0] = (r->d[0] & 0xFFFF0000u) |
               (uint16_t)((uint16_t)r->d[0] - rd16(m, a5 + 0x1BC6u)); /* 0x159D04 */
@@ -254,10 +254,10 @@ int Ea_159CE2(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFF0000u) |
               (uint16_t)((uint16_t)r->d[0] + 3u);      /* 0x159D2A addq.w #3,d0 */
     wr16(m, a4 + 0x00DAu, (uint16_t)r->d[0]);          /* 0x159D2C move.w d0,$da(a4) */
-    d2 = (uint16_t)r->d[0];                            /* 0x159D30 move.w d0,d2 */
+    r->d[2] = set_word(r->d[2], (uint16_t)r->d[0]);             /* 0x159D30 move.w d0,d2 */
 
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | d4;            /* 0x159D32 move.w d4,d1 */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d3;            /* 0x159D34 move.w d3,d0 */
+    r->d[1] = set_word(r->d[1], (uint16_t)r->d[4]);             /* 0x159D32 move.w d4,d1 */
+    r->d[0] = set_word(r->d[0], (uint16_t)r->d[3]);             /* 0x159D34 move.w d3,d0 */
     Sub_BD5D8(m, r);                                   /* 0x159D36 jsr $bd5d8 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) |
               (uint16_t)((uint16_t)r->d[0] - rd16(m, a5 + 0x1BC6u)); /* 0x159D3C */
@@ -265,8 +265,8 @@ int Ea_159CE2(const f3mem_t *m, f3regs_t *r)
     if (cmp2_outside(m, 0x00159E40u, (uint16_t)r->d[0])) /* 0x159D40 bcc $159d62 */
         goto fail2;                                    /* out of range -> 0x159D4A */
 
-    d5 = (uint16_t)(d2 - (uint16_t)r->d[0]);           /* 0x159D62/64 */
-    if ((int16_t)d5 >= 0x38)                           /* 0x159D66 cmpi ; 0x159D6A blt */
+    r->d[5] = set_word(r->d[5], (uint16_t)(r->d[2] - r->d[0])); /* 0x159D62/64 */
+    if ((int16_t)(uint16_t)r->d[5] >= 0x38)                           /* 0x159D66 cmpi ; 0x159D6A blt */
         goto fail2;                                    /* -> 0x159D6E */
 
     r->d[0] = (r->d[0] & 0xFFFF0000u) |
@@ -274,9 +274,11 @@ int Ea_159CE2(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x00D8u, (uint16_t)r->d[0]);          /* 0x159D88 move.w d0,$d8(a4) */
 
     /* 0x159D8C..0x159D9C: a0 = 0x626200 + A5-0x7EC0 (signed word), d3 = d0+0x10 */
-    a0 = 0x00626200u + (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EC0u);
-    d3 = (uint16_t)(((uint16_t)r->d[0] + 0x10u));
-    w = rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d3 * 2u); /* 0x159DA0 cmpi.w */
+    r->d[1] = (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EC0u); /* move.w ; ext.l */
+    a0 = 0x00626200u + r->d[1];
+    r->a[0] = a0;
+    r->d[3] = set_word(r->d[3], (uint16_t)(r->d[0] + 0x10u));
+    w = rd16(m, a0 + (uint32_t)(int32_t)(int16_t)(uint16_t)r->d[3] * 2u); /* 0x159DA0 cmpi.w */
 
     if (w == 0x0B0Bu)                                  /* 0x159DA0 beq $159dfe */
         goto fail;
@@ -286,7 +288,7 @@ int Ea_159CE2(const f3mem_t *m, f3regs_t *r)
 
 draw:
     /* 0x159DC2: push D2.w, D0.w, 0x626200 and copy the run with 0x150F1C */
-    push_word(m, r, (uint16_t)d2);
+    push_word(m, r, (uint16_t)r->d[2]);
     push_word(m, r, (uint16_t)r->d[0]);
     push_long(m, r, 0x00626200u);
     push_long(m, r, 0x00159DD2u);                      /* 0x159DCC jsr $150f1c */
@@ -295,7 +297,7 @@ draw:
 
     /* 0x159DD6: push 0xB0B, D2.w, D0.w, 0x626200 and fill with 0x150DF0 */
     push_word(m, r, 0x0B0Bu);
-    push_word(m, r, (uint16_t)d2);
+    push_word(m, r, (uint16_t)r->d[2]);
     push_word(m, r, (uint16_t)r->d[0]);
     push_long(m, r, 0x00626200u);
     push_long(m, r, 0x00159DEAu);                      /* 0x159DE4 jsr $150df0 */
@@ -312,7 +314,8 @@ fail:
 reset:
 fail2:
     wr32(m, a4 + 0x001Cu, 0x00159808u);                /* 0x159D12/4A/6E/DFE/E04 */
-    wr32(m, a4 + 0x0020u, a4 + 0x0034u);               /* 0x159D1A/52/76/E0C lea ; move.l */
+    r->a[0] = a4 + 0x0034u;
+    wr32(m, a4 + 0x0020u, r->a[0]);               /* 0x159D1A/52/76/E0C lea ; move.l */
     wr16(m, a4 + 0x0044u, 0x0000u);                    /* 0x159D22/5A/7E/E14 clr.w */
 
 tail:                                                  /* 0x159E18 */

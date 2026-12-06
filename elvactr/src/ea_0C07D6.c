@@ -64,7 +64,7 @@ static uint16_t h_bd8a4(const f3mem_t *m, uint32_t a5, uint16_t d0, uint16_t d1,
     a0 = rd32(m, a5 + 0x98Cu);                          /* 0BD8C8 */
     d4 = rd16(m, a0 + (uint32_t)(int32_t)sig(d4) * 2u); /* 0BD8F6 (a0,d4.w*2) */
     d4 = (uint16_t)-(int16_t)d4;                        /* 0BD8FA neg.w */
-    a0 += (uint32_t)(int32_t)sig(d4) * 2u - 2u;         /* 0BD8FC adda.w -2(a0,d4.w*2) */
+    a0 += (uint32_t)(int32_t)sig(rd16(m, a0 + (uint32_t)(int32_t)sig(d4) * 2u - 2u)); /* 0BD8FC adda.w -2(a0,d4.w*2) */
     a0 -= 4u;                                           /* 0BD900 subq.w #4,a0 */
     goto scan;
 
@@ -129,7 +129,7 @@ static uint16_t h_bd9c8(const f3mem_t *m, uint32_t a5, uint16_t d0, uint16_t d1,
     a0 = rd32(m, a5 + 0x990u);                          /* 0BD9EC */
     d4 = rd16(m, a0 + (uint32_t)(int32_t)sig(d4) * 2u); /* 0BDA1A */
     d4 = (uint16_t)-(int16_t)d4;                        /* 0BDA1E neg.w */
-    a0 += (uint32_t)(int32_t)sig(d4) * 2u - 2u;         /* 0BDA20 adda.w -2(a0,d4.w*2) */
+    a0 += (uint32_t)(int32_t)sig(rd16(m, a0 + (uint32_t)(int32_t)sig(d4) * 2u - 2u)); /* 0BDA20 adda.w -2(a0,d4.w*2) */
     a0 -= 4u;                                           /* 0BDA24 */
     goto scan;
 
@@ -217,7 +217,7 @@ static void h_bdb38(const f3mem_t *m, uint32_t a5, uint16_t arg0, uint16_t arg1,
     d1 = (uint16_t)(d1 - 1u);                           /* 0BDBA6 */
     d1 = (uint16_t)(d1 + d1);                           /* 0BDBA8 */
     for (;;) {                                          /* 0BDBAA */
-        a2 = a1 + (uint32_t)(int32_t)sig(d1);           /* adda.w (a1,d1.w) */
+        a2 = a1 + (uint32_t)(int32_t)sig(rd16(m, a1 + (uint32_t)(int32_t)sig(d1))); /* adda.w (a1,d1.w) */
         a2 -= 4u;                                       /* 0BDBB0 */
         do {                                            /* 0BDBB2 */
             a2 += 4u;
@@ -311,7 +311,7 @@ static void h_bdd0e(const f3mem_t *m, uint32_t a5, uint16_t arg0, uint16_t arg1,
     d1 = (uint16_t)(d1 - 1u);                           /* 0BDD7C */
     d1 = (uint16_t)(d1 + d1);                           /* 0BDD7E */
     for (;;) {                                          /* 0BDD80 */
-        a2 = a1 + (uint32_t)(int32_t)sig(d1);           /* adda.w (a1,d1.w) */
+        a2 = a1 + (uint32_t)(int32_t)sig(rd16(m, a1 + (uint32_t)(int32_t)sig(d1))); /* adda.w (a1,d1.w) */
         a2 -= 4u;                                       /* 0BDD86 */
         do {                                            /* 0BDD88 */
             a2 += 4u;
@@ -427,7 +427,7 @@ int Ea_0C07D6(const f3mem_t *m, f3regs_t *r)
         wr16(m, a4 + 0xA0u, (uint16_t)(w16(m, a4, 0xA0u) - d1));
         d0 = reflect_step(m, a4, d0, 1);
     }
-    /* 0C08C4 bra.w $c0966: fall through to the 0x0C0966 block */
+    goto blk_0966;                                              /* 0C08C4 bra.w */
 
 blk_08C8:
     /* 0C08C8 */
@@ -463,6 +463,7 @@ blk_08C8:
         d0 = reflect_step(m, a4, d0, 1);
     }
 
+blk_0966:
     /* 0C0966 */
     d0 = set_word(d0, w16(m, a4, 0xEEu));
     if ((int32_t)d3 > 0) {                                     /* 0C096A ble */

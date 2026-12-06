@@ -185,7 +185,8 @@ int Ea_0B9F96(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 - 12u, rd16(m, a4 + 0xD0u));                 /* 0x3B7E */
     wr16(m, a2 - 14u, rd16(m, a4 + 0x84u));                 /* 0x3B82 */
     wr32(m, a2 - 18u, a1);                                  /* 0x3B86 */
-    wr32(m, d2, a2 - 18u);                                  /* 0x3B88 move.l A2,(D2) */
+    a2 -= 18u;                              /* 0x3B6E..0x3B86 all -(A2) */
+    wr32(m, d2, a2);                                        /* 0x3B88 move.l A2,(D2) */
 
 call4856:
     /* 0x3B8C: jsr 0x4856 (its rts at 0x48F4 pops the return address 0x3B92) */

@@ -2,7 +2,8 @@
  * whose +4 word lies 1..8 below D2.w (a negative word at (A1) ends the walk and
  * backs up one entry). Then nudge the chosen entry left/right (by +/-0x10,
  * breaking ties with a bit toggled in D1.w) up to (Ea_001338() & 7) times,
- * follow one more hop when the busy bit at 0x407584 is clear, refuse when the
+ * follow one more hop when the entry's bit (number = +0E word) in the bit
+ * array at 0x407584 is clear, refuse when the
  * live-object counter at A5-0x60D6 is already 6 or more, otherwise stash the
  * entry's +2/+4/+0A words in the staging block at A5-0x60C6 and install the
  * handler taken from the ROM pointer table at 0xB9CDE (indexed by the entry's
@@ -38,6 +39,8 @@ int Ea_0B9882(const f3mem_t *m, f3regs_t *r)
 
 L_9948:
     /* 0B9948: ask for a pseudo-random count. */
+    r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3;
+    r->a[0] = a0; r->a[1] = a1;
     push_long(m, r, 0x0B994Eu);                         /* 0B9948 jsr 0x1338 */
     Ea_001338(m, r);
     d0 = r->d[0]; d1 = r->d[1]; d2 = r->d[2]; d3 = r->d[3];
@@ -67,14 +70,14 @@ L_9948:
 L_9978:
     d0 = 0u;                                            /* 0B9978 moveq #$0,d0 */
     d0 = set_word(d0, rd16(m, a1 + 0x0Eu));             /* 0B997A move.w $e(a1),d0 */
-    if (rd8(m, a5 - 0x0A7Cu) & 0x80u)                    /* 0B997E bftst 0x407584{0:1} ; 0B9984 bne */
+    if (rd8(m, a5 - 0x0A7Cu + (d0 >> 3)) & (0x80u >> (d0 & 7u))) /* 0B997E bftst 0x407584{d0:1} ; 0B9984 bne */
         goto L_99A2;
     d0 = set_word(d0, 0x0010u);                         /* 0B9986 move.w #$10,d0 */
     if ((int16_t)rd16(m, a1 + 0x10u) < 0)               /* 0B998A tst.w $10(a1) ; 0B998E bge */
         d0 = set_word(d0, 0xFFF0u);                     /* 0B9990 neg.w d0 */
     a1 += (uint32_t)(int32_t)(int16_t)(uint16_t)d0;     /* 0B9992 lea (a1,d0.w),a1 */
     d0 = set_word(d0, rd16(m, a1 + 0x0Eu));             /* 0B9996 move.w $e(a1),d0 */
-    if (!(rd8(m, a5 - 0x0A7Cu) & 0x80u))                /* 0B999A bftst ; 0B99A0 beq 0B99E4 */
+    if (!(rd8(m, a5 - 0x0A7Cu + (d0 >> 3)) & (0x80u >> (d0 & 7u)))) /* 0B999A bftst {d0:1} ; 0B99A0 beq 0B99E4 */
         goto L_99E4;
 
 L_99A2:
@@ -84,6 +87,8 @@ L_99A2:
     wr16(m, a5 - 0x60C4u, rd16(m, a1 + 0x04u));         /* 0B99B0 move.w $4(a1),A5-0x60C4 */
     wr16(m, a5 - 0x60C0u, rd16(m, a1 + 0x0Au));         /* 0B99B6 move.w $a(a1),A5-0x60C0 */
 
+    r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3;
+    r->a[0] = a0; r->a[1] = a1;
     push_long(m, r, 0x0B99C2u);                         /* 0B99BC jsr 0x1338 */
     Ea_001338(m, r);
     d0 = r->d[0]; d1 = r->d[1]; d2 = r->d[2]; d3 = r->d[3];
@@ -97,6 +102,8 @@ L_99A2:
     d0 = set_word(d0, rd16(m, a0 + (uint32_t)(int32_t)(int16_t)(uint16_t)d0 * 2u)); /* 0B99D6 move.w (a0,d0.w*2),d0 */
     wr16(m, a5 - 0x60C2u, (uint16_t)d0);                /* 0B99DA move.w d0,A5-0x60C2 */
 
+    r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3;
+    r->a[0] = a0; r->a[1] = a1;
     push_long(m, r, 0x0B99E4u);                         /* 0B99DE jsr 0x3e90 */
     Ea_003E90(m, r);
     d0 = r->d[0]; d1 = r->d[1]; d2 = r->d[2]; d3 = r->d[3];

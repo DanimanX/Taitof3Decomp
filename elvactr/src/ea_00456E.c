@@ -20,7 +20,7 @@ int Ea_00456E(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x46u));   /* 0x00456E */
     r->d[1] = set_word(r->d[1], rd16(m, a4 + 0x4Au));   /* 0x004572 */
-    r->d[2] = r->d[1];                                 /* 0x004576 move.w d1,d2 */
+    r->d[2] = set_word(r->d[2], (uint16_t)r->d[1]);   /* 0x004576 move.w d1,d2 (low word only) */
     d1 = (uint16_t)(r->d[1] - 0x28u);                  /* 0x004578 subi.w */
     d2 = (uint16_t)(r->d[2] - 2u);                     /* 0x00457C subq.w #2 */
     r->d[1] = set_word(r->d[1], d1);

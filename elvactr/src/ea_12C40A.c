@@ -11,7 +11,6 @@ int Ea_12C40A(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = r->a[0], a1 = r->a[1], a5 = r->a[5], a6 = r->a[6], sp = r->a[7];
     uint32_t a2 = r->a[2], a3 = r->a[3];
     uint32_t d0, d1, d2, d4, d6;
-    uint32_t slot;
     uint8_t c;
 
     d0 = 0u;                                             /* 0x12C40A clr.l d0 */
@@ -51,7 +50,7 @@ int Ea_12C40A(const f3mem_t *m, f3regs_t *r)
             wr16(m, a3, (uint16_t)(rd16(m, a3) - 1u));   /* 0x12C452 */
             a3 = a5 + 0x1D00u;                           /* 0x12C454 */
             a3 += (uint32_t)(int32_t)(int16_t)(uint16_t)d6 * 4u; /* 0x12C458 */
-            slot = a3;                                   /* 0x12C45C move.l a3,d6 */
+            d6 = a3;                                     /* 0x12C45C move.l a3,d6 */
             a3 = rd32(m, a3);                            /* 0x12C45E */
             a3 -= 2u; wr16(m, a3, 0u);                   /* 0x12C460 clr.w */
             a3 -= 2u; wr16(m, a3, 0u);                   /* 0x12C462 clr.w */
@@ -61,7 +60,7 @@ int Ea_12C40A(const f3mem_t *m, f3regs_t *r)
             a3 -= 2u; wr16(m, a3, rd16(m, a6 + 0x0012u)); /* 0x12C46C */
             a3 -= 2u; wr16(m, a3, rd16(m, a6 + 0x0014u)); /* 0x12C470 */
             a3 -= 4u; wr32(m, a3, rd32(m, a2));          /* 0x12C474 */
-            wr32(m, slot, a3);                           /* 0x12C476 move.l a3,(d16,a0) */
+            wr32(m, d6, a3);                             /* 0x12C476 move.l a3,(d6.l) */
         }
         d4 = set_word(d4, rd16(m, a2 + 0x0008u));        /* 0x12C47A */
         d4 = (uint32_t)((int32_t)(int16_t)d2        /* 0x12C47E muls.w d2,d4 */

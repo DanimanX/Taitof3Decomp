@@ -47,9 +47,9 @@ static void sub_402(const f3mem_t *m, f3regs_t *r)
         b = (uint8_t)(b | 0x02u);                      /* 0x00042A bset.b #1,(a0) */
         wr8(m, a0, b);
         wr8(m, a1, b);                                 /* 0x00042E move.b (a0),(a1) */
-        if ((uint16_t)d1 == 0u)                        /* 0x000430 dbra d1,$412 */
+        d1 = set_word(d1, (uint16_t)((uint16_t)d1 - 1u)); /* 0x000430 dbra d1,$412 */
+        if ((uint16_t)d1 == 0xFFFFu)                    /* dbra exits on -1 */
             break;
-        d1 = set_word(d1, (uint16_t)((uint16_t)d1 - 1u));
     }
 
     r->d[0] = d0;

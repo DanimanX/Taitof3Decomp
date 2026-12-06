@@ -12,6 +12,7 @@
  *   0ECBD2 rts
  * D0 = the last index, D1 = the last word (high half kept), A0 = A5-0x7E40,
  * D6 = $FFFF, D7 = $10; the latch byte ends at bits 2/3/4 clear. */
+/* Fixed: dbra d6 must decrement only D6.w (the draft underflowed the whole long). */
 #include "bb_auto.h"
 
 #define EEP_LATCH 0x40019Cu   /* A5-0x7E64: bit 4 = CS, bit 3 = CLK, bit 2 = DI */
@@ -159,8 +160,9 @@ static void eep_save_block(const f3mem_t *m, f3regs_t *r)
         a0 += 2u;
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;                      /* 0x0ECBD4 move.w d7,d0 */
         eep_xfer(m, d0, r->d[1]);              /* 0x0ECBDA jsr 0x0ECDE6 */
-        /* 0x0ECBDE dbra d6,0x0ECBD4 */
-    } while ((uint16_t)--r->d[6] != 0xFFFFu);
+        /* 0x0ECBDE dbra d6,0x0ECBD4: only the low word counts down */
+        r->d[6] = (r->d[6] & 0xFFFF0000u) | (uint16_t)((r->d[6] - 1u) & 0xFFFFu);
+    } while ((r->d[6] & 0xFFFFu) != 0xFFFFu);
     r->a[0] = a0;
 }
 

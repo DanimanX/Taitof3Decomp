@@ -1,4 +1,5 @@
 /* ROM 0x0EE0F6: fill both line RAM banks for the resolved descriptor and
+ * Fixed: SP - the capture stops at the 0x0EE11A rts, so no +4 for the return address.
  * return through the enclosing routine's saved registers at the end marker. */
 #include "bb_auto.h"
 
@@ -25,6 +26,6 @@ int Bb_0EE0F6(const f3mem_t *m, f3regs_t *r)
     r->d[1] = rd32(m, sp);                                 /* 0x0EE116 */
     r->d[2] = rd32(m, sp + 4u);
     r->a[1] = rd32(m, sp + 8u);
-    r->a[7] = sp + 16u;                                   /* 0x0EE11A */
+    r->a[7] = sp + 12u;   /* 0x0EE11A: capture stops at the rts, no return-address pop */
     return 0;
 }

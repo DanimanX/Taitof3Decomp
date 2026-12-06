@@ -1,4 +1,5 @@
 /* ROM 0x0DD444: initialise one effect object (A6) with a random-ish angle:
+ * Fixed: SP - the capture stops at the 0x0DD4B4 rts, so no +4 for the return address.
  * copy the long at (A4) into (A3), discard the four stack longs the caller
  * pushed, set the countdown fields +0x26/+0x2A to 0x0DC684 and +0x2E word to
  * 0, aim from the object position (+6/+0xA) at (0xA00000,0x800000) with
@@ -54,6 +55,6 @@ int Bb_0DD444(const f3mem_t *m, f3regs_t *r)
     wr32(m, a6 + 0x6Cu, rd32(m, r->a[7] + 0u)); /* 0x0DD4A8 */
     r->a[7] += 0x0Cu;                           /* 0x0DD4AC adda.w #$c,a7 */
     wr8(m, a6 + 0x73u, (uint8_t)(rd8(m, a6 + 0x73u) + 1u)); /* 0x0DD4B0 */
-    r->a[7] += 4u;                              /* 0x0DD4B4 rts */
+    /* 0x0DD4B4: capture stops at the rts (no return-address pop) */
     return 0;
 }

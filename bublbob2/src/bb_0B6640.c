@@ -29,8 +29,11 @@
  *
  * D7 and D1 are the only data registers the body itself touches; the final D0,
  * A0 and A1 are whatever 0x0AB9D8 / 0x045B5C leave. Entry SP points at the
- * yield word, so the rts pops the task's return address from SP+2: A7 ends at
- * entry SP + 6.
+ * yield word, so A7 ends at entry SP + 2.
+ *
+ * Fixed (full-register check): the capture is F3_EXITPC, so its post state is
+ * taken AT the rts 0x0B6674 / 0x0B6690 and the return-address pop is not part
+ * of the pair (A7 = entry SP + 2, not + 6).
  *
  * Capture (the entry pops a word, so a `ret`-matched capture can never close):
  * F3_INJECT=0B6640 F3_INJECT_AT=01B6E0 F3_EXIT=0B6674,0B6690 F3_EXITPC=1
@@ -79,7 +82,8 @@ counter:
         /* 0x0B6638 (no capture reaches it yet, not counted) */
         return -1;
     }
-    r->a[7] += 4u;                             /* 0x0B6674 rts */
+    /* 0x0B6674 rts: the capture's post state is taken at the rts itself, so the
+     * return-address pop is not part of the pair. */
     return 0;
 
 input:
@@ -87,7 +91,6 @@ input:
         if (rd8(m, a5 - 0x326Bu) != 2u) {      /* 0x0B667C-0x0B6682 cmpi.b #2 ; bne 0x0B6690 */
             /* 0x0B6690 (no capture reaches this branch yet, not counted): the
              * mode byte can only flip under an interrupt, which they mask */
-            r->a[7] += 4u;
             return 0;
         }
     }
@@ -95,6 +98,7 @@ input:
     push_long(m, r, 0x000B6690u);              /* 0x0B668A jsr 0x045B5C */
     if (Bb_045B5C(m, r) < 0)
         return -1;
-    r->a[7] += 4u;                             /* 0x0B6690 rts */
+    /* 0x0B6690 rts: the capture's post state is taken at the rts itself, so the
+     * return-address pop is not part of the pair. */
     return 0;
 }

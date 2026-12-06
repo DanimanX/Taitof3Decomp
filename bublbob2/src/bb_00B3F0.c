@@ -29,7 +29,11 @@
  * 40ED44=E2,40ED45=FF,40ED46=08 with F3_POKE32=408348=12345678, F3_POKE8=
  * 404D95=03 with F3_POKE32=408348=12345678, and F3_POKE8=4080F6=00,4080F7=02,
  * 4080F8=00,4080F9=04 (the 0x00B616 row match); they cover both sides of every
- * branch here except the Line-A $A011 print path at 0x00D1D6. */
+ * branch here except the Line-A $A011 print path at 0x00D1D6.
+ *
+ * Fixed (full-register check): the capture (F3_EXIT=00B5C6 F3_EXITPC=1) stops
+ * AT the rts 0x00B5C6, so the return-address pop is not part of the pair
+ * (A7 = entry SP + 2 from the initial addq.l #2,a7). */
 #include "bb_auto.h"
 
 /* ROM 0x00385A: clear the 0x4000 longs at 0x630000 (above the captured gfx
@@ -274,6 +278,7 @@ int Bb_00B3F0(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0000B5C6u);                  /* 0x00B5C2 bsr.w $b616 */
     h_00B616(m, r);
 
-    r->a[7] += 4u;                                 /* 0x00B5C6 rts */
+    /* 0x00B5C6 rts: the capture's post state is taken at the rts itself, so the
+     * return-address pop is not part of the pair. */
     return 0;
 }

@@ -11,6 +11,7 @@
  *   0EA8D0 cmpi.b #2,(A0) ; blt 0EA8E2
  *   0EA8D6 pea $ea988 ("--") ; 0EA8DA dc.w $A00E ; 0EA8DE addq.l #4,a7 ; rts
  *   0EA8E2 (no capture reaches it, not counted) "%2.2x" branch */
+/* Fixed: SP - the final rts at 0x0EA8E0/0x0EA8F4 was missing its +4 pop of the return address. */
 #include "bb_auto.h"
 
 /* ROM 0x0EE83C: Line-A 0xA00D handler. It turns the two words the caller
@@ -113,5 +114,6 @@ int Bb_0EA8AE(const f3mem_t *m, f3regs_t *r)
         h_a00e(m, r);                          /* 0x0EA8EE dc.w $a00e */
         r->a[7] += 8u;                         /* 0x0EA8F2 addq.l #8,a7 */
     }
-    return 0;                                  /* 0x0EA8E0 / 0x0EA8F4 rts */
+    r->a[7] += 4u;                             /* 0x0EA8E0 / 0x0EA8F4 rts */
+    return 0;
 }

@@ -5,6 +5,7 @@
  * through the pointer table 0x00C926 (index from A5+0x6CED) and the 10-byte
  * list 0x00CC12; finally hands the block list 0x00CC3C to 0x01B4C2.
  * 0x00C83C and 0x00C88A are mid-loop entries of the same body. */
+/* Fixed: moveq #3,d7 sets the whole long; dbra leaves D7 = 0x0000FFFF, not 0xFFFFFFFF. */
 #include "bb_auto.h"
 
 /* ROM 0x00EE0DC: Line-A 0xA03A service (0x0EA2BC dispatches here): for each
@@ -195,7 +196,7 @@ int Bb_00C7A4(const f3mem_t *m, f3regs_t *r)
         a1 += 0x0Cu;                                   /* 0x00C80A */
     }
     r->d[6] = (r->d[6] & 0xFFFF0000u) | d6;
-    r->d[7] = 0xFFFFFFFFu;                             /* dbra d7 ends with $FFFF */
+    r->d[7] = 0x0000FFFFu;                             /* moveq set all 32 bits; dbra d7 ends with $FFFF */
 
     a1 = 0x0000C9B2u;                                  /* 0x00C812 lea $c9b2(pc),a1 */
     a2 = a5 - 0x3280u;                                 /* 0x00C816 lea -$3280(a5),a2 */
@@ -214,7 +215,7 @@ int Bb_00C7A4(const f3mem_t *m, f3regs_t *r)
         a1 += 0x20u;                                   /* 0x00C848 */
         a0 += 0x20u;                                   /* 0x00C84C */
     }
-    r->d[7] = 0xFFFFFFFFu;                             /* dbra d7 ends with $FFFF */
+    r->d[7] = 0x0000FFFFu;                             /* moveq set all 32 bits; dbra d7 ends with $FFFF */
 
     a1 = 0x0000CA32u;                                  /* 0x00C854 lea $ca32(pc),a1 */
     a0 = a5 - 0x6AB8u;                                 /* 0x00C858 lea -$6ab8(a5),a0 */

@@ -268,6 +268,8 @@ static int ad_task_d15(const f3mem_t *m, f3regs_t *r) { r->pc = TaskSlot15_Frame
 static int ad_task_timeline_init(const f3mem_t *m, f3regs_t *r) { return Fn_13F2C6(m, r) < 0 ? -1 : 0; }
 
 #define ALLREGS { { CR_D0, 0xFFFFFFFFu }, { CR_D0 + 1, 0xFFFFFFFFu }, { CR_A0, 0xFFFFFFFFu }, { CR_A0 + 1, 0xFFFFFFFFu } }
+/* D0-D7, A0-A6 and SP (bublbob2): every general register the routine leaves. */
+#define FULLREGS { CPU_REGS }
 #ifdef FN1
 /* One-routine build for drafting (scripts/strata_fn.py):
  * cc -DFN1=Fn_ADDR -DFN1_ADDR='"ADDR"' tests/test_fn.c draft.c build/libf3.a */
@@ -278,6 +280,8 @@ int FN1(const f3mem_t *m, f3regs_t *r);
 static const fn_entry_t fns[] = {
 #ifdef FN1_SEG   /* segment capture (F3_EXIT=<pcs> F3_EXITPC=1): the C sets r->pc to the exit reached */
     { "Fn 0x" FN1_ADDR " draft", FN1_DIR FN1_ADDR, FN1, SEGREGS },
+#elif defined(FN1_FULL)   /* bublbob2: compare D0-D7, A0-A6 and SP */
+    { "Fn 0x" FN1_ADDR " draft", FN1_DIR FN1_ADDR, FN1, FULLREGS },
 #else
     { "Fn 0x" FN1_ADDR " draft", FN1_DIR FN1_ADDR, FN1, ALLREGS },
 #endif

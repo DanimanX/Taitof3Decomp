@@ -214,6 +214,8 @@ int Bb_0EF4A6(const f3mem_t *m, f3regs_t *r)
     r->d[7] = rd32(m, entry + 20u);
     r->a[1] = rd32(m, entry + 24u);
     r->a[2] = rd32(m, entry + 28u);
-    r->a[7] = entry + 36u;                               /* 0x0EF552 rts */
+    /* Fixed: the capture posts at 0x0EF552 before the rts runs (post SP =
+     * entry + 0x20, the movem restore only), so no +4 for the return address. */
+    r->a[7] = entry + 32u;                               /* 0x0EF552 rts */
     return 0;
 }

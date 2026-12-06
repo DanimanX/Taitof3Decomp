@@ -7,6 +7,10 @@
  * 0x0A6956 (+0x77 selects it) and, for every parent type except 5, scale the
  * horizontal speed from the 0x0A8C68 velocity tables. Finish with the animation
  * step 0x0431AE. */
+/* Fix (full-register check): A2 was never written. The dispatch loads the
+ * handler table base at 0x0A6956 (0x0A68FA) and the velocity path moves A2 on
+ * to 0x0A8C68 (0x0A6918) and ends with `lea $a6c94(pc),a2` (0x0A692A), so a
+ * captured call must leave A2 = 0x000A6C94. */
 #include "bb_auto.h"
 
 /* 0x0A6956: per-type setup handlers (index = parent's +0x77). Translated:
@@ -118,6 +122,9 @@ int Bb_0A686A(const f3mem_t *m, f3regs_t *r)
     /* 0x0A68F6-0x0A6908: clr.l d1 ; clr.l d2 ; D2 = +0x77(a0) ;
      * lea 0x0A6956 ; lsl.w #2,d2 ; adda.w d2,a2 ; jsr ([a2]) */
     type = (uint16_t)rd8(m, a0 + 0x77u);
+    r->a[2] = 0x000A6956u + 4u * (uint32_t)type;          /* 0x0A68FA lea $a6956(pc),a2
+                                                          * ; 0x0A6904 lsl.w #2,d2
+                                                          * ; 0x0A6906 adda.w d2,a2 */
     if (type == 5u) {
         type5_setup(m, a0, a6);
         d0 = 0xFFFC0000u;                                 /* 0x0A6B10 move.l #$fffc0000,d0 */
@@ -145,6 +152,8 @@ int Bb_0A686A(const f3mem_t *m, f3regs_t *r)
         if ((rd8(m, a0 + 3u) & 0x01u) != 0u)              /* 0x0A6936 btst.b #0 ; beq */
             d0 = (uint32_t)(-(int32_t)d0);                /* 0x0A693E neg.l d0 */
         wr32(m, a6 + 0x2Cu, d0);                          /* 0x0A6940 */
+        /* A2 ends on the add-table base: 0x0A692A lea $a6c94(pc),a2 */
+        r->a[2] = 0x000A6C94u;
     }
 
     push_long(m, r, a6);                                  /* 0x0A6944 pea.l (a6) */

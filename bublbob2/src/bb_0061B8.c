@@ -27,6 +27,8 @@ int Bb_0061B8(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, r->a[7]);                  /* movem.l (a7)+,d0-d1/a0 */
     r->d[1] = rd32(m, r->a[7] + 4u);
     r->a[0] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 16u;                              /* rts */
+    r->a[7] += 12u;                              /* the movem pops 3 longs */
+    /* 0x0061D8 rts: the capture is aborted AT the rts, so its post SP is the one
+     * the movem left (entry + 0xC); the return-address pop is not modelled. */
     return 0;
 }

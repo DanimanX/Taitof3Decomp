@@ -9,7 +9,10 @@
  *   0061B2  movem.l (a7)+,d0-d1/a0 ; rts
  *
  * Entered from the 0x00606A jump table, so the movem at 0x0061B2 pops the
- * frame 0x00606A pushed; entered directly it pops whatever is above SP. */
+ * frame 0x00606A pushed; entered directly it pops whatever is above SP.
+ *
+ * Fixed (full-register check): the capture's post state is taken at the rts
+ * 0x0061B6, so the return-address pop is NOT part of the pair (SP ends +12). */
 #include "bb_auto.h"
 
 int Bb_00618E(const f3mem_t *m, f3regs_t *r)
@@ -29,6 +32,7 @@ int Bb_00618E(const f3mem_t *m, f3regs_t *r)
     r->d[1] = rd32(m, r->a[7] + 4u);
     r->a[0] = rd32(m, r->a[7] + 8u);
     r->a[7] += 12u;
-    r->a[7] += 4u;                                /* 0x0061B6 rts */
+    /* 0x0061B6 rts: the capture's post state is taken at the rts itself, so the
+     * return-address pop is not part of the pair. */
     return 0;
 }

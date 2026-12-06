@@ -1,4 +1,5 @@
 /* ROM 0x001C60: draw rows of block-map tiles from the map pointer A0 starting
+ * Fixed: SP - the capture stops at the 0x001D4C rts, so the final pop is 56 not 60.
  * at row D6, text row A1 (0x630000 + (row&0x1F)*0x20) and line/playfield
  * attribute row A4 (0x61C000 + (row&0x3F)*0x80); row count at SP+0x3C
  * (0 -> 0x1A). This is the second half of 0x001C24 (its prologue sets A0,
@@ -99,6 +100,6 @@ int Bb_001C60(const f3mem_t *m, f3regs_t *r)
     r->a[3] = rd32(m, sp + 44u);
     r->a[4] = rd32(m, sp + 48u);
     r->a[6] = rd32(m, sp + 52u);
-    r->a[7] += 60u;                            /* 0x001D4C rts */
+    r->a[7] += 56u;   /* 0x001D4C: capture stops at the rts, no return-address pop */
     return 0;
 }

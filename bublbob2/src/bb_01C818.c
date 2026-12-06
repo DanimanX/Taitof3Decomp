@@ -21,7 +21,9 @@
  * 00000100 F3_EXIT=01C7D8,01C82C F3_EXITPC=1 F3_INJECT_ABORT=1 F3_NOIRQ=1
  * F3_GFX=1 F3_SPR=1 F3_DPRAM=1, state P_play2500: 4/4 pairs, frame advance 0
  * (even pairs take the fall-through: text RAM + A5+0x344; odd pairs stop at
- * the bmi, which itself writes nothing, so those two pairs are weak). */
+ * the bmi, which itself writes nothing, so those two pairs are weak).
+ * Fix (full-register check): the fall-through exit sits ON the 0x01C82C rts
+ * (F3_EXITPC), so SP is entry + 2 and the rts pop is not modelled. */
 #include "bb_auto.h"
 
 /* 0x0EA2BC dispatcher for 0xA038: the column is at A6+0xC, the row at A6+0xE;
@@ -117,6 +119,7 @@ int Bb_01C818(const f3mem_t *m, f3regs_t *r)
     if (sub_1C93C(m, r) < 0)
         return -1;
     wr8(m, a5 + 0x344u, 0u);                           /* 0x01C828 clr.b $344(a5) */
-    r->a[7] += 4u;                                     /* 0x01C82C rts */
+    /* 0x01C82C rts: F3_EXITPC=1 stops the capture ON this rts, so its post SP is
+     * entry + 2 (the addq only); the return-address pop is not modelled. */
     return 0;
 }

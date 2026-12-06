@@ -2,7 +2,11 @@
  * 0x600000), load the two page headers (0x0EF20A), the sprite control word
  * (0x0EF230) and the first sprite records (0x0EF1DC), then write the control
  * word to both pages at +0x2A and set the two write pointers
- * (A5-0x7390 = 0x603420, A5-0x738C = 0x60B420). */
+ * (A5-0x7390 = 0x603420, A5-0x738C = 0x60B420).
+ *
+ * Fixed (full-register check): the two bsr helpers 0x0EF20A and 0x0EF1DC return
+ * through their own rts, so their pushed return address is popped after each
+ * call (SP was ending 8 low). */
 #include "bb_auto.h"
 
 /* ROM 0x0EF20A: copy the 12-long page header (0x0EF246, or 0x0EF276 when the
@@ -78,11 +82,13 @@ int Bb_0EF1A4(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x000EF1B2u);                      /* 0x0EF1AE bsr.w 0x0EF20A */
     sprite_headers(m, r);
+    r->a[7] += 4u;                                     /* rts of 0x0EF20A */
     push_long(m, r, 0x000EF1B6u);                      /* 0x0EF1B2 bsr.w 0x0EF230 */
     if (Bb_0EF230(m, r) < 0)
         return -1;
     push_long(m, r, 0x000EF1BAu);                      /* 0x0EF1B6 bsr.w 0x0EF1DC */
     sprite_records(m, r);
+    r->a[7] += 4u;                                     /* rts of 0x0EF1DC */
 
     w = rd16(m, a5 - 0x7388u);                         /* 0x0EF1BA */
     wr16(m, 0x0060002Au, w);

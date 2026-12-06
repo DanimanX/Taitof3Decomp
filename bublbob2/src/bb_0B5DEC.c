@@ -14,7 +14,9 @@
  *
  * Capture: F3_INJECT=0B5DEC F3_INJECT_AT=01B6E0 F3_EXIT=0B5DF4 F3_EXITPC=1
  * F3_INJECT_ABORT=1 F3_POKE8=408344=01 F3_NOIRQ=1, state P_play2500: 4/4
- * pairs (D0/A0/A1 = the line-RAM cells, gfx RAM rewritten). */
+ * pairs (D0/A0/A1 = the line-RAM cells, gfx RAM rewritten).
+ * Fix: F3_EXITPC=1 posts the capture at the 0x0B5DF4 rts, so SP ends at
+ * entry+2; the trailing rts +4 was wrong. */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC Line-A 0xA038 text-RAM service (0x0EE180): with the code word
@@ -109,6 +111,6 @@ int Bb_0B5DEC(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000B5DF4u);               /* 0x0B5DEE jsr $1c87e.l */
     if (h_01C87E(m, r) < 0)
         return -1;
-    r->a[7] += 4u;                              /* 0x0B5DF4 rts */
+    /* 0x0B5DF4 rts: capture exit PC, SP unchanged */
     return 0;
 }

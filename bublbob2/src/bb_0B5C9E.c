@@ -28,8 +28,9 @@
  *
  * D7 and D1 are the only data registers the body itself touches; the final D0,
  * A0 and A1 are whatever 0x0AB9D8 / 0x045B5C leave. Entry SP points at the
- * yield word, so the rts pops the task's return address from SP+2: A7 ends at
- * entry SP + 6.
+ * yield word; the capture is an explicit-exit one (F3_EXITPC) posted at the
+ * 0x0B5CCA / 0x0B5CE6 rts PCs, so A7 ends at entry SP + 2 - the rts pushes
+ * are NOT added (that was the 4-byte SP error).
  *
  * Capture (the entry pops a word, so a `ret`-matched capture can never close):
  * F3_INJECT=0B5C9E F3_INJECT_AT=01B6E0 F3_EXIT=0B5CCA,0B5CE6 F3_EXITPC=1
@@ -75,13 +76,13 @@ int Bb_0B5C9E(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
     }
-    r->a[7] += 4u;                             /* 0x0B5CCA rts */
+    /* 0x0B5CCA rts: the capture exits at this PC, so SP does not advance */
     return 0;
 
 input:
     if (rd8(m, a5 + 0x21Cu) != 0u) {           /* 0x0B5CCC tst.b $21C(a5) ; beq 0x0B5CDA */
         if (rd8(m, a5 - 0x326Bu) != 2u) {      /* 0x0B5CD2-0x0B5CD8 cmpi.b #2 ; bne 0x0B5CE6 */
-            r->a[7] += 4u;                     /* 0x0B5CE6 rts */
+            /* 0x0B5CE6 rts: capture exit PC, SP unchanged */
             return 0;
         }
     }
@@ -89,6 +90,6 @@ input:
     push_long(m, r, 0x000B5CE6u);              /* 0x0B5CE0 jsr 0x045B5C */
     if (Bb_045B5C(m, r) < 0)
         return -1;
-    r->a[7] += 4u;                             /* 0x0B5CE6 rts */
+    /* 0x0B5CE6 rts: capture exit PC, SP unchanged */
     return 0;
 }

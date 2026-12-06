@@ -13,7 +13,11 @@
  *   0EEB9A  adda.w #$a,a7 ; add.w (a1),d2 ; addq.w #$1,d2 ; dbra d0,0EEB8C
  *   0EEBA6  add.w $2(a1),d2 ; addq.w #$1,d2 ; move.w d7,d0 ; move.w d6,d2
  *   0EEBB0  dbra d1,0EEB8C
- *   0EEBB4  movem.l (a7)+,d1-d7/a1 ; rts */
+ *   0EEBB4  movem.l (a7)+,d1-d7/a1 ; rts
+ *
+ * Fixed (full-register check): the movem.l d1-d7/a1 pushes eight longs (32
+ * bytes), not 28: D7 and A1 were saved to the same frame slot, so D7 came back
+ * with A1's entry value (0x0040822A instead of 0x0000FFFF). */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: the 68020 Line-A frame and its handler dispatch (see
@@ -54,7 +58,7 @@ int Bb_0EEB78(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a6 = r->a[6];
     const uint32_t sp = r->a[7];
-    const uint32_t frame = sp - 28u;
+    const uint32_t frame = sp - 32u;
     uint32_t a0, a1;
     uint16_t d0, d1, d2, d3;
     unsigned i;
@@ -63,7 +67,7 @@ int Bb_0EEB78(const f3mem_t *m, f3regs_t *r)
     r->a[7] = frame;
     for (i = 1u; i <= 7u; ++i)
         wr32(m, frame + 4u * (i - 1u), r->d[i]);
-    wr32(m, frame + 24u, r->a[1]);
+    wr32(m, frame + 28u, r->a[1]);
 
     a0 = rd32(m, a6 + 0x0Cu);                   /* 0x0EEB7C movea.l $c(a6),a0 */
     d0 = rd16(m, a0);                           /* 0x0EEB80 move.w (a0)+,d0 */
@@ -115,7 +119,7 @@ int Bb_0EEB78(const f3mem_t *m, f3regs_t *r)
     /* 0x0EEBB4 movem.l (a7)+,d1-d7/a1 */
     for (i = 1u; i <= 7u; ++i)
         r->d[i] = rd32(m, frame + 4u * (i - 1u));
-    r->a[1] = rd32(m, frame + 24u);
+    r->a[1] = rd32(m, frame + 28u);
     r->a[7] = sp + 4u;                          /* 0x0EEBB8 rts */
     return 0;
 }

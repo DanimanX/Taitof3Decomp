@@ -103,7 +103,7 @@ int Bb_00EF9A(const f3mem_t *m, f3regs_t *r)
 skip:
     /* 0x00EFBA jsr $64fa.l ; 0x00EFC0 jsr $e9da(pc) ;
      * 0x00EFC4 pea.l $efd4(pc) ; 0x00EFC8 jsr $17578.l ; 0x00EFD2 rts.
-     * Not covered by the capture (see the header): stop at the capture exit. */
-    r->a[7] += 4u;                              /* 0x00EFD2 rts */
+     * Not covered by the capture (see the header): stop at the capture exit,
+     * which also means no rts pop (SP = entry). */
     return 0;
 }

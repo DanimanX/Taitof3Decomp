@@ -4,7 +4,10 @@
  * value at 0x0EA98C indexed by bits 2-3 of A5-0x7918, clamps it to 0..0x7F,
  * redraws the level field (0x0EA8AE) and, when neither sound-status bit is
  * clear and the selected command type is < 2, queues the channel levels
- * (0x0EA872). */
+ * (0x0EA872).
+ * Fix: the d16 in `$8180(a5,d7.w*2)` is SIGNED, so D6/index 1 read and wrote
+ * 0x410182 instead of the channel level at A5-0x7E80+2 -> D6 came out 0; and
+ * Bb_0EA8AE returns without its rts pop, so its push is cancelled here. */
 #include "bb_auto.h"
 
 /* ROM 0x0EC888: Z flag = both bit 4 and bit 7 of A5-0x791A are clear.
@@ -37,7 +40,7 @@ int Bb_0EA7DA(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
     d0 = (uint16_t)(int16_t)(int8_t)d0;        /* 0x0EA832 ext.w d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
-    a0 = a5 + 0x8180u + (uint32_t)((int32_t)(int16_t)r->d[7] * 2); /* 0x0EA834 */
+    a0 = a5 - 0x7E80u + (uint32_t)((int32_t)(int16_t)r->d[7] * 2); /* 0x0EA834 */
     d6 = rd16(m, a0);                          /* 0x0EA834 move.w (d16,a5,d7.w*2),d6 */
     d6 = (uint16_t)(d6 + d0);                  /* 0x0EA83A add.w d0,d6 */
     if (d6 & 0x8000u)                          /* 0x0EA83C bpl */
@@ -48,7 +51,10 @@ int Bb_0EA7DA(const f3mem_t *m, f3regs_t *r)
     wr16(m, a0, d6);                           /* 0x0EA84A move.w d6,$8180(a5,d7.w*2) */
     push_long(m, r, 0x0EA854u);                /* 0x0EA850 bsr 0x0EA8AE */
     Bb_0EA8AE(m, r);
-    if (h_0EC888(m, a5))                       /* 0x0EA854-0x0EA858 bsr 0x0EC888 ; beq */
+    push_long(m, r, 0x0EA858u);                 /* 0x0EA854 bsr.w $ec888 */
+    const int z888 = h_0EC888(m, a5);
+    r->a[7] += 4u;                              /* 0x0EC8A2 rts */
+    if (z888)                                    /* 0x0EA858 beq */
         goto ret;
     d0 = rd16(m, a5 - 0x7E82u);                /* 0x0EA85A move.w -$7e82(a5),d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;

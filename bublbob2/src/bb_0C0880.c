@@ -6,6 +6,7 @@
  * work (palette 7, animation fields, 0x0C95AA, hand-off to 0x01BE54). The
  * capture is an abort capture on the rts at 0x0C09C0: the first instruction
  * ANDs the return address with 8, so the rts itself cannot be followed. */
+/* Fixed: 0x0C08B0 andi.w #$10,-(a4) must predecrement the live A4 (entry+2); A4 nets zero. */
 #include "bb_auto.h"
 
 int Bb_0C0880(const f3mem_t *m, f3regs_t *r)
@@ -33,7 +34,9 @@ int Bb_0C0880(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[6], (uint16_t)(rd16(m, r->a[6]) & 0x0014u));  /* 0x0C08A8 */
     r->a[6] += 2u;
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0x000000FFu;            /* 0x0C08AC */
-    a4 -= 2u;                                                   /* 0x0C08B0 andi.w #$10,-(a4) */
+    /* 0x0C08B0 andi.w #$10,-(a4): the predecrement cancels 0x0C08A0's
+     * (a4)+, so A4 nets zero over this table run */
+    a4 = r->a[4] - 2u;
     r->a[4] = a4;
     wr16(m, a4, (uint16_t)(rd16(m, a4) & 0x0010u));
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0x000000FFu;            /* 0x0C08B4 */

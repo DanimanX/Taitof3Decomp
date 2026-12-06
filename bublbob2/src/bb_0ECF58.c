@@ -4,7 +4,9 @@
  * applies the player-join mask at A5-0x7E68 to the two pad images
  * (A5-0x7D8A/0x7D89) or arms those bits from the credit counters according to
  * the game mode at A5-0x7DC0. Branches that would hand over to the Line-A
- * sound/exit dispatcher (0xED516, 0xED52C) are not translated. */
+ * sound/exit dispatcher (0xED516, 0xED52C) are not translated.
+ * The inline models sED406/sED4F0/sED204/sED248 do not pop the return address
+ * their bsr pushed; the caller pops it after each call (their rts). */
 #include "bb_auto.h"
 
 /* 0x0ED628: latch the pads (see bb_0ED628.c). */
@@ -194,6 +196,7 @@ L_26A:
     r->a[3] = 0x400234u;
     push_long(m, r, 0x0ED28Cu);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DDCu, rd16(m, a5 - 0x7DE0u)); /* 0x0ED28C */
     r->d[2] = 5u;                              /* 0x0ED292 moveq #$5,d2 */
     r->a[0] = a5 - 0x7DBAu;
@@ -204,6 +207,7 @@ L_26A:
     r->a[3] = 0x400236u;
     push_long(m, r, 0x0ED2B4u);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DDAu, rd16(m, a5 - 0x7DE0u)); /* 0x0ED2B4 */
     r->d[2] = 6u;                              /* 0x0ED2BA moveq #$6,d2 */
     r->a[0] = a5 - 0x7DB6u;
@@ -214,6 +218,7 @@ L_26A:
     r->a[3] = 0x400238u;
     push_long(m, r, 0x0ED2DCu);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DD8u, rd16(m, a5 - 0x7DE0u)); /* 0x0ED2DC */
     r->d[2] = 7u;                              /* 0x0ED2E2 moveq #$7,d2 */
     r->a[0] = a5 - 0x7DB2u;
@@ -224,6 +229,7 @@ L_26A:
     r->a[3] = 0x40023Au;
     push_long(m, r, 0x0ED304u);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DD6u, rd16(m, a5 - 0x7DE0u)); /* 0x0ED304 */
     goto L_FCA;                                /* 0x0ED30A bra.w 0x0ECFCA */
 
@@ -238,6 +244,7 @@ L_30E:
     r->a[3] = 0x400234u;
     push_long(m, r, 0x0ED330u);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DDEu, rd16(m, a5 - 0x7DE0u)); /* 0x0ED330 */
     r->d[2] = 5u;                              /* 0x0ED336 moveq #$5,d2 */
     r->a[0] = a5 - 0x7DBAu;
@@ -248,6 +255,7 @@ L_30E:
     r->a[3] = 0x400234u;
     push_long(m, r, 0x0ED358u);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DDEu, rd16(m, a5 - 0x7DE0u)); /* 0x0ED358 */
     goto L_FCA;                                /* 0x0ED35E bra.w 0x0ECFCA */
 
@@ -262,6 +270,7 @@ L_362:
     r->a[3] = 0x400234u;
     push_long(m, r, 0x0ED384u);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DDCu, rd16(m, a5 - 0x7DE0u)); /* 0x0ED384 */
     r->d[2] = 5u;                              /* 0x0ED38A moveq #$5,d2 */
     r->a[0] = a5 - 0x7DBAu;
@@ -272,6 +281,7 @@ L_362:
     r->a[3] = 0x400234u;
     push_long(m, r, 0x0ED3ACu);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DDCu, rd16(m, a5 - 0x7DE0u)); /* 0x0ED3AC */
     r->d[2] = 6u;                              /* 0x0ED3B2 moveq #$6,d2 */
     r->a[0] = a5 - 0x7DB6u;
@@ -282,6 +292,7 @@ L_362:
     r->a[3] = 0x400238u;
     push_long(m, r, 0x0ED3D4u);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DD8u, rd16(m, a5 - 0x7DE0u)); /* 0x0ED3D4 */
     r->d[2] = 7u;                              /* 0x0ED3DA moveq #$7,d2 */
     r->a[0] = a5 - 0x7DB2u;
@@ -292,6 +303,7 @@ L_362:
     r->a[3] = 0x400238u;
     push_long(m, r, 0x0ED3FCu);
     sED406(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     wr16(m, a5 - 0x7DD8u, rd16(m, a5 - 0x7DE0u)); /* 0x0ED3FC */
     goto L_FCA;                                /* 0x0ED402 bra.w 0x0ECFCA */
 
@@ -440,21 +452,25 @@ L_1BA:                                         /* 0x0ED1BA: all four records */
     wr16(m, a5 - 0x7DE0u, rd16(m, a5 - 0x7DDCu)); /* 0x0ED1C2 */
     push_long(m, r, 0x0ED1CCu);
     sED204(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     r->a[2] = a5 - 0x7D8Au;                    /* 0x0ED1CC */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 1u;    /* 0x0ED1D0 move.b #$1,d0 */
     wr16(m, a5 - 0x7DE0u, rd16(m, a5 - 0x7DDAu)); /* 0x0ED1D4 */
     push_long(m, r, 0x0ED1DEu);
     sED204(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     r->a[2] = a5 - 0x7D89u;                    /* 0x0ED1DE */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0u;    /* 0x0ED1E2 */
     wr16(m, a5 - 0x7DE0u, rd16(m, a5 - 0x7DD8u)); /* 0x0ED1E6 */
     push_long(m, r, 0x0ED1F0u);
     sED204(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     r->a[2] = a5 - 0x7D89u;                    /* 0x0ED1F0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 1u;    /* 0x0ED1F4 */
     wr16(m, a5 - 0x7DE0u, rd16(m, a5 - 0x7DD6u)); /* 0x0ED1F8 */
     push_long(m, r, 0x0ED202u);
     sED204(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     r->a[7] += 4u;                             /* 0x0ED202 rts */
     return 0;
 
@@ -463,10 +479,12 @@ L_21A:                                         /* 0x0ED21A: records 0 and 2 */
     wr16(m, a5 - 0x7DE0u, rd16(m, a5 - 0x7DDCu)); /* 0x0ED21E */
     push_long(m, r, 0x0ED228u);
     sED248(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     r->a[2] = a5 - 0x7D89u;                    /* 0x0ED228 */
     wr16(m, a5 - 0x7DE0u, rd16(m, a5 - 0x7DD8u)); /* 0x0ED22C */
     push_long(m, r, 0x0ED236u);
     sED248(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     r->a[7] += 4u;                             /* 0x0ED236 rts */
     return 0;
 
@@ -475,6 +493,7 @@ L_238:                                         /* 0x0ED238: record 0 only */
     wr16(m, a5 - 0x7DE0u, rd16(m, a5 - 0x7DDEu)); /* 0x0ED23C */
     push_long(m, r, 0x0ED246u);
     sED248(m, r);
+    r->a[7] += 4u;                         /* the inline model's rts */
     r->a[7] += 4u;                             /* 0x0ED246 rts */
     return 0;
 }

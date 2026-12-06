@@ -1,4 +1,5 @@
 /* ROM 0x00C40E: clear the "player message" lines and start the per-player
+ * Fixed: SP - the post-addq SP is entry+2 (capture stops at 0x00C42A), not entry-2.
  * in-game message state machine. It drops the caller's one-word argument
  * (addq.l #2,a7), clears both message lines (0x01C98A: the 0x201 line filled
  * with 0xBBBB, the 0x202 line OR-ed with 0x01FF, A5+0x344 cleared), then, when
@@ -79,7 +80,7 @@ int Bb_00C40E(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0000C416u);                 /* 0x00C410 jsr 0x01C98A */
     h_01C98A(m, r);
-    r->a[7] = sp - 2u;                            /* back to the SP that addq.l made */
+    r->a[7] = sp + 2u;                            /* back to the SP the addq.l made (capture stops at 0x00C42A) */
 
     if (rd8(m, a5 + 0x021Cu) == 0u ||             /* 0x00C416 tst.b $21c(a5) ; beq */
         rd8(m, a5 - 0x326Bu) == 2u) {             /* 0x00C41C cmpi.b #2,-$326b(a5) ; bne */

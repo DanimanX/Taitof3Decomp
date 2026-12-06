@@ -6,6 +6,7 @@ int Bb_00CF80(const f3mem_t *m, f3regs_t *r)
 {
     (void)m;
     r->a[7] += 2u;   /* 0x00CF80 addq.l #2,a7 */
-    r->a[7] += 4u;   /* 0x00CF82 rts */
+    /* Fixed: the capture posts at 0x00CF82 before the rts runs (post SP =
+     * entry + 2), so the return address is still on the stack: no +4. */
     return 0;
 }

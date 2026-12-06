@@ -17,6 +17,7 @@
  * Channel D7 = 6 -> the two d16(A5,D7.w*2) operands are assembled as 0x8180 but a d16 index
  * displacement is SIGNED, so they address A5-0x7E80+2*D7 (the eight channel
  * levels at 0x400182..0x400190), not A5+0x8180. */
+/* Fixed: SP - the pushed return addresses of the 0x0EA8AE and 0x0EC888 calls are popped. */
 #include "bb_auto.h"
 /* ROM 0x0EC888: Z flag = (bit 4 and bit 7 of byte A5-0x791A are both set).
  * btst #4 / sne d0, btst #7 / sne d1, or.b d0,d1, tst.b d1; the movem.l keeps
@@ -32,7 +33,9 @@ static int h_0EC888(const f3mem_t *m, f3regs_t *r)
 int Bb_0EA810(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
+    uint32_t sp0;
     uint16_t d6;
+    int z;
 
     r->d[7] = 6u;                               /* 0x0EA810 moveq #$6,d7 */
     /* 0x0EA81E bra.w $ea822 */
@@ -52,11 +55,20 @@ int Bb_0EA810(const f3mem_t *m, f3regs_t *r)
         d6 = 0x7Fu;                             /* 0x0EA846 move.w #$7f,d6 */
     wr16(m, a5 - 0x7E80u + (uint32_t)(uint16_t)r->d[7] * 2u, d6); /* 0x0EA84A move.w d6,$8180(a5,d7.w*2) */
     r->d[6] = (r->d[6] & 0xFFFF0000u) | d6;
+    sp0 = r->a[7];
     push_long(m, r, 0x0EA854u);                 /* 0x0EA850 bsr.w $ea8ae */
     if (Bb_0EA8AE(m, r) < 0)                /* 0x0EA8B0 bsr.w $ea8ae (accepted) */
         return -1;
+    /* Fixed: the callee's rts pops the return address pushed above, so SP is
+     * back at sp0. (The src copy of Bb_0EA8AE forgets its own rts +4; assigning
+     * sp0 is exact either way.) */
+    r->a[7] = sp0;
     push_long(m, r, 0x0EA858u);                 /* 0x0EA854 bsr.w $ec888 */
-    if (h_0EC888(m, r)) {                       /* 0x0EA858 beq.b $ea870 */
+    z = h_0EC888(m, r);                         /* 0x0EA858 beq.b $ea870 */
+    r->a[7] += 4u;                              /* Fixed: the 0x0EC888 rts pops the
+                                                 * pushed return address (the model
+                                                 * for it is inlined here) */
+    if (z) {
         r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x7E82u); /* 0x0EA85A move.w -$7e82(a5),d0 */
         r->a[0] = rd32(m, a5 - 0x7348u);        /* 0x0EA85E movea.l -$7348(a5),a0 */
         r->a[0] = rd32(m, r->a[0] + (uint32_t)((int32_t)(int16_t)(r->d[0] & 0xFFFFu) * 4)); /* 0x0EA862 */

@@ -10,7 +10,9 @@
  * Capture note: the routine can only be entered at 0x00C298 (the 0x00C28C
  * bytes are never executed), so the capture in work/ram/fn_00C28C was made
  * with F3_ENTRY/F3_INJECT=00C298 and injected A0/D2/D3; the register and RAM
- * state at 0x00C298 is the same state 0x00C28C would have had. */
+ * state at 0x00C298 is the same state 0x00C28C would have had.
+ * Fix: the dbra counter D5 is inside the movem.l d3-d6/a0 save, so the epilogue
+ * must restore D5 (it was left at 0xFFFF); the movem pop is the entry value. */
 #include "bb_auto.h"
 
 int Bb_00C28C(const f3mem_t *m, f3regs_t *r)
@@ -52,7 +54,7 @@ int Bb_00C28C(const f3mem_t *m, f3regs_t *r)
 
     r->d[3] = sv_d3;                           /* 0x00C2CC movem.l (a7)+,d3-d6/a0 */
     r->d[4] = sv_d4;
-    r->d[5] = (r->d[5] & 0xFFFF0000u) | 0xFFFFu;
+    r->d[5] = sv_d5;
     r->d[6] = sv_d6;
     r->a[0] = rd32(m, r->a[7] + 16u);
     r->a[7] = sp;

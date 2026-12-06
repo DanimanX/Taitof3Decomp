@@ -1,7 +1,9 @@
 /* ROM 0x0A4FBE: body of the palette converter entered by 0x0A4F64: for each of
  * the D1+1 groups convert D2 colours from the long table (A1)+ into (A0)+
  * through Line-A 0xA032, packing the results into the palette buffer at A3,
- * then queue the palette DMA (Line-A 0xA01F) 0x40E8F8 -> 0x440800. */
+ * then queue the palette DMA (Line-A 0xA01F) 0x40E8F8 -> 0x440800.
+ * Fix: the capture stops at the 0x0A4FEC rts, so SP ends at entry+0xA (the
+ * 0x0A4FE8 lea $10 cancels the four peas/word pushes); no rts +4. */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: enter Line-A service "opcode": build the exception frame the
@@ -67,6 +69,6 @@ int Bb_0A4FBE(const f3mem_t *m, f3regs_t *r)
     if (la_call(m, r, 0xA01Fu, Bb_0ED85C) < 0) /* 0x0A4FE4 dc.w $a01f */
         return -1;
     r->a[7] += 0x10u;                          /* 0x0A4FE8 lea.l $10(a7),a7 */
-    r->a[7] += 4u;                             /* 0x0A4FEC rts */
+    /* 0x0A4FEC rts: the capture exits at this PC, so SP does not advance */
     return 0;
 }

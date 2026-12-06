@@ -1,4 +1,5 @@
 /* ROM 0x0EF318: step the sound-driver test pattern (Bb_0EDC68) and dispatch on
+ * Fixed: D2 - Bb_0EDC68's last rotate count (move.b $b(a0),d2) is left in D2.
  * bits 4-5 of the new byte A5-0x735E to one of four handlers (0x0EF392,
  * 0x0EF3B2, 0x0EF36A, 0x0EF2B6), then draw the "STYLE/HPOS/VPOS/COLOR" debug
  * line (Bb_0EF3E2) and advance its blink state (0x0EF350). */
@@ -95,6 +96,9 @@ int Bb_0EF318(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000EF322u);              /* 0x0EF31C jsr $edc68 */
     if (Bb_0EDC68(m, r) < 0)
         return -1;
+    /* 0x0EDC9C move.b $b(a0),d2: Bb_0EDC68 keeps its last rotate count in a
+     * local, the ROM leaves it in D2 (word-preserving byte write). */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | rd8(m, a5 - 0x735Eu + 0x0Bu);
     r->a[0] = a5 - 0x737Eu;                    /* 0x0EF322 lea.l -$737e(a5),a0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a5 - 0x735Eu); /* 0x0EF326 move.b */
     idx = (r->d[0] >> 4) & 3u;                 /* 0x0EF32A bfextu d0{26:2},d0 */

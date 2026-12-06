@@ -1,5 +1,6 @@
 /* ROM 0x0061E2: drafted by Strata (scripts/strata_game.py), bit-exact on its capture. */
 /* ROM 0x000061E2: one 2-digit counter display (case of the 0x00606A dispatcher):
+ * Fixed: SP - the capture stops at the 0x00620A rts, so the last pop is 12 not 16.
  * render the word at SP+0x12 into the two digit records at 0x00405A38 with the
  * glyph table at 0x0000625C, then restore d0-d1/a0 from the caller's frame.
  *
@@ -27,6 +28,6 @@ int Bb_0061E2(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, r->a[7]);                  /* movem.l (a7)+,d0-d1/a0 */
     r->d[1] = rd32(m, r->a[7] + 4u);
     r->a[0] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 16u;                              /* rts */
+    r->a[7] += 12u;                              /* 0x00620A: capture stops at the rts (no return-address pop) */
     return 0;
 }

@@ -20,7 +20,9 @@ static int sub_0D1768(const f3mem_t *m, f3regs_t *r)
 }
 
 /* ROM 0x0CD5FE: load the round's three countdown globals from the table at
- * 0x0CD626 indexed by A5+0xF6 (value, value/2, value/4). */
+ * 0x0CD626 indexed by A5+0xF6 (value, value/2, value/4).
+ * Fix (full-register check): the epilogue restores the movem but never popped
+ * the bsr's return address (SP was left 4 too low). */
 static int sub_0CD5FE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], sv0 = r->d[0], sv1 = r->d[1];
@@ -41,7 +43,7 @@ static int sub_0CD5FE(const f3mem_t *m, f3regs_t *r)
     wr16(m, F3_A5 + 0x6EF0u, d1);               /* 0x0CD61C */
     r->d[0] = sv0;                              /* 0x0CD620 movem.l (a7)+,d0-d1 */
     r->d[1] = sv1;
-    r->a[7] = sp;
+    r->a[7] = sp + 4u;                          /* 0x0CD624 rts: pop the return address too */
     return 0;
 }
 

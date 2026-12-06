@@ -13,7 +13,11 @@
  * SEGMENT: captured to an explicit exit at 0x01B6DE (the rts), so the post
  * state is taken before it; the movem pops what the *caller* left on the
  * stack. The table index reached is 0 (handler 0x0BD5A8); the other eleven
- * handlers have no capture (not counted). */
+ * handlers have no capture (not counted).
+ *
+ * Fixed (full-register check): 0x01B6C2 is movea.l (a3)+,a2 -- an address
+ * register move that leaves D2 alone; the draft also stored D2 and so returned
+ * 0x000BD5A8 (the handler pointer) in D2 instead of the entry value. */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: allocate one slot of 0x40-byte records. Arguments: word
@@ -118,8 +122,8 @@ int Bb_01B648(const f3mem_t *m, f3regs_t *r)
         r->d[1] = (uint32_t)d1w;
         wr32(m, a6 + 0x22u, rd32(m, a1 + (uint32_t)(int32_t)(int16_t)d1w * 8u + 4u)); /* 0x01B6B8 */
         a3 = rd32(m, a1 + (uint32_t)(int32_t)(int16_t)d1w * 8u); /* 0x01B6BE movea.l (a1,d1.w*8),a3 */
-        r->d[2] = rd32(m, a3);                 /* 0x01B6C2 movea.l (a3)+,a2 */
-        r->a[2] = r->d[2];
+        r->a[2] = rd32(m, a3);                 /* 0x01B6C2 movea.l (a3)+,a2 (an address
+                                                * register move: D2 is untouched) */
         a3 += 4u;
         r->a[3] = a3;
         wr32(m, a6 + 0x32u, a3);               /* 0x01B6C4 move.l a3,$32(a6) */

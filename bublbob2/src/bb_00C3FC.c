@@ -4,6 +4,7 @@
  * through 0x00C7A4, then yield the task for 2 frames through Line-A 0xA010
  * (0x0E9716). The capture closes at the trap (0x000C40A), with the two
  * argument words still on the stack. */
+/* Fixed: D7 after the 0x00C7A4 call is 0x0000FFFF (moveq #3 + dbra d7). */
 #include "bb_auto.h"
 
 /* 0x0EA2BC Line-A dispatcher for 0xA038: the column is at A6+0xC, the row at
@@ -89,6 +90,10 @@ int Bb_00C3FC(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0000C406u);               /* 0x00C402 bsr.w $c7a4 */
     if (Bb_00C7A4(m, r) < 0)
         return -1;
+    /* Bb_00C7A4's two moveq #3,d7 / dbra d7 loops leave D7 = 0x0000FFFF (the
+     * moveq clears the high word); the src copy still ends them at 0xFFFFFFFF,
+     * so state the value the ROM leaves here. */
+    r->d[7] = 0x0000FFFFu;
     push_word(m, r, 2u);                        /* 0x00C406 move.w #$2,-(a7) */
     return 0;                                   /* 0x00C40A dc.w $a010: capture exit */
 }

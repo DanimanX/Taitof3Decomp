@@ -10,7 +10,10 @@
  * resulting y is below -0x10, above 0x150, or bit 5 of byte +3 is set, the
  * object is killed: byte +0x22 and the handler long at +0 are cleared.
  * Captured 6/6 pairs by injection at 0x01B6E0 with A6 = A0 = 0x404148 (a live
- * enemy slot) and D0 = 0. */
+ * enemy slot) and D0 = 0.
+ * Fix (full-register check): the abort capture stops at the kill path's rts
+ * 0x0B997C, so SP is entry + 4 (the 0x0B9948 lea only); the rts pop is not
+ * modelled there. */
 #include "bb_auto.h"
 
 int Bb_0B9938(const f3mem_t *m, f3regs_t *r)
@@ -50,6 +53,7 @@ int Bb_0B9938(const f3mem_t *m, f3regs_t *r)
 kill:
     wr8(m, a6 + 0x22u, 0u);                           /* 0x0B9976 clr.b $22(a6) */
     wr32(m, a6 + 0x00u, 0u);                          /* 0x0B997A clr.l (a6) */
-    r->a[7] += 4u;                                    /* 0x0B997C rts */
+    /* 0x0B997C rts: the capture is aborted AT this rts (post PC 0x0B997C), so
+     * its post SP is the one the 0x0B9948 lea left (entry + 4); no pop here. */
     return 0;
 }

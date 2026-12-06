@@ -6,6 +6,7 @@ int Bb_0465B8(const f3mem_t *m, f3regs_t *r)
 {
     (void)m;
     r->a[7] += 16u;   /* 0x0465B8 adda.w #$10,a7 */
-    r->a[7] += 4u;   /* 0x0465BC rts */
+    /* Fixed: the capture posts at 0x0465BC before the rts runs (post SP =
+     * entry + 0x10), so the return address is still on the stack: no +4. */
     return 0;
 }

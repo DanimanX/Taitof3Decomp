@@ -3,6 +3,7 @@
  * every nonzero word of the list is drawn with 0x09B97E into the 128-byte
  * row (SP+6) + 0x80 * n, and the list ends at 0xFFFF. A null source block
  * makes 0x09B97E fall back to the tile rows at 0x09B9FC. */
+/* Fixed: SP - the capture posts at the 0x09B97C rts, so no +4 for the return address. */
 #include "bb_auto.h"
 
 /* ROM 0x09B9FC tables: 128-byte rows of 64 4-bit text attributes, indexed by
@@ -139,6 +140,8 @@ int Bb_09B942(const f3mem_t *m, f3regs_t *r)
     r->d[1] = rd32(m, frame + 4u);
     r->a[0] = rd32(m, frame + 8u);
     r->a[1] = rd32(m, frame + 12u);
-    r->a[7] = sp + 4u;                         /* 0x09B97C rts */
+    /* the capture posts at this rts (0x09B97C) before executing it, so the
+     * return address is still on the stack */
+    r->a[7] = sp;                              /* 0x09B97C rts */
     return 0;
 }

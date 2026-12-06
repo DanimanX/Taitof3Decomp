@@ -1,4 +1,5 @@
 /* ROM 0x0EA80A: thunk entry for sound channel D7 = 5 of 0x0EA822: refresh that channel's level from the sound
+ * Fixed: SP - Bb_0EA8AE leaves the callee return address pushed, and the local 0x0EC888 model needs no frame.
  * "volume" selector, redraw that level on the debug text line, and re-queue the
  * selected sound's channel levels when it is still waiting for its command.
  *
@@ -56,7 +57,9 @@ int Bb_0EA80A(const f3mem_t *m, f3regs_t *r)
     if (Bb_0EA8AE(m, r) < 0)                /* 0x0EA8B0 bsr.w $ea8ae (accepted) */
         return -1;
     push_long(m, r, 0x0EA858u);                 /* 0x0EA854 bsr.w $ec888 */
-    if (h_0EC888(m, r)) {                       /* 0x0EA858 beq.b $ea870 */
+    const int z888 = h_0EC888(m, r);
+    r->a[7] += 4u;                              /* 0x0EC8A2 rts */
+    if (z888) {                                 /* 0x0EA858 beq.b $ea870 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x7E82u); /* 0x0EA85A move.w -$7e82(a5),d0 */
         r->a[0] = rd32(m, a5 - 0x7348u);        /* 0x0EA85E movea.l -$7348(a5),a0 */
         r->a[0] = rd32(m, r->a[0] + (uint32_t)((int32_t)(int16_t)(r->d[0] & 0xFFFFu) * 4)); /* 0x0EA862 */

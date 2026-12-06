@@ -1,4 +1,5 @@
 /* ROM 0x0D67D0: spawn an enemy of type 8 (object block at A6) through
+ * Fixed: D6 - CAS.B copies the destination byte into Dc (D6) when the compare fails.
  * 0x01BC70, initialise state, sprite id 0x8588, timers via 0x0C95AA and
  * mode 1 via 0x01BE54; a failed allocation clears (A6). The entry sits in a
  * data table, so two CAS.B and an ORI.B run before the real prologue. */
@@ -46,16 +47,23 @@ static void enemy_parameters(const f3mem_t *m, f3regs_t *r)
 int Bb_0D67D0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], a6 = r->a[6], sp = r->a[7];
-    uint8_t dc = (uint8_t)(r->d[6] & 0xFFu);
     uint8_t du = (uint8_t)(r->d[0] & 0xFFu);
     uint32_t saved0 = (r->d[0] & 0xFFFFFF00u) | 0xFFu; /* 0x0D67D8 ori.b #$ff,d0 */
     uint16_t d0;
 
-    /* 0x0D67D0 / 0x0D67D4: CAS.B D6,D0,-(a4) and -(a5), leftover data words. */
+    /* 0x0D67D0 / 0x0D67D4: CAS.B D6,D0,-(a4) and -(a5), leftover data words.
+     * CAS copies D0 into the destination when it equals D6, otherwise it loads
+     * D6 (the compare register) from the destination byte. */
     r->a[4] -= 1u;
-    if (rd8(m, r->a[4]) == dc) wr8(m, r->a[4], du);
+    if (rd8(m, r->a[4]) == (uint8_t)r->d[6])
+        wr8(m, r->a[4], du);
+    else
+        r->d[6] = (r->d[6] & 0xFFFFFF00u) | rd8(m, r->a[4]);
     r->a[5] -= 1u;
-    if (rd8(m, r->a[5]) == dc) wr8(m, r->a[5], du);
+    if (rd8(m, r->a[5]) == (uint8_t)r->d[6])
+        wr8(m, r->a[5], du);
+    else
+        r->d[6] = (r->d[6] & 0xFFFFFF00u) | rd8(m, r->a[5]);
     a5 = r->a[5];
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)saved0;
 

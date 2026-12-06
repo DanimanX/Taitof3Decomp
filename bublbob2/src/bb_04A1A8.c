@@ -1,6 +1,9 @@
 /* ROM 0x04A1A8: mid-function entry into 0x04A15C init (pop 4-byte Line-A arg
  * block, store buffer 1 pointer, init buffer 2 via Line-A 0xA038 / Bb_0EE180,
- * and run 0x04A204 wave writes). */
+ * and run 0x04A204 wave writes).
+ *
+ * Fixed (full-register check): the capture's post state is taken at the rts
+ * 0x04A288, so the return-address pop is NOT part of the pair. */
 #include "bb_auto.h"
 
 static int line_a_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
@@ -109,6 +112,7 @@ int Bb_04A1A8(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4, phase);                        /* 0x04A256 */
     write_wave(m, r, 0x005Fu, 0);              /* 0x04A258-0x04A284 */
 
-    r->a[7] += 4u;                             /* 0x04A288 rts */
+    /* 0x04A288 rts: the capture's post state is taken at the rts itself, so the
+     * return-address pop is not part of the pair. */
     return 0;
 }

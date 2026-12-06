@@ -4,7 +4,11 @@
  * record at 0x17732, sprite bank byte at 0x1773A), queue its palette via
  * 0x019852 and arm the per-character object script: A0+0x22 / A0+0x32 from
  * the table at 0x1773C/0x17740, whose first long is a code pointer; a null
- * pointer just skips the call. */
+ * pointer just skips the call.
+ *
+ * Fixed (full-register check): the routine opens with movem.l d0-d3/d7/a0/a3/a4
+ * and closes with the matching movem.l (a7)+, so D0-D3, D7, A0, A3 and A4 must
+ * be written back with their entry values (D2/D3 were left at the loop's). */
 #include "bb_auto.h"
 
 #define SX(x) ((uint32_t)(int32_t)(int16_t)(uint16_t)(x))
@@ -47,6 +51,8 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
 int Bb_017648(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], sp = r->a[7];
+    uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_d2 = r->d[2], sv_d3 = r->d[3];
+    uint32_t sv_d7 = r->d[7], sv_a0 = r->a[0], sv_a3 = r->a[3], sv_a4 = r->a[4];
     uint32_t a0 = a5 - 0x36B8u;                     /* 0x01764C lea */
     uint16_t d1 = 1u, d3 = 0u, d2;
     int16_t counter = (int16_t)d1;
@@ -104,6 +110,16 @@ int Bb_017648(const f3mem_t *m, f3regs_t *r)
     } while (--counter >= 0);                       /* 0x017720 dbra d1 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)counter;
     r->d[3] = (r->d[3] & 0xFFFF0000u) | d3;
+    /* 0x017722 movem.l (a7)+,d0-d3/d7/a0/a3/a4: the saved registers come back
+     * with their entry values. */
+    r->d[0] = sv_d0;
+    r->d[1] = sv_d1;
+    r->d[2] = sv_d2;
+    r->d[3] = sv_d3;
+    r->d[7] = sv_d7;
+    r->a[0] = sv_a0;
+    r->a[3] = sv_a3;
+    r->a[4] = sv_a4;
     r->a[7] = sp + 4u;                              /* 0x017728 rts */
     return 0;
 }

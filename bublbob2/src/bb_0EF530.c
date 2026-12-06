@@ -1,6 +1,8 @@
 /* ROM 0x0EF530: find the first resource slot marked 0x5555, clear its
  * marker, and return its address through the caller's frame. This
- * continuation enters with two arguments above the saved registers. */
+ * continuation enters with two arguments above the saved registers.
+ * Fix: the capture stops at the 0x0EF552 rts, so SP ends after the 7-long
+ * movem pop (entry+8+28); the rts no longer adds its 4 bytes. */
 #include "bb_auto.h"
 
 int Bb_0EF530(const f3mem_t *m, f3regs_t *r)
@@ -23,7 +25,6 @@ int Bb_0EF530(const f3mem_t *m, f3regs_t *r)
     r->d[7] = rd32(m, sp + 16u);
     r->a[1] = rd32(m, sp + 20u);
     r->a[2] = rd32(m, sp + 24u);
-    r->pc = rd32(m, sp + 28u) & 0xFFFFFFu;     /* 0x0EF552 rts */
-    r->a[7] = sp + 32u;
+    r->a[7] = sp + 28u;                        /* 0x0EF552 rts: capture exits here */
     return 0;
 }

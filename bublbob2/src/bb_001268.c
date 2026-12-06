@@ -11,7 +11,11 @@
  *   001268 jsr $1C93C (clear the two text rows, clears A5+0x344)
  *   00126E d0 = word A5-0x3276 ; a0 = *(long*)(0x12FC+d0*4) ; jsr $CFE6
  *   001280 a0 = 0x1A08C+d0*4 ; a1 = 0x130C ; a2 = A5-0x6BB8 ; d7 = byte 0x1350+d0
- *   00129A loop over the pointer list until a null long */
+ *   00129A loop over the pointer list until a null long
+ *
+ * Fixed (full-register check): 0x001292 is move.b $1350(d0.w),d7 -- a byte move
+ * that keeps bits 8-31 of D7 -- so D7 = (entry & 0xFFFFFF00) | param byte
+ * (ended 0x00000028 instead of the capture's 0x0000FF28). */
 #include "bb_auto.h"
 
 /* 0x0EA2BC Line-A dispatcher for 0xA038: the column is at A6+0xC, the row at
@@ -112,8 +116,8 @@ int Bb_001268(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     a1 = 0x0000130Cu;                           /* 0x001288 movea.l #$130c,a1 */
     a2 = a5 - 0x6BB8u;                          /* 0x00128E lea -$6bb8(a5),a2 */
-    d7 = (uint16_t)(rd8(m, 0x00001350u + (uint32_t)(int32_t)(int16_t)d0));
-    r->d[7] = (r->d[7] & 0xFFFF0000u) | d7;     /* 0x001292 move.b $1350(d0.w),d7 */
+    d7 = (uint16_t)rd8(m, 0x00001350u + (uint32_t)(int32_t)(int16_t)d0);
+    r->d[7] = (r->d[7] & 0xFFFFFF00u) | d7;     /* 0x001292 move.b $1350(d0.w),d7 (byte op) */
 
     for (;;) {
         a3 = rd32(m, a1); a1 += 4u;             /* 0x00129A movea.l (a1)+,a3 */

@@ -16,7 +16,9 @@
  *
  * Channel D7 = 2 -> the two d16(A5,D7.w*2) operands are assembled as 0x8180 but a d16 index
  * displacement is SIGNED, so they address A5-0x7E80+2*D7 (the eight channel
- * levels at 0x400182..0x400190), not A5+0x8180. */
+ * levels at 0x400182..0x400190), not A5+0x8180.
+ * Full-register fix: the 0x0EC888 bsr return address is now popped by its rts
+ * (it was pushed and never popped; SP was 4 bytes low). */
 #include "bb_auto.h"
 /* ROM 0x0EC888: Z flag = (bit 4 and bit 7 of byte A5-0x791A are both set).
  * btst #4 / sne d0, btst #7 / sne d1, or.b d0,d1, tst.b d1; the movem.l keeps
@@ -56,7 +58,9 @@ int Bb_0EA7F8(const f3mem_t *m, f3regs_t *r)
     if (Bb_0EA8AE(m, r) < 0)                /* 0x0EA8B0 bsr.w $ea8ae (accepted) */
         return -1;
     push_long(m, r, 0x0EA858u);                 /* 0x0EA854 bsr.w $ec888 */
-    if (h_0EC888(m, r)) {                       /* 0x0EA858 beq.b $ea870 */
+    const int z888 = h_0EC888(m, r);
+    r->a[7] += 4u;                              /* 0x0EC8A2 rts */
+    if (z888) {                                 /* 0x0EA858 beq.b $ea870 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x7E82u); /* 0x0EA85A move.w -$7e82(a5),d0 */
         r->a[0] = rd32(m, a5 - 0x7348u);        /* 0x0EA85E movea.l -$7348(a5),a0 */
         r->a[0] = rd32(m, r->a[0] + (uint32_t)((int32_t)(int16_t)(r->d[0] & 0xFFFFu) * 4)); /* 0x0EA862 */

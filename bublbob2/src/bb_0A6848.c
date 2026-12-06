@@ -1,4 +1,5 @@
 /* ROM 0x0A6848: the velocity/offset table Ghidra takes for the entry of the
+ * Fixed: A2 - 0x0A692A lea $a6c94(pc),a2 of the fall-through 0x0A686A now modelled.
  * "bubble/effect" spawn 0x0A686A (four 4-word records ending 0xFFFF). Executed
  * as code it is a MOVES.B from (A4+0x80) into D0's low byte, ORI.B #$36 into
  * D7, MOVEP.W D0,(0xD8,A0), ORI.B #$33 into D6, ORI.B #$C8,$6(A0), a MOVES.B
@@ -23,8 +24,18 @@ int Bb_0A6848(const f3mem_t *m, f3regs_t *r)
     r->d[7] = (r->d[7] & 0xFFFFFF00u)
             | (uint8_t)((r->d[7] & 0xFFu) | 0xFFu);              /* 0x0A6866 ori.b #$ff,d7 */
 
-    if (Bb_0A686A(m, r) < 0)                 /* 0x0A686A: the real spawn */
-        return -1;
+    /* 0x0A686E movea.l $22(a7),a0 (16-byte movem frame): the object the
+     * fall-through 0x0A686A spawns. Its +0x77 byte selects the A2 table
+     * (0x0A692A lea $a6c94(pc),a2) that Bb_0A686A does not model. */
+    {
+        uint32_t obj = rd32(m, r->a[7] + 0x12u);
+        uint16_t type = rd8(m, obj + 0x77u);
+
+        if (Bb_0A686A(m, r) < 0)             /* 0x0A686A: the real spawn */
+            return -1;
+        if (type != 5u)
+            r->a[2] = 0x000A6C94u;           /* 0x0A692A lea $a6c94(pc),a2 */
+    }
     r->a[7] -= 4u;                            /* captured on its rts */
     return 0;
 }

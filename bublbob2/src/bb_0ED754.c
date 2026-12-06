@@ -1,4 +1,5 @@
 /* ROM 0x0ED754: per-frame input/pattern update. While A5-0x7FFC is set the
+ * Fixed: D2 - the local sEDC68 now stores every move.b $6/$5/$b(a0),d2 into r->d[2].
  * 0x4403BC palette latch is held at 0xFFFFFF; then run the two deferred-job
  * runners (0xED7EA, 0xED8F6) and the four input pattern blocks (0xEDC4A),
  * releasing 0x4403BC afterwards. */
@@ -39,6 +40,7 @@ static int sEDC68(const f3mem_t *m, f3regs_t *r)
     d0 = rd8(m, a1);                           /* 0x0EDC70 move.b (a1),d0 */
     d0 = (uint8_t)~d0;                         /* 0x0EDC72 not.b d0 */
     d2 = rd8(m, a0 + 6u);                      /* 0x0EDC74 move.b $6(a0),d2 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
     d0 = ror8(d0, d2);                         /* 0x0EDC78 ror.b d2,d0 */
     d0 = (uint8_t)(d0 & 7u);                   /* 0x0EDC7A andi.b #$7,d0 */
     d0 = (uint8_t)(d0 << 4);                   /* 0x0EDC7E lsl.b #$4,d0 */
@@ -46,6 +48,7 @@ static int sEDC68(const f3mem_t *m, f3regs_t *r)
     d1 = rd8(m, a1);                           /* 0x0EDC84 move.b (a1),d1 */
     d1 = (uint8_t)~d1;                         /* 0x0EDC86 not.b d1 */
     d2 = rd8(m, a0 + 5u);                      /* 0x0EDC88 move.b $5(a0),d2 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
     d1 = ror8(d1, d2);                         /* 0x0EDC8C ror.b d2,d1 */
     d1 = (uint8_t)(d1 & 0x0Fu);                /* 0x0EDC8E andi.b #$f,d1 */
     d0 = (uint8_t)(d0 | d1);                   /* 0x0EDC92 or.b d1,d0 */
@@ -53,6 +56,7 @@ static int sEDC68(const f3mem_t *m, f3regs_t *r)
     d1 = rd8(m, 0x4A0002u);                    /* 0x0EDC94 move.b $4a0002.l,d1 */
     d1 = (uint8_t)~d1;                         /* 0x0EDC9A not.b d1 */
     d2 = rd8(m, a0 + 0x0Bu);                   /* 0x0EDC9C move.b $b(a0),d2 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
     d1 = ror8(d1, d2);                         /* 0x0EDCA0 ror.b d2,d1 */
     d1 = (uint8_t)(d1 << 7);                   /* 0x0EDCA2 lsl.b #$7,d1 */
     d0 = (uint8_t)(d0 | d1);                   /* 0x0EDCA4 or.b d1,d0 */

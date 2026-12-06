@@ -9,7 +9,9 @@
  * Entry 0x044000 is 0x24 bytes into the body that starts at 0x043FDC (the
  * 0x0000 at 0x043FFE is that prologue's `cmpa.l #0,A6` immediate), so the
  * epilogue at 0x044092 pops d0-d1/a0/a6 from the caller's stack; captured to
- * an explicit exit at 0x044096 (the rts) with A6 = a live object slot. */
+ * an explicit exit at 0x044096 (the rts) with A6 = a live object slot.
+ * Fix (full-register check): that exit sits ON the rts, so SP stops after the
+ * movem pop (entry + 0x10) and the return-address pop is not modelled. */
 #include "bb_auto.h"
 
 int Bb_044000(const f3mem_t *m, f3regs_t *r)
@@ -59,6 +61,7 @@ epilogue:
     r->a[0] = rd32(m, r->a[7] + 8u);
     r->a[6] = rd32(m, r->a[7] + 12u);
     r->a[7] += 16u;
-    r->a[7] += 4u;                             /* 0x044096 rts */
+    /* 0x044096 rts: the capture is aborted AT the rts (SP = entry + 0x10), so
+     * the return-address pop is not modelled. */
     return 0;
 }

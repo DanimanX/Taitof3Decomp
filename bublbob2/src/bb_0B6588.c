@@ -8,6 +8,9 @@
  *           goes to +0x2C and the 0x0B670C pointer (d6*4) to +0x28
  *   0B65EC  push 2 then Line-A 0xA010 yield (the capture closes here)
  *
+ * Fix (full-register check): the abort capture closes ON 0x0B65EC, so its post
+ * SP is still the entry SP; the A010 yield word is not pushed.
+ *
  * Each 0x0AFC24 call returns its spawn in A3 and sets carry when the pool is
  * full. */
 #include "bb_auto.h"
@@ -62,7 +65,8 @@ int Bb_0B6588(const f3mem_t *m, f3regs_t *r)
             break;
     }
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
-    push_word(m, r, 2u);                       /* 0x0B65EC */
-    /* 0x0B65F0 dc.w $a010: task yield; the capture closes on this trap. */
+    /* 0x0B65EC move.w #2,-(a7) ; 0x0B65F0 dc.w $a010: the abort capture stops ON
+     * 0x0B65EC, before that push, so its post SP is the entry SP: the yield word
+     * is not pushed. */
     return 0;
 }

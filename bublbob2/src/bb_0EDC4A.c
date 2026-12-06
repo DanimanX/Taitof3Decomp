@@ -1,5 +1,6 @@
 /* ROM 0x0EDC4A: refresh the four 0x14-byte pattern blocks at A5-0x791C:
  * latch the input ports (0xEDD46) and step each block (0xEDC68). */
+/* Fixed: the three move.b $x(a0),d2 of 0x0EDC68 write D2; only the last value survived as a local. */
 #include "bb_auto.h"
 
 static int sEDD46(const f3mem_t *m, f3regs_t *r)
@@ -37,6 +38,7 @@ static int sEDC68(const f3mem_t *m, f3regs_t *r)
     d0 = rd8(m, a1);                           /* 0x0EDC70 move.b (a1),d0 */
     d0 = (uint8_t)~d0;                         /* 0x0EDC72 not.b d0 */
     d2 = rd8(m, a0 + 6u);                      /* 0x0EDC74 move.b $6(a0),d2 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
     d0 = ror8(d0, d2);                         /* 0x0EDC78 ror.b d2,d0 */
     d0 = (uint8_t)(d0 & 7u);                   /* 0x0EDC7A andi.b #$7,d0 */
     d0 = (uint8_t)(d0 << 4);                   /* 0x0EDC7E lsl.b #$4,d0 */
@@ -44,6 +46,7 @@ static int sEDC68(const f3mem_t *m, f3regs_t *r)
     d1 = rd8(m, a1);                           /* 0x0EDC84 move.b (a1),d1 */
     d1 = (uint8_t)~d1;                         /* 0x0EDC86 not.b d1 */
     d2 = rd8(m, a0 + 5u);                      /* 0x0EDC88 move.b $5(a0),d2 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
     d1 = ror8(d1, d2);                         /* 0x0EDC8C ror.b d2,d1 */
     d1 = (uint8_t)(d1 & 0x0Fu);                /* 0x0EDC8E andi.b #$f,d1 */
     d0 = (uint8_t)(d0 | d1);                   /* 0x0EDC92 or.b d1,d0 */
@@ -51,6 +54,7 @@ static int sEDC68(const f3mem_t *m, f3regs_t *r)
     d1 = rd8(m, 0x4A0002u);                    /* 0x0EDC94 move.b $4a0002.l,d1 */
     d1 = (uint8_t)~d1;                         /* 0x0EDC9A not.b d1 */
     d2 = rd8(m, a0 + 0x0Bu);                   /* 0x0EDC9C move.b $b(a0),d2 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
     d1 = ror8(d1, d2);                         /* 0x0EDCA0 ror.b d2,d1 */
     d1 = (uint8_t)(d1 << 7);                   /* 0x0EDCA2 lsl.b #$7,d1 */
     d0 = (uint8_t)(d0 | d1);                   /* 0x0EDCA4 or.b d1,d0 */

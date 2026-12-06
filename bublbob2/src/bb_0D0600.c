@@ -1,5 +1,8 @@
 /* ROM 0x0D0600: dispatch on the object's state byte A0+0x6C through the long
- * table at 0x0D0610 (0x0D0678 = bare rts, 0x0D067A, 0x0D06A0). */
+ * table at 0x0D0610 (0x0D0678 = bare rts, 0x0D067A, 0x0D06A0).
+ * Fix (full-register check): the 0x0D0678 entry is a bare rts, so on that path
+ * the jsr's pushed return address is popped there and not left on the stack
+ * (SP was 4 too low for every captured call, which takes index 0). */
 #include "bb_auto.h"
 
 int Bb_0D0600(const f3mem_t *m, f3regs_t *r)
@@ -16,6 +19,7 @@ int Bb_0D0600(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000D060Cu);                        /* the jsr pushes its return PC */
     switch (target) {
     case 0x000D0678u:                                   /* bare rts: nothing to run */
+        r->a[7] += 4u;                                   /* the entry's rts pops the jsr's return address */
         break;
     case 0x000D067Au:
         if (Bb_0D067A(m, r) < 0)

@@ -8051,6 +8051,7 @@ L_bf508:
     d4 = 0x35u;
     if ((int16_t)rd16(m, a4 + 0x82Au) >= 0)
         d4 = 0x6Du;                                        /* 0x0BF510 moveq #$6d,d4 */
+    r->d[4] = d4;                                          /* moveq writes the register */
     /* 0x0BF512 move.w $f4(a4),d0 ; 0x0BF516 cmp.w $ec(a4),d0 ;
      * 0x0BF51A bge.b $bf520 */
     d0 = set_word(r->d[0], rd16(m, a4 + 0xF4u));
@@ -8740,21 +8741,22 @@ static void h_C04A2(const f3mem_t *m, uint32_t a4, uint32_t *d0p, uint32_t *d1p,
         d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0544 */
     wr16(m, a4 + 0x08Eu, (uint16_t)d0);
     wr16(m, a4 + 0x090u, (uint16_t)d1);
-    if ((uint16_t)d4 <= 3u)                                /* 0x0C054E bhi */
-        d4 = (uint16_t)(d4 ^ 1u);
-    h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x, &y);
-    d0 = set_word(d0, (uint16_t)x);                        /* 0x0C056A */
-    d1 = set_word(d1, (uint16_t)y);                        /* 0x0C056C */
-    d2 = set_word(d2, rd16(m, a4 + 0x0E6u));   /* 0x0C051E move.w $e6(a4),d2 */
-    if ((int16_t)d2 > (int16_t)rd16(m, a4 + 0x0EEu))
-        d2 = set_word(d2, rd16(m, a4 + 0x0EEu));
-    if ((int16_t)d0 < (int16_t)d2)
-        d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0530 move.w d2,d0 */
-    d2 = set_word(d2, rd16(m, a4 + 0x0E8u));   /* 0x0C0532 */
-    if ((int16_t)d2 < (int16_t)rd16(m, a4 + 0x0F0u))
-        d2 = set_word(d2, rd16(m, a4 + 0x0F0u));
-    if ((int16_t)d0 > (int16_t)d2)
-        d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0544 */
+    if ((uint16_t)d4 <= 3u) {                              /* 0x0C054E bhi $c0598 */
+        d4 = set_word(d4, (uint16_t)(d4 ^ 1u));            /* 0x0C0556 eori.w */
+        h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x, &y);
+        d0 = set_word(d0, (uint16_t)x);                        /* 0x0C056A */
+        d1 = set_word(d1, (uint16_t)y);                        /* 0x0C056C */
+        d2 = set_word(d2, rd16(m, a4 + 0x0E6u));   /* 0x0C051E move.w $e6(a4),d2 */
+        if ((int16_t)d2 > (int16_t)rd16(m, a4 + 0x0EEu))
+            d2 = set_word(d2, rd16(m, a4 + 0x0EEu));
+        if ((int16_t)d0 < (int16_t)d2)
+            d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0530 move.w d2,d0 */
+        d2 = set_word(d2, rd16(m, a4 + 0x0E8u));   /* 0x0C0532 */
+        if ((int16_t)d2 < (int16_t)rd16(m, a4 + 0x0F0u))
+            d2 = set_word(d2, rd16(m, a4 + 0x0F0u));
+        if ((int16_t)d0 > (int16_t)d2)
+            d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0544 */
+    }
     wr16(m, a4 + 0x092u, (uint16_t)d0);
     wr16(m, a4 + 0x094u, (uint16_t)d1);
     *d0p = d0; *d1p = d1; *d2p = d2; *d3p = d3; *d4p = d4;

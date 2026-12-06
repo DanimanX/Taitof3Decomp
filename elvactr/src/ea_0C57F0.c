@@ -66,6 +66,7 @@ static void ea_spr_unpack(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t *
     r->a[0] = a0;                                  /* A0 is not saved either */
     r->a[2] = 0x000C642Au;                         /* 0x0C63BC lea 0xC642A(pc) */
     r->d[0] = set_word(r->d[0], (uint16_t)((r->d[0] & 0x3Fu) << 2)); /* 0C63C0/C4 */
+    r->d[2] = d2;                                  /* 0x0C63C6 moveq: whole long */
 
     for (;;) {
         /* 0x0C63C8 bfins d1,d0{19:5}: offset counted from bit 31, so the
@@ -93,7 +94,7 @@ static void ea_spr_unpack(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t *
             switch (pat >> 2) {                        /* 0x0C63F8 a3 = table[pat] */
             case 0:                                    /* 0x0C644A */
                 d5 = 0u;
-                r->d[4] = set_word(r->d[4], 0u);
+                r->d[4] = 0u;                          /* moveq #0,d4 */
                 eor = 0;
                 break;
             case 1:                                    /* 0x0C6472 (eor path) */
@@ -107,19 +108,19 @@ static void ea_spr_unpack(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t *
             case 3:
                 d5 = rd32(m, a1);
                 a1 += 4u;
-                r->d[4] = set_word(r->d[4], 0u);
+                r->d[4] = 0u;                          /* moveq #0,d4 */
                 eor = 0;
                 break;
             case 4:                                    /* 0x0C645A */
                 d5 = rd32(m, a1);
                 a1 += 4u;
-                r->d[4] = set_word(r->d[4], 1u);
+                r->d[4] = 1u;                          /* moveq #1,d4 */
                 eor = 0;
                 break;
             case 5:                                    /* 0x0C6462 */
                 d5 = rd32(m, a1);
                 a1 += 4u;
-                r->d[4] = set_word(r->d[4], 0x00FFu);
+                r->d[4] = 0xFFFFFFFFu;                 /* moveq #-1,d4 */
                 eor = 0;
                 break;
             default:                                   /* 0x0C646A (6/7) */
@@ -196,9 +197,12 @@ static void ea_carry_slots(const f3mem_t *m, uint32_t a5)
 
 /* 0x0C6548: mulu.w #0xE,D7 ; jmp 0x0C6552(pc,d0.w) - copy the slot's
  * A4+0x1C/0x1E pair into the d7-indexed A5+0x1CA0 / camera pair. */
-static void ea_slot_pair(const f3mem_t *m, uint32_t a5, uint32_t a4, uint32_t d7)
+static void ea_slot_pair(const f3mem_t *m, f3regs_t *r, uint32_t a5, uint32_t a4,
+                         uint32_t d7)
 {
     uint16_t off = (uint16_t)(((d7 & 0xFFFFu) * 0x000Eu) & 0xFFFFu);
+
+    r->d[0] = (d7 & 0xFFFFu) * 0x000Eu;            /* 0x0C654A mulu.w: whole long */
 
     switch (off) {
     case 0x0000u:                                  /* 0x0C6552 */
@@ -301,7 +305,8 @@ int Ea_0C57F0(const f3mem_t *m, f3regs_t *r)
     a3 += 4u;
     wr32(m, a5 + 0x1C06u, rd32(m, a0));           /* 0x0C5896 move.l (a0)+,.. */
     a0 += 4u;
-    wr32(m, a5 + 0x1BB4u, a0);                     /* 0x0C589A */
+    r->a[0] = a0;
+    wr32(m, a5 + 0x1BB4u, a0);                    /* 0x0C589A */
     wr16(m, a5 + 0x1C0Au, rd16(m, a3));            /* 0x0C589E */
     a3 += 2u;
     wr16(m, a5 + 0x1C0Cu, rd16(m, a3));            /* 0x0C58A2 */
@@ -328,7 +333,7 @@ int Ea_0C57F0(const f3mem_t *m, f3regs_t *r)
             ea_spr_blocks(m, r, a4, r->d[0]);      /* 0x0C58C8 bsr 0x0C64F8 */
             wr16(m, a4 + 0x1Cu, rd16(m, a5 + 0x1C0Au)); /* 0x0C58CC */
             wr16(m, a4 + 0x1Eu, rd16(m, a5 + 0x1C0Cu)); /* 0x0C58D2 */
-            ea_slot_pair(m, a5, a4, d7);           /* 0x0C58D8 bsr 0x0C6548 */
+            ea_slot_pair(m, r, a5, a4, d7);         /* 0x0C58D8 bsr 0x0C6548 */
         }
         d6 -= 0x00002000u;                         /* 0x0C58DC subi.l #0x2000,d6 */
         a4 += 0x3Cu;                               /* 0x0C58E2 lea 0x3C(a4),a4 */
@@ -352,7 +357,7 @@ int Ea_0C57F0(const f3mem_t *m, f3regs_t *r)
     r->a[3] = a3;
     r->a[4] = a4;
     r->d[6] = d6;
-    r->d[7] = set_word(r->d[7], d7);
+    r->d[7] = d7;                                  /* moveq #3 cleared the high word */
     r->a[7] = sp + 4u;                             /* 0x0C5918 rts */
     return 0;
 }

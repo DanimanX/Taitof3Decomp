@@ -29,7 +29,7 @@ int Ea_0C63B4(const f3mem_t *m, f3regs_t *r)
     r->a[2] = 0x0C642Au;                            /* 0x0C63BC lea.l $c642a(pc),a2 */
 
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)(r->d[0] & 0x3Fu) << 2)); /* 0x0C63C0 */
-    r->d[2] = set_word(r->d[2], 16u);               /* 0x0C63C6 moveq #$10,d2 */
+    r->d[2] = 16u;                                  /* 0x0C63C6 moveq #$10,d2 */
 
     do {
         /* 0x0C63C8 bfins d1,d0{19:5} -- D0 bits 12..8 = D1 bits 4..0 */

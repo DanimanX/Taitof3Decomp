@@ -1,7 +1,7 @@
 /* ROM 0x0C555A: follow the memory-indirect pointer in the Work RAM slot 0x9C(A4)
- * (plus the D0.w index) to a long in a ROM record table, take that record's
- * first two words and turn each into value*16+15 in D7 (first word) and D6
- * (second word); A0 ends past the two words. */
+ * to a long in a ROM record table, take that record's first two words and turn
+ * each into value*16+15 in D7 (first word) and D6 (second word); A0 ends past
+ * the two words. */
 #include "ea_auto.h"
 
 int Ea_0C555A(const f3mem_t *m, f3regs_t *r)
@@ -10,14 +10,10 @@ int Ea_0C555A(const f3mem_t *m, f3regs_t *r)
     uint32_t a0;
     uint16_t d7, d6;
 
-    /* 0x0C555A  movea.l (0x9C,A4,D0.w*1),A0  -- full-format extension word
-     * 0x0161 + word base displacement 0x009C: the Work RAM slot 0x9C(A4)
-     * holds a pointer into a ROM record table, and A0 is the long stored
-     * there at the D0.w (scale 1) offset (memory-indirect EA). */
-    {
-        uint32_t p = rd32(m, a4 + 0x009Cu);
-        a0 = rd32(m, p + (uint32_t)(int32_t)(int16_t)(r->d[0] & 0xFFFFu));
-    }
+    /* 0x0C555A  movea.l ([0x9C,A4]),A0  -- full-format extension word 0x0161
+     * (index suppressed, word base displacement, null outer displacement):
+     * the Work RAM slot 0x9C(A4) holds a pointer, A0 is the long it points to. */
+    a0 = rd32(m, rd32(m, a4 + 0x009Cu));
 
     /* 0x0C5560  move.w (A0)+,D7 ; 0x0C5562  move.w (A0)+,D6 */
     d7 = rd16(m, a0);

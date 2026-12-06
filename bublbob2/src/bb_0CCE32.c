@@ -1,5 +1,7 @@
 /* ROM 0x0CCE32: update boss diagonal position (+6/+0xA) by step 0x0CCEAC
- * along direction +0x62(A6) (0..3) and set facing bit 0 of +3(A6) from 0x0CCE7C. */
+ * along direction +0x62(A6) (0..3) and set facing bit 0 of +3(A6) from 0x0CCE7C.
+ * Fixed (stack compare): the dispatched jsr ([$cce6c,pc,d0.w*4]) resumes at 0x0CCE46, not 0x0CCE48; push the right return PC.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0CCEAC: compute boss diagonal step D5 from +0x60(A6) and flags. */
@@ -43,7 +45,7 @@ int Bb_0CCE32(const f3mem_t *m, f3regs_t *r)
 
     dir = rd8(m, a6 + 0x62u);                  /* 0x0CCE3A-0x0CCE3C */
     r->d[0] = (uint32_t)dir;
-    push_long(m, r, 0x000CCE48u);              /* 0x0CCE40 jsr ([$cce6c,pc,d0.w*4]) */
+    push_long(m, r, 0x000CCE46u);              /* 0x0CCE40 jsr ([$cce6c,pc,d0.w*4]) */
     switch (dir) {
     case 0:                                    /* 0x0CCE84 */
         wr32(m, a6 + 6u, rd32(m, a6 + 6u) + r->d[5]);

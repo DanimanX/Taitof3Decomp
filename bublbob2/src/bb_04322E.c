@@ -250,18 +250,18 @@ static void h_0432C8(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                             /* 0x043336 rts */
 }
 
-int Bb_04322E(const f3mem_t *m, f3regs_t *r)
+static int s_04322E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], a6 = r->a[6];
-    uint32_t sd7 = r->d[7], d0, d2, d5 = 0u, d7;
+    uint32_t sp0 = r->a[7], sd7 = r->d[7], d0, d2, d5 = 0u, d7;
 
     r->a[7] -= 4u;                             /* 0x04322E movem.l d7,-(a7) */
     wr32(m, r->a[7], sd7);
-    push_long(m, r, 0x00043232u);              /* 0x043232 bsr.w 0x043390 */
+    push_long(m, r, 0x00043236u);              /* 0x043232 bsr.w 0x043390 */
     h_043390(m, r);
-    push_long(m, r, 0x00043236u);              /* 0x043236 bsr.w 0x043706 */
+    push_long(m, r, 0x0004323Au);              /* 0x043236 bsr.w 0x043706 */
     h_043706(m, r);
-    push_long(m, r, 0x0004323Au);              /* 0x04323A bsr.w 0x0432C8 */
+    push_long(m, r, 0x0004323Eu);              /* 0x04323A bsr.w 0x0432C8 */
     h_0432C8(m, r);
     d0 = rd8(m, a6 + 0x29u) & 0x0Fu;           /* 0x04323E bfextu {4:4} */
     d2 = rd8(m, a6 + 0x2Au) >> 6;              /* 0x043246 bfextu {0:2} */
@@ -291,7 +291,12 @@ int Bb_04322E(const f3mem_t *m, f3regs_t *r)
     d2 = (uint32_t)((int32_t)d2 >> 8);         /* 0x0432AE */
     wr32(m, a6 + 0x0Au, rd32(m, a6 + 0x0Au) + d2); /* 0x0432B0 */
     r->d[0] = d0; r->d[2] = d2; r->d[5] = d5;
-    r->d[7] = rd32(m, r->a[7]);                /* 0x0432B4 move.l (a7)+,d7 */
-    r->a[7] += 8u;                             /* 0x0432B6 rts */
+    r->d[7] = rd32(m, sp0 - 4u);               /* 0x0432B4 move.l (a7)+,d7 */
+    r->a[7] = sp0 + 4u;                        /* 0x0432B6 rts */
     return 0;
+}
+
+int Bb_04322E(const f3mem_t *m, f3regs_t *r)
+{
+    return s_04322E(m, r);
 }

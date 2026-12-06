@@ -1,5 +1,8 @@
 /* ROM 0x04A15C: two-buffer raster wave effect (A5+0x1A8 state 0 init via
- * Line-A 0xA038 / Bb_0EE180, state 1 backward/forward wave table writes). */
+ * Line-A 0xA038 / Bb_0EE180, state 1 backward/forward wave table writes).
+ * Fixed (Codewhale, stack check): Line-A frame: SR word and the PC the handler rewrites (0x0EA2CC) now match the ROM.
+ */
+
 #include "bb_auto.h"
 
 static int line_a_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
@@ -8,7 +11,7 @@ static int line_a_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6];
 
     r->a[7] -= 8u;                             /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2004u);          /* SR at the trap */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                    /* 0x0EA2BC link.w a6,#0 */

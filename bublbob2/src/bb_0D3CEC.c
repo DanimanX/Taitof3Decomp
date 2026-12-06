@@ -7,7 +7,11 @@
  * words +0x78/+0x7A, bit 2 of +2 is set and +0x62 reloads from +0x78.
  *
  * SEGMENT: captured to an explicit exit at 0x0D3D80 (the rts) with
- * A6 = a live enemy slot and A0 = the same slot. */
+ * A6 = a live enemy slot and A0 = the same slot.
+ * Fix: 0x01BC70's movem.l d0-d2/a0 frame and restore, its slot-allocation
+ * path, the Line-A frame (SR 0x2700, resume PC 0x01BCC4, A0 = $16(a7)), and the d0/a0 saved by 0x0C95AA.
+ * Fixed (stack compare): 0x01BC70 movem.l d0-d2/a0 frame + slot-allocation path + Line-A frame (SR 0x2700, resume PC 0x01BCC4, A0 = $16(a7))
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC Line-A 0xA01F dispatcher helper: queue one block copy. The 16
@@ -19,7 +23,7 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);            /* Line-A frame SR: supervisor, IPL 7 */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* link.w a6,#0 */
@@ -71,6 +75,7 @@ static int h_01BC70(const f3mem_t *m, f3regs_t *r)
             wr8(m, a5 + 0x32Bu + (uint32_t)d1, (uint8_t)d0w); /* 0x01BC96 */
             wr8(m, a5 + 0x32Au, (uint8_t)(rd8(m, a5 + 0x32Au) + 1u)); /* 0x01BC9C */
             a0 = rd32(m, r->a[7] + 0x16u);     /* 0x01BCA0 movea.l $16(a7),a0 */
+            r->a[0] = a0;                      /* the Line-A frame saves this A0 */
             d0w = (uint16_t)(d0w << 6);        /* 0x01BCA4 lsl.w #$6,d0 */
             push_long(m, r, a0);               /* 0x01BCA6 pea.l (a0) */
             push_long(m, r, 0x00444000u + (uint32_t)(int32_t)(int16_t)d0w); /* 0x01BCA8 */
@@ -78,7 +83,7 @@ static int h_01BC70(const f3mem_t *m, f3regs_t *r)
             push_word(m, r, 4u);               /* 0x01BCB4 */
             push_word(m, r, 4u);               /* 0x01BCB8 */
             push_word(m, r, 4u);               /* 0x01BCBC */
-            queue_copy(m, r, 0x0001BCC2u);     /* 0x01BCC0 dc.w $a01f */
+            queue_copy(m, r, 0x0001BCC4u);     /* 0x01BCC0 dc.w $a01f ; 0x01BCC2 nop: 0x0EA2BC reads the opcode at the saved PC and advances it 4 bytes past the nop */
             r->a[7] += 16u;                    /* 0x01BCC4 adda.w #$10,a7 */
         } else {
             wr16(m, r->a[7] + 0x14u, 0u);      /* 0x01BCD0 move.w #$0,$14(a7) */

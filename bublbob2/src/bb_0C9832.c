@@ -1,13 +1,16 @@
 /* ROM 0x0C9832: set A5+0x6EAB and A5+0x6EC2 to 1, count active slots at 0x403C48,
- * and if <4 find an eligible state-2 player to spawn via 0x0C98EC. */
+ * and if <4 find an eligible state-2 player to spawn via 0x0C98EC.
+ * Stack: the entry movem.l d0-d5/a0-a4,-(a7) save is written too. */
 #include "bb_auto.h"
 
 int Bb_0C9832(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
+    uint32_t sp = r->a[7];
     uint32_t a0 = 0x00403C48u;                 /* 0x0C9842 */
     uint16_t d0, d1 = 0u, d2 = 0u, d3 = 0u;
 
+    push_movem(m, r, 0x1F3Fu);                 /* 0x0C9832 movem.l d0-d5/a0-a4,-(a7) */
     wr8(m, a5 + 0x6EABu, 1u);                  /* 0x0C9836 */
     wr8(m, a5 + 0x6EC2u, 1u);                  /* 0x0C983C */
 
@@ -34,6 +37,6 @@ int Bb_0C9832(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    r->a[7] += 4u;                             /* 0x0C98DE-0x0C98E2 movem.l (a7)+ ; rts */
+    r->a[7] = sp + 4u;                         /* 0x0C98DE-0x0C98E2 movem.l (a7)+ ; rts */
     return 0;
 }

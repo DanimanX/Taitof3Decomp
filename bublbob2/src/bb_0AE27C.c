@@ -1,4 +1,5 @@
 /* ROM 0x0AE27C: step bonus tally rows: every 0x14 ticks copy entries from
+ * Fixed (stack pass 2): jsr 0x045B5C returns to 0x0AE32C; 0x005FE6 movem frame written/popped.
  * A5+0x6B28[idx*4] into *(A4+0x2C); after 4 rows award *A5+0x6B94 to active
  * players via 0x005FE6, play sound 0xA3 via 0x045B5C, and advance to state
  * 0x4D (for an active round winner) or 0x4E. */
@@ -10,6 +11,8 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5], sp = r->a[7];
     uint32_t p, d1;
     uint16_t d2;
+
+    push_movem(m, r, 0x0003u);                 /* Whalefix: 0x005FE6 movem.l d0-d1,-(a7) */
 
     if (rd8(m, a5 - 0x326Bu) != 2u)            /* 0x005FEA */
         goto out;
@@ -29,7 +32,10 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     wr32(m, a5 + 0x220u, d1);                  /* 0x006028 */
     wr16(m, a5 + 0x240u, rd16(m, a5 + 0x242u + p * 2u)); /* 0x00602C */
 out:
-    r->a[7] += 4u;                             /* 0x006034 movem.l (a7)+,d0-d1 ; rts */
+    r->d[0] = rd32(m, r->a[7] + 0u);           /* 0x006034 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+    r->a[7] += 4u;                             /* 0x006038 rts */
 }
 
 int Bb_0AE27C(const f3mem_t *m, f3regs_t *r)
@@ -82,7 +88,7 @@ int Bb_0AE27C(const f3mem_t *m, f3regs_t *r)
     wr32(m, a4 + 0x28u, 0u);                    /* 0x0AE30E clr.l $28(a4) */
     if (rd8(m, a5 + 0x21Cu) == 0u || rd8(m, a5 - 0x326Bu) == 2u) { /* 0x0AE312-0x0AE31E */
         wr16(m, a5 + 0x20C8u, 0x00A3u);         /* 0x0AE320 */
-        push_long(m, r, 0x000AE326u);           /* 0x0AE326 jsr $45b5c */
+        push_long(m, r, 0x000AE32Cu);           /* Whalefix: jsr $45b5c (6 bytes) returns to 0x0AE32C */
         if (Bb_045B5C(m, r) < 0)
             return -1;
     }

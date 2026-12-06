@@ -1,5 +1,6 @@
 /* ROM 0x0CBD44: aim boss velocity (+0x68/+0x6C) at center (0xA0, 0x70),
- * advance state +0x67, and switch animation (+0x26/+0x2A = 0xCB214). */
+ * advance state +0x67, and switch animation (+0x26/+0x2A = 0xCB214).
+ * Stack fix: 0x0BDC16's movem.l d0-d4/a0-a2 save is written before the call. */
 #include "bb_auto.h"
 
 int Bb_0CBD44(const f3mem_t *m, f3regs_t *r)
@@ -17,6 +18,14 @@ int Bb_0CBD44(const f3mem_t *m, f3regs_t *r)
     r->a[7] -= 2u; wr16(m, r->a[7], 0u);       /* 0x0CBD5E */
     r->a[7] -= 4u; wr32(m, r->a[7], 0u);       /* 0x0CBD62 */
     push_long(m, r, 0x000CBD6Eu);              /* 0x0CBD68 jsr 0x0BDC16 */
+    wr32(m, r->a[7] - 32u, r->d[0]);           /* 0x0BDC16 movem.l d0-d4/a0-a2,-(a7) */
+    wr32(m, r->a[7] - 28u, r->d[1]);
+    wr32(m, r->a[7] - 24u, r->d[2]);
+    wr32(m, r->a[7] - 20u, r->d[3]);
+    wr32(m, r->a[7] - 16u, r->d[4]);
+    wr32(m, r->a[7] - 12u, r->a[0]);
+    wr32(m, r->a[7] -  8u, r->a[1]);
+    wr32(m, r->a[7] -  4u, r->a[2]);
     if (Bb_0BDC16(m, r) < 0)
         return -1;
     d0w = rd16(m, r->a[7] + 4u);               /* 0x0CBD6E move.w 4(a7),d0 */

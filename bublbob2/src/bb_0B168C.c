@@ -1,4 +1,5 @@
-/* ROM 0x0B168C: Create a grid-aligned effect and its chain once per active slot. */
+/* ROM 0x0B168C: Create a grid-aligned effect and its chain once per active slot.
+ * Stack fix: the 0x0B05E2 helper now pushes its jsr return address (SP-4). */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: allocate and initialize a free effect record. */
@@ -43,10 +44,12 @@ static int allocate_effect(const f3mem_t *m, f3regs_t *r, uint32_t ret)
 static void count_effect(const f3mem_t *m, f3regs_t *r, uint32_t counter)
 {
     r->a[0] = counter;
+    push_long(m, r, 0x000B169Au);                 /* 0x0B1694 jsr $b05e2.l */
     if (rd8(m, r->a[5] - 0x326Bu) == 2u) {       /* 0x0B05E2-0x0B05E8 */
         uint8_t count = rd8(m, counter);
         wr8(m, counter, count == 0xFFu ? count : count + 1u); /* 0x0B05EA-0x0B05EE */
     }
+    r->a[7] += 4u;                               /* 0x0B05F0 rts pops the return */
 }
 
 /* ROM 0x0B1AF2: create the effect at the end of the chain. */

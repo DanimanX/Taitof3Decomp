@@ -1,11 +1,36 @@
-/* ROM 0x0D51B0: turn at walls and scan the collision map above or below. */
+/* ROM 0x0D51B0: turn at walls and scan the collision map above or below.
+ * Fix: the 0x2160 probe frames (movem.l d0/a0, pushed map/row/column and return addresses) with D0 = row.
+ * Fixed (stack compare): map probes missing the 0x2160 arg pushes + movem.l d0/a0 frame; D0 = row at the probe
+ */
 #include "bb_auto.h"
 
-/* ROM 0x002160: read a cell from the 36-column collision map. */
-static uint8_t map_cell(const f3mem_t *m, const f3regs_t *r, uint16_t row, uint16_t column)
+/* ROM 0x002160: read a cell from the 36-column collision map. The callee
+ * saves D0/A0 and returns the byte in its stack arguments. */
+static void read_map_tile(const f3mem_t *m, f3regs_t *r)
 {
-    uint16_t index = (uint16_t)(row * 36u + column);       /* 0x002160–0x002170 */
-    return rd8(m, r->a[5] - 0xAD8u + (uint32_t)(int32_t)(int16_t)index); /* 0x002174–0x002184 */
+    uint32_t sp = r->a[7];
+
+    push_movem(m, r, 0x0101u);                            /* 0x002160 movem.l d0/a0,-(a7) */
+    uint32_t map = rd32(m, sp + 4u);                      /* 0x002164 */
+    uint16_t row = rd16(m, sp + 10u);                     /* 0x002168 */
+    int16_t offset = (int16_t)(uint16_t)(row * 0x24u + rd16(m, sp + 12u)); /* 0x00216C-0x002170 */
+    wr16(m, sp + 8u, rd8(m, map + (uint32_t)(int32_t)offset)); /* 0x002174-0x00217C */
+    r->a[7] = sp + 4u;                                    /* 0x002180-0x002184 */
+}
+
+/* Push the 0x2160 arguments (column, row, 0, map, return) and return the tile. */
+static uint8_t probe_cell(const f3mem_t *m, f3regs_t *r, uint16_t row, uint16_t column,
+                          uint32_t ret)
+{
+    push_word(m, r, column);                              /* 0x0D51E4 / 0x0D524C / 0x0D52EE / 0x0D535A */
+    push_word(m, r, row);                                 /* 0x0D51EE / 0x0D524E / 0x0D52FA / 0x0D5362 */
+    push_word(m, r, 0u);                                  /* 0x0D51F0 / 0x0D5250 / 0x0D52FC / 0x0D5364 */
+    push_long(m, r, r->a[5] - 0x0AD8u);                   /* pea -$ad8(a5) */
+    push_long(m, r, ret);                                 /* jsr $2160.l */
+    read_map_tile(m, r);
+    uint8_t tile = (uint8_t)rd16(m, r->a[7] + 4u);
+    r->a[7] += 10u;                                       /* lea $a(a7),a7 */
+    return tile;
 }
 
 static void reverse_direction(const f3mem_t *m, uint32_t enemy)
@@ -30,7 +55,9 @@ static void follow_ledge(const f3mem_t *m, f3regs_t *r, uint32_t enemy)
 
     uint16_t column = (uint16_t)((rd16(m, enemy + 6u) >> 3) - 2u); /* 0x0D51DC–0x0D51E4 / 0x0D523C–0x0D5244 */
     uint16_t row = (uint16_t)((rd16(m, enemy + 0x0Au) >> 3) - 1u); /* 0x0D51E6–0x0D51EE / 0x0D5246–0x0D524E */
-    uint8_t tile = map_cell(m, r, row, column);          /* 0x0D51F0–0x0D5202 / 0x0D5250–0x0D5262 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | row;             /* move.w d0,-(a7): the callee saves D0 */
+    uint8_t tile = probe_cell(m, r, row, column,
+                              left ? 0x0D525Eu : 0x0D51FEu); /* 0x0D51F0–0x0D5202 / 0x0D5250–0x0D5262 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | tile;
     if (tile != 0u || !(rd8(m, enemy + 2u) & 2u)) {       /* 0x0D5206–0x0D5212 / 0x0D5266–0x0D5272 */
         wr8(m, enemy + 0x6Cu, 1u);                       /* 0x0D5214 / 0x0D5274 */
@@ -75,7 +102,9 @@ static void check_overhead(const f3mem_t *m, f3regs_t *r, uint32_t enemy)
     for (int row_offset = 4; row_offset >= 0; --row_offset) { /* 0x0D52EA / 0x0D5318 / 0x0D5352 / 0x0D537E */
         r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)row_offset;
         uint16_t row = (uint16_t)((y >> 3) - row_offset - 2); /* 0x0D52EE–0x0D52FA / 0x0D5356–0x0D5362 */
-        uint8_t tile = map_cell(m, r, row, column);      /* 0x0D52FC–0x0D530E / 0x0D5364–0x0D5376 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | row;         /* move.w d0,-(a7): the callee saves D0 */
+        uint8_t tile = probe_cell(m, r, row, column,
+                                  left ? 0x0D5372u : 0x0D530Au); /* 0x0D52FC–0x0D530E / 0x0D5364–0x0D5376 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | tile;
         if (tile == 0u) {                                /* 0x0D5312–0x0D5314 / 0x0D537A–0x0D537C */
             wr8(m, enemy + 0x64u, 1u);                   /* 0x0D5384–0x0D538A */

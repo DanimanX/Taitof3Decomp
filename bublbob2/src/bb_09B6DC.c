@@ -6,7 +6,10 @@
  *   09B72A  rts
  *
  * 0x09B72E (tst.b A5+0x1FA / jsr 0x0D0BC / jsr 0x0D11E / rts) is the next
- * routine, not part of this one. */
+ * routine, not part of this one.
+ *
+ * Fixed (stack check): the Line-A frame's SR word (0x2700 | CCR of the pushed
+ * slot id; the fn capture has no SR column). */
 #include "bb_auto.h"
 
 /* One Line-A trap through the 0x0EA2BC dispatcher: the caller's argument word
@@ -15,11 +18,12 @@
 static int h_trap(const f3mem_t *m, f3regs_t *r, uint8_t code, uint32_t retpc, uint16_t arg)
 {
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6], y, frame;
+    uint16_t ccr = (uint16_t)((arg == 0u ? 0x04u : 0u) | ((arg & 0x8000u) ? 0x08u : 0u));
 
     push_word(m, r, arg);                          /* e.g. 0x09B6DC move.w #id,-(a7) */
     y = r->a[7];
     r->a[7] -= 8u;                                 /* exception frame (SR, PC, SR) */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, (uint16_t)(0x2700u | ccr));
     wr32(m, r->a[7] + 2u, retpc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                        /* 0x0EA2BC link.w a6,#0 */

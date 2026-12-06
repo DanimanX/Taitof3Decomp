@@ -1,4 +1,5 @@
-/* ROM 0x0CD92E: main ground AI tick for enemy A6 (target tracking, horizontal patrol/headroom scan, jump/attack triggers). */
+/* ROM 0x0CD92E: main ground AI tick for enemy A6 (target tracking, horizontal patrol/headroom scan, jump/attack triggers).
+ * Fixed (stack compare): D0 = row before the 0x002160 jsr, and D0 = dir / D1 = vy in the 0x01C16C helper. */
 #include "bb_auto.h"
 
 /* ROM 0x002160: return map[row * 36 + col] in the caller's stack word. */
@@ -20,6 +21,7 @@ static uint16_t map_cell(const f3mem_t *m, f3regs_t *r, uint16_t col, uint16_t r
 {
     uint16_t v;
 
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | row;   /* d0 = row at the 0x002160 jsr */
     push_word(m, r, col);
     push_word(m, r, row);
     push_word(m, r, 0u);
@@ -266,8 +268,10 @@ static int h_01C16C(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp - 8u, sv1);
     wr32(m, sp - 4u, sva6);
     r->a[6] = enemy;                           /* 0x01C170 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | dir;   /* 0x01C174 move.w $10(a7),d0 */
     int16_t sc = (int16_t)rd16(m, enemy + 0x4Cu); /* 0x01C178 */
     uint32_t vy = rd32(m, 0x0001BDACu + (uint32_t)(int32_t)sc * 4u); /* 0x01C17C */
+    r->d[1] = vy;                              /* 0x01C17C move.l ...,d1 */
     r->a[7] -= 10u;                            /* 0x01C184-0x01C188 */
     wr32(m, r->a[7] + 6u, enemy);
     wr16(m, r->a[7] + 4u, dir);

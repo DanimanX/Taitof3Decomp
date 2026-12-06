@@ -1,7 +1,9 @@
 /* ROM 0x0A4F64: rebuild the 32-entry palette ramp A5+0x68F8 (blend of the two
  * 24-bit colour tables 0x0A5918 / 0x0A5998 at the factor A5+0x6982) and queue
  * its copy to 0x440800; once the index passes 0x100 the ramp is dropped and
- * bit 1 of A5+0x698C is set. */
+ * bit 1 of A5+0x698C is set.
+ * Fixed round 2: the 0x0A4F64 movem.l d0-d7/a0-a6 (15 longs at SP-0x3C) was
+ * never written below the entry SP. */
 #include "bb_auto.h"
 
 /* ROM 0x0EDE40: scale the low three bytes of D3 by the 8.8 factor D2.w,
@@ -53,7 +55,7 @@ static uint32_t service_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, res, sp0 = r->a[7];
 
     r->a[7] -= 8u;                             /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, (uint16_t)(r->sr | 0x2000u));
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* 0x0EA2BC link.w a6,#0 */
@@ -79,7 +81,7 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, (uint16_t)(r->sr | 0x2000u));
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);
@@ -145,6 +147,12 @@ int Bb_0A4F64(const f3mem_t *m, f3regs_t *r)
 
     for (i = 0; i < 8; i++) sd[i] = r->d[i];   /* 0x0A4F64 movem.l d0-d7/a0-a6,-(a7) */
     for (i = 0; i < 7; i++) sa[i] = r->a[i];
+    /* the 15-long save frame at SP-0x3C: d0 at the lowest address, a6 last */
+    r->a[7] = sp - 0x3Cu;
+    for (i = 0; i < 8; i++)
+        wr32(m, r->a[7] + (uint32_t)(i * 4), sd[i]);
+    for (i = 0; i < 7; i++)
+        wr32(m, r->a[7] + 32u + (uint32_t)(i * 4), sa[i]);
 
     if (rd8(m, a5 + 0x698Au) != 0u) {          /* 0x0A4F68 cmpi.b #0,$698a(a5) */
         if ((int16_t)rd16(m, a5 + 0x6982u) > 0x100) { /* 0x0A4F72 cmpi.w #$100 ; bgt */

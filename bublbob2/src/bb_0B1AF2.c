@@ -1,4 +1,5 @@
-/* ROM 0x0B1AF2: Allocate an effect that follows the supplied owner. */
+/* ROM 0x0B1AF2: Allocate an effect that follows the supplied owner.
+ * Stack fix: wrote the 0x0174FE movem.l d0-d2/a0 save frame (SP-16..SP-4). */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: allocate and initialize a free effect record. */
@@ -11,6 +12,12 @@ static int allocate_effect(const f3mem_t *m, f3regs_t *r, uint32_t ret)
     wr16(m, r->a[7] + 2u, 0x40u);
     push_long(m, r, 0u);                         /* 0x0B0368 */
     push_long(m, r, 0x0B0374u);                   /* 0x0B036E */
+    /* 0x0174FE movem.l d0-d2/a0,-(a7): write its save frame (the translated
+     * Bb_0174FE omits the store) at SP-16/-12/-8/-4 with the values it saves. */
+    wr32(m, r->a[7] - 16u, r->d[0]);
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     if (Bb_0174FE(m, r) < 0)
         return -1;
     uint32_t effect = rd32(m, r->a[7]);           /* 0x0B0374 */

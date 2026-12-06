@@ -3,16 +3,24 @@
  * long at A5+0x150, set the text scroll base through 0x01C760, queue the
  * palette DMA (Line-A 0xA01F -> 0x0ED85C), fill the four 10-byte slots at
  * A5+0x106 from the record pointers at A0+12 (0x00D064 is that same tail) and
- * draw the text block list that follows the null pointer through 0x01B4A0. */
+ * draw the text block list that follows the null pointer through 0x01B4A0.
+ * Fixed (stack check): added 00CFE6 movem.l, 01B416 return PC + movem.l, and
+ * kept r->d[0]/r->a[0]/r->a[1]/r->a[2] current across callees and Line-A frames. */
 #include "bb_auto.h"
 
 /* ROM 0x01B416: clear the 0x616000 playfield page (0x800 longs). */
-static void h_01B416(const f3mem_t *m)
+static void h_01B416(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0];
     int i;
 
+    push_movem(m, r, 0x0101u);                         /* 0x01B416 movem.l d0/a0,-(a7) */
     for (i = 0; i < 0x800; i++)                        /* 0x01B420 move.l #0,(a0)+ ; dbra */
         wr32(m, 0x00616000u + (uint32_t)i * 4u, 0u);
+    r->d[0] = sv_d0;                                   /* 0x01B42E movem.l (a7)+,d0/a0 */
+    r->a[0] = sv_a0;
+    r->a[7] += 8u;
+    r->a[7] += 4u;                                     /* 0x01B432 rts */
 }
 
 /* ROM 0x00EE0DC: Line-A 0xA03A service (dispatched from 0x0EA2BC): for each
@@ -21,8 +29,8 @@ static void h_01B416(const f3mem_t *m)
  * at cell and cell+0x800, stepping +/-2 on the flipped screen (A5-0x8000). */
 static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp0 = r->a[7], a6 = r->a[6], sv_d0 = r->d[0];
-    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a0 = r->a[0], sv_a1 = r->a[1];
+    uint32_t sp0 = r->a[7], a6 = r->a[6];
+    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a1 = r->a[1];
     uint32_t a1 = rd32(m, a6 + 0x0Cu), y, frame;
     uint16_t d0, d1;
 
@@ -54,8 +62,9 @@ static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
         frame = r->a[7];
         r->a[6] = frame;
         r->a[7] -= 8u;                                 /* 0x0EA2C0 movem.l d0/a0,-(a7) */
-        wr32(m, r->a[7] + 0u, sv_d0);
-        wr32(m, r->a[7] + 4u, sv_a0);
+        wr32(m, r->a[7] + 0u, r->d[0]);
+        wr32(m, r->a[7] + 4u, r->a[0]);
+        r->a[0] = 0x0000EE0F6u;                        /* 0x0EA2C4-0x0EA2CC */
         r->d[0] = 0x00000038u;                         /* 0x0EA2D0 andi.w #$7f */
         push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr 0x0EE180 */
         if (Bb_0EE180(m, r) < 0)
@@ -109,7 +118,8 @@ static int h_01C760(const f3mem_t *m, f3regs_t *r)
     r->a[6] = frame;
     r->a[7] -= 8u;                                     /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, sv_a0);
+    wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = 0x0001C76Cu;                             /* 0x0EA2C4-0x0EA2CC */
     r->d[0] = 0x0000003Au;                             /* 0x0EA2D0 andi.w #$7f */
     push_long(m, r, 0x0000EA2DAu);                     /* 0x0EA2D4 jsr 0x0EE0DC */
     if (h_00EE0DC(m, r) < 0)
@@ -140,6 +150,7 @@ int Bb_00CFE6(const f3mem_t *m, f3regs_t *r)
     for (i = 0; i < 5; i++)
         sv[8 + i] = r->a[i];
     sv[13] = r->a[6];
+    push_movem(m, r, 0x5FFFu);
 
     push_long(m, r, 0x0000CFEAu);                      /* 0x00CFEA jsr $1b3fe */
     if (Bb_01B3FE(m, r) < 0)
@@ -147,7 +158,8 @@ int Bb_00CFE6(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0000CFF0u);                      /* 0x00CFF0 jsr $1b40a */
     if (Bb_01B40A(m, r) < 0)
         return -1;
-    h_01B416(m);                                       /* 0x00CFF6 jsr $1b416 */
+    push_long(m, r, 0x0000CFFCu);                      /* 0x00CFF6 jsr $1b416 */
+    h_01B416(m, r);
 
     wr32(m, a5 - 0x7D80u, 0u);                         /* 0x00CFFC */
     wr32(m, a5 - 0x7D6Cu, 0u);                         /* 0x00D004 */
@@ -160,6 +172,7 @@ int Bb_00CFE6(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 + 0x1A8u, 0u);                          /* 0x00D030 */
     push_long(m, r, rd32(m, a0));                      /* 0x00D036 move.l (a0)+,-(a7) */
     a0 += 4u;
+    r->a[0] = a0;
     push_long(m, r, 0x0000D03Eu);                      /* 0x00D038 jsr $1c760 */
     if (h_01C760(m, r) < 0)
         return -1;
@@ -171,6 +184,8 @@ int Bb_00CFE6(const f3mem_t *m, f3regs_t *r)
     a1 += 2u;
     d7 = (uint16_t)(d7 + 1u);                          /* 0x00D046 addq.w #$1,d7 */
     d7 = (uint16_t)(d7 << 5);                          /* 0x00D048 lsl.w #$5,d7 */
+    r->a[0] = a0;
+    r->a[1] = a1;
     r->d[7] = (r->d[7] & 0xFFFF0000u) | d7;
 
     /* 0x00D04A-0x00D060: palette DMA through Line-A 0xA01F (0x0EA2BC) */
@@ -192,6 +207,7 @@ int Bb_00CFE6(const f3mem_t *m, f3regs_t *r)
         r->a[7] -= 8u;                                 /* 0x0EA2C0 movem.l d0/a0,-(a7) */
         wr32(m, r->a[7] + 0u, r->d[0]);
         wr32(m, r->a[7] + 4u, r->a[0]);
+        r->a[0] = 0x0000D062u;                         /* 0x0EA2C4-0x0EA2CC */
         r->d[0] = 0x0000001Fu;                         /* 0x0EA2D0 andi.w #$7f */
         push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr 0x0ED85C */
         if (Bb_0ED85C(m, r) < 0)
@@ -234,6 +250,9 @@ int Bb_00CFE6(const f3mem_t *m, f3regs_t *r)
         if (d7 == 0xFFFFu)
             break;                                     /* 0x00D09A bra.b $d0aa */
     }
+    r->a[0] = a0;
+    r->a[1] = a1;
+    r->a[2] = a2;
 
     push_long(m, r, a0);                               /* 0x00D0AA pea.l (a0) */
     push_long(m, r, 0x0000D0B2u);                      /* 0x00D0AC jsr $1b4a0 */

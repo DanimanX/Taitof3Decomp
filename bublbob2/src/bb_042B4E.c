@@ -1,4 +1,5 @@
-/* ROM 0x042B4E: allocate and initialize a player or special bubble slot from stack args. */
+/* ROM 0x042B4E: allocate and initialize a player or special bubble slot from stack args.
+ * Round 2: s_042B4E no longer decrements A7 again (the prologue frame is it). */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find a free slot: the first of count+1 records with bit 7 of byte 0 clear. */
@@ -101,7 +102,7 @@ static void h_042C46(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                       /* 0x042CDC */
 }
 
-int Bb_042B4E(const f3mem_t *m, f3regs_t *r)
+static int s_042B4E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp_entry = r->a[7];
     uint32_t a5 = r->a[5];
@@ -111,7 +112,8 @@ int Bb_042B4E(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a6;
     uint16_t d7;
 
-    r->a[7] = sp_entry - 40u;                                            /* 0x042B4E movem.l d0-d7/a0/a6,-(a7) */
+    /* 0x042B4E movem.l d0-d7/a0/a6,-(a7): the 40-byte frame is written by
+     * Bb_042B4E's prologue, which already left A7 at SP-0x28 here. */
     a0 = rd32(m, r->a[7] + 0x3Au);                                       /* 0x042B52 */
     r->a[0] = a0;
     push_long(m, r, a5 - 0x66B8u);                                       /* 0x042B56 */
@@ -180,4 +182,27 @@ int Bb_042B4E(const f3mem_t *m, f3regs_t *r)
     r->a[0] = sv_a0; r->a[6] = sv_a6;
     r->a[7] = sp_entry + 4u;                                             /* 0x042C44 rts */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d0-d7/a0/a6 at entry (movem.l d0-d7/a0/a6,-(a7))
+ * and pops it before the rts; the body is s_042B4E (unchanged translation). */
+int Bb_042B4E(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x28u;                    /* movem.l d0-d7/a0/a6,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[0]);
+    wr32(m, r->a[7] + 0x04u, r->d[1]);
+    wr32(m, r->a[7] + 0x08u, r->d[2]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[3]);
+    wr32(m, r->a[7] + 0x10u, r->d[4]);
+    wr32(m, r->a[7] + 0x14u, r->d[5]);
+    wr32(m, r->a[7] + 0x18u, r->d[6]);
+    wr32(m, r->a[7] + 0x1Cu, r->d[7]);
+    wr32(m, r->a[7] + 0x20u, r->a[0]);
+    wr32(m, r->a[7] + 0x24u, r->a[6]);
+    rc = s_042B4E(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

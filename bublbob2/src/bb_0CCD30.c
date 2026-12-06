@@ -1,7 +1,9 @@
 /* ROM 0x0CCD30: boss main movement/attack state machine; when +0x74(A6) == 0
  * steps edge steering (0x0CCD62/0x0CCD96/0x0CCDCA/0x0CCDFE), diagonal movement
  * (0x0CCE32), and animation selection (0x0CD3D2); always runs attack phase
- * dispatcher 0x0CCF1A (+0x74 = 0..2). */
+ * dispatcher 0x0CCF1A (+0x74 = 0..2).
+ * Fixed (stack compare): 0x0CCF20 jsr returns to 0x0CCF26; 0x042694 sets A2/D3; the
+ * 0x042694 constructor now calls the verified Bb_0C3EFE so its whole frame is written. */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find a free slot in pool SP+0xC (count+1 at SP+8, stride SP+0xA). */
@@ -212,6 +214,9 @@ static int h_042694(const f3mem_t *m, f3regs_t *r)
     r->a[6] = a6;
     r->a[0] = a0 + 4u;
     r->a[1] = a1;
+    r->a[2] = extra_a2;                        /* 0x0426AE lea $36(a7),a2; 0x0426B6 (a2)+ */
+    r->d[3] = set_word(r->d[3], 0xFFFFu);      /* 0x0426B8-0x0426C4 subq/dbra end */
+    r->d[4] = set_word(r->d[4], d4);           /* 0x0426B2 move.w #$12,d4 / addq.w #2 */
     r->d[0] = set_word(r->d[0], d0);
     r->d[1] = d1;
     r->d[2] = d2;
@@ -222,7 +227,7 @@ static int h_042694(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, d0);
     push_long(m, r, 0x000426D6u);
     if (target == 0x000C3EFEu) {
-        if (h_0C3EFE(m, r) < 0)
+        if (Bb_0C3EFE(m, r) < 0)
             return -1;
     } else if (target == 0x000C5AB0u) {
         if (Bb_0C5AB0(m, r) < 0)
@@ -440,7 +445,7 @@ static int h_0CCF1A(const f3mem_t *m, f3regs_t *r)
     uint8_t st = rd8(m, a6 + 0x74u);           /* 0x0CCF1C */
 
     r->d[0] = (uint32_t)st;                    /* 0x0CCF1A */
-    push_long(m, r, 0x000CCF28u);              /* 0x0CCF20 jsr ([$ccf2a,pc,d0.w*4]) */
+    push_long(m, r, 0x000CCF26u);              /* 0x0CCF20 jsr ([$ccf2a,pc,d0.w*4]) */
     switch (st) {
     case 0: {                                  /* 0x0CCF36 */
         push_long(m, r, 0x000CCF3Au);

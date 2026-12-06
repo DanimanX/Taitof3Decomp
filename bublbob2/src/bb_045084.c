@@ -6,7 +6,8 @@
  * pointer and the two 16.16 velocities from the caller's stack frame, scale the
  * horizontal speed from the 0x01BCE0 table by the parent's +0x4C index (negated
  * when bit 1 of the parent is set) and update the "shot fired" flag at
- * A5-0x32B4. */
+ * A5-0x32B4.
+ * Fixed (stack check): updated r->d[0] and r->d[1] before calling Bb_0F42E6. */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find a free slot: the first of count+1 records (word SP+8,
@@ -93,7 +94,7 @@ int Bb_045084(const f3mem_t *m, f3regs_t *r)
     wr8(m, a6 + 0x14u, rd8(m, r->a[7] + 0x15u));          /* 0x04510E move.b $15(a7),$14(a6) */
     wr8(m, a6 + 0x22u, 0x20u);                            /* 0x045114 move.b #$20,$22(a6) */
 
-    d0 = rd32(m, 0x01BCE0u + 4u * (uint32_t)rd16(m, a0 + 0x4Cu)); /* 0x04511A-0x04511E */
+    d0 = rd32(m, 0x01BCE0u + 4u * (uint32_t)(int16_t)rd16(m, a0 + 0x4Cu)); /* 0x04511A-0x04511E */
     d0 += 0x18000u;                                       /* 0x045126 addi.l #$18000,d0 */
     d1 = 0x20000u;                                        /* 0x04512C move.l #$20000,d1 */
     if ((rd8(m, a0) & 0x02u) != 0u) {                     /* 0x045132 btst.b #1,(a0) ; beq */
@@ -105,6 +106,8 @@ int Bb_045084(const f3mem_t *m, f3regs_t *r)
     d1 += rd32(m, r->a[7] + 0x1Au);                       /* 0x045144 add.l $1a(a7),d1 */
     wr32(m, a6 + 6u, d1);                                 /* 0x045148 move.l d1,$6(a6) */
     wr32(m, a6 + 0x0Au, rd32(m, r->a[7] + 0x16u));        /* 0x04514C move.l $16(a7),$a(a6) */
+    r->d[0] = d0;
+    r->d[1] = d1;
 
     if (rd8(m, a5 - 0x7E62u) != 0u)                       /* 0x045152 tst.b -$7e62(a5) ; bne */
         goto flag;

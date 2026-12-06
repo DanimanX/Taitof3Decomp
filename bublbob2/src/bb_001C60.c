@@ -1,5 +1,7 @@
 /* ROM 0x001C60: draw rows of block-map tiles from the map pointer A0 starting
  * Fixed: SP - the capture stops at the 0x001D4C rts, so the final pop is 56 not 60.
+ * Fixed (Codewhale, stack check): the movem.l a1/a4 row-pointer frame at
+ * 0x001C6C / 0x001D3C is written and popped each row iteration.
  * at row D6, text row A1 (0x630000 + (row&0x1F)*0x20) and line/playfield
  * attribute row A4 (0x61C000 + (row&0x3F)*0x80); row count at SP+0x3C
  * (0 -> 0x1A). This is the second half of 0x001C24 (its prologue sets A0,
@@ -25,6 +27,10 @@ int Bb_001C60(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         uint32_t row_a1 = a1, row_a4 = a4;     /* 0x001C6C movem.l a1/a4,-(a7) */
+
+        wr32(m, sp - 8u, a1);                  /* save the two row pointers */
+        wr32(m, sp - 4u, a4);
+        r->a[7] = sp - 8u;
 
         d1 = 0u;                               /* 0x001C70 moveq #0,d1 */
         do {
@@ -79,8 +85,12 @@ int Bb_001C60(const f3mem_t *m, f3regs_t *r)
         } while ((uint16_t)d1 < 0x28u);        /* 0x001D26 cmpi.w #$28,d1 ; bmi.w */
 
         d6 += 1u;                              /* 0x001D2E addq.l #1,d6 */
-        a1 = row_a1 + 0x20u;                   /* 0x001D30-0x001D3C movem restore, adva.w */
+        r->a[7] = sp;                          /* 0x001D30 movem.l (a7)+,a1/a4 */
+        a1 = row_a1 + 0x20u;                   /* 0x001D34 ; 0x001D38 */
         a4 = row_a4 + 0x80u;
+        wr32(m, sp - 8u, a1);                  /* 0x001D3C movem.l a1/a4,-(a7) */
+        wr32(m, sp - 4u, a4);
+        r->a[7] = sp - 8u;
         if (d0-- == 0u)                        /* 0x001D40 dbra d0 */
             break;
     }

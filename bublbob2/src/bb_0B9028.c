@@ -1,4 +1,6 @@
 /* ROM 0x0B9028: boss vertical rise state: if bit 0 of +2 is set, no target exists, or player Y - boss Y < 8, restart at 0x0B8DEE; otherwise step Y up by 0.5 px and tick 0x0B8E2C. */
+/* Fix (stack): 0x0D1788 now sets A0/A1/D0 and pushes return PC 0x0D179C, so the
+ * 0x01B434 movem save and the dispatcher frame match the ROM. */
 #include "bb_auto.h"
 
 /* ROM 0x0B090E: request player reselection if current target is inactive. */
@@ -101,9 +103,17 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
     r->a[7] -= 44u;                                      /* 0x0D1788 movem.l d0-d5/a0-a4,-(a7) */
     for (int i = 0; i < 11; i++)
         wr32(m, r->a[7] + (uint32_t)i * 4u, sv[i]);
-    d4 = rd8(m, a5 + 0x6F1Au);                           /* 0x0D17B0-0x0D17B6 */
-    state = rd8(m, a5 + 0x6F0Eu);                        /* 0x0D1792 */
-    push_long(m, r, 0x000D179Eu);                        /* 0x0D1796 */
+    /* 0x0D17B0 moveq #0,d0 ; move.b $6f1a(a5),d0 ; move.w d0,d4 ;
+     * move.w $d17c2(pc,d0.w),d5 (the bsr saves 0x0D1790 at $d1788-4). */
+    r->d[0] = rd8(m, a5 + 0x6F1Au);
+    d4 = (uint16_t)r->d[0];
+    r->d[4] = (r->d[4] & 0xFFFF0000u) | d4;
+    r->d[5] = (r->d[5] & 0xFFFF0000u) | rd16(m, 0x000D17C2u + d4 * 2u);
+    push_long(m, r, 0x000D1790u);                        /* 0x0D178C bsr.w $d17b0 */
+    r->a[7] += 4u;                                       /* 0x0D17C0 rts */
+    state = rd8(m, a5 + 0x6F0Eu);                        /* 0x0D1790 moveq #0,d0 ; move.b $6f0e(a5),d0 */
+    r->d[0] = state;
+    push_long(m, r, 0x000D179Cu);                        /* 0x0D1796 jsr ([$d17a4,pc,d0.w*4]) */
     if (state == 0u) {                                   /* 0x0D17D4 */
         uint8_t cnt = rd8(m, a5 + 0x6F0Fu);
         wr8(m, a5 + 0x6F0Fu, (uint8_t)(cnt - 1u));       /* 0x0D17D4 */
@@ -119,6 +129,9 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             } else {
                 uint32_t dest = rd32(m, a5 + 0x6F10u);
                 uint32_t src = (rd8(m, a5 + 0x6F14u) == 0u) ? 0x00084C22u : 0x00084C1Eu; /* 0x0D1808-0x0D183A */
+                r->a[0] = dest;                  /* 0x0D180E movea.l $6f10(a5),a0 */
+                r->a[1] = src;                   /* 0x0D1812 movea.l #$84c22,a1 */
+                r->d[0] = (r->d[0] & 0xFFFF0000u) | d0; /* 0x0D17E2-0x0D17EC d0 = digit << d4 */
                 push_long(m, r, src);
                 push_word(m, r, 0x0056u);
                 push_long(m, r, dest);

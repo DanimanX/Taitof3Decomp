@@ -1,23 +1,37 @@
 /* ROM 0x0D5A40: initialize the walking enemy's palette, direction,
- * movement timers and initial mode. */
+ * movement timers and initial mode.
+ * Fixed (stack compare): palette helper (ROM 0x01BC70) never pushed its movem.l d0-d2/a0 frame; now pushed/popped
+ */
+/* Stack fix: cached_palette (ROM 0x01BC70) now pushes its movem.l d0-d2/a0 frame. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: return the cached palette or zero when the pool is full. */
 static int cached_palette(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp = r->a[7], a5 = r->a[5];
-    uint16_t index = rd16(m, sp + 4u);        /* 0x01BC70-0x01BC74 */
-    uint8_t cached = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)index); /* 0x01BC78 */
+    uint32_t sp;
+    uint16_t index;
+    uint8_t cached;
 
+    push_movem(m, r, 0x0107);                 /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    sp = r->a[7];
+    r->d[1] = set_word(r->d[1], rd16(m, sp + 0x14u)); /* 0x01BC74 */
+    index = (uint16_t)r->d[1];
+    cached = rd8(m, r->a[5] + 0x32Bu + (uint32_t)(int32_t)(int16_t)index); /* 0x01BC78 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | cached; /* 0x01BC78 */
     if (cached != 0u) {                       /* 0x01BC7E, 0x01BCCA-0x01BCCE */
-        wr16(m, sp + 4u, (uint16_t)((r->d[2] & 0xFF00u) | cached));
-    } else if ((uint8_t)(rd8(m, a5 + 0x32Au) - 8u) & 0x80u) { /* 0x01BC80-0x01BC8A */
+        wr16(m, sp + 0x14u, (uint16_t)(r->d[2] & 0xFFFFu)); /* 0x01BCCA */
+    } else if ((uint8_t)(rd8(m, r->a[5] + 0x32Au) - 8u) & 0x80u) { /* 0x01BC80-0x01BC8A */
         /* 0x01BC8C-0x01BCC8 (no capture reaches it yet, not counted): Line-A palette upload. */
         return -1;
     } else {
-        wr16(m, sp + 4u, 0u);                /* 0x01BCD0 */
+        wr16(m, sp + 0x14u, 0u);             /* 0x01BCD0 */
     }
-    r->a[7] = sp + 4u;                        /* 0x01BCD6-0x01BCDA */
+    r->d[0] = rd32(m, sp);                    /* 0x01BCD6 movem.l (a7)+,d0-d2/a0 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->d[2] = rd32(m, sp + 8u);
+    r->a[0] = rd32(m, sp + 12u);
+    r->a[7] = sp + 16u;
+    r->a[7] += 4u;                            /* 0x01BCDA rts */
     return 0;
 }
 

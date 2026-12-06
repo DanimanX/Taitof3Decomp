@@ -1,6 +1,9 @@
 /* ROM 0x00E1CE: update the character-select HUD tiles (+4, +0x4E, +0x44) and
  * queue the player's palette via 0x019852 (Line-A 0xA01F -> 0x0ED85C) for
- * character +0x2A and variant +0x2C. */
+ * character +0x2A and variant +0x2C.
+ * Fixed (Codewhale, stack check): Line-A frame: SR word and the PC the handler rewrites (0x0EA2CC) now match the ROM; 0x019852 helper now writes its movem/pea/word pushes.
+ */
+
 #include "bb_auto.h"
 
 #define SX(x) ((uint32_t)(int32_t)(int16_t)(uint16_t)(x))
@@ -16,27 +19,37 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
     uint16_t w1 = (uint16_t)(rd16(m, sp + 4u) << 7); /* 0x01985C-0x019860 */
     uint32_t frame_a6;
 
-    r->a[7] = sp - 36u;
+    r->a[7] = sp - 8u;                             /* 0x019852 movem.l d0-d1,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    push_long(m, r, 0x0001988Cu + SX(w1));          /* 0x019862 pea.l $1988c(pc,d1.w) */
+    push_long(m, r, 0x00445000u + SX(w0));          /* 0x019866 pea.l $445000(d0.w) */
+    push_word(m, r, 0x0020u);                       /* 0x01986E */
+    push_word(m, r, 0x0004u);                       /* 0x019872 */
+    push_word(m, r, 0x0004u);                       /* 0x019876 */
+    push_word(m, r, 0x0004u);                       /* 0x01987A */
+    r->a[7] -= 8u;                                  /* 0x01987E Line-A $A01F frame */
+    wr16(m, r->a[7] + 0u, 0x2700u);                 /* SR: supervisor, IPL 7 */
+    wr32(m, r->a[7] + 2u, 0x00019882u);             /* PC after the opcode (0x0EA2CC) */
+    wr16(m, r->a[7] + 6u, 0x0028u);
+    push_long(m, r, sv_a6);                         /* 0x0EA2BC link.w a6,#0 */
     frame_a6 = r->a[7];
-    wr32(m, frame_a6 + 0x18u, 0x0001988Cu + SX(w1)); /* 0x019862 */
-    wr32(m, frame_a6 + 0x14u, 0x00445000u + SX(w0)); /* 0x019866 */
-    wr16(m, frame_a6 + 0x12u, 0x0020u);                /* 0x01986E */
-    wr16(m, frame_a6 + 0x10u, 0x0004u);                /* 0x019872 */
-    wr16(m, frame_a6 + 0x0Eu, 0x0004u);                /* 0x019876 */
-    wr16(m, frame_a6 + 0x0Cu, 0x0004u);                /* 0x01987A */
-    wr16(m, frame_a6 + 0x0Au, 0x0080u);                /* 0x01987E Line-A 0xA01F */
-    wr32(m, frame_a6 + 0x06u, 0x00019880u);
-    wr16(m, frame_a6 + 0x04u, (uint16_t)r->sr);
-    wr32(m, frame_a6 + 0x00u, sv_a6);
     r->a[6] = frame_a6;
-    push_long(m, r, 0x000EA2DAu);                      /* 0x0EA2D4 jsr 0x0ED85C */
+    r->a[7] -= 8u;                                  /* 0x0EA2C0 movem.l d0/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->a[0]);
+    push_long(m, r, 0x000EA2DAu);                   /* 0x0EA2D4 jsr 0x0ED85C */
     if (Bb_0ED85C(m, r) < 0)
         return -1;
+    r->a[6] = rd32(m, frame_a6);                    /* 0x0EA2E0 unlk a6 ; rte */
+    r->a[7] = sp - 8u;                              /* 0x019882 adda.w #$10,a7 */
+    sv_d0 = rd32(m, r->a[7] + 0u);                  /* 0x019886 movem.l (a7)+,d0-d1 */
+    sv_d1 = rd32(m, r->a[7] + 4u);
     r->d[0] = sv_d0;
     r->d[1] = sv_d1;
     r->a[0] = sv_a0;
     r->a[6] = sv_a6;
-    r->a[7] = sp + 4u;                                 /* 0x01988A rts */
+    r->a[7] = sp + 4u;                              /* 0x01988A rts */
     return 0;
 }
 

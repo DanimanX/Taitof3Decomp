@@ -1,4 +1,5 @@
-/* ROM 0x0D7950: start the enemy's delay, then spawn effect 0x4D and reset its mode when the delay expires. */
+/* ROM 0x0D7950: start the enemy's delay, then spawn effect 0x4D and reset its mode when the delay expires.
+ * Stack fix: add 0x0D7958/0x0D7978/0x0D7996 movem.l d0 frames, 0x0174B2 movem d0-d2/a0, 0x042694 register setup, and 0x0C6CCA jump-table return push. */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find and initialize the first vacant record in a strided array. */
@@ -10,6 +11,7 @@ static void alloc_effect(const f3mem_t *m, f3regs_t *r)
     uint32_t slot = rd32(m, sp + 12u);
     uint16_t index = 0;
 
+    push_movem(m, r, 0x0107u);                        /* 0x0174B2 movem.l d0-d2/a0,-(a7) */
     do {
         if (!(rd8(m, slot) & 0x80u)) {                 /* 0x0174C4-0x0174C8 */
             wr32(m, slot, 0u);                        /* 0x0174CA-0x0174DA */
@@ -21,7 +23,7 @@ static void alloc_effect(const f3mem_t *m, f3regs_t *r)
         slot += (uint32_t)stride;                     /* 0x0174F0 */
         index++;                                     /* 0x0174F2 */
     } while (remaining-- != 0u);                      /* 0x0174F4 */
-    r->a[7] += 4u;                                    /* 0x0174F8-0x0174FC */
+    r->a[7] = sp + 4u;                                /* 0x0174F8-0x0174FC */
 }
 
 /* ROM 0x0C6BE4: spawn the moving effect records for effect 0x4D. */
@@ -38,11 +40,14 @@ static int spawn_effect(const f3mem_t *m, f3regs_t *r)
 
     push_movem(m, r, 0x411Fu);                        /* 0x0C6BE4 */
     r->a[0] = owner;                                  /* 0x0C6BE8 */
+    r->d[2] = 0u;                                     /* 0x0C6BEC */
+    r->d[3] = 0u;                                     /* 0x0C6BEE */
+    r->d[0] = set_word(r->d[0], (uint16_t)stage);     /* 0x0C6BF0 */
+    r->d[3] = (r->d[3] & 0xFFFFFF00u) | (uint8_t)index; /* 0x0C6BF4-0x0C6BFC */
     do {
         uint32_t velocity, slot;
+        uint16_t speed_idx;
 
-        r->d[2] = 0u;                                /* 0x0C6BEC */
-        r->d[3] = index;                              /* 0x0C6BEE-0x0C6BFC */
         push_long(m, r, a5 - 0x60B8u);               /* 0x0C6BFE */
         push_word(m, r, 0x40u);                      /* 0x0C6C02 */
         push_word(m, r, 0x2Bu);                      /* 0x0C6C06 */
@@ -77,15 +82,19 @@ static int spawn_effect(const f3mem_t *m, f3regs_t *r)
         if (Bb_0431AE(m, r) < 0)
             return -1;
         r->a[7] += 4u;                                /* 0x0C6C94 */
-        velocity = rd32(m, 0x01BCE0u + (uint32_t)(int32_t)(int16_t)rd16(m, owner + 0x4Cu) * 4u);
-        velocity += 0x8000u;                          /* 0x0C6C98-0x0C6CA4 */
+        speed_idx = rd16(m, owner + 0x4Cu);          /* 0x0C6C98 */
+        r->d[0] = set_word(r->d[0], speed_idx);
+        velocity = rd32(m, 0x01BCE0u + (uint32_t)(int32_t)(int16_t)speed_idx * 4u);
+        velocity += 0x8000u;                          /* 0x0C6C9C-0x0C6CA4 */
         if (velocity & 0x80000000u)                   /* 0x0C6CAA-0x0C6CAE */
             velocity = 0u - velocity;
         if (rd8(m, owner + 3u) & 1u)                  /* 0x0C6CB0-0x0C6CB8 */
             velocity = 0u - velocity;
+        r->d[1] = velocity;
         wr32(m, slot + 6u, rd32(m, sp + 10u));        /* 0x0C6CBA */
         wr32(m, slot + 0xAu, rd32(m, sp + 6u));       /* 0x0C6CC0 */
         wr32(m, slot + 0x2Cu, velocity);              /* 0x0C6CC6 */
+        push_long(m, r, 0x000C6CD0u);                 /* 0x0C6CCA jsr ([$c6cdc,pc,d3.w*4]) */
         switch (rd32(m, 0x0C6CDCu + 4u * index)) {     /* 0x0C6CCA-0x0C6CD0 */
         case 0x0C6CE8u: /* ROM 0x0C6CE8: keep the horizontal velocity. */
             wr32(m, slot + 0x28u, velocity);           /* 0x0C6CE8-0x0C6CEC */
@@ -99,6 +108,8 @@ static int spawn_effect(const f3mem_t *m, f3regs_t *r)
         default:
             return -1;
         }
+        r->a[7] += 4u;                                /* handler rts */
+        r->d[3] = set_word(r->d[3], (uint16_t)(index - 1u));
     } while (index-- != 0u);                          /* 0x0C6CD2 */
 
     r->d[0] = old_d0; r->d[1] = old_d1; r->d[2] = old_d2;
@@ -111,20 +122,38 @@ static int spawn_effect(const f3mem_t *m, f3regs_t *r)
 static int dispatch_effect(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
-    uint32_t descriptor = 0x0426DEu + (uint32_t)(int32_t)(int16_t)rd16(m, sp + 4u) * 8u; /* 0x04269C-0x0426A4 */
+    uint16_t id = rd16(m, sp + 4u);
+    uint32_t parent = rd32(m, sp + 6u);
+    uint32_t descriptor = 0x0426DEu + (uint32_t)(int32_t)(int16_t)id * 8u; /* 0x04269C-0x0426A4 */
+    uint32_t sv_d[5], sv_a[3], sv_a6 = r->a[6];
 
     if (rd16(m, sp + 18u) != 0u || rd32(m, descriptor + 4u) != 0x0C6BE4u)
         return -1;                                   /* 0x0426B6-0x0426C4, 0x0426D2 */
+    for (unsigned i = 0; i < 5u; i++) sv_d[i] = r->d[i];
+    for (unsigned i = 0; i < 3u; i++) sv_a[i] = r->a[i];
     push_movem(m, r, 0x471Fu);                        /* 0x042694 */
-    push_long(m, r, rd32(m, sp + 6u));                /* 0x042698, 0x0426C8 */
-    push_long(m, r, rd32(m, descriptor));             /* 0x0426A4, 0x0426CA */
-    push_long(m, r, rd32(m, sp + 14u));               /* 0x0426A6, 0x0426CC */
-    push_long(m, r, rd32(m, sp + 10u));               /* 0x0426AA, 0x0426CE */
-    push_word(m, r, rd16(m, sp + 4u));                /* 0x04269C, 0x0426D0 */
+    r->a[6] = parent;                                 /* 0x042698 */
+    r->d[0] = set_word(r->d[0], id);                  /* 0x04269C */
+    r->a[0] = descriptor + 4u;                        /* 0x0426A0-0x0426A4 */
+    r->a[1] = rd32(m, descriptor);
+    r->d[1] = rd32(m, sp + 14u);                      /* 0x0426A6 */
+    r->d[2] = rd32(m, sp + 10u);                      /* 0x0426AA */
+    r->a[2] = sp + 20u;                               /* 0x0426AE, 0x0426B6 */
+    r->d[4] = set_word(r->d[4], 0x12u);               /* 0x0426B2 */
+    r->d[3] = set_word(r->d[3], 0xFFFFu);             /* 0x0426B6-0x0426BA */
+    push_long(m, r, parent);                          /* 0x0426C8 */
+    push_long(m, r, r->a[1]);                         /* 0x0426CA */
+    push_long(m, r, r->d[1]);                         /* 0x0426CC */
+    push_long(m, r, r->d[2]);                         /* 0x0426CE */
+    push_word(m, r, id);                              /* 0x0426D0 */
     push_long(m, r, 0x0426D6u);                       /* 0x0426D2 */
     if (spawn_effect(m, r) < 0)
         return -1;
-    r->a[7] = sp + 4u;                                /* 0x0426D6-0x0426DC */
+    r->a[7] += 0x12u;                                 /* 0x0426D6 */
+    for (unsigned i = 0; i < 5u; i++) r->d[i] = sv_d[i];
+    for (unsigned i = 0; i < 3u; i++) r->a[i] = sv_a[i];
+    r->a[6] = sv_a6;
+    r->a[7] = sp + 4u;                                /* 0x0426D8-0x0426DC */
     return 0;
 }
 
@@ -134,10 +163,21 @@ int Bb_0D7950(const f3mem_t *m, f3regs_t *r)
     uint32_t slot = r->a[5] + 0x2E8u + (((uint16_t)(obj - 0x404148u) >> 7) * 4u);
     uint8_t flags = rd8(m, obj + 0x6Eu);              /* 0x0D7950-0x0D796C */
 
-    if (!(flags & 1u) && rd8(m, slot) == 0u) {        /* 0x0D7956, 0x0D7970 */
-        wr8(m, obj + 0x6Eu, flags | 1u);              /* 0x0D7972 */
-        wr32(m, slot, 0x0F041041u);                   /* 0x0D7978-0x0D7994 */
-    } else if (rd8(m, slot) == 0u) {                  /* 0x0D7996-0x0D79AE */
+    if (!(flags & 1u)) {                              /* 0x0D7950-0x0D7956 */
+        push_long(m, r, r->d[0]);                     /* 0x0D7958 movem.l d0,-(a7) */
+        r->a[7] += 4u;                                /* 0x0D796C movem.l (a7)+,d0 */
+        if (rd8(m, slot) == 0u) {                     /* 0x0D7970 */
+            wr8(m, obj + 0x6Eu, flags | 1u);          /* 0x0D7972 */
+            push_long(m, r, r->d[0]);                 /* 0x0D7978 movem.l d0,-(a7) */
+            wr32(m, slot, 0x0F041041u);               /* 0x0D7986 */
+            r->a[7] += 4u;                            /* 0x0D7990 movem.l (a7)+,d0 */
+            r->a[7] += 4u;                            /* 0x0D7994 bra.b 0x0D7A00 rts */
+            return 0;
+        }
+    }
+    push_long(m, r, r->d[0]);                         /* 0x0D7996 movem.l d0,-(a7) */
+    r->a[7] += 4u;                                    /* 0x0D79AA movem.l (a7)+,d0 */
+    if (rd8(m, slot) == 0u) {                         /* 0x0D79AE */
         wr8(m, obj + 0x6Eu, flags & ~1u);             /* 0x0D79B0 */
         wr8(m, obj + 2u, rd8(m, obj + 2u) & ~0x10u);  /* 0x0D79B6 */
         push_word(m, r, 0u);                         /* 0x0D79BC */

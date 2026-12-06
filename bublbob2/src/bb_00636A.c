@@ -1,4 +1,5 @@
 /* ROM 0x00636A: draw tile blocks from script list at SP+4 (map ptr, attr,
+ * Stack fix: movem.l save at entry.
  * col, row; terminated by map ptr == 0) into 0x630000 and 0x61C000. */
 #include "bb_auto.h"
 
@@ -16,6 +17,7 @@ int Bb_00636A(const f3mem_t *m, f3regs_t *r)
     for (i = 0; i < 5; i++)
         sv_a[i] = r->a[i];                      /* 0x00636A movem.l d0-d7/a0-a4,-(a7) */
 
+    push_movem(m, r, 0x1FFFu);                  /* 0x00636A movem.l d0-d7/a0-a4,-(a7) */
     a0 = rd32(m, sp + 4u);                      /* 0x00636E movea.l $38(a7),a0 */
     d2 = r->d[2];
     d5 = r->d[5];

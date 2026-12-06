@@ -1,4 +1,7 @@
-/* ROM 0x0D50B6: update enemy movement, wall checks and turning state. */
+/* ROM 0x0D50B6: update enemy movement, wall checks and turning state.
+ * Fix: the missing bsr return-address pushes (0x0D50DE dispatcher, 0x0D50EE after 0x0D5448 and 0x0D50F2 before 0x0D5466).
+ * Fixed (stack compare): missing bsr return addresses 0x0D50DE (dispatch), 0x0D50EE (0x0D5448) and 0x0D50F2 (0x0D5466)
+ */
 #include "bb_auto.h"
 
 static int set_airborne(const f3mem_t *m, f3regs_t *r, uint32_t enemy, uint32_t return_pc)
@@ -350,10 +353,14 @@ int Bb_0D50B6(const f3mem_t *m, f3regs_t *r)
             pursue_target(m, r);
             break;
         case 0x0D5180u:
+            push_long(m, r, 0x0D50DEu);                 /* 0x0D50D8 jsr dispatcher */
             turn_at_wall(m, r, enemy);
+            r->a[7] += 4u;                              /* target rts */
             break;
         case 0x0D51B8u:
+            push_long(m, r, 0x0D50DEu);                 /* 0x0D50D8 jsr dispatcher */
             follow_ledge(m, r, enemy);
+            r->a[7] += 4u;                              /* target rts */
             break;
         default:
             return -1;
@@ -361,8 +368,12 @@ int Bb_0D50B6(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x0D50E4u);                     /* 0x0D50E0 */
         move_horizontally(m, r);
         wr32(m, r->a[4], 0x0D50B6u);                    /* 0x0D50E4 */
-        check_reversal_count(m, enemy);                 /* 0x0D50EA */
+        push_long(m, r, 0x0D50EEu);                     /* 0x0D50EA bsr.w $d5448 */
+        check_reversal_count(m, enemy);
+        r->a[7] += 4u;                                  /* rts */
     }
-    update_turn_pause(m, r, enemy);                      /* 0x0D50EE */
-    return schedule_turn(m, r);                          /* 0x0D50F2 */
+    push_long(m, r, 0x0D50F2u);                          /* 0x0D50EE bsr.w $d5466 */
+    update_turn_pause(m, r, enemy);
+    r->a[7] += 4u;                                       /* rts */
+    return schedule_turn(m, r);                          /* 0x0D50F2 bra.w $d538c */
 }

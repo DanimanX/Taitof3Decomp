@@ -1,30 +1,56 @@
-/* ROM 0x0C1504: initialize enemy/boss slot with palette group 0x0E, timers (0x0C95AA), and mode 4 (0x01BE54). */
+/* ROM 0x0C1504: initialize enemy/boss slot with palette group 0x0E, timers (0x0C95AA), and mode 4 (0x01BE54).
+ * Fixed: model the 0x01BC70 / 0x0C95AA movem saves and the d0 values the ROM leaves at 0x0C1516/0x0C154E. */
 #include "bb_auto.h"
 
-/* ROM 0x01BC70: return cached palette slot for group SP+4, or 0 if cache is full. */
+/* ROM 0x01BC70: return cached palette slot for group SP+4, or 0 if cache is full.
+ * Fixed: save/restore its own movem.l d0-d2/a0,-(a7) frame (SP-16..SP-4). */
 static int h_01BC70(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];
-    uint16_t group = rd16(m, sp + 4u);
-    uint8_t slot = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)group); /* 0x01BC78 */
+    uint32_t sv0 = r->d[0], sv1 = r->d[1], sv2 = r->d[2], sva0 = r->a[0];
+    uint16_t group;
+    uint8_t slot;
+
+    r->a[7] = sp - 16u;                        /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, sv0);
+    wr32(m, r->a[7] + 4u, sv1);
+    wr32(m, r->a[7] + 8u, sv2);
+    wr32(m, r->a[7] + 12u, sva0);
+    group = rd16(m, r->a[7] + 0x14u);          /* 0x01BC74 */
+    slot = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)group); /* 0x01BC78 */
 
     if (slot == 0u) {                          /* 0x01BC7E */
-        if (((uint8_t)(rd8(m, a5 + 0x32Au) - 8u) & 0x80u) != 0u) /* 0x01BC80-0x01BC8A */
+        if (((uint8_t)(rd8(m, a5 + 0x32Au) - 8u) & 0x80u) != 0u) { /* 0x01BC80-0x01BC8A */
+            r->d[0] = sv0; r->d[1] = sv1; r->d[2] = sv2; r->a[0] = sva0;
+            r->a[7] = sp + 4u;
             return -1;                         /* 0x01BCC0 Line-A 0xA01F */
-        wr16(m, sp + 4u, 0u);                  /* 0x01BCD0 */
+        }
+        wr16(m, r->a[7] + 0x14u, 0u);          /* 0x01BCD0 */
     } else {
-        wr16(m, sp + 4u, slot);                /* 0x01BCCA */
+        wr16(m, r->a[7] + 0x14u, slot);        /* 0x01BCCA */
     }
-    r->a[7] += 4u;                             /* 0x01BCD6-0x01BCDA */
+    r->d[0] = rd32(m, r->a[7] + 0u);           /* 0x01BCD6 movem.l (a7)+ */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[0] = rd32(m, r->a[7] + 12u);
+    r->a[7] = sp + 4u;                         /* 0x01BCDA rts */
     return 0;
 }
 
-/* ROM 0x0C95AA: cycle enemy timer tables into +0x7A and +0x78. */
+/* ROM 0x0C95AA: cycle enemy timer tables into +0x7A and +0x78.
+ * Fixed: save/restore its own movem.l d0-d2,-(a7) frame (SP-12..SP-4). */
 static void h_0C95AA(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t sp = r->a[7];
     uint32_t a5 = r->a[5], a6 = r->a[6];
-    uint8_t i1 = rd8(m, a5 + 0x6EC8u), i2 = rd8(m, a5 + 0x6EC9u);
+    uint8_t i1, i2;
     uint16_t v;
+
+    r->a[7] = sp - 12u;                        /* 0x0C95AA movem.l d0-d2,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    i1 = rd8(m, a5 + 0x6EC8u); i2 = rd8(m, a5 + 0x6EC9u);
 
     if ((int8_t)i1 > 0x14) i1 = 0u;            /* 0x0C95B2-0x0C95BA */
     if ((int8_t)i2 > 0x14) i2 = 0u;            /* 0x0C95BE-0x0C95C6 */
@@ -36,7 +62,10 @@ static void h_0C95AA(const f3mem_t *m, f3regs_t *r)
     wr16(m, a6 + 0x78u, v);                    /* 0x0C95FA */
     wr8(m, a5 + 0x6EC8u, (uint8_t)(i1 + 1u));  /* 0x0C95FE */
     wr8(m, a5 + 0x6EC9u, (uint8_t)(i2 + 1u));  /* 0x0C9602 */
-    r->a[7] += 4u;                             /* 0x0C9606-0x0C960A */
+    r->d[0] = rd32(m, r->a[7] + 0u);           /* 0x0C9606 movem.l (a7)+ */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[7] = sp + 4u;                         /* 0x0C960A rts */
 }
 
 int Bb_0C1504(const f3mem_t *m, f3regs_t *r)
@@ -51,7 +80,8 @@ int Bb_0C1504(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000C1516u);              /* 0x0C1510 jsr $1bc70 */
     if (h_01BC70(m, r) < 0)
         return -1;
-    slot = rd16(m, r->a[7]);                   /* 0x0C1516 */
+    slot = rd16(m, r->a[7]);                   /* 0x0C1516 move.w (a7),d0 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | slot;
     r->a[7] += 6u;                             /* 0x0C1518 */
     if (slot == 0u) {                          /* 0x0C151C-0x0C151E */
         wr32(m, a6, 0u);                       /* 0x0C1522 clr.l (a6) */
@@ -62,6 +92,7 @@ int Bb_0C1504(const f3mem_t *m, f3regs_t *r)
     wr16(m, a6 + 4u, 0x14u);                   /* 0x0C1530 */
     wr16(m, a6 + 0x10u, 0u);                   /* 0x0C1536 */
     seq = rd16(m, a5 + 0x6E7Au);               /* 0x0C154E */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(seq & 0x3Fu); /* 0x0C1552 andi.w #$3f,d0 */
     wr16(m, a6 + 0x12u, (uint16_t)(0x100u + (seq & 0x3Fu))); /* 0x0C153C, 0x0C1552-0x0C1556 */
     wr8(m, a6 + 0x0Eu, 0u);                    /* 0x0C1542 */
     wr16(m, a6 + 0x18u, 0x8388u);              /* 0x0C1548 */

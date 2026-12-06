@@ -3,8 +3,11 @@
  * the 4x4 tile descriptor 0x0EE2B8, Line-A 0xA039/0xA03A) and return.
  * 0x0EE224 is not in bb_auto.h: it is inlined below (same model as
  * bb_0E9224.c). Its last Line-A frame lands above the entry SP, so the SR it
- * stacks is written explicitly: supervisor, mask 0, flags clear (0x2000 in
- * every captured pair). */
+ * stacks is written explicitly: supervisor, mask 0, flags from the fill loop
+ * (the innermost 0x0EE0F2 frame stacks 0x2000 in every captured pair).
+ *
+ * Fixed (stack check): the 0x0EE0F2 A038 frame used r->sr (0x2004 in the
+ * capture) instead of the CCR the loop's lsl/or/move actually leaves. */
 #include "bb_auto.h"
 
 static void line_a_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint16_t sr,
@@ -75,8 +78,13 @@ static int s_0EE0DC(const f3mem_t *m, f3regs_t *r)
         r->a[7] = sp_save;
         push_long(m, r, d0);                            /* 0x0EE0F0 move.l d0,-(a7) */
 
-        /* 0x0EE0F2 dc.w $a038 -> 0x0EA2BC -> Bb_0EE180 */
-        line_a_frame(m, r, 0x000EE0F6u, (uint16_t)r->sr, &inner_a6);
+        /* 0x0EE0F2 dc.w $a038 -> 0x0EA2BC -> Bb_0EE180: the stacked SR is the
+         * caller's S=1/IPL=0 with the CCR the loop's last ops leave: X from the
+         * 0x0EE0EA lsl.w #8 (bit 8 of row), N/Z from the 0x0EE0EE move.w tile. */
+        line_a_frame(m, r, 0x000EE0F6u, (uint16_t)(0x2000u
+                     | (uint16_t)(((row >> 8) & 1u) << 4)
+                     | (tile & 0x8000u ? 0x08u : 0u)
+                     | (tile == 0u ? 0x04u : 0u)), &inner_a6);
         if (Bb_0EE180(m, r) < 0)
             return -1;
         line_a_done(m, r, inner_a6);

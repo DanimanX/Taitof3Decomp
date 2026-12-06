@@ -1,14 +1,24 @@
-/* ROM 0x0A54A4: shake the credit sprite during its rise, then launch four slots. */
+/* ROM 0x0A54A4: shake the credit sprite during its rise, then launch four slots.
+ *
+ * Fixed (stack check): the movem.l d0-d1/a2-a3,-(a7) save frame (16 bytes,
+ * D0 at SP-16 ... A3 at SP-4) and its restore are now written. */
 #include "bb_auto.h"
 
 int Bb_0A54A4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
+    uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a2 = r->a[2], sv_a3 = r->a[3];
     uint32_t phase_addr = a5 + 0x6986u;
     uint32_t rise_addr = a5 - 0x7D64u;
     uint8_t flags = rd8(m, a5 + 0x698Cu);
     uint16_t next_phase = 0;
     uint16_t rise = rd16(m, rise_addr);        /* 0x0A54B0 */
+
+    r->a[7] -= 16u;                            /* 0x0A54A4 movem.l d0-d1/a2-a3,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_a2);
+    wr32(m, r->a[7] + 12u, sv_a3);
 
     if (rd8(m, a5 + 0x698Au) != 0u) {         /* 0x0A54A8 / 0x0A54AE */
         if ((int16_t)rise < 0) {              /* 0x0A54B6 */
@@ -38,6 +48,11 @@ int Bb_0A54A4(const f3mem_t *m, f3regs_t *r)
         }
     }
     wr16(m, phase_addr, next_phase);          /* 0x0A54E0 / 0x0A54F2 / 0x0A5584 */
-    r->a[7] += 4u;                            /* 0x0A54F0 / 0x0A54FA / 0x0A5592 */
+    r->d[0] = sv_d0;                          /* 0x0A5592 movem.l (a7)+,d0-d1/a2-a3 */
+    r->d[1] = sv_d1;
+    r->a[2] = sv_a2;
+    r->a[3] = sv_a3;
+    r->a[7] += 16u;
+    r->a[7] += 4u;                            /* 0x0A5592 rts */
     return 0;
 }

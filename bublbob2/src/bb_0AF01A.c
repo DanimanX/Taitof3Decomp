@@ -1,5 +1,10 @@
 /* ROM 0x0AF01A: spawn shot/effect 0x6E from the A4 object's position through the
- * generic shot dispatcher 0x042694 (descriptor 0x0B454C / handler 0x0B4072). */
+ * generic shot dispatcher 0x042694 (descriptor 0x0B454C / handler 0x0B4072).
+ * Fixed round 2: 0x0B4072's movem.l d0-d1/a0/a3/a6 frame is now written (the
+ * argument offsets already assumed it), 0x0B40BA movea.l a3,a6 is modelled, and
+ * 0x0B407A's jsr 0x0B035C return address 0x0B4080 was never
+ * pushed, so the whole 0x0B4072 frame (and its 0xA01F trap frame) sat one long
+ * too high on the stack. */
 #include "bb_auto.h"
 
 /* Line-A 0xA01F (handler 0x0ED85C, palette copy job queue): the 68020 Line-A
@@ -10,7 +15,7 @@ static int sLineA_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a6 = r->a[6], frame;
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);      /* 0x0EA2BC frame: SR */
+    wr16(m, r->a[7] + 0u, (uint16_t)(r->sr | 0x2000u));      /* 0x0EA2BC frame: SR */
     wr32(m, r->a[7] + 2u, ret_pc);               /* PC */
     wr16(m, r->a[7] + 6u, 0x0028u);              /* vector */
     push_long(m, r, sv_a6);                      /* link a6,#0 */
@@ -71,11 +76,25 @@ static int s0B4072(const f3mem_t *m, f3regs_t *r)
     uint32_t sp0 = r->a[7];
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a0 = r->a[0];
     uint32_t sv_a3 = r->a[3], sv_a6 = r->a[6];
-    uint32_t a3, a1;
+    uint32_t a3, a1, obj_a0;
     uint16_t d0;
 
-    if (s0B035C(m, r) < 0)                       /* 0x0B407A jsr $b035c ; 0x0B4080 bcs */
+    /* 0x0B4072 movem.l d0-d1/a0/a3/a6,-(a7): 5 longs, d0 lowest */
+    r->a[7] = sp0 - 20u;
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_a0);
+    wr32(m, r->a[7] + 12u, sv_a3);
+    wr32(m, r->a[7] + 16u, sv_a6);
+    obj_a0 = rd32(m, sp0 + 0x12u);               /* 0x0B4076 movea.l $26(a7),a0 */
+    r->a[0] = obj_a0;
+    push_long(m, r, 0x000B4080u);                /* 0x0B407A jsr $b035c (ret 0x0B4080) */
+    if (s0B035C(m, r) < 0)                       /* 0x0B4080 bcs */
         return -1;
+    /* 0x0174FE's movem.l d0-d2/a0 preserves A0; the src translation leaves it
+     * changed, so keep the ROM's value here (it is the saved A0 of the 0xA01F
+     * dispatcher frame below). */
+    r->a[0] = obj_a0;
     if (r->sr & 1u) {
         r->d[0] = sv_d0; r->d[1] = sv_d1; r->a[0] = sv_a0; r->a[3] = sv_a3; r->a[6] = sv_a6;
         r->a[7] = sp0 + 4u;                      /* 0x0B411C movem ; 0x0B4120 rts */
@@ -93,6 +112,7 @@ static int s0B4072(const f3mem_t *m, f3regs_t *r)
     if ((uint8_t)d0 != 0u)                       /* 0x0B40AE beq.b $b40b6 */
         wr8(m, a3 + 3u, (uint8_t)(rd8(m, a3 + 3u) | 1u)); /* 0x0B40B0 bset.b #0,$3(a3) */
     wr32(m, a3 + 0x28u, 0u);                     /* 0x0B40B6 clr.l $28(a3) */
+    r->a[6] = a3;                                /* 0x0B40BA movea.l a3,a6 */
     d0 = (uint16_t)((rd8(m, a3 + 0x14u) - 0x69u) & 0xFFu); /* 0x0B40BC-0x0B40C4 */
     if (rd8(m, 0x000B4142u + d0) != 0u)          /* 0x0B40C8 tst.b ; 0x0B40CC beq */
         wr8(m, a3 + 0x22u, 8u);                  /* 0x0B40CE move.b #8,$22(a3) */
@@ -105,6 +125,8 @@ static int s0B4072(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 4u);                         /* 0x0B40F6 */
     push_word(m, r, 4u);                         /* 0x0B40FA */
     push_word(m, r, 4u);                         /* 0x0B40FE */
+    /* 0x0B40FE move.w #$4,-(a7): N=Z=V=C=0, X kept -> the CCR at the trap */
+    r->sr = (uint16_t)(r->sr & 0xFF10u);
     if (sLineA_a01f(m, r, 0x000B4106u) < 0)      /* 0x0B4102 dc.w $a01f */
         return -1;
     r->a[7] += 0x10u;                            /* 0x0B4106 adda.w #$10,a7 */

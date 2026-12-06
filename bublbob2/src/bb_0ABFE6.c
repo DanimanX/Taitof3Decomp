@@ -1,4 +1,5 @@
 /* ROM 0x0ABFE6: item A4 enters state 0x4A: run 0x0AC334 bonus-table setup,
+ * Fixed (stack pass 2): writes the 0x0AC334 movem.l d0-d4/a1-a3 frame.
  * point +0x2C at A5-0x0FD8, clear +0x28, set A5+0x6CE6 = 0xFF, run 0x0B045E,
  * set tile +4 = d2, clear bit 2 of (A4), timer 0x78, and set display bits. */
 #include "bb_auto.h"
@@ -10,6 +11,8 @@ static int h_0AC334(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t a1 = a5 - 0x0FD8u;                /* 0x0AC33C..0x0AC340 */
     int d0, d3;
+
+    push_movem(m, r, 0x0E1Fu);                 /* Whalefix: 0x0AC334 movem.l d0-d4/a1-a3,-(a7) */
 
     for (d0 = 0x63; d0 >= 0; d0--) {           /* 0x0AC338..0x0AC34E */
         wr32(m, a1, 0x00065860u);
@@ -54,7 +57,16 @@ static int h_0AC334(const f3mem_t *m, f3regs_t *r)
         wr32(m, a5 + 0x6B94u, rd32(m, 0x000AC508u + (uint32_t)(int32_t)(int16_t)k * 4u)); /* 0x0AC41E */
         wr32(m, a5 + 0x6B58u, rd32(m, 0x000AC488u + (uint32_t)(int32_t)(int16_t)k * 4u)); /* 0x0AC426 */
     }
-    r->a[7] += 4u;                             /* 0x0AC42E movem.l (a7)+ ; rts */
+    r->d[0] = rd32(m, r->a[7] + 0u);           /* 0x0AC42E movem.l (a7)+,d0-d4/a1-a3 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->d[3] = rd32(m, r->a[7] + 12u);
+    r->d[4] = rd32(m, r->a[7] + 16u);
+    r->a[1] = rd32(m, r->a[7] + 20u);
+    r->a[2] = rd32(m, r->a[7] + 24u);
+    r->a[3] = rd32(m, r->a[7] + 28u);
+    r->a[7] += 32u;
+    r->a[7] += 4u;                             /* 0x0AC430 rts */
     return 0;
 }
 

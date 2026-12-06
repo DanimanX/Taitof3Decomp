@@ -1,6 +1,8 @@
 /* ROM 0x0C98EC: spawn a helper/clone in the first free of 4 slots at A5-0x43B8
  * (A5+0x6EB0 handler table -> 0x0BFD14) using descriptor A2, D5, and player A1;
- * initializes palette via 0x0BF870 (Line-A 0xA01F -> 0x0ED85C) and updates BGM/timers. */
+ * initializes palette via 0x0BF870 (Line-A 0xA01F -> 0x0ED85C) and updates BGM/timers.
+ * Stack: the movem.l saves use the helper's bit order (D0 = bit 0), 0x0BF870's d0/a0
+ * save is written A0-first, and the Line-A/handler frames are reproduced. */
 #include "bb_auto.h"
 
 static int line_a_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
@@ -9,7 +11,7 @@ static int line_a_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6];
 
     r->a[7] -= 8u;                                     /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);                    /* SR at the trap (supervisor, IPL 7) */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                            /* 0x0EA2BC link.w a6,#0 */
@@ -37,8 +39,8 @@ static int h_0BF870(const f3mem_t *m, f3regs_t *r)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0];
     uint32_t src;
 
-    push_long(m, r, sv_d0);                            /* 0x0BF870 movem.l d0/a0,-(a7) */
-    push_long(m, r, sv_a0);
+    push_long(m, r, sv_a0);                            /* 0x0BF870 movem.l d0/a0,-(a7) */
+    push_long(m, r, sv_d0);
     wr8(m, a6 + 0x22u, 0u);                            /* 0x0BF874 */
     wr8(m, a6 + 0x23u, 0u);                            /* 0x0BF878 */
     wr32(m, a6 + 0x24u, 0u);                           /* 0x0BF87C */
@@ -119,7 +121,7 @@ int Bb_0C98EC(const f3mem_t *m, f3regs_t *r)
     uint32_t a3 = a5 + 0x6EB0u;                        /* 0x0C98F4 */
     uint16_t d0 = 3u;                                  /* 0x0C98F8 */
 
-    push_movem(m, r, 0xF0F2u);                         /* 0x0C98EC movem.l d0-d3/a0-a3/a6,-(a7) */
+    push_movem(m, r, 0x4F0Fu);                         /* 0x0C98EC movem.l d0-d3/a0-a3/a6,-(a7) */
     for (;;) {
         if (!(rd8(m, a0) & 0x80u)) {                   /* 0x0C98FA */
             uint16_t d1;
@@ -139,8 +141,8 @@ int Bb_0C98EC(const f3mem_t *m, f3regs_t *r)
             r->a[3] = a3;
             r->a[6] = a0;                              /* 0x0C9938 */
             r->d[0] = (sv_d0 & 0xFFFF0000u) | d0;
-            r->d[1] = (sv_d1 & 0xFFFF0000u) | d1;
-            push_movem(m, r, 0xFFF0u);                 /* 0x0C993A movem.l d0-d7/a0-a3,-(a7) */
+            r->d[1] = d1;                              /* moveq #0,d1 cleared the whole long */
+            push_movem(m, r, 0x0FFFu);                 /* 0x0C993A movem.l d0-d7/a0-a3,-(a7) */
             push_long(m, r, 0x000C9944u);              /* 0x0C993E jsr $bf870 */
             if (h_0BF870(m, r) < 0)
                 return -1;

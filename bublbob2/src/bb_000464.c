@@ -3,7 +3,9 @@
  * A5-0x66B8 (pitch 0x40), the 0x14-row block at A5-0x3EB8 (pitch 0x80) and
  * the 0x10-row block at A5-0x34B8 (pitch 0x20); each arg pair is
  * (row byte 0x20, word 3) + (pitch<<16 | height). The 12 argument bytes of
- * every call stay on the stack and one adda.w #$30 disposes of them. */
+ * every call stay on the stack and one adda.w #$30 disposes of them.
+ * Fixed (stack check): Line-A frame now stores the ROM's SR 0x2700 and the
+ * resume PC past the opcode+nop (ret_pc+2, i.e. opcode+4). */
 #include "bb_auto.h"
 
 /* Line-A dispatcher 0x0EA2BC for $A023: build the format-0 frame under the
@@ -16,8 +18,8 @@ static int linea_a023(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t frame;
 
     r->a[7] -= 8u;                                  /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, ret_pc);
+    wr16(m, r->a[7] + 0u, 0x2700u);                 /* SR at the trap: supervisor, IPL 7 (as the ROM runs it) */
+    wr32(m, r->a[7] + 2u, ret_pc + 2u);             /* resume PC past the opcode word + nop */
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                         /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];

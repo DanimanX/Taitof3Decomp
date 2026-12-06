@@ -1,4 +1,5 @@
 /* ROM 0x00606A: score/number display dispatcher. The word at SP+4 selects a
+ * Fixed (stack pass 2): d0=selector and d1=value kept live for the 0x0062D4 movem save; frame popped on rts.
  * case (jump table 0x006078); every case renders numbers as digit records
  * through 0x0062D4. d0-d1/a0 are saved and restored.
  *   0-4  0x0060A4: player score (long SP+6) -> record table 0x0060CA[sel]
@@ -69,6 +70,7 @@ static void digits(const f3mem_t *m, f3regs_t *r, uint32_t dest, uint32_t glyphs
     r->a[7] -= 2u; wr16(m, r->a[7], n);         /* move.w #n,-(a7) */
     r->a[7] -= 4u; wr32(m, r->a[7], val);       /* move.l d1,-(a7) */
     r->a[7] -= 2u; wr16(m, r->a[7], 0u);        /* move.w #0,-(a7) */
+    r->d[1] = val;                              /* 0x0060B6 move.l d1,-(a7) */
     push_long(m, r, ret);                       /* bsr.w 0x0062D4 */
     Bb_0062D4_draw(m, r);
     r->a[7] += 16u;                             /* adda.w #$10,a7 */
@@ -81,11 +83,15 @@ int Bb_00606A(const f3mem_t *m, f3regs_t *r)
     uint32_t a0;
     uint16_t sel;
 
+    /* Whalefix: the dispatcher's d0=selector (0x00606E) and d1=value
+     * (0x0060A4/0x0060F6/...) stay live in the movem frame that 0062D4
+     * saves, so model them in r->d[]; the pop at 0x0060C4 restores them. */
     wr32(m, sp, r->d[0]);                       /* 0x00606A movem.l d0-d1/a0,-(a7) */
     wr32(m, sp + 4u, r->d[1]);
     wr32(m, sp + 8u, r->a[0]);
     r->a[7] = sp;
     sel = rd16(m, sp + 0x10u);                  /* 0x00606E move.w $10(a7),d0 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | sel;
     switch (sel) {                              /* 0x006072 jmp ([$6078,pc,d0.w*4]) */
     case 0: case 1: case 2: case 3: case 4:     /* 0x0060A4 */
         digits(m, r, rd32(m, 0x000060CAu + 4u * sel), 0x0000620Cu, 0x000Au,
@@ -119,6 +125,9 @@ int Bb_00606A(const f3mem_t *m, f3regs_t *r)
     default:
         return -1;                              /* past the 11-entry table */
     }
+    r->d[0] = rd32(m, sp);                      /* 0x0060C4 movem.l (a7)+,d0-d1/a0 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->a[0] = rd32(m, sp + 8u);
     r->a[7] = sp + 12u + 4u;                    /* movem.l (a7)+,d0-d1/a0 ; rts */
     return 0;
 }

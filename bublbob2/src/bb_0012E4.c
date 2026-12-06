@@ -16,6 +16,7 @@
  * (SP = entry SP - 4) and 0x1C818 onwards (the rest of the loop, 0x1C824's
  * 0x1C93C path, the 0x0012EC repaint and the $A012 exit) is not reached. The
  * post registers are D0/A0 = the row address 0x62623E, A1 = 0x626240 after the
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4).
  * one copied word, A2 = 0x1C87E, D5 = 0xFFFF (dbra), D6 = 0x27, D7 = 0. */
 #include "bb_auto.h"
 
@@ -26,7 +27,7 @@ static int trap_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_t ar
     uint32_t sv_a6 = r->a[6], frame;
 
     r->a[7] -= 8u;                             /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2704u);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                    /* 0x0EA2BC link.w a6,#0 */
@@ -36,6 +37,8 @@ static int trap_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_t ar
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
     r->d[0] = 0x00000038u;                     /* 0x0EA2D0 andi.w #$7f,d0 */
+    r->a[0] = ret_pc;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, ret_pc - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);             /* 0x0EA2D4 jsr 0x0EE180 */
     if (Bb_0EE180(m, r) < 0)
         return -1;
@@ -64,7 +67,7 @@ static int sub_1C7AE(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x0201u);                  /* 0x1C7C6 move.w #$201,-(a7) */
     push_word(m, r, (uint16_t)d0);             /* 0x1C7CA move.w d0,-(a7) */
     args_sp = r->a[7];
-    if (trap_a038(m, r, 0x0001C7CEu, args_sp) < 0) /* 0x1C7CC dc.w $a038 */
+    if (trap_a038(m, r, 0x01C7D0u, args_sp) < 0) /* 0x1C7CC dc.w $a038 */
         return -1;
     r->a[7] = args_sp + 4u;                    /* 0x1C7D0 adda.w #$4,a7 */
     a0 = r->d[0];                              /* 0x1C7D4 movea.l d0,a0 */

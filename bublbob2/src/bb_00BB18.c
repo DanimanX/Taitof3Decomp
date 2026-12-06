@@ -7,13 +7,22 @@
  * capture's post state is taken at 0x00BBA6 (jsr 0x01C87E, not translated). */
 #include "bb_auto.h"
 
-/* ROM 0x00385A: clear the 0x630000 tile page (0x4000 longs). */
-static void h_00385A(const f3mem_t *m)
+/* ROM 0x00385A: clear the 0x630000 tile page (0x4000 longs). Called with the
+ * ROM's jsr frame: return address 0x00BB2E plus the movem.l d0-d1/a0 save. */
+static void h_00385A(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a0 = r->a[0];
     int i;
 
+    push_long(m, r, 0x0000BB2Eu);                      /* 0x00BB28 jsr $385a */
+    r->a[7] -= 12u;                                    /* 0x00385A movem.l d0-d1/a0,-(a7) */
+    wr32(m, r->a[7] + 0x00u, sv_d0);
+    wr32(m, r->a[7] + 0x04u, sv_d1);
+    wr32(m, r->a[7] + 0x08u, sv_a0);
     for (i = 0; i < 0x4000; i++)                       /* 0x00386A move.l d1,(a0)+ ; dbra */
         wr32(m, 0x00630000u + (uint32_t)i * 4u, 0u);
+    /* 0x003870 movem.l (a7)+,d0-d1/a0 ; 0x003874 rts */
+    r->a[7] += 12u + 4u;
 }
 
 int Bb_00BB18(const f3mem_t *m, f3regs_t *r)
@@ -27,7 +36,7 @@ int Bb_00BB18(const f3mem_t *m, f3regs_t *r)
     if (Bb_01C78C(m, r) < 0)
         return -1;
     r->a[7] += 2u;                                     /* 0x00BB24 adda.w #$2,a7 */
-    h_00385A(m);                                       /* 0x00BB28 jsr $385a */
+    h_00385A(m, r);                                    /* 0x00BB28 jsr $385a */
     push_long(m, r, 0x0000BB34u);                      /* 0x00BB2E jsr $1b3e0 */
     if (Bb_01B3E0(m, r) < 0)
         return -1;
@@ -74,7 +83,7 @@ int Bb_00BB18(const f3mem_t *m, f3regs_t *r)
 
     push_word(m, r, 0x0702u);                          /* 0x00BB94 move.w #$702,-(a7) */
     push_long(m, r, 0x0000BCD4u);                      /* 0x00BB98 pea.l $bcd4(pc) */
-    push_long(m, r, 0x0000BB9Cu);                      /* 0x00BB9C jsr $1c724 */
+    push_long(m, r, 0x0000BBA2u);                      /* 0x00BB9C jsr $1c724 */
     if (Bb_01C724(m, r) < 0)
         return -1;
     r->a[7] += 6u;                                     /* 0x00BBA2 adda.w #$6,a7 */

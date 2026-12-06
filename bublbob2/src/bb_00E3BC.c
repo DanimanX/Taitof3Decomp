@@ -24,8 +24,16 @@ static int h_0AA238(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_d2 = r->d[2];
-    uint16_t d0 = (uint16_t)(rd16(m, sp + 4u) & 1u);   /* 0x0AA240-0x0AA244 */
-    uint8_t bit = (d0 == 0u) ? 4u : 5u;                /* 0x0AA23C, 0x0AA248-0x0AA24A */
+    uint16_t d0;
+    uint8_t bit;
+
+    /* 0x0AA238 movem.l d0-d2,-(a7): 3 longs, d0 at the lowest address */
+    r->a[7] = sp - 12u;
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_d2);
+    d0 = (uint16_t)(rd16(m, sp + 4u) & 1u);            /* 0x0AA240 move.w $10(a7),d0 */
+    bit = (d0 == 0u) ? 4u : 5u;                        /* 0x0AA23C, 0x0AA248-0x0AA24A */
 
     if ((rd8(m, a5 + 0x6A61u) & (1u << bit)) == 0u) {  /* 0x0AA24E btst */
         uint16_t x = rd16(m, 0x000AA278u + SX(d0) * 2u); /* 0x0AA254 */

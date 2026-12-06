@@ -1,7 +1,9 @@
 /* ROM 0x00D4BE: iterate over the 2 player slots (A6 = A5-0x42B8 + 0x200*p,
  * A4 = A5-0x36B8 + 0x80*p) and dispatch each via A5+0x184+p*2 (jump table
  * 0x00D504); player 1 (d6 == 0) is skipped if A5-0x7E56{11:3} != 0.
- * Exercised cases: 0 (0x00D522), 1 (0x00D57A). */
+ * Exercised cases: 0 (0x00D522), 1 (0x00D57A).
+ * fixed: entry movem.l d0-d7/a0-a4/a6 = 56-byte frame (was 52, bytes never written), the d6-d7/a4/a6 save written, and the 0xA01F Line-A SR = live SR | mask | computed CCR.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x019852: queue a 32-word palette DMA copy to 0x445000 + (pal << 8)
@@ -13,7 +15,19 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
     uint32_t sp0 = r->a[7];
     uint16_t d0 = (uint16_t)(rd16(m, sp0 + 6u) << 8);
     uint16_t d1 = (uint16_t)(rd16(m, sp0 + 4u) << 7);
+    uint16_t ccr = 0u;
     uint32_t frame_a6;
+
+    /* SR at the Line-A trap: 0x019860 lsl.w #7,d1 is the last flag setter;
+     * the exception raises the mask to 7 and keeps S, then the pushed SR. */
+    if ((rd16(m, sp0 + 4u) >> 9) & 1u)
+        ccr |= 0x11u;                       /* X and C */
+    if (d1 & 0x8000u)
+        ccr |= 0x08u;                       /* N */
+    if (d1 == 0u)
+        ccr |= 0x04u;                       /* Z */
+    if ((rd16(m, sp0 + 4u) >> 8) != 0u && (rd16(m, sp0 + 4u) >> 8) != 0xFFu)
+        ccr |= 0x02u;                       /* V: sign changed during the shift */
 
     r->a[7] = sp0 - 8u;
     wr32(m, r->a[7] + 0u, sv_d0);
@@ -27,7 +41,7 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 4u);
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, (uint16_t)((r->sr & 0xFF00u) | 0x0700u | ccr));
     wr32(m, r->a[7] + 2u, 0x00019882u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);
@@ -226,7 +240,12 @@ int Bb_00D4BE(const f3mem_t *m, f3regs_t *r)
     for (i = 0; i < 7; i++)
         sv_a[i] = r->a[i];
 
-    r->a[7] = sp - 52u;                                /* 0x00D4BE movem.l d0-d7/a0-a4/a6,-(a7) */
+    r->a[7] = sp - 56u;                                /* 0x00D4BE movem.l d0-d7/a0-a4/a6,-(a7) */
+    for (i = 0; i < 8; i++)                            /* 14 registers, lowest at the lowest address */
+        wr32(m, r->a[7] + (uint32_t)i * 4u, sv_d[i]);
+    for (i = 0; i < 5; i++)
+        wr32(m, r->a[7] + 32u + (uint32_t)i * 4u, sv_a[i]);
+    wr32(m, r->a[7] + 52u, sv_a[6]);
     for (;;) {
         if (d6 != 0u || (rd16(m, a5 - 0x7E56u) & 0x001Cu) == 0u) { /* 0x00D4CE-0x00D4D8 */
             uint32_t d0 = rd8(m, a5 + 0x0184u + (uint32_t)(int32_t)(int16_t)d7 * 2u); /* 0x00D4DA-0x00D4DC */
@@ -237,6 +256,10 @@ int Bb_00D4BE(const f3mem_t *m, f3regs_t *r)
             r->a[4] = a4;
             r->a[6] = a6;
             r->a[7] -= 16u;                            /* 0x00D4E2 movem.l d6-d7/a4/a6,-(a7) */
+            wr32(m, r->a[7] + 0u, lp_d6);
+            wr32(m, r->a[7] + 4u, d7);
+            wr32(m, r->a[7] + 8u, a4);
+            wr32(m, r->a[7] + 12u, a6);
             push_long(m, r, 0x0000D4ECu);              /* 0x00D4E6 jsr ([$d504,pc,d0.w*4]) */
             switch (d0) {
             case 0:

@@ -1,4 +1,5 @@
 /* ROM 0x01B4F0: spawn enemies from descriptor list SP+4 (4 bytes/entry,
+ * Fixed (stack pass 2): d2 (descriptor count) / a0 / d1 kept live into the callee frames.
  * terminated by 0xFFFF): pick free enemy slots at A5-0x3EB8 (0x0174B2),
  * initialize position/flags/type (remapping via 0x53078 when A5-0x3272!=0),
  * call the type init routine from table 0x51BD0, and enter mode 0 via 0x01BE54.
@@ -86,7 +87,9 @@ int Bb_01B4F0(const f3mem_t *m, f3regs_t *r)
     if (d4 & 0x8000u)
         d4 |= 0xFFFF0000u;
     d6 = 0u;                                              /* 0x01B52A */
+    r->d[2] = d2;      /* Whalefix: d2 is the descriptor count (0x01B4F8 loop) */
     a0 = rd32(m, r->a[7] + 0x2Cu);                        /* 0x01B52C */
+    r->a[0] = a0;      /* Whalefix: a0=descriptor base stays live */
     a1 = 0x00051BD0u;                                     /* 0x01B530 */
 
     while (rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d3 * 4u) != 0xFFFFu) { /* 0x01B536 */
@@ -140,6 +143,7 @@ int Bb_01B4F0(const f3mem_t *m, f3regs_t *r)
         a3 += 4u;
         wr32(m, a6 + 0x32u, a3);                          /* 0x01B5F6 */
 
+        r->d[1] = d1;  /* Whalefix: 0x01B5C0-0x01B5C4 leaves the type in d1 */
         {
             uint32_t inner_sp = r->a[7];
             uint32_t isv[14] = {
@@ -149,7 +153,6 @@ int Bb_01B4F0(const f3mem_t *m, f3regs_t *r)
             r->a[7] = inner_sp - 56u;                     /* 0x01B5FA movem.l d0-d7/a0-a4/a6,-(a7) */
             for (i = 0; i < 14; i++)
                 wr32(m, r->a[7] + 4u * (uint32_t)i, isv[i]);
-            r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)d1;
             r->d[1] = d1; r->d[2] = d2; r->d[3] = d3; r->d[4] = d4; r->d[6] = d6;
             r->a[0] = a0; r->a[1] = a1; r->a[2] = a2; r->a[3] = a3; r->a[6] = a6;
             if (call_enemy_init(m, r, a2, 0x0001B600u) < 0) /* 0x01B5FE */

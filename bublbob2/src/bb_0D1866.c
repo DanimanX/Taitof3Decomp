@@ -1,5 +1,6 @@
 /* ROM 0x0D1866: shrink boss HP bar tiles via Bb_01B434_copy / clearing 0x610108
- * entries until scaled count - 1 < A5+0x6F0C, then advance phase and call 0x0D18EE. */
+ * entries until scaled count - 1 < A5+0x6F0C, then advance phase and call 0x0D18EE.
+ * Fixed: the 0D18EE dispatcher jsr pushes 0D18FA (was 0D18FC). */
 #include "bb_auto.h"
 
 /* ROM 0x042694: dispatch effect spawner 0x2D (Bb_0C8DEA) via table 0x0426DE. */
@@ -105,7 +106,7 @@ static int h_0D18EE(const f3mem_t *m, f3regs_t *r)
     uint32_t d0 = rd8(m, a5 + 0x6F18u);
 
     r->d[0] = d0;
-    push_long(m, r, 0x000D18FCu);
+    push_long(m, r, 0x000D18FAu);
     if (d0 == 0u) {
         /* ROM 0x0D1906: initialize boss HP indicator timer/flag and advance A5+0x6F18. */
         wr8(m, a5 + 0x6F19u, 0u);

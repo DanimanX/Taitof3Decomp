@@ -3,7 +3,11 @@
  * 0x61E000 + (0xFF << 5) = 0x61FFE0, one group of 8 rows of 8 longs (the
  * pushed #$ff selects the destination plane and #$1 - 1 = 0 the group count).
  * Then the routine stores 0x1CFF in each of the 28 cells of the row at
- * 0x61C000 (stride 0x80). */
+ * 0x61C000 (stride 0x80).
+ * Fix: the arguments (pea/word/word/pea), the Line-A 0xA004 trap frame (SR
+ * 0x2700, PC = opcode+4), the 0x0EA2BC dispatcher frame and the 0x0EE8EC
+ * handler's movem save, plus the two 0x0E9AA4/0x0E9AA6 word pushes, are now
+ * written to the stack as the ROM does. */
 #include "bb_auto.h"
 
 /* ROM 0x0EE8EC -> invoked as Line-A 0xA004 with A6+0xC = srcA, A6+0x10 = d1,
@@ -33,18 +37,74 @@ static void linea_a004(const f3mem_t *m, uint32_t srcA, uint32_t srcB,
     }
 }
 
+/* 0x0EA2BC Line-A dispatcher for the 0xA004 trap at 0x0E9A8E: the CPU frame
+ * (SR, PC = opcode+4, vector 0x28), link A6, movem.l d0/a0 and the jsr return
+ * 0x0EA2DA, then the 0x0EE8EC handler's movem.l d1-d5/d7/a1-a2.  The handler
+ * body (linea_a004) runs after this; rte puts SP back at frame+12. */
+static void line_a_a004(const f3mem_t *m, f3regs_t *r, uint32_t *frame)
+{
+    uint32_t sv_a6 = r->a[6];
+    uint32_t f;
+
+    r->a[7] -= 8u;                              /* exception frame */
+    wr16(m, r->a[7] + 0u, 0x2700u);             /* SR: supervisor, IPL 7 */
+    wr32(m, r->a[7] + 2u, 0x000E9A92u);         /* stacked PC = opcode + 4 */
+    wr16(m, r->a[7] + 6u, 0x0028u);             /* vector 0x28 (Line-A) */
+    push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
+    f = r->a[7];
+    r->a[6] = f;
+    r->a[7] -= 8u;                              /* 0x0EA2C0 movem.l d0/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->a[0]);
+    push_long(m, r, 0x000EA2DAu);               /* 0x0EA2D4 jsr table[0xA004&0x7f] */
+    r->a[7] -= 32u;                             /* 0x0EE8EC movem.l d1-d5/d7/a1-a2,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[1]);
+    wr32(m, r->a[7] + 4u, r->d[2]);
+    wr32(m, r->a[7] + 8u, r->d[3]);
+    wr32(m, r->a[7] + 12u, r->d[4]);
+    wr32(m, r->a[7] + 16u, r->d[5]);
+    wr32(m, r->a[7] + 20u, r->d[7]);
+    wr32(m, r->a[7] + 24u, r->a[1]);
+    wr32(m, r->a[7] + 28u, r->a[2]);
+    *frame = f;
+}
+
 int Bb_0E9A7E(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a0 = 0x61C000u;                        /* 0x0E9A96 lea $61c000.l,a0 ; both adda.w #0 */
+    uint32_t a0 = 0x61C000u;
+    uint32_t frame;
     int i;
 
-    /* 0x0E9A7E pea 0x0E9ACA ; 0x0E9A82 move.w #$ff ; 0x0E9A86 move.w #$1 ;
-     * 0x0E9A8A pea 0x0E9ACA ; 0x0E9A8E dc.w $a004 ; 0x0E9A92 adda.w #$c,a7 */
+    /* 0x0E9A7E pea 0x0E9ACA ; 0x0E9A82 move.w #$ff,-(a7) ; 0x0E9A86
+     * move.w #$1,-(a7) ; 0x0E9A8A pea 0x0E9ACA ; 0x0E9A8E dc.w $a004 */
+    push_long(m, r, 0x000E9ACAu);
+    push_word(m, r, 0x00FFu);
+    push_word(m, r, 0x0001u);
+    push_long(m, r, 0x000E9ACAu);
+    line_a_a004(m, r, &frame);                  /* 0x0EA2BC dispatcher frame */
     linea_a004(m, 0x0E9ACAu, 0x0E9ACAu, 0x61FFE0u, 1);
+    r->a[7] += 32u;                             /* 0x0EE93A movem.l (a7)+ */
+    r->a[7] += 4u;                              /* 0x0EE93E rts */
+    r->d[0] = rd32(m, frame - 8u);              /* 0x0EA2DC movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, frame - 4u);
+    r->a[6] = rd32(m, frame);                   /* 0x0EA2E0 unlk a6 ; 0x0EA2E2 rte */
+    r->a[7] = frame + 12u;
+    r->a[7] += 0xCu;                            /* 0x0E9A92 adda.w #$c,a7 */
 
-    /* 0x0E9AA4-0x0E9AB4: the row index it scales and adds is the 0 it pushes
-     * itself, so A0 keeps the 0x61C000 base and d0 is restored. */
+    /* 0x0E9AA4 move.w d0,-(a7) ; 0x0E9AA6 move.w #$0,-(a7) ; 0x0E9AAA
+     * move.w (a7)+,d0 ; 0x0E9AAC andi.w #$3f ; 0x0E9AB0 lsl.w #$7 ;
+     * 0x0E9AB2 adda.w d0,a0 ; 0x0E9AB4 move.w (a7)+,d0 */
+    push_word(m, r, (uint16_t)r->d[0]);
+    push_word(m, r, 0u);
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[7]); /* 0x0E9AAA */
+    r->a[7] += 2u;
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(r->d[0] & 0x003Fu); /* 0x0E9AAC */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[0] << 7); /* 0x0E9AB0 */
+    a0 += (uint16_t)r->d[0];                    /* 0x0E9AB2 adda.w d0,a0 */
     r->a[0] = a0;
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[7]); /* 0x0E9AB4 move.w (a7)+,d0 */
+    r->a[7] += 2u;
+
     r->d[2] = set_word(r->d[2], 0x0080u);           /* 0x0E9AB6 move.w #$80,d2 */
     r->d[3] = set_word(r->d[3], 0x1CFFu);           /* 0x0E9ABA move.w #$1cff,d3 */
     for (i = 0x1B; i >= 0; i--) {                   /* 0x0E9ABE moveq #$1b,d0 ; 0x0E9AC4 dbra */

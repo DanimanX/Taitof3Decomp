@@ -1,4 +1,6 @@
 /* ROM 0x0BCBC4: write palette entries from table 0x0BCC0E[idx & 0x1F] to target buffer or A5-0x16F4. */
+/* Fixed: the 0x0BCBC4 movem.l d0-d1/a0-a1,-(a7) save frame is now written
+ * at sp-16 (arguments stay relative to the old sp) and popped at its rts. */
 #include "bb_auto.h"
 
 int Bb_0BCBC4(const f3mem_t *m, f3regs_t *r)
@@ -10,6 +12,12 @@ int Bb_0BCBC4(const f3mem_t *m, f3regs_t *r)
     uint16_t idx;
     uint32_t a1;
 
+    r->a[7] = sp - 16u;                        /* 0x0BCBC4 movem.l d0-d1/a0-a1,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->a[0]);
+    wr32(m, r->a[7] + 12u, r->a[1]);
+
     if (flag != 0u) {                          /* 0x0BCBD8 */
         a0 = r->a[5] - 0x16F4u + 2u;           /* 0x0BCBDA-0x0BCBDE */
         d1 = 6u;                               /* 0x0BCBE2 */
@@ -20,6 +28,6 @@ int Bb_0BCBC4(const f3mem_t *m, f3regs_t *r)
         wr32(m, a0, rd32(m, a1 + (uint32_t)d1 * 4u)); /* 0x0BCBF4 */
         a0 += 0xAu;                            /* 0x0BCBF8 */
     } while ((d1 = (uint16_t)(d1 - 1u)) != 0xFFFFu); /* 0x0BCBFC */
-    r->a[7] += 4u;                             /* 0x0BCC04 */
+    r->a[7] = sp + 4u;                         /* 0x0BCC00 movem.l (a7)+ ; rts */
     return 0;
 }

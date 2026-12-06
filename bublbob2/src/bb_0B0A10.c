@@ -2,6 +2,7 @@
  * the 0xFC marker, emit every triple of the per-index table at 0x0B0C56, spawn
  * the cursor sparkle 0x8A, then the selected icon 0x136 with its palette copy
  * (Line-A 0xA01F) and the closing sparkle 0x148. */
+/* Fixed (stack check): write the entry movem.l d0-d3/a1,-(a7) 20-byte frame and pop it at exit, compute live CCR for 0xA01F, and update A1/D2. */
 #include "bb_auto.h"
 
 /* Line-A 0xA01F (handler 0x0ED85C, palette copy job queue), see bb_0004F6.c. */
@@ -10,7 +11,7 @@ static int sLineA_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a6 = r->a[6], frame;
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);      /* 0x0EA2BC frame */
+    wr16(m, r->a[7] + 0u, (uint16_t)(r->sr & 0xFFF0u)); /* 0x0EA2BC frame (after move.w #4,-(a7)) */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);
@@ -19,6 +20,8 @@ static int sLineA_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     r->a[7] -= 8u;
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
+    r->d[0] = 0x0000001Fu;
+    r->a[0] = ret_pc;
     push_long(m, r, 0x000EA2DAu);
     if (Bb_0ED85C(m, r) < 0)
         return -1;
@@ -49,6 +52,13 @@ int Bb_0B0A10(const f3mem_t *m, f3regs_t *r)
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_d2 = r->d[2];
     uint32_t sv_d3 = r->d[3], sv_a1 = r->a[1];
 
+    r->a[7] -= 20u;                              /* 0x0B0A10 movem.l d0-d3/a1,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_d2);
+    wr32(m, r->a[7] + 12u, sv_d3);
+    wr32(m, r->a[7] + 16u, sv_a1);
+
     wr8(m, a5 + 0x6D0Bu, 0u);                    /* 0x0B0A14 clr.b $6d0b(a5) */
     wr8(m, a5 + 0x6CEEu, 0u);                    /* 0x0B0A18 clr.b $6cee(a5) */
     wr8(m, a5 + 0x6CEFu, 0u);                    /* 0x0B0A1C clr.b $6cef(a5) */
@@ -77,9 +87,11 @@ int Bb_0B0A10(const f3mem_t *m, f3regs_t *r)
             if (d2 & 0x8000u)                    /* 0x0B0A48 bmi.b $b0a66 */
                 break;
             d2 = (uint16_t)(d2 << 3);            /* 0x0B0A4A lsl.w #3,d2 */
+            r->d[2] = (r->d[2] & 0xFFFF0000u) | d2;
             {
                 uint16_t d3 = (uint16_t)(rd16(m, a1) << 3); /* 0x0B0A4C-0x0B0A4E */
                 a1 += 2u;
+                r->a[1] = a1;
                 r->d[3] = (r->d[3] & 0xFFFF0000u) | d3;
                 push_word(m, r, d1);             /* 0x0B0A50 */
                 push_word(m, r, d2);             /* 0x0B0A52 */
@@ -154,6 +166,7 @@ tail:
         return -1;
     r->a[7] += 6u;                               /* 0x0B0B4C lea $6(a7),a7 */
     r->d[0] = sv_d0; r->d[1] = sv_d1; r->d[2] = sv_d2; r->d[3] = sv_d3; r->a[1] = sv_a1;
-    r->a[7] += 4u;                               /* 0x0B0B50 movem ; 0x0B0B54 rts */
+    r->a[7] += 20u;                              /* 0x0B0B50 movem.l (a7)+,d0-d3/a1 */
+    r->a[7] += 4u;                               /* 0x0B0B54 rts */
     return 0;
 }

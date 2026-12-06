@@ -1,4 +1,6 @@
-/* ROM 0x0C76FC: select the moving or descending effect state using the current and next map cells. */
+/* ROM 0x0C76FC: select the moving or descending effect state using the current and next map cells.
+ * Stack fix: the ROM computes the row/column in d0, and 0x2160 saves d0, so track
+ * d0 (column, then row, then the result) in read_cell. */
 #include "bb_auto.h"
 
 /* ROM 0x002160: return the map byte at row * 36 + column in the result word. */
@@ -14,13 +16,16 @@ static void map_cell(const f3mem_t *m, f3regs_t *r)
 
 static uint16_t read_cell(const f3mem_t *m, f3regs_t *r, uint16_t row, uint16_t col, uint32_t ret)
 {
+    r->d[0] = set_word(r->d[0], col); /* 0x0C7704–0x0C770C: d0 = column */
     push_word(m, r, col);
+    r->d[0] = set_word(r->d[0], row); /* 0x0C770E–0x0C7716: d0 = row (the 0x2160 save stores it) */
     push_word(m, r, row);
     push_word(m, r, 0u);
     push_long(m, r, r->a[5] - 0xAD8u);
     push_long(m, r, ret);
     map_cell(m, r);
     uint16_t value = rd16(m, r->a[7] + 4u);
+    r->d[0] = set_word(r->d[0], value); /* 0x0C7726 move.w $4(a7),d0 */
     r->a[7] += 10u;
     return value;
 }

@@ -4,7 +4,8 @@
  * 0xB0, animation 0x1717, the caller's +0x1E long into +0x34 and the arg
  * byte into +0x14, +0x15, cleared hit box, no velocity, and its position from
  * the caller's +0x1A/+0x16 longs, plus a Line-A 0xA01F (0x0EA2BC ->
- * Bb_0ED85C) DMA job. d0-d1/a0/a3 are saved and restored. */
+ * Bb_0ED85C) DMA job. d0-d1/a0/a3 are saved and restored.
+ * Stack fix: wrote the 0x0174FE movem.l d0-d2/a0 save frame and the trap SR word. */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: take the first free record of the 0x2B slots of 0x40 bytes at
@@ -23,6 +24,12 @@ static int s_0B035C(const f3mem_t *m, f3regs_t *r)
     r->a[7] -= 4u;                             /* 0x0B0368 move.l #$0,-(a7) */
     wr32(m, r->a[7], 0u);
     push_long(m, r, 0x0000B0374u);             /* 0x0B036E jsr $174fe.l */
+    /* 0x0174FE movem.l d0-d2/a0,-(a7): the translated Bb_0174FE omits the
+     * store, so write its save frame here with the values it saves. */
+    wr32(m, r->a[7] - 16u, r->d[0]);
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     Bb_0174FE(m, r);
     a3 = rd32(m, r->a[7]);                     /* 0x0B0374 movea.l (a7),a3 */
     r->a[3] = a3;
@@ -90,7 +97,7 @@ int Bb_0B31D6(const f3mem_t *m, f3regs_t *r)
     sv_d0 = r->d[0];
     sv_a0 = r->a[0];
     r->a[7] -= 8u;                             /* 0x0B324C dc.w $a01f exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);            /* stacked SR: supervisor, IPL 7 */
     wr32(m, r->a[7] + 2u, 0x000B3250u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, a6);                       /* 0x0EA2BC link.w a6,#0 */

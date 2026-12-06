@@ -1,5 +1,6 @@
 /* ROM 0x0D9D76: consume a pending jump and start enemy mode 2 with
- * horizontal direction selected by the enemy's facing byte. */
+ * horizontal direction selected by the enemy's facing byte.
+ * Fixed: the inlined 0x01C16C and 0x01C1A6 movem.l saves on the stack. */
 #include "bb_auto.h"
 
 /* ROM 0x01C1A6: set jump velocity, enter mode 2 and initialize jump fields. */
@@ -13,8 +14,10 @@ static int start_jump(const f3mem_t *m, f3regs_t *r)
     r->a[6] = a6;
     wr8(m, a6 + 1u, rd8(m, a6 + 1u) | 0x20u); /* 0x01C1AE */
     wr32(m, a6 + 0x40u, rd32(m, sp + 4u));     /* 0x01C1B4 */
+    wr32(m, sp - 4u, saved_a6);                /* 0x01C1A6 movem.l {D0,A6},-(a7) */
+    wr32(m, sp - 8u, saved_d0);
     r->a[7] = sp - 12u;
-    wr32(m, r->a[7], a6);                      /* 0x01C1BA */
+    wr32(m, r->a[7], a6);                      /* 0x01C1BA pea (a6) */
     r->a[7] -= 2u;
     wr16(m, r->a[7], 2u);                      /* 0x01C1BC */
     push_long(m, r, 0x0001C1C4u);              /* 0x01C1C0 */
@@ -44,8 +47,11 @@ static int jump_by_type(const f3mem_t *m, f3regs_t *r)
     r->a[6] = a6;
     r->d[0] = (saved_d0 & 0xFFFF0000u) | direction;
     r->d[1] = rd32(m, 0x0001BDACu + (uint32_t)type * 4u); /* 0x01C17C */
+    wr32(m, sp - 4u, saved_a6);                /* 0x01C16C movem.l {D0,D1,A6},-(a7) */
+    wr32(m, sp - 8u, saved_d1);
+    wr32(m, sp - 12u, saved_d0);
     r->a[7] = sp - 16u;
-    wr32(m, r->a[7], a6);                      /* 0x01C184 */
+    wr32(m, r->a[7], a6);                      /* 0x01C184 pea (a6) */
     r->a[7] -= 2u;
     wr16(m, r->a[7], direction);               /* 0x01C186 */
     push_long(m, r, r->d[1]);                  /* 0x01C188 */

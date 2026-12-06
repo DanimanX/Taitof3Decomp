@@ -1,36 +1,7 @@
-/* ROM 0x0177BC: respawn player A6 and reset per-player state. */
+/* ROM 0x0177BC: respawn player A6 and reset per-player state.
+ * Fixed (Codewhale, stack check): 0x019714 is called as Bb_019714 so its
+ * 12-byte d0-d1/a0 save frame is written. */
 #include "bb_auto.h"
-
-/* ROM 0x019714: if the count of live enemies in a nonzero mode or with action +0x58 = 1 is != 1, clear
- * bit 4 of +1 and long +0x40 on all live enemies (A5-0x3EB8, 16 x 0x80). */
-static void h_019714(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5], a0 = a5 - 0x3EB8u;
-    uint32_t d1 = 0u;
-    uint16_t d0;
-
-    for (d0 = 0x0Fu; ; d0--) {                 /* 0x019718-0x01973E */
-        if ((rd8(m, a0) & 0x80u) && (rd16(m, a0 + 0x3Eu) != 0u ||
-            rd16(m, a0 + 0x58u) == 1u))
-            d1++;
-        a0 += 0x80u;
-        if (d0 == 0u)
-            break;
-    }
-    if ((uint16_t)d1 != 1u) {                  /* 0x019742-0x019746 */
-        a0 = a5 - 0x3EB8u;
-        for (d0 = 0x0Fu; ; d0--) {             /* 0x019748-0x019768 */
-            if (rd8(m, a0) & 0x80u) {
-                wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) & ~0x10u)); /* 0x019756 */
-                wr32(m, a0 + 0x40u, 0u);       /* 0x01975C */
-            }
-            a0 += 0x80u;
-            if (d0 == 0u)
-                break;
-        }
-    }
-    r->a[7] += 4u;                             /* 0x019770 rts */
-}
 
 /* ROM 0x0AA0FC: look up spawn params by stage A5+0xF6 and player arg SP+4,
  * and call 0x0AFC24. */
@@ -101,7 +72,7 @@ int Bb_0177BC(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 + 0x26Eu + (uint32_t)(int32_t)(int16_t)d0, 0xB4u); /* 0x0177F8 */
 
     push_long(m, r, 0x00017804u);              /* 0x017800 bsr.w 0x019714 */
-    h_019714(m, r);
+    Bb_019714(m, r);
 
     d1 = rd16(m, a5 + 0xF8u);                  /* 0x017804 move.w $f8(a5),d1 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;

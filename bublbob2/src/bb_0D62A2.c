@@ -1,4 +1,7 @@
-/* ROM 0x0D62A2: update enemy movement, attacks, and the next state handler. */
+/* ROM 0x0D62A2: update enemy movement, attacks, and the next state handler.
+ * Fixed (stack compare): tile_at (ROM 0x002160) movem.l d0/a0 frame added; d0 = row at each call site, d0 = tile after the call
+ */
+/* Stack fix: tile_at now pushes the 0x002160 movem.l d0/a0 frame; d0 = row/tile as the ROM leaves it. */
 #include "bb_auto.h"
 
 /* ROM 0x0D66A0: clear the attack latch when the enemy signals completion. */
@@ -131,11 +134,15 @@ static uint16_t tile_at(const f3mem_t *m, f3regs_t *r, uint16_t row, uint16_t co
     wr16(m, sp - 6u, 0u);
     push_long(m, r, base);
     push_long(m, r, ret);
+    push_movem(m, r, 0x0101u); /* 0x002160 movem.l d0/a0,-(a7) */
+    uint32_t fsp = r->a[7];
     int16_t index = (int16_t)(36u * row + col); /* 0x002164-0x002170 */
     uint16_t tile = rd8(m, base + (uint32_t)(int32_t)index); /* 0x002174-0x002178 */
-    wr16(m, sp - 6u, tile); /* 0x00217C */
-    r->a[7] = sp; /* 0x002180-0x002184 and caller cleanup */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | tile;
+    wr16(m, fsp + 0x10u, tile); /* 0x00217C */
+    r->d[0] = rd32(m, fsp); /* 0x002180 movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, fsp + 4u);
+    r->a[7] = sp; /* 0x002184 and caller cleanup */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | tile; /* 0x0D63AE / 0x0D6498 / 0x0D658E: move.w $4(a7),d0 */
     return tile;
 }
 
@@ -226,6 +233,7 @@ static int check_attack(const f3mem_t *m, f3regs_t *r)
             col = (uint16_t)(col - 2u);
         uint16_t row = (uint16_t)((rd16(m, object + 0xAu) >> 3) - 1u); /* 0x0D6394-0x0D639A */
         r->d[1] = (r->d[1] & 0xFFFF0000u) | row;
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | col; /* 0x0D6392: d0 still holds the column */
         if (tile_at(m, r, row, col, 0x0D63AEu) == 0u) { /* 0x0D639C-0x0D63B8 */
             wr16(m, object + 0x62u, rd16(m, object + 0x78u)); /* 0x0D63BA */
             push_long(m, r, 0x0D63C4u); /* 0x0D63C0 */
@@ -294,6 +302,7 @@ static void update_turn_timer(const f3mem_t *m, f3regs_t *r)
         for (int offset = 4; offset >= 0; --offset) { /* 0x0D656E / 0x0D65CA */
             r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)offset;
             uint16_t row = (uint16_t)((y >> 3) - offset - 2); /* 0x0D6574-0x0D657C / 0x0D65D0-0x0D65D8 */
+            r->d[0] = (r->d[0] & 0xFFFF0000u) | row;
             if (tile_at(m, r, row, col, left ? 0x0D65EAu : 0x0D658Eu) == 0u) { /* 0x0D6572-0x0D6598 / 0x0D65CE-0x0D65F4 */
                 wr8(m, object + 0x66u, 1u); /* 0x0D65FC */
                 goto out;
@@ -319,6 +328,7 @@ static void check_floor(const f3mem_t *m, f3regs_t *r)
     } else {
         uint16_t col = (uint16_t)((rd16(m, object + 6u) >> 3) - 2u); /* 0x0D6476-0x0D647C / 0x0D64D6-0x0D64DC */
         uint16_t row = (uint16_t)((rd16(m, object + 0xAu) >> 3) - 1u); /* 0x0D6480-0x0D6486 / 0x0D64E0-0x0D64E6 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | row; /* 0x0D6486 / 0x0D64E6 */
         if (tile_at(m, r, row, col, left ? 0x0D64F8u : 0x0D6498u) != 0u || /* 0x0D647E-0x0D64A2 / 0x0D64DE-0x0D6502 */
             !(rd8(m, object + 2u) & 2u)) { /* 0x0D64A4 / 0x0D6504 */
             wr8(m, object + 0x70u, 1u); /* 0x0D64AE / 0x0D650E */

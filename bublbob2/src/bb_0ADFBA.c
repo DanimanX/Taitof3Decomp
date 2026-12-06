@@ -28,7 +28,7 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
 
     /* 0x01987E dc.w $a01f -> 0x0EA2BC Line-A handler */
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, 0x00019882u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                            /* 0x0EA2BC link.w a6,#0 */

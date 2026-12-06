@@ -1,6 +1,9 @@
 /* ROM 0x045E14: step each active palette-cycle entry in A5+0x20D6 (count
  * A5+0x20D4): decrement hold timer +0xC and on underflow advance phase +0xE
- * and queue a Line-A 0xA01F (0x0EA2BC -> Bb_0ED85C) DMA copy. */
+ * and queue a Line-A 0xA01F (0x0EA2BC -> Bb_0ED85C) DMA copy.
+ * Fixed (Codewhale, stack check): Line-A frame: SR word and the PC the handler rewrites (0x0EA2CC) now match the ROM.
+ */
+
 #include "bb_auto.h"
 
 int Bb_045E14(const f3mem_t *m, f3regs_t *r)
@@ -50,7 +53,7 @@ int Bb_045E14(const f3mem_t *m, f3regs_t *r)
 
             /* 0x045E5E dc.w $a01f -> 0x0EA2BC Line-A handler */
             r->a[7] -= 8u;
-            wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+            wr16(m, r->a[7] + 0u, 0x2700u);          /* SR at the trap */
             wr32(m, r->a[7] + 2u, 0x00045E62u);
             wr16(m, r->a[7] + 6u, 0x0028u);
             push_long(m, r, sv_a6);            /* 0x0EA2BC link.w a6,#0 */

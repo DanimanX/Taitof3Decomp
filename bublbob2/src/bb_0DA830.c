@@ -1,10 +1,12 @@
-/* ROM 0x0DA830: initialize the enemy with its palette, movement counters and starting mode. */
+/* ROM 0x0DA830: initialize the enemy with its palette, movement counters and starting mode.
+ * Fixed: the inlined 0x01BC70 helper now writes its 16-byte movem.l {D0,D1,D2,A0} save. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: reuse a cached palette or report a full palette pool. */
 static int palette_slot(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];              /* 0x01BC70 */
+    push_movem(m, r, 0x0107u);                        /* 0x01BC70 movem.l {D0,D1,D2,A0},-(a7) */
     uint16_t id = rd16(m, sp + 4u);                   /* 0x01BC74 */
     uint8_t slot = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)id); /* 0x01BC78 */
 
@@ -15,7 +17,12 @@ static int palette_slot(const f3mem_t *m, f3regs_t *r)
             return -1;                               /* 0x01BC8C-0x01BCC8: new palette requires Line-A 0xA01F */
     }
     wr16(m, sp + 4u, slot);                          /* 0x01BCCA / 0x01BCD0 */
-    r->a[7] += 4u;                                    /* 0x01BCD6-0x01BCDA */
+    r->d[0] = rd32(m, r->a[7]);                      /* 0x01BCD6 movem.l (a7)+,{D0,D1,D2,A0} */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[0] = rd32(m, r->a[7] + 12u);
+    r->a[7] += 16u;
+    r->a[7] += 4u;                                    /* 0x01BCDA rts */
     return 0;
 }
 

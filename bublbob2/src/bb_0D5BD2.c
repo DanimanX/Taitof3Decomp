@@ -261,13 +261,15 @@ static void tile_at(const f3mem_t *m, f3regs_t *r)
     int32_t offset = (int16_t)(uint16_t)(row * 36u + col);
     uint8_t tile = rd8(m, map + (uint32_t)offset); /* 0x002174-0x002178 */
 
+    push_movem(m, r, 0x0101u);                 /* 0x002160 movem.l d0/a0,-(a7) */
     wr16(m, sp + 8u, tile);                    /* 0x00217C */
-    r->a[7] += 4u;                             /* 0x002180-0x002184 */
+    r->a[7] = sp + 4u;                         /* 0x002180-0x002184 */
 }
 
 static uint16_t sample_tile(const f3mem_t *m, f3regs_t *r, uint16_t row, uint16_t col, uint32_t ret)
 {
     push_word(m, r, col);                      /* 0x0D5D02, 0x0D5D62, 0x0D5E0E, 0x0D5E76 */
+    r->d[0] = set_word(r->d[0], row);          /* 0x0D5D04-0x0D5D0A, 0x0D5D64-0x0D5D6A, 0x0D5E10-0x0D5E18, 0x0D5E78-0x0D5E80 */
     push_word(m, r, row);                      /* 0x0D5D0C, 0x0D5D6C, 0x0D5E1A, 0x0D5E82 */
     push_word(m, r, 0u);                       /* 0x0D5D0E, 0x0D5D6E, 0x0D5E1C, 0x0D5E84 */
     push_long(m, r, r->a[5] - 0xAD8u);        /* 0x0D5D12, 0x0D5D72, 0x0D5E20, 0x0D5E88 */

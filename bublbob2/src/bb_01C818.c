@@ -22,6 +22,8 @@
  * F3_GFX=1 F3_SPR=1 F3_DPRAM=1, state P_play2500: 4/4 pairs, frame advance 0
  * (even pairs take the fall-through: text RAM + A5+0x344; odd pairs stop at
  * the bmi, which itself writes nothing, so those two pairs are weak).
+ * Fix round 2: trap frame SR = 0x2700|CCR and stacked PC = opcode+4, and the
+ * first row address reaches D0/A0 (movea.l d0,a0) for the 0x0EE180 movem save.
  * Fix (full-register check): the fall-through exit sits ON the 0x01C82C rts
  * (F3_EXITPC), so SP is entry + 2 and the rts pop is not modelled. */
 #include "bb_auto.h"
@@ -34,8 +36,11 @@ static int trap_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_t ar
     uint32_t sv_a6 = r->a[6], frame;
 
     r->a[7] -= 8u;                             /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, ret_pc);
+    /* trap SR: supervisor, IPL 7 as the F3 kernel runs its Line-A calls, with
+     * the CCR the CPU has at the trap; the index word stores opcode+4 (the
+     * dispatcher at 0x0EA2C8 has already rewritten the stacked PC). */
+    wr16(m, r->a[7] + 0u, (uint16_t)(0x2700u | (r->sr & 0x00FFu)));
+    wr32(m, r->a[7] + 2u, ret_pc + 2u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                    /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -75,6 +80,7 @@ static int sub_1C93C(const f3mem_t *m, f3regs_t *r)
         return -1;
     r->a[7] = args_sp + 4u;                                     /* 0x01C952 adda.w #$4,a7 */
     a0 = r->d[0];                                               /* 0x01C956 movea.l d0,a0 */
+    r->a[0] = a0;
 
     d0 = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x8000u);       /* 0x01C958 */
     d0 = (d0 & 0xFFFF0000u) | rd16(m, 0x0064D4u + (uint32_t)(int32_t)(int16_t)d0 * 2u); /* 0x01C95C */

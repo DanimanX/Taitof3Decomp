@@ -6,6 +6,7 @@
  * `move.w #$1,-(a7) ; dc.w $a010` at 0x00CE3A suspends the task, so this
  * routine never returns through its own rts. The captured segment stops at
  * that yield; the A5 clears after 0x000772 and the fall-through into
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4).
  * 0x000790 are never reached by a capture and are not translated. */
 #include "bb_auto.h"
 
@@ -17,7 +18,7 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* link.w a6,#0 */
@@ -27,6 +28,8 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     wr32(m, r->a[7] + 0u, sv_d0);
     wr32(m, r->a[7] + 4u, sv_a0);
     r->d[0] = 0x0000001Fu;                     /* andi.w #$7f,d0 ($a01f) */
+    r->a[0] = ret_pc;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, ret_pc - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);             /* jsr 0x0ED85C */
     Bb_0ED85C(m, r);
     r->d[0] = rd32(m, frame - 8u);             /* movem.l (a7)+,d0/a0 */
@@ -77,7 +80,7 @@ int Bb_000754(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 4u);                       /* 0x00CE22 */
     push_word(m, r, 4u);                       /* 0x00CE26 */
     push_word(m, r, 4u);                       /* 0x00CE2A */
-    queue_copy(m, r, 0x0000CE30u);             /* 0x00CE2E dc.w $a01f ; nop */
+    queue_copy(m, r, 0x00CE32u);             /* 0x00CE2E dc.w $a01f ; nop */
     r->a[7] += 16u;                            /* 0x00CE32 adda.w #$10,a7 */
     push_word(m, r, 1u);                       /* 0x00CE36 move.w #$1,-(a7) */
     /* 0x00CE3A dc.w $a010: task yield; the capture's post state is taken at

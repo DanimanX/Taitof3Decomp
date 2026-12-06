@@ -4,7 +4,9 @@
  * the record body there, the length coming from its type byte (jump table
  * 0x0F4B36: 0 -> 2, 1 -> 3, 2 -> 6, 3 -> (byte1 + 1) sign-extended, 4 -> 1;
  * the shared tail copies type+1 bytes). A0/A1/A2/A3/D0/D7 are left as the
- * loop leaves them. */
+ * loop leaves them.
+ * Fix: the jsr ([$f4b36,pc,d0.w*4]) pushes 0x0F4B2E, writes it on the stack,
+ * and the handler's rts pops it. */
 #include "bb_auto.h"
 
 int Bb_0F4AFC(const f3mem_t *m, f3regs_t *r)
@@ -25,7 +27,8 @@ int Bb_0F4AFC(const f3mem_t *m, f3regs_t *r)
         d0 = (d0 & 0xFFFFFF00u) | rd8(m, a2);   /* 0x0F4B24 move.b (a2),d0 */
         d0 = (d0 & 0xFFFF0000u)
            | (uint16_t)(int16_t)(int8_t)(uint8_t)d0; /* 0x0F4B26 ext.w d0 */
-        switch ((int)(int8_t)(uint8_t)d0) {     /* 0x0F4B28 jsr ([$f4b36,pc,d0.w*4]) */
+        push_long(m, r, 0x000F4B2Eu);           /* 0x0F4B28 jsr ([$f4b36,pc,d0.w*4]) */
+        switch ((int)(int8_t)(uint8_t)d0) {
         case 0: d0 = 2u; break;                 /* 0x0F4B4A moveq #2,d0 */
         case 1: d0 = 3u; break;                 /* 0x0F4B4E moveq #3,d0 */
         case 2: d0 = 6u; break;                 /* 0x0F4B52 moveq #6,d0 */
@@ -44,6 +47,7 @@ int Bb_0F4AFC(const f3mem_t *m, f3regs_t *r)
             if ((uint16_t)d0 == 0xFFFFu)
                 break;
         }
+        r->a[7] += 4u;                          /* 0x0F4B2E handler rts pops the return pc */
         d7 = (d7 & 0xFFFF0000u) | (uint16_t)((uint16_t)d7 - 1u); /* 0x0F4B30 dbra d7 */
         if ((uint16_t)d7 == 0xFFFFu)
             break;

@@ -1,4 +1,6 @@
-/* ROM 0x0C7988: allocate a rising effect, clear its parent's retry flag and play the spawn sound when enabled. */
+/* ROM 0x0C7988: allocate a rising effect, clear its parent's retry flag and play the spawn sound when enabled.
+ * Stack fix: model d1 = #$fff80000 + SP+0x16 (0x0C7A30/0x0C7A44), which 0x0F42E6's
+ * movem.l save stores below SP. */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find a free slot: the first of count+1 records (word SP+8,
@@ -91,7 +93,8 @@ int Bb_0C7988(const f3mem_t *m, f3regs_t *r)
     animate(m, r, 0x0C7A2Cu); /* 0x0C7A24–0x0C7A2C */
     wr32(m, effect + 0x2Cu, 0x10000u); /* 0x0C7A36 */
     wr32(m, effect + 0x6u, rd32(m, sp + 0xAu)); /* 0x0C7A3E */
-    wr32(m, effect + 0xAu, rd32(m, sp + 6u) - 0x80000u); /* 0x0C7A44–0x0C7A48 */
+    r->d[1] = 0xFFF80000u + rd32(m, sp + 6u); /* 0x0C7A30 move.l #$fff80000,d1 ; 0x0C7A44 add.l $16(a7),d1 */
+    wr32(m, effect + 0xAu, r->d[1]); /* 0x0C7A48 move.l d1,$a(a6) */
     wr8(m, effect + 0x23u, 0u); /* 0x0C7A4C */
     uint32_t a5 = r->a[5];
     if (!rd8(m, a5 - 0x7E62u) && rd8(m, a5 + 0x21Cu) &&

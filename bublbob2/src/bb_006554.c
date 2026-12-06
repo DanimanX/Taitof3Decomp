@@ -1,5 +1,8 @@
 /* ROM 0x006554: fill text RAM plane via Line-A 0xA03A (0x0EA2BC -> 0x0EE0DC
  * -> Bb_0EE180) using the descriptor list at 0x000EE37A, then write 0x0800 to
+ * Stack fix (r6): Line-A frame SR words now take the live interrupt mask from
+ * r->sr (supervisor S bit set) with the CCR of the previous instruction, so the
+ * same code is right in every caller's context; trap resume PC = opcode+4.
  * 0x626000 (normal) or 0x6261C2 (flipped). */
 #include "bb_auto.h"
 
@@ -46,7 +49,11 @@ static int h_0EE0DC(const f3mem_t *m, f3regs_t *r)
 
         /* 0x0EE0F2 dc.w $a038 -> 0x0EA2BC Line-A handler -> Bb_0EE180 */
         r->a[7] -= 8u;                                 /* 68020 format-0 exception frame */
-        wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+        /* SR at the trap = the live SR (the capture's interrupt mask) with the
+         * CCR left by 0x0EE0EE move.w (a1)+,d1: N/Z of the tile word. */
+        wr16(m, r->a[7] + 0u, (uint16_t)((r->sr & 0xFF00u) | 0x2000u |
+                                         (tile == 0u ? 0x04u : 0u) |
+                                         ((tile & 0x8000u) ? 0x08u : 0u)));
         wr32(m, r->a[7] + 2u, 0x000EE0F6u);
         wr16(m, r->a[7] + 6u, 0x0028u);
         push_long(m, r, r->a[6]);                      /* 0x0EA2BC link.w a6,#0 */
@@ -56,6 +63,8 @@ static int h_0EE0DC(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] + 0u, r->d[0]);
         wr32(m, r->a[7] + 4u, r->a[0]);
         r->d[0] = 0x00000038u;                         /* 0x0EA2C8-0x0EA2D0 */
+        r->a[0] = 0x000EE0F6u;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x000EE0F6u - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
         push_long(m, r, 0x000EA2DAu);                  /* 0x0EA2D4 jsr */
         if (Bb_0EE180(m, r) < 0)
             return -1;
@@ -92,7 +101,9 @@ int Bb_006554(const f3mem_t *m, f3regs_t *r)
 
     /* 0x00655A dc.w $a03a -> 0x0EA2BC Line-A handler -> 0x0EE0DC */
     r->a[7] -= 8u;                                     /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    /* SR at the trap: the pea at 0x006554 sets no flags, so the CCR is the
+     * caller's; the interrupt mask is the live one (supervisor, S bit set). */
+    wr16(m, r->a[7] + 0u, (uint16_t)(r->sr | 0x2000u));
     wr32(m, r->a[7] + 2u, 0x0000655Eu);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                            /* 0x0EA2BC link.w a6,#0 */
@@ -102,6 +113,8 @@ int Bb_006554(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 0u, sv_d0);
     wr32(m, r->a[7] + 4u, sv_a0);
     r->d[0] = 0x0000003Au;                             /* 0x0EA2C8-0x0EA2D0 */
+    r->a[0] = 0x0000655Eu;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x0000655Eu - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x000EA2DAu);                      /* 0x0EA2D4 jsr */
     if (h_0EE0DC(m, r) < 0)
         return -1;

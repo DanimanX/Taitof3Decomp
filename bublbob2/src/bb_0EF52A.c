@@ -3,20 +3,22 @@
  * through Line-A $A051 (service 0x51 -> 0x0E94D4, unlink this payload from
  * the block list); the following addq.l #8,a7 at 0x0EF530 also pops the
  * older D2 argument, so the captured region stops at that PC
- * (F3_EXIT=0EF530). */
+ * (F3_EXIT=0EF530).
+ * Fixed: the exception frame stores the dispatcher's final stacked PC 0x0EF530
+ * (opcode + 4) and the CPU's supervisor SR (0x2700). */
 #include "bb_auto.h"
 
 int Bb_0EF52A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sv_a6 = r->a[6], frame;
-    uint16_t sr = r->sr;
+    uint16_t sr = 0x2700u;
 
     push_long(m, r, r->d[3]);                    /* 0x0EF52A move.l d3,-(a7) */
 
     /* 0x0EF52C dc.w $a051: dispatcher 0x0EA2BC -> [0x0EA2E4+0x51*4] 0x0E94D4 */
     r->a[7] -= 8u;                               /* format-0 exception frame */
     wr16(m, r->a[7] + 0u, sr);
-    wr32(m, r->a[7] + 2u, 0x000EF52Eu);
+    wr32(m, r->a[7] + 2u, 0x000EF530u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                      /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];

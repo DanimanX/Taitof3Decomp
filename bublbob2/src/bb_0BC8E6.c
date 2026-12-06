@@ -1,4 +1,7 @@
 /* ROM 0x0BC8E6: spawn a projectile/effect from spawner args, set palette via 0x0BCBC4, and register via 0x0431AE. */
+/* Fixed: the 0x0BC8E6 movem.l d0-d4/d6-d7/a0/a3 frame, the 0x0174FE
+ * movem.l d0-d2/a0 save (0x0B036E), and the 0x0BCBC4 movem.l d0-d1/a0-a1
+ * frame are now written where the ROM writes them. */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: allocate an effect from the pool and clear its base fields. */
@@ -9,6 +12,12 @@ static uint32_t h_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x2Bu);                    /* 0x0B0364 */
     push_long(m, r, 0u);                       /* 0x0B0368 */
     push_long(m, r, 0x0B0374u);                /* 0x0B036E */
+    /* 0x0174FE movem.l d0-d2/a0,-(a7): written locally (the translated
+     * Bb_0174FE omits its own save frame). */
+    wr32(m, r->a[7] - 16u, r->d[0]);
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     Bb_0174FE(m, r);
     uint32_t slot = rd32(m, r->a[7]);          /* 0x0B0374 */
     r->a[3] = slot;
@@ -38,6 +47,12 @@ static void h_0BCBC4(const f3mem_t *m, f3regs_t *r)
     uint16_t idx;
     uint32_t a1;
 
+    r->a[7] = sp - 16u;                        /* 0x0BCBC4 movem.l d0-d1/a0-a1,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->a[0]);
+    wr32(m, r->a[7] + 12u, r->a[1]);
+
     if (flag != 0u) {                          /* 0x0BCBD8 */
         a0 = r->a[5] - 0x16F4u + 2u;           /* 0x0BCBDA-0x0BCBDE */
         d1 = 6u;                               /* 0x0BCBE2 */
@@ -48,7 +63,7 @@ static void h_0BCBC4(const f3mem_t *m, f3regs_t *r)
         wr32(m, a0, rd32(m, a1 + (uint32_t)d1 * 4u)); /* 0x0BCBF4 */
         a0 += 0xAu;                            /* 0x0BCBF8 */
     } while ((d1 = (uint16_t)(d1 - 1u)) != 0xFFFFu); /* 0x0BCBFC */
-    r->a[7] += 4u;                             /* 0x0BCC04 */
+    r->a[7] = sp + 4u;                         /* 0x0BCC00 movem.l (a7)+ ; rts */
 }
 
 int Bb_0BC8E6(const f3mem_t *m, f3regs_t *r)
@@ -61,6 +76,15 @@ int Bb_0BC8E6(const f3mem_t *m, f3regs_t *r)
     uint32_t slot;
 
     r->a[7] -= 0x24u;                          /* 0x0BC8E6 movem */
+    wr32(m, r->a[7] + 0x00u, saved_d0);
+    wr32(m, r->a[7] + 0x04u, saved_d1);
+    wr32(m, r->a[7] + 0x08u, saved_d2);
+    wr32(m, r->a[7] + 0x0Cu, saved_d3);
+    wr32(m, r->a[7] + 0x10u, saved_d4);
+    wr32(m, r->a[7] + 0x14u, saved_d6);
+    wr32(m, r->a[7] + 0x18u, saved_d7);
+    wr32(m, r->a[7] + 0x1Cu, saved_a0);
+    wr32(m, r->a[7] + 0x20u, saved_a3);
     r->a[0] = parent;
     push_long(m, r, 0x0BC8F4u);                /* 0x0BC8EE */
     slot = h_0B035C(m, r);

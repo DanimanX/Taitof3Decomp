@@ -1,4 +1,6 @@
 /* ROM 0x0B9B54: aim at target player (A5+0x6CFC) via 0x0BDC16/0x0BDD3E and spawn 4 fan projectiles. */
+/* Stack fidelity: own d0-d1/d7/a0/a3 movem save, 0x0BDC16's d0-d4/a0-a2 save
+ * (a7-32..-4) and 0x0174FE's d0-d2/a0 save inside 0x0B035C. */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: allocate an effect from the pool and clear its base fields. */
@@ -9,6 +11,10 @@ static uint32_t h_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x2Bu);                    /* 0x0B0364 */
     push_long(m, r, 0u);                       /* 0x0B0368 */
     push_long(m, r, 0x0B0374u);                /* 0x0B036E */
+    wr32(m, r->a[7] - 16u, r->d[0]);           /* 0x0174FE movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     Bb_0174FE(m, r);
     uint32_t slot = rd32(m, r->a[7]);          /* 0x0B0374 */
     r->a[3] = slot;
@@ -67,7 +73,12 @@ int Bb_0B9B54(const f3mem_t *m, f3regs_t *r)
     uint32_t saved_a0 = r->a[0], saved_a3 = r->a[3];
     uint32_t target;
 
-    r->a[7] -= 0x14u;                          /* 0x0B9B54 movem */
+    r->a[7] -= 0x14u;                          /* 0x0B9B54 movem.l d0-d1/d7/a0/a3,-(a7) */
+    wr32(m, r->a[7] + 0u, saved_d0);
+    wr32(m, r->a[7] + 4u, saved_d1);
+    wr32(m, r->a[7] + 8u, saved_d7);
+    wr32(m, r->a[7] + 12u, saved_a0);
+    wr32(m, r->a[7] + 16u, saved_a3);
     r->a[0] = rd32(m, sp + 0x12u);             /* 0x0B9B58 */
     target = rd32(m, a5 + 0x6CFCu);            /* 0x0B9B5C */
     r->a[1] = target;
@@ -82,11 +93,21 @@ int Bb_0B9B54(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0u);                   /* 0x0B9B7A */
         push_long(m, r, 0u);                   /* 0x0B9B7E */
         push_long(m, r, 0x0B9B8Au);            /* 0x0B9B84 */
+        wr32(m, r->a[7] - 32u, r->d[0]);       /* 0x0BDC16 movem.l d0-d4/a0-a2,-(a7) */
+        wr32(m, r->a[7] - 28u, r->d[1]);
+        wr32(m, r->a[7] - 24u, r->d[2]);
+        wr32(m, r->a[7] - 20u, r->d[3]);
+        wr32(m, r->a[7] - 16u, r->d[4]);
+        wr32(m, r->a[7] - 12u, r->a[0]);
+        wr32(m, r->a[7] - 8u, r->a[1]);
+        wr32(m, r->a[7] - 4u, r->a[2]);
         if (Bb_0BDC16(m, r) < 0)
             return -1;
         angle = (uint16_t)((rd16(m, r->a[7] + 4u) >> 8) & 0xFFu); /* 0x0B9B8A-0x0B9B94 */
+        r->d[0] = set_word(r->d[0], angle);    /* 0x0B9B92-0x0B9B94 */
         r->a[7] += 0x16u;                      /* 0x0B9B8E */
         speed = rd16(m, 0x0B9CC6u + (uint32_t)(angle >> 3) * 2u); /* 0x0B9B98-0x0B9B9C */
+        r->d[1] = set_word(r->d[1], speed);    /* 0x0B9B9A */
         push_word(m, r, angle);                /* 0x0B9BA2 */
         push_word(m, r, speed);                /* 0x0B9BA4 */
         push_long(m, r, 0u);                   /* 0x0B9BA6 */
@@ -126,6 +147,7 @@ int Bb_0B9B54(const f3mem_t *m, f3regs_t *r)
                 wr32(m, slot + 0x2Cu, rd32(m, a5 + 0x6E28u)); /* 0x0B9C30 */
                 wr32(m, slot + 0x28u, rd32(m, a5 + 0x6E2Cu)); /* 0x0B9C36 */
                 y16 = (uint16_t)(rd16(m, sp + 6u) - 0x10u); /* 0x0B9C3C-0x0B9C40 */
+                r->d[1] = set_word(r->d[1], y16); /* 0x0B9C3C move.w $1a(a7),d1 ; 0x0B9C40 subi.w #$10,d1 */
                 push_long(m, r, 0x0B9C48u);    /* 0x0B9C44 */
                 if (h_0B9C52(m, r, y16) < 0)
                     return -1;

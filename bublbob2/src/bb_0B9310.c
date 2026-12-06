@@ -1,4 +1,6 @@
 /* ROM 0x0B9310: boss slam-drop state: while airborne (bit 1 of +2 clear), accelerate downward (+0x6C += 0x1000, capped at 4.0) and tick 0x0B9486; once landed, play SFX 0x6F, arm shake (+0x64 = 0x13, save A5-0x7D60 to A5+0x6CB0), switch (A4) to 0x0B9382, and fall through. */
+/* Stack fidelity: 0x0D1788 helper (jsr return 0x0D179C, handler D0/A0/A1 at the
+ * 0x01B434 movem save). */
 #include "bb_auto.h"
 
 /* ROM 0x0B090E: request player reselection if current target is inactive. */
@@ -103,7 +105,7 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] + (uint32_t)i * 4u, sv[i]);
     d4 = rd8(m, a5 + 0x6F1Au);                           /* 0x0D17B0-0x0D17B6 */
     state = rd8(m, a5 + 0x6F0Eu);                        /* 0x0D1792 */
-    push_long(m, r, 0x000D179Eu);                        /* 0x0D1796 */
+    push_long(m, r, 0x000D179Cu);                        /* 0x0D1796 */
     if (state == 0u) {                                   /* 0x0D17D4 */
         uint8_t cnt = rd8(m, a5 + 0x6F0Fu);
         wr8(m, a5 + 0x6F0Fu, (uint8_t)(cnt - 1u));       /* 0x0D17D4 */
@@ -111,7 +113,8 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             wr8(m, a5 + 0x6F0Fu, 8u);                    /* 0x0D17DC */
             d0 = rd8(m, a5 + 0x6F16u);                   /* 0x0D17E4 */
             if (d4 != 0u)                                /* 0x0D17E8 */
-                d0 = (uint16_t)(d0 << d4);               /* 0x0D17EC */
+                d0 = (d4 >= 16u) ? 0u : (uint16_t)(d0 << d4); /* 0x0D17EC */
+            r->d[0] = d0;                                /* moveq #0,d0 ; move.b */
             if ((int16_t)d0 >= (int16_t)rd16(m, a5 + 0x6F0Cu)) { /* 0x0D17EE-0x0D17F2 */
                 if (rd8(m, a5 + 0x6F14u) == 0u)          /* 0x0D17F4 */
                     wr32(m, a5 + 0x6F10u, rd32(m, a5 + 0x6F10u) - 4u); /* 0x0D17FA */
@@ -119,6 +122,8 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             } else {
                 uint32_t dest = rd32(m, a5 + 0x6F10u);
                 uint32_t src = (rd8(m, a5 + 0x6F14u) == 0u) ? 0x00084C22u : 0x00084C1Eu; /* 0x0D1808-0x0D183A */
+                r->a[0] = dest;                          /* 0x0D180E/0x0D1836 movea.l (a5),a0 */
+                r->a[1] = src;                           /* 0x0D1812/0x0D183A movea.l #src,a1 */
                 push_long(m, r, src);
                 push_word(m, r, 0x0056u);
                 push_long(m, r, dest);

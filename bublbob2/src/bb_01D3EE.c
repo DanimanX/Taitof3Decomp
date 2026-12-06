@@ -1,4 +1,6 @@
-/* ROM 0x01D3EE: track the end of enemy activity and time the round transition. */
+/* ROM 0x01D3EE: track the end of enemy activity and time the round transition.
+ * Fixed (Codewhale, stack check): 0x0AFCC2 writes its d4-d7/a1-a2 save frame
+ * and 0x0AF452 is entered through its bsr (return address 0x0AF450 pushed). */
 #include "bb_auto.h"
 
 /* ROM 0x0AFCC2: convert eligible bubbles to items. */
@@ -8,7 +10,13 @@ static int convert_bubbles(const f3mem_t *m, f3regs_t *r)
     uint32_t d4 = r->d[4], d5 = r->d[5], d6 = r->d[6], d7 = r->d[7];
     uint32_t a1 = r->a[1], a2 = r->a[2];
 
-    r->a[7] -= 24u;                                         /* 0x0AFCC2 */
+    wr32(m, sp - 24u, d4);                                 /* 0x0AFCC2 movem.l d4-d7/a1-a2,-(a7) */
+    wr32(m, sp - 20u, d5);
+    wr32(m, sp - 16u, d6);
+    wr32(m, sp - 12u, d7);
+    wr32(m, sp - 8u, a1);
+    wr32(m, sp - 4u, a2);
+    r->a[7] = sp - 24u;
     r->d[6] = set_word(r->d[6], rd16(m, sp + 4u));                   /* 0x0AFCC6 */
     r->a[2] = 0x401948u;                                   /* 0x0AFCCA */
     for (int i = 23; i >= 0; --i, r->a[2] += 0x40u) {     /* 0x0AFCD0, 0x0AFD1E-0x0AFD24 */
@@ -33,7 +41,7 @@ static int convert_bubbles(const f3mem_t *m, f3regs_t *r)
             return -1;
         r->a[7] += 6u;                                      /* 0x0AFD1A */
     }
-    r->d[4] = d4; r->d[5] = d5; r->d[6] = d6; r->d[7] = d7; /* 0x0AFD28 */
+    r->d[4] = d4; r->d[5] = d5; r->d[6] = d6; r->d[7] = d7; /* 0x0AFD28 movem.l (a7)+,d4-d7/a1-a2 */
     r->a[1] = a1; r->a[2] = a2;
     r->a[7] = sp + 4u;                                      /* 0x0AFD2C */
     return 0;
@@ -85,11 +93,14 @@ clear:
     for (uint32_t bubble = 0x401948u; bubble < 0x401F48u; bubble += 0x40u) /* 0x0AF4C0, 0x0AFD32-0x0AFD4E */
         if (rd8(m, bubble) & 0x80u)
             wr8(m, bubble + 0x2Bu, 5u);
-    return 0;                                               /* 0x0AF4C6 */
+    r->a[7] += 4u;                                          /* 0x0AF4C6 rts */
+    return 0;
 
 reward:
     r->d[6] = set_word(r->d[6], rd16(m, 0x0AF5D4u + 2u * (int16_t)r->d[5])); /* 0x0AF4CA */
-    return 1;                                               /* 0x0AF4D2 */
+    /* 0x0AF4D2 bra.w 0x0AF43A: continue in the caller's tail with the bsr
+     * return address 0x0AF450 still on the stack (0x0AF44A pops it). */
+    return 1;
 }
 
 /* ROM 0x0AF3E4: handle the round-end bubble reward. */
@@ -138,7 +149,8 @@ static int reward_bubbles(const f3mem_t *m, f3regs_t *r)
         uint16_t stage = rd16(m, r->a[1]);
         r->d[6] = set_word(r->d[6], stage);                           /* 0x0AF426 */
         if (stage & 0x8000u) {                              /* 0x0AF428 */
-            if (!score_reward(m, r))                        /* 0x0AF44C */
+            push_long(m, r, 0x0000AF450u);                  /* 0x0AF44C bsr.w 0x0AF452 */
+            if (!score_reward(m, r))
                 goto out;
             break;
         }
@@ -156,6 +168,30 @@ static int reward_bubbles(const f3mem_t *m, f3regs_t *r)
 out:
     r->a[7] = sp + 4u;                                      /* 0x0AF44A, 0x0AF450 */
     return 0;
+}
+
+/* ROM 0x0C97C8 NOT translated in this build: model it here. Expire the four
+ * special bubbles at A5-0x43B8: clear +0x36, set +0x31 = 1, set bit 7 of +1.
+ * d0/a0 are saved and restored. */
+static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp = r->a[7], a0 = r->a[5] - 0x43B8u;
+    uint32_t sv0 = r->d[0], sva0 = r->a[0];
+    int i;
+
+    wr32(m, sp - 8u, sv0);                     /* 0x0C97C8 movem.l d0/a0,-(a7) */
+    wr32(m, sp - 4u, sva0);
+    r->a[7] = sp - 8u;
+    for (i = 0; i < 4; i++, a0 += 0x40u) {     /* 0x0C97CC-0x0C97EE */
+        if (rd8(m, a0) & 0x80u) {              /* 0x0C97D4 btst #7,(a0) */
+            wr8(m, a0 + 0x36u, 0u);            /* 0x0C97DA */
+            wr8(m, a0 + 0x31u, 1u);            /* 0x0C97DE */
+            wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) | 0x80u)); /* 0x0C97E4 */
+        }
+    }
+    r->d[0] = sv0;                             /* 0x0C97F2 movem.l (a7)+,d0/a0 */
+    r->a[0] = sva0;
+    r->a[7] = sp + 4u;                         /* 0x0C97F6 rts */
 }
 
 int Bb_01D3EE(const f3mem_t *m, f3regs_t *r)
@@ -195,14 +231,8 @@ int Bb_01D3EE(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x01D47Cu);                         /* 0x01D476 */
         if (reward_bubbles(m, r) < 0)
             return -1;
-        /* ROM 0x0C97C8: expire active special bubbles. */
-        for (uint32_t bubble = a5 - 0x43B8u; bubble < a5 - 0x42B8u; bubble += 0x40u) {
-            if (rd8(m, bubble) & 0x80u) {                  /* 0x0C97D4 */
-                wr8(m, bubble + 0x36u, 0u);                /* 0x0C97DA */
-                wr8(m, bubble + 0x31u, 1u);                /* 0x0C97DE */
-                wr8(m, bubble + 1u, rd8(m, bubble + 1u) | 0x80u); /* 0x0C97E4 */
-            }                                              /* 0x0C97EA-0x0C97EE */
-        }                                                  /* 0x01D47C */
+        push_long(m, r, 0x01D482u);                         /* 0x01D47C jsr 0x0C97C8 */
+        h_0C97C8(m, r);
     }
 out:
     r->a[7] += 4u;                                          /* 0x01D482 */

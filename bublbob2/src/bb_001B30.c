@@ -1,5 +1,7 @@
 /* ROM 0x001B30: build the 40x26 padded & auto-shaded block map at SP+4 from
- * the 36x26 raw tile-type buffer at SP+8 by calling 0x001B58 then 0x001BAA. */
+ * Stack fix: movem.l save at entry.
+ * the 36x26 raw tile-type buffer at SP+8 by calling 0x001B58 then 0x001BAA.
+ * Round 2: the movem.l frames of 0x001B58 (6 regs) and 0x001BAA (7 regs) written. */
 #include "bb_auto.h"
 
 /* ROM 0x001B58: expand 36x26 raw map at SP+8 into 40x26 padded map at SP+4. */
@@ -8,6 +10,7 @@ static int sBb_001B58(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_d2 = r->d[2];
     uint32_t sv_a0 = r->a[0], sv_a1 = r->a[1], sv_a2 = r->a[2];
+    push_movem(m, r, 0x0707u);                 /* 0x001B58 movem.l d0-d2/a0-a2,-(a7) */
     uint32_t a0 = rd32(m, sp + 0x08u);         /* 0x001B5C movea.l $20(a7),a0 */
     uint32_t a1 = rd32(m, sp + 0x04u);         /* 0x001B60 movea.l $1c(a7),a1 */
     int16_t idx = (rd16(m, 0x00001B98u) == 0u) ? -1 : 0; /* 0x001B64-0x001B6C */
@@ -42,6 +45,7 @@ static int sBb_001BAA(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_d2 = r->d[2], sv_d3 = r->d[3];
     uint32_t sv_a0 = r->a[0], sv_a1 = r->a[1], sv_a2 = r->a[2];
+    push_movem(m, r, 0x070Fu);                 /* 0x001BAA movem.l d0-d3/a0-a2,-(a7) */
     uint32_t a0 = rd32(m, sp + 0x04u) + 2u;    /* 0x001BAE-0x001BB6 */
     uint32_t a2 = 0x00001C1Cu;                 /* 0x001BB2 */
     uint16_t d0 = 0x19u;                       /* 0x001BBA */
@@ -97,7 +101,8 @@ int Bb_001B30(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = rd32(m, sp + 0x08u);         /* 0x001B34 movea.l $10(a7),a0 */
     uint32_t a1 = rd32(m, sp + 0x04u);         /* 0x001B38 movea.l $c(a7),a1 */
 
-    r->a[7] = sp - 8u;                         /* 0x001B30 movem.l a0-a1,-(a7) */
+    r->a[7] = sp;                           /* 0x movem.l a0-a1,-(a7) */
+    push_movem(m, r, 0x0300u);
     r->a[0] = a0;
     r->a[1] = a1;
 

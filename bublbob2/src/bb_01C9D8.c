@@ -10,6 +10,8 @@
  *           0x40, d4 += 2, d2 = 0
  *   01CA26  push $0301 and the 0x64D4[mode] word, then Line-A 0xA038
  *
+ * Fixed round 2: the 0x2186 movem.l d0/a0-a2 frame is written in movem order
+ * (d0 at the lowest address) and the 0x01C9FA jsr pushes 0x01CA00.
  * The capture closes on the 0xA038 trap PC: the text-RAM address that
  * 0x0EE180 would return is not reached, so the draft stops there. */
 #include "bb_auto.h"
@@ -21,8 +23,8 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, ret_pc);
+    wr16(m, r->a[7] + 0u, (uint16_t)(0x2700u | (r->sr & 0x00FFu)));
+    wr32(m, r->a[7] + 2u, ret_pc + 4u);   /* dispatcher stores opcode+4 */
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* link.w a6,#0 */
     frame = r->a[7];
@@ -58,7 +60,9 @@ static void sub_21CC(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 4u);                       /* 0x21E0 */
     push_word(m, r, 4u);                       /* 0x21E4 */
     push_word(m, r, 4u);                       /* 0x21E8 */
-    queue_copy(m, r, 0x000021EEu);             /* 0x21EC dc.w $a01f ; nop */
+    /* move.w #4,-(a7) leaves N=Z=V=C=0 (only X survives) for the trap SR */
+    r->sr = (uint16_t)(r->sr & 0xFF10u);
+    queue_copy(m, r, 0x000021ECu);             /* 0x21EC dc.w $a01f ; nop */
     r->a[7] += 0x10u;                          /* 0x21F0 adda.w #$10,a7 */
     r->a[0] = a0 + 0x40u;                      /* 0x21F4 adda.w #$40,a0 */
     r->a[7] += 4u;                             /* 0x21F8 rts */
@@ -73,10 +77,12 @@ static void sub_2186(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7], a0, a2;
     uint16_t d0;
 
-    push_long(m, r, r->d[0]);                  /* 0x2186 movem.l d0/a0-a2,-(a7) */
-    push_long(m, r, r->a[0]);
-    push_long(m, r, r->a[1]);
-    push_long(m, r, r->a[2]);
+    /* 0x2186 movem.l d0/a0-a2,-(a7): 4 longs, d0 at the LOWEST address */
+    r->a[7] = sp - 16u;
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->a[0]);
+    wr32(m, r->a[7] + 8u, r->a[1]);
+    wr32(m, r->a[7] + 12u, r->a[2]);
     a0 = rd32(m, r->a[7] + 0x14u);             /* 0x218A movea.l $14(a7),a0 */
     d0 = rd16(m, a5 + 0x1ACu);                 /* 0x218E */
     d0 = (uint16_t)(((uint32_t)d0 * 0x18u) & 0xFFFFu); /* 0x2192 mulu.w #$18,d0 */
@@ -98,10 +104,10 @@ static void sub_2186(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000021C6u);              /* 0x21C2 bsr $21cc */
     sub_21CC(m, r);
 
-    r->d[0] = rd32(m, sp - 4u);                /* 0x21C6 movem.l (a7)+,d0/a0-a2 */
-    r->a[0] = rd32(m, sp - 8u);
-    r->a[1] = rd32(m, sp - 12u);
-    r->a[2] = rd32(m, sp - 16u);
+    r->d[0] = rd32(m, sp - 16u);               /* 0x21C6 movem.l (a7)+,d0/a0-a2 */
+    r->a[0] = rd32(m, sp - 12u);
+    r->a[1] = rd32(m, sp - 8u);
+    r->a[2] = rd32(m, sp - 4u);
     r->a[7] = sp + 4u;                          /* 0x21CA rts */
 }
 
@@ -120,7 +126,7 @@ int Bb_01C9D8(const f3mem_t *m, f3regs_t *r)
 
     push_word(m, r, 0u);                       /* 0x01C9F2 */
     push_long(m, r, rd32(m, a5 + 0x34Cu));     /* 0x01C9F6 */
-    push_long(m, r, 0x0001C9FAu);              /* 0x01C9FA jsr $2186 */
+    push_long(m, r, 0x0001CA00u);              /* 0x01C9FA jsr $2186 (ret 0x01CA00) */
     sub_2186(m, r);
     r->a[7] += 6u;                             /* 0x01CA00 adda.w #$6,a7 */
 

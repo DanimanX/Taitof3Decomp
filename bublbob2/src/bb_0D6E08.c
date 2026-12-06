@@ -1,24 +1,38 @@
-/* ROM 0x0D6E08: initialize the enemy using its cached palette and start mode 1. */
+/* ROM 0x0D6E08: initialize the enemy using its cached palette and start mode 1.
+ * Fixed (stack compare): get_palette (ROM 0x01BC70) movem.l d0-d2/a0 frame added
+ */
+/* Stack fix: get_palette pushes the 0x01BC70 movem.l d0-d2/a0 frame. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: obtain an existing palette slot or report an exhausted cache. */
 static int get_palette(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp = r->a[7];
+    uint32_t sp;
     uint32_t globals = r->a[5];
-    uint16_t key = rd16(m, sp + 4u);              /* 0x01BC70–0x01BC74 */
-    uint8_t slot = rd8(m, globals + 0x32Bu + (uint32_t)(int32_t)(int16_t)key); /* 0x01BC78 */
+    uint16_t key;
+    uint8_t slot;
 
+    push_movem(m, r, 0x0107u);                   /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    sp = r->a[7];
+    r->d[1] = set_word(r->d[1], rd16(m, sp + 0x14u)); /* 0x01BC74 */
+    key = (uint16_t)r->d[1];
+    slot = rd8(m, globals + 0x32Bu + (uint32_t)(int32_t)(int16_t)key); /* 0x01BC78 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | slot;
     if (slot != 0u) {                            /* 0x01BC7E */
-        wr16(m, sp + 4u, (uint16_t)((r->d[2] & 0xFF00u) | slot)); /* 0x01BCCA–0x01BCCE */
+        wr16(m, sp + 0x14u, (uint16_t)(r->d[2] & 0xFFFFu)); /* 0x01BCCA–0x01BCCE */
     } else if (((uint8_t)(rd8(m, globals + 0x32Au) - 8u) & 0x80u) == 0u) { /* 0x01BC80–0x01BC8A */
-        wr16(m, sp + 4u, 0u);                   /* 0x01BCD0 */
+        wr16(m, sp + 0x14u, 0u);                 /* 0x01BCD0 */
     } else {
         /* 0x01BC8C–0x01BCC8 (no capture reaches it yet, not counted): Line-A palette upload. */
         return -1;
     }
 
-    r->a[7] = sp + 4u;                           /* 0x01BCD6–0x01BCDA */
+    r->d[0] = rd32(m, sp);                       /* 0x01BCD6 movem.l (a7)+,d0-d2/a0 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->d[2] = rd32(m, sp + 8u);
+    r->a[0] = rd32(m, sp + 12u);
+    r->a[7] = sp + 16u;
+    r->a[7] += 4u;                               /* 0x01BCDA rts */
     return 0;
 }
 

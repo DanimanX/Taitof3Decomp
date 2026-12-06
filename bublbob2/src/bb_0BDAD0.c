@@ -1,9 +1,20 @@
 /* ROM 0x0BDAD0: return a distance and angle between two object positions. */
+/* Fixed: the 0x0BDAD0 movem.l d0-d3/a0-a2,-(a7) save frame is now written
+ * (arguments/results stay relative to the old sp) and popped at its rts. */
 #include "bb_auto.h"
 
 int Bb_0BDAD0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
+
+    r->a[7] = sp - 28u;                                      /* 0x0BDAD0 movem.l d0-d3/a0-a2,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 12u, r->d[3]);
+    wr32(m, r->a[7] + 16u, r->a[0]);
+    wr32(m, r->a[7] + 20u, r->a[1]);
+    wr32(m, r->a[7] + 24u, r->a[2]);
     uint32_t from = rd32(m, sp + 10u), to = rd32(m, sp + 14u); /* 0x0BDAD0–0x0BDADA */
     uint32_t y = rd32(m, to + 0xAu) - rd32(m, from + 0xAu);   /* 0x0BDAE2–0x0BDAE6 */
     uint32_t x = rd32(m, to + 6u) - rd32(m, from + 6u);       /* 0x0BDADE, 0x0BDAF0 */
@@ -46,6 +57,6 @@ int Bb_0BDAD0(const f3mem_t *m, f3regs_t *r)
     uint32_t factor = rd16(m, 0x0BDBD4u + 2u * step);        /* 0x0BDB52 */
     wr32(m, sp + 4u, (factor * (x >> 16)) << 4);             /* 0x0BDB5A–0x0BDB62, 0x0BDB66 */
     wr16(m, sp + 8u, (uint16_t)(angle << 8));                /* 0x0BDB64, 0x0BDB6A */
-    r->a[7] += 4u;                                          /* 0x0BDB6E–0x0BDB72 */
+    r->a[7] = sp + 4u;                                      /* 0x0BDB6E–0x0BDB72 movem/rts */
     return 0;
 }

@@ -89,8 +89,8 @@ static int h_00D11E(const f3mem_t *m, f3regs_t *r)
     for (i = 0; i < 14; i++)
         sv[i] = i < 8 ? r->d[i] : (i < 13 ? r->a[i - 8] : r->a[6]);
     r->a[7] = sp - 56u;                        /* 0x00D11E movem.l d0-d7/a0-a4/a6,-(a7) */
-    for (i = 0; i < 14; i++)
-        wr32(m, r->a[7] + 4u * (uint32_t)(13 - i), sv[i]);
+    for (i = 0; i < 14; i++)                   /* Whalefix: d0 at the lowest address */
+        wr32(m, r->a[7] + 4u * (uint32_t)i, sv[i]);
     a4 = rd32(m, r->a[5] + 0x150u);            /* 0x00D122 movea.l $150(a5),a4 */
     r->a[4] = a4;
     if (a4 != 0u) {                            /* 0x00D126 cmpa.l #0,a4 */
@@ -99,7 +99,7 @@ static int h_00D11E(const f3mem_t *m, f3regs_t *r)
             return -1;
     }
     for (i = 0; i < 14; i++)                   /* 0x00D130 movem.l (a7)+ */
-        sv[i] = rd32(m, r->a[7] + 4u * (uint32_t)(13 - i));
+        sv[i] = rd32(m, r->a[7] + 4u * (uint32_t)i);
     for (i = 0; i < 8; i++)
         r->d[i] = sv[i];
     for (i = 0; i < 5; i++)

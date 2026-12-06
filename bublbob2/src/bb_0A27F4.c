@@ -1,16 +1,33 @@
 /* ROM 0x0A27F4: draw 16x16 credits strings from script *(A5+0x2748) relative to
- * (A5+0x2750, A5+0x2751) into pivot tile RAM (0x630000) and playfield attr RAM (0x61C000). */
+ * (A5+0x2750, A5+0x2751) into pivot tile RAM (0x630000) and playfield attr RAM (0x61C000).
+ *
+ * Fixed (stack check): the movem.l d0-d7/a0-a4,-(a7) save frame (D0 at SP-52
+ * up to A4 at SP-4) and its restore are now written. */
 #include "bb_auto.h"
 
 int Bb_0A27F4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    uint32_t a0 = rd32(m, a5 + 0x2748u);       /* 0x0A27F8 movea.l $2748(a5),a0 */
+    uint32_t sp = r->a[7];
+    uint32_t sv_d[8], sv_a[5];
+    uint32_t a0;
+    int i;
+
+    for (i = 0; i < 8; i++)                    /* 0x0A27F4 movem.l d0-d7/a0-a4,-(a7) */
+        sv_d[i] = r->d[i];
+    for (i = 0; i < 5; i++)
+        sv_a[i] = r->a[i];
+    r->a[7] = sp - 52u;
+    for (i = 0; i < 8; i++)
+        wr32(m, r->a[7] + (uint32_t)i * 4u, sv_d[i]);
+    for (i = 0; i < 5; i++)
+        wr32(m, r->a[7] + 32u + (uint32_t)i * 4u, sv_a[i]);
+
+    a0 = rd32(m, a5 + 0x2748u);                /* 0x0A27F8 movea.l $2748(a5),a0 */
 
     if (a0 == 0u) {                            /* 0x0A2800-0x0A2806 cmpa.l #0,a0 ; beq */
         /* 0x0A2806 (no capture reaches it yet, not counted) */
-        r->a[7] += 4u;                         /* 0x0A28DC rts */
-        return 0;
+        goto out;                              /* 0x0A28D8 bra -> movem (a7)+ ; rts */
     }
 
     for (;;) {
@@ -51,6 +68,12 @@ int Bb_0A27F4(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+out:
+    for (i = 0; i < 8; i++)                    /* 0x0A28D8 movem.l (a7)+,d0-d7/a0-a4 */
+        r->d[i] = rd32(m, r->a[7] + (uint32_t)i * 4u);
+    for (i = 0; i < 5; i++)
+        r->a[i] = rd32(m, r->a[7] + 32u + (uint32_t)i * 4u);
+    r->a[7] = sp;
     r->a[7] += 4u;                             /* 0x0A28DC rts */
     return 0;
 }

@@ -6,7 +6,9 @@
  * (0xA00B -> 0x0EEBBA), the four block arrays selected by the same byte
  * (0xA020 -> 0x0EF08C) and finally set the scheduler rate to 0x100 (0xA040 ->
  * 0x0E9740).  Every service keeps its arguments on the stack; the four
- * one-word calls dispose of them with addq.l #2,a7, the routine returns. */
+ * one-word calls dispose of them with addq.l #2,a7, the routine returns.
+ * Fixed (stack check): fixed Line-A stacked PCs to opcode+4, updated A0 in
+ * line_a, updated D1/A0 in h_0E9784 loop, and computed trap SR (IPL 7 + CCR). */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: Line-A dispatcher frame for one service.  The 68020 stacks
@@ -15,16 +17,16 @@
  * table at 0x0EA2E4) and D0 = opcode & 0x7F.  The handler is reached by
  * jsr 0x0EA2DA, the dispatcher then reloads D0/A0 from the frame and rtes to
  * opcode+4, so the pushed arguments stay on the stack. */
-static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
-                  int (*handler)(const f3mem_t *, f3regs_t *))
+static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint16_t opc,
+                  uint16_t trap_sr, int (*handler)(const f3mem_t *, f3regs_t *))
 {
     const uint32_t sv_a6 = r->a[6];
     uint32_t frame;
     int rc;
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, opc_pc);
+    wr16(m, r->a[7] + 0u, trap_sr);
+    wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -32,6 +34,7 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     r->a[7] -= 8u;                              /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = ret_pc;                           /* 0x0EA2C4-0x0EA2CC */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(opc & 0x007Fu); /* 0x0EA2D0 andi.w #$7f */
     push_long(m, r, 0x000EA2DAu);               /* 0x0EA2D4 jsr ([$ea2e4,pc,d0.w*4]) */
     rc = handler(m, r);
@@ -40,8 +43,15 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     r->d[0] = rd32(m, frame - 8u);              /* 0x0EA2DC movem.l (a7)+,d0/a0 */
     r->a[0] = rd32(m, frame - 4u);
     r->a[6] = rd32(m, frame);                   /* 0x0EA2E0 unlk a6 ; 0x0EA2E2 rte */
+    r->sr = rd16(m, frame + 4u);
     r->a[7] = frame + 12u;
     return 0;
+}
+
+static uint16_t sr_nz_word(uint16_t sr, uint16_t v)
+{
+    return (uint16_t)(((sr | 0x0700u) & ~0x000Fu) |
+                      (v == 0u ? 0x0004u : (v & 0x8000u ? 0x0008u : 0x0000u)));
 }
 
 /* ROM 0x0E9784: stop every task whose parent slot (byte +1 of its 0x10-byte
@@ -66,7 +76,7 @@ static int h_0E975E(const f3mem_t *m, f3regs_t *r)
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)(uint16_t)(d0 << 4); /* 0x0E9768/0x0E976A */
     if ((rd8(m, a0 + (uint16_t)(uint16_t)(d0 << 4)) & 0x80u) != 0u) { /* 0x0E976C btst #7 */
         push_word(m, r, d0);                    /* 0x0E9774 move.w d0,-(a7) */
-        if (line_a(m, r, 0x000E9776u, 0xA013u, Bb_0E96A2) < 0) /* 0x0E9776 dc.w $a013 */
+        if (line_a(m, r, 0x000E977Au, 0xA013u, sr_nz_word(r->sr, d0), Bb_0E96A2) < 0) /* 0x0E9776 dc.w $a013 */
             return -1;
         r->a[7] += 2u;                          /* 0x0E977A addq.l #2,a7 */
         push_long(m, r, 0x000E9780u);           /* 0x0E977C bsr.w $e9784 */
@@ -93,16 +103,16 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r)
     for (unsigned i = 0; i < 16u; ++i) {
         if ((uint8_t)d0 == rd8(m, a0 + 1u)) {   /* 0x0E978C cmp.b $1(a0),d0 */
             push_word(m, r, d2);                /* 0x0E9792 move.w d2,-(a7) */
-            if (line_a(m, r, 0x000E9794u, 0xA042u, h_0E975E) < 0) /* 0x0E9794 */
+            if (line_a(m, r, 0x000E9798u, 0xA042u, sr_nz_word(r->sr, d2), h_0E975E) < 0) /* 0x0E9794 */
                 return -1;
             r->a[7] += 2u;                      /* 0x0E9798 addq.l #2,a7 */
         }
         d2++;                                   /* 0x0E979A addq.b #1,d2 */
         r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
         a0 += 0x10u;                            /* 0x0E979C adda.w #$10,a0 */
+        r->a[0] = a0;
+        r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - 1u)); /* 0x0E97A0 dbra d1 */
     }
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | 0xFFFFu; /* 0x0E97A0 dbra d1 */
-    r->a[0] = a0;
     r->d[2] = rd32(m, r->a[7] + 4u);            /* 0x0E97A4 movem.l (a7)+,d1-d2 */
     r->d[1] = rd32(m, r->a[7] + 0u);
     r->a[7] += 8u;
@@ -116,12 +126,16 @@ static void h_0EDD60(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[5] - 0x791Cu;            /* 0x0EDD60 lea -$791c(a5),a0 */
     uint32_t a1 = 0x000EDD74u;                  /* 0x0EDD64 lea $edd74(pc),a1 */
+    uint8_t last = 0u;
 
     for (unsigned i = 0; i < 0x50u; ++i) {      /* 0x0EDD6A moveq #$4f,d1 ; dbra */
-        wr8(m, a0, rd8(m, a1));
+        last = rd8(m, a1);
+        wr8(m, a0, last);
         a0 += 1u;
         a1 += 1u;
     }
+    r->sr = (uint16_t)((r->sr & ~0x000Fu) |
+                       (last == 0u ? 0x0004u : (last & 0x80u ? 0x0008u : 0x0000u)));
     r->d[1] = 0x0000FFFFu;                      /* 0x0EDD6A moveq #$4f,d1 ; dbra */
     r->a[0] = a0;
     r->a[1] = a1;
@@ -131,32 +145,32 @@ static void h_0EDD60(const f3mem_t *m, f3regs_t *r)
 int Bb_0004BA(const f3mem_t *m, f3regs_t *r)
 {
     push_word(m, r, 1u);                        /* 0x0004BA move.w #$1,-(a7) */
-    if (line_a(m, r, 0x0004BEu, 0xA042u, h_0E975E) < 0) /* 0x0004BE dc.w $a042 */
+    if (line_a(m, r, 0x0004C2u, 0xA042u, sr_nz_word(r->sr, 1u), h_0E975E) < 0) /* 0x0004BE dc.w $a042 */
         return -1;
     r->a[7] += 2u;                              /* 0x0004C2 addq.l #$2,a7 */
 
     push_long(m, r, 0x0004CAu);                 /* 0x0004C4 jsr $edd60.l */
     h_0EDD60(m, r);
 
-    if (line_a(m, r, 0x0004CAu, 0xA002u, Bb_0EEA46) < 0) /* 0x0004CA dc.w $a002 */
+    if (line_a(m, r, 0x0004CEu, 0xA002u, (uint16_t)(r->sr | 0x0700u), Bb_0EEA46) < 0) /* 0x0004CA dc.w $a002 */
         return -1;
-    if (line_a(m, r, 0x0004CEu, 0xA01Cu, Bb_0ED7D8) < 0) /* 0x0004CE dc.w $a01c */
+    if (line_a(m, r, 0x0004D2u, 0xA01Cu, (uint16_t)(r->sr | 0x0700u), Bb_0ED7D8) < 0) /* 0x0004CE dc.w $a01c */
         return -1;
-    if (line_a(m, r, 0x0004D2u, 0xA01Du, Bb_0ED838) < 0) /* 0x0004D2 dc.w $a01d */
+    if (line_a(m, r, 0x0004D6u, 0xA01Du, (uint16_t)(r->sr | 0x0700u), Bb_0ED838) < 0) /* 0x0004D2 dc.w $a01d */
         return -1;
 
     push_word(m, r, 0x000Fu);                   /* 0x0004D6 move.w #$f,-(a7) */
-    if (line_a(m, r, 0x0004DAu, 0xA00Bu, Bb_0EEBBA) < 0) /* 0x0004DA dc.w $a00b */
+    if (line_a(m, r, 0x0004DEu, 0xA00Bu, sr_nz_word(r->sr, 0x000Fu), Bb_0EEBBA) < 0) /* 0x0004DA dc.w $a00b */
         return -1;
     r->a[7] += 2u;                              /* 0x0004DE addq.l #$2,a7 */
 
     push_word(m, r, 0x000Fu);                   /* 0x0004E0 move.w #$f,-(a7) */
-    if (line_a(m, r, 0x0004E4u, 0xA020u, Bb_0EF08C) < 0) /* 0x0004E4 dc.w $a020 */
+    if (line_a(m, r, 0x0004E8u, 0xA020u, sr_nz_word(r->sr, 0x000Fu), Bb_0EF08C) < 0) /* 0x0004E4 dc.w $a020 */
         return -1;
     r->a[7] += 2u;                              /* 0x0004E8 addq.l #$2,a7 */
 
     push_word(m, r, 0x0100u);                   /* 0x0004EA move.w #$100,-(a7) */
-    if (line_a(m, r, 0x0004EEu, 0xA040u, Bb_0E9740) < 0) /* 0x0004EE dc.w $a040 */
+    if (line_a(m, r, 0x0004F2u, 0xA040u, sr_nz_word(r->sr, 0x0100u), Bb_0E9740) < 0) /* 0x0004EE dc.w $a040 */
         return -1;
     r->a[7] += 2u;                              /* 0x0004F2 addq.l #$2,a7 */
 

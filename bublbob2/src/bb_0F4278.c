@@ -3,7 +3,8 @@
  * and, when it reaches 0, clear its pending byte and queue it as 0x58F through
  * the length-prefixed buffer at A5-0x72C0 (0x0F4238 drains it into the 1 KiB
  * ring at 0xC00000 with ring index D1.w). Finally D1.w*2 goes to the DPRAM word
- * 0xC00480. d0-d4/a0-a2 are saved and restored. */
+ * 0xC00480. d0-d4/a0-a2 are saved and restored.
+ * Fix: write the missing movem.l d0-d4/a0-a2,-(a7) save (8 longs) and pop it at the rts. */
 #include "bb_auto.h"
 
 int Bb_0F4278(const f3mem_t *m, f3regs_t *r)
@@ -15,6 +16,14 @@ int Bb_0F4278(const f3mem_t *m, f3regs_t *r)
     uint16_t d1, d2, d3;
 
     /* 0x0F4278 movem.l d0-d4/a0-a2,-(a7) */
+    push_long(m, r, sa2);                       /* A2 at SP-4 */
+    push_long(m, r, sa1);                       /* A1 at SP-8 */
+    push_long(m, r, sa0);                       /* A0 at SP-12 */
+    push_long(m, r, sv4);                       /* D4 at SP-16 */
+    push_long(m, r, sv3);                       /* D3 at SP-20 */
+    push_long(m, r, sv2);                       /* D2 at SP-24 */
+    push_long(m, r, sv1);                       /* D1 at SP-28 */
+    push_long(m, r, sv0);                       /* D0 at SP-32 */
     d1 = (uint16_t)(rd16(m, a1 + 0x480u) >> 1); /* 0x0F427C-0x0F4286 */
     for (d2 = 1u; d2 <= 4u; d2++) {             /* 0x0F4288-0x0F4290 ; dbra d4 */
         for (d3 = 1u; d3 <= 8u; d3++) {         /* 0x0F4292-0x0F42D2 */
@@ -54,6 +63,6 @@ int Bb_0F4278(const f3mem_t *m, f3regs_t *r)
     wr16(m, a1 + 0x480u, d1);                   /* 0x0F42DC move.w d1,$480(a1) */
     r->d[0] = sv0; r->d[1] = sv1; r->d[2] = sv2; r->d[3] = sv3; r->d[4] = sv4; /* 0x0F42E0 */
     r->a[0] = sa0; r->a[1] = sa1; r->a[2] = sa2;
-    r->a[7] += 4u;                              /* 0x0F42E4 rts */
+    r->a[7] += 36u;                             /* 0x0F42E0 movem.l (a7)+ ; 0x0F42E4 rts */
     return 0;
 }

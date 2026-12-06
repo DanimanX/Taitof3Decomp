@@ -6,7 +6,11 @@
  * table at 0x0EE298 and the 4x4 tile descriptor at 0x0EE2B8 with Line-A
  * 0xA039/0xA03A (0x0EE224), then clear sprite RAM again, install the 0x30-byte
  * sprite tables at 0x600000/0x608000 and the 0x2E0-byte block tables at
- * 0x600030/0x608030 (0x0EF19E) and finally fill 0x630000 (0x0E924C). */
+ * 0x600030/0x608030 (0x0EF19E) and finally fill 0x630000 (0x0E924C).
+ *
+ * Fixed (stack check): every Line-A frame stacks SR 0x2700 (supervisor, IPL
+ * mask 7, CCR 0) instead of r->sr, and each frame's PC is the dispatcher's
+ * resumption PC (trap + 4, i.e. past the trap's nop), not the nop address. */
 #include "bb_auto.h"
 
 /* 0x0EA2BC Line-A dispatcher frame (see bb_0004F6.c): the 68020 format-0
@@ -18,7 +22,7 @@ static void line_a_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_
     uint32_t sv_a6 = r->a[6];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);             /* SR: S=1, IPL=7, CCR 0 */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
@@ -151,7 +155,7 @@ static int sub_0E90EE(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x8000u);                   /* 0x0E90F8 move.w #$8000,-(a7) */
     push_long(m, r, 0x00020000u);               /* 0x0E90FC move.l #$20000,-(a7) */
     push_word(m, r, 2u);                        /* 0x0E9102 move.w #$2,-(a7) */
-    if (line_a_a01b(m, r, 0x000E9108u) < 0)     /* 0x0E9106 dc.w $a01b */
+    if (line_a_a01b(m, r, 0x000E910Au) < 0)     /* 0x0E9106 dc.w $a01b */
         return -1;
     r->a[7] += 0x10u;                           /* 0x0E910A adda.w #$10,a7 */
 
@@ -160,7 +164,7 @@ static int sub_0E90EE(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x8000u);                   /* 0x0E9118 move.w #$8000,-(a7) */
     push_long(m, r, 0x00020000u);               /* 0x0E911C move.l #$20000,-(a7) */
     push_word(m, r, 2u);                        /* 0x0E9122 move.w #$2,-(a7) */
-    if (line_a_a01b(m, r, 0x000E9128u) < 0)     /* 0x0E9126 dc.w $a01b */
+    if (line_a_a01b(m, r, 0x000E912Au) < 0)     /* 0x0E9126 dc.w $a01b */
         return -1;
     r->a[7] += 0x10u;                           /* 0x0E912A adda.w #$10,a7 */
 
@@ -169,7 +173,7 @@ static int sub_0E90EE(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x8000u);                   /* 0x0E9138 move.w #$8000,-(a7) */
     push_long(m, r, 0x00020000u);               /* 0x0E913C move.l #$20000,-(a7) */
     push_word(m, r, 2u);                        /* 0x0E9142 move.w #$2,-(a7) */
-    if (line_a_a01b(m, r, 0x000E9148u) < 0)     /* 0x0E9146 dc.w $a01b */
+    if (line_a_a01b(m, r, 0x000E914Au) < 0)     /* 0x0E9146 dc.w $a01b */
         return -1;
     r->a[7] += 0x10u;                           /* 0x0E914A adda.w #$10,a7 */
 
@@ -178,7 +182,7 @@ static int sub_0E90EE(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x8000u);                   /* 0x0E9158 move.w #$8000,-(a7) */
     push_long(m, r, 0x00020000u);               /* 0x0E915C move.l #$20000,-(a7) */
     push_word(m, r, 2u);                        /* 0x0E9162 move.w #$2,-(a7) */
-    if (line_a_a01b(m, r, 0x000E9168u) < 0)     /* 0x0E9166 dc.w $a01b */
+    if (line_a_a01b(m, r, 0x000E916Au) < 0)     /* 0x0E9166 dc.w $a01b */
         return -1;
     r->a[7] += 0x10u;                           /* 0x0E916A adda.w #$10,a7 */
     r->a[7] += 4u;                              /* 0x0E916E rts */
@@ -193,7 +197,7 @@ static int sub_0E924C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x1800u);                   /* 0x0E9256 move.w #$1800,-(a7) */
     push_long(m, r, 0x00020000u);               /* 0x0E925A move.l #$20000,-(a7) */
     push_word(m, r, 2u);                        /* 0x0E9260 move.w #$2,-(a7) */
-    if (line_a_a01b(m, r, 0x000E9266u) < 0)     /* 0x0E9264 dc.w $a01b */
+    if (line_a_a01b(m, r, 0x000E9268u) < 0)     /* 0x0E9264 dc.w $a01b */
         return -1;
     r->a[7] += 0x10u;                           /* 0x0E9268 adda.w #$10,a7 */
     r->a[7] += 4u;                              /* 0x0E926C rts */
@@ -208,7 +212,7 @@ static int sub_0F545C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x1000u);                   /* 0x0F5466 move.w #$1000,-(a7) */
     push_long(m, r, 0x00020002u);               /* 0x0F546A move.l #$20002,-(a7) */
     push_word(m, r, 2u);                        /* 0x0F5470 move.w #$2,-(a7) */
-    if (line_a_a01b(m, r, 0x000F5476u) < 0)     /* 0x0F5474 dc.w $a01b */
+    if (line_a_a01b(m, r, 0x000F5478u) < 0)     /* 0x0F5474 dc.w $a01b */
         return -1;
     r->a[7] += 0x10u;                           /* 0x0F5478 adda.w #$10,a7 */
     r->a[7] += 4u;                              /* 0x0F547C rts */
@@ -326,7 +330,7 @@ static int sub_0EE224(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0x000Fu);                /* 0x0EE24C */
         push_word(m, r, 0x0000u);                /* 0x0EE250 */
         push_word(m, r, 0x0001u);                /* 0x0EE254 */
-        if (line_a_a039(m, r, 0x000EE25Au) < 0)  /* 0x0EE258 dc.w $a039 */
+        if (line_a_a039(m, r, 0x000EE25Cu) < 0)  /* 0x0EE258 dc.w $a039 */
             return -1;
         r->a[7] += 8u;                           /* 0x0EE25C addq.l #8,a7 */
 
@@ -334,7 +338,7 @@ static int sub_0EE224(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, d2);                     /* 0x0EE260 move.w d2,-(a7) */
         push_word(m, r, 0x0001u);                /* 0x0EE262 */
         push_word(m, r, 0x00DFu);                /* 0x0EE266 */
-        if (line_a_a039(m, r, 0x000EE26Cu) < 0)  /* 0x0EE26A dc.w $a039 */
+        if (line_a_a039(m, r, 0x000EE26Eu) < 0)  /* 0x0EE26A dc.w $a039 */
             return -1;
         r->a[7] += 8u;                           /* 0x0EE26E addq.l #8,a7 */
 
@@ -349,7 +353,7 @@ static int sub_0EE224(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;                                /* = 0x0EE2B8 */
     r->a[1] = a1;                                /* = 0x621000 */
     push_long(m, r, 0x000EE2B8u);                /* 0x0EE274 pea.l $ee2b8(pc) */
-    if (line_a_a03a(m, r, 0x000EE27Au) < 0)      /* 0x0EE278 dc.w $a03a */
+    if (line_a_a03a(m, r, 0x000EE27Cu) < 0)      /* 0x0EE278 dc.w $a03a */
         return -1;
     r->a[7] += 4u;                               /* 0x0EE27C addq.l #4,a7 */
 

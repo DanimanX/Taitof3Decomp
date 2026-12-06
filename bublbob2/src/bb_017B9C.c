@@ -1,4 +1,5 @@
-/* ROM 0x017B9C: check contact between active players and enemies. */
+/* ROM 0x017B9C: check contact between active players and enemies.
+ * Fixed (stack check): push/pop movem.l d0/a0 in h_0C97C8. */
 #include "bb_auto.h"
 
 static int overlap(const f3mem_t *m, f3regs_t *r, uint32_t ret)
@@ -64,7 +65,7 @@ static void h_017868(const f3mem_t *m, f3regs_t *r)
 static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t hazard = r->a[5] - 0x43B8u;        /* 0x0C97CC */
-    /* 0x0C97C8, 0x0C97F2 save and restore D0/A0. */
+    push_movem(m, r, 0x0101u);                  /* 0x0C97C8 movem.l d0/a0,-(a7) */
     for (unsigned i = 0; i < 4; ++i, hazard += 0x40u) { /* 0x0C97D0-0x0C97EE */
         if (rd8(m, hazard) & 0x80u) {           /* 0x0C97D4 */
             wr8(m, hazard + 0x36u, 0u);         /* 0x0C97DA */
@@ -72,6 +73,7 @@ static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
             wr8(m, hazard + 1u, rd8(m, hazard + 1u) | 0x80u); /* 0x0C97E4 */
         }
     }
+    r->a[7] += 8u;                              /* 0x0C97F2 movem.l (a7)+,d0/a0 */
     r->a[7] += 4u;                              /* 0x0C97F6 */
 }
 

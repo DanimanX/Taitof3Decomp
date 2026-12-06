@@ -1,4 +1,5 @@
-/* ROM 0x0D99C4: update the enemy's target, movement and next behavior. */
+/* ROM 0x0D99C4: update the enemy's target, movement and next behavior.
+ * Fixed: the inlined 0x0D9A22 body now writes its movem.l D5 stack save. */
 #include "bb_auto.h"
 
 /* ROM 0x0D9A5E: classify the target's position and update the enemy's decision timer. */
@@ -60,10 +61,12 @@ static int h_0D9A14(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0D9A22: clear the charge state and move in the facing direction. */
+/* ROM 0x0D9A22: clear the charge state and move in the facing direction.
+ * Fixed: movem.l D5,-(a7) save/restore on the stack. */
 static int h_0D9A22(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6], speed = r->d[5];
+    push_long(m, r, speed);                          /* 0x0D9A22 movem.l D5,-(a7) */
     if (rd8(m, a6 + 0x6Du) != 3u) {                  /* 0x0D9A26-0x0D9A2C */
         wr16(m, a6 + 0x6Eu, 0u);                     /* 0x0D9A2E */
         wr8(m, a6 + 0x70u, 0u);                      /* 0x0D9A32 */
@@ -77,7 +80,7 @@ static int h_0D9A22(const f3mem_t *m, f3regs_t *r)
             wr8(m, a6 + 3u, rd8(m, a6 + 3u) | 1u); /* 0x0D9A52 */
         }
     }
-    r->a[7] += 4u;                                   /* 0x0D9A22, 0x0D9A58-0x0D9A5C (D5 saved/restored) */
+    r->a[7] += 8u;                                   /* 0x0D9A58 movem.l (a7)+,D5; 0x0D9A5C rts */
     return 0;
 }
 

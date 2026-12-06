@@ -1,6 +1,8 @@
 /* ROM 0x0CEA36: steer boss (A6) toward (0xA0, 0x70) at speed 0x40 using
  * 0x0BDC16/0x0BDD3E; once within 5 px on both axes, snap to (0xA0, 0x70)
- * and advance A6+0x6C. */
+ * and advance A6+0x6C.
+ * Fixed: 0x0CEA5A..64 now sets D0 = angle (used by the 0x0BDD3E frame).
+ */
 #include "bb_auto.h"
 
 int Bb_0CEA36(const f3mem_t *m, f3regs_t *r)
@@ -18,6 +20,7 @@ int Bb_0CEA36(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000CEA5Au);                 /* 0x0CEA54 jsr $bdc16.l */
     Bb_0BDC16(m, r);
     ang = (uint16_t)((rd16(m, r->a[7] + 4u) >> 8) & 0x00FFu); /* 0x0CEA5A..0x0CEA64 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | ang;      /* 0x0CEA5A-0x0CEA64 move.w $4(a7),d0 ; lsr.w #8 ; andi.w #$ff */
     r->a[7] += 0x16u;                             /* 0x0CEA5E adda.w #$16,a7 */
 
     r->a[7] -= 2u; wr16(m, r->a[7], ang);         /* 0x0CEA68 */

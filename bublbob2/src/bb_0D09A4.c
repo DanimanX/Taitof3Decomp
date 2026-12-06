@@ -1,4 +1,7 @@
-/* ROM 0x0D09A4: step A6 toward parent (A0+6, A0+0xA) + offset (+0x62, +0x64) and snap when within 10 px. */
+/* ROM 0x0D09A4: step A6 toward parent (A0+6, A0+0xA) + offset (+0x62, +0x64) and snap when within 10 px.
+ * Fix (stack check): the inlined 0x0D15D2 left D0/D1 stale for the Bb_0BDC16/Bb_0BDD3E calls; set D1/D2 before the first call and D0/D1 after it.
+ * Fixed (stack compare): same inlined 0x0D15D2 D0/D1 fix; residual bytes are Bb_0BDC16's movem frame
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0D15D2: move A6 toward (A0+6/+0xA) + (+0x62/+0x64) at speed 0x60. */
@@ -11,6 +14,8 @@ static int h_0D15D2(const f3mem_t *m, f3regs_t *r)
 
     d1 = set_word(r->d[1], w1) << 16;                          /* 0x0D15E2-0x0D15E4 */
     d2 = set_word(r->d[2], w2) << 16;                          /* 0x0D15E6-0x0D15E8 */
+    r->d[1] = d1;
+    r->d[2] = d2;
     push_long(m, r, d1);                                       /* 0x0D15EA */
     push_long(m, r, d2);                                       /* 0x0D15EC */
     push_long(m, r, rd32(m, a6 + 6u));                         /* 0x0D15EE */
@@ -24,6 +29,8 @@ static int h_0D15D2(const f3mem_t *m, f3regs_t *r)
     d1 = rd32(m, r->a[7]);                                     /* 0x0D160A */
     r->a[7] += 0x16u;                                          /* 0x0D160C */
     d0 = set_word(d0, (uint16_t)(((uint16_t)d0 >> 8) & 0x00FFu)); /* 0x0D1610-0x0D1612 */
+    r->d[0] = d0;
+    r->d[1] = d1;
     push_word(m, r, (uint16_t)d0);                             /* 0x0D1616 */
     push_word(m, r, 0x0060u);                                  /* 0x0D1618 */
     push_long(m, r, 0u);                                       /* 0x0D161C */

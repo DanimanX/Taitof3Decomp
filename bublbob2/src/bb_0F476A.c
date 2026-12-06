@@ -4,7 +4,8 @@
  * 8-byte-per-row state table at A5-0x7219 ((row-1)*8 + slot); when that byte
  * is set and equals the entry's +5 byte, 0x58a + row + slot + caller byte
  * (SP+7) are queued at A5-0x72C0 via 0xF4238 and the DPRAM ring pointer at
- * 0xC00480 advances by the copied length. */
+ * 0xC00480 advances by the copied length.
+ * Fix: the bsr at 0x0F47B8 returns to 0x0F47BC, not 0x0F47B8. */
 #include "bb_auto.h"
 
 int Bb_0F476A(const f3mem_t *m, f3regs_t *r)
@@ -50,7 +51,7 @@ int Bb_0F476A(const f3mem_t *m, f3regs_t *r)
     a2 += 1u;
     wr8(m, a2, rd8(m, sp + 7u));               /* 0x0F47B2 move.b $1b(a7),(a2)+ */
     a2 += 1u;
-    push_long(m, r, 0x0F47B8u);               /* 0x0F47B6 bsr.w $f4238 */
+    push_long(m, r, 0x0F47BCu);               /* 0x0F47B8 bsr.w $f4238 */
     Bb_0F4238(m, r);
     d1 = (uint16_t)r->d[1];                    /* D1 advanced by the copy */
     d1 = (uint16_t)(d1 + d1);                  /* 0x0F47BA add.w d1,d1 */

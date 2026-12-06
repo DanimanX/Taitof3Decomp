@@ -2,7 +2,9 @@
  * block: +0xC word = count (0 = do nothing), +0xE long = destination,
  * +0x12 long = source. Every 32-bit source colour goes through 0x0EDEE2,
  * which builds a hue/saturation pair from its three bytes and returns
- * (hue << 16) | (saturation << 8) | the brightest byte. */
+ * (hue << 16) | (saturation << 8) | the brightest byte.
+ * Fixed: movem.l d1-d7/a1 store order (D1..D7, A1 at ascending addresses) and
+ * the bsr 0x0EDEE2 return address 0x0EDED4. */
 #include "bb_auto.h"
 
 /* ROM 0x0EDEE2: one packed colour -> (hue<<16)|(sat<<8)|max, D0 in/out. The
@@ -68,6 +70,7 @@ static void sEDEE2(const f3mem_t *m, f3regs_t *r)
     r->d[0] = ((uint32_t)d3w << 16)            /* 0x0EDF76 move.w d3,d0 ; swap d0 */
               | (uint32_t)(uint16_t)(d4w << 8) /* 0x0EDF7A lsl.w #8,d4 ; move.w d4,d0 */
               | (uint32_t)d5;                  /* 0x0EDF7E move.b d5,d0 */
+    r->a[7] += 4u;                             /* rts */
 }
 
 int Bb_0EDEBA(const f3mem_t *m, f3regs_t *r)
@@ -76,9 +79,9 @@ int Bb_0EDEBA(const f3mem_t *m, f3regs_t *r)
     uint16_t d7;
 
     r->a[7] -= 32u;                            /* 0x0EDEBA movem.l d1-d7/a1,-(a7) */
-    wr32(m, r->a[7] + 0u, r->a[1]);
-    for (int i = 7; i >= 1; i--)
-        wr32(m, r->a[7] + 4u * (uint32_t)(8 - i), r->d[i]);
+    for (int i = 1; i <= 7; i++)               /* ascending: D1..D7, A1 */
+        wr32(m, r->a[7] + 4u * (uint32_t)(i - 1), r->d[i]);
+    wr32(m, r->a[7] + 28u, r->a[1]);
 
     d7 = rd16(m, a6 + 0x0Cu);                  /* 0x0EDEBE move.w $c(a6),d7 */
     if (d7 != 0u) {                            /* 0x0EDEC2 beq 0x0EDEDC */
@@ -93,7 +96,8 @@ int Bb_0EDEBA(const f3mem_t *m, f3regs_t *r)
             push_word(m, r, (uint16_t)r->d[7]); /* 0x0EDECE move.w d7,-(a7) */
             r->d[0] = rd32(m, a0);              /* 0x0EDED0 move.l (a0)+,d0 */
             a0 += 4u;
-            sEDEE2(m, r);                       /* 0x0EDED2 bsr 0x0EDEE2 */
+            push_long(m, r, 0x000EDED4u);       /* 0x0EDED2 bsr 0x0EDEE2 */
+            sEDEE2(m, r);
             wr32(m, a1, r->d[0]);               /* 0x0EDED4 move.l d0,(a1)+ */
             a1 += 4u;
             r->d[7] = (r->d[7] & 0xFFFF0000u) | rd16(m, r->a[7]); /* 0x0EDED6 move.w (a7)+,d7 */
@@ -106,9 +110,9 @@ int Bb_0EDEBA(const f3mem_t *m, f3regs_t *r)
         r->a[1] = a1;
     }
 
-    r->a[1] = rd32(m, r->a[7] + 0u);            /* 0x0EDEDC movem.l (a7)+ */
-    for (int i = 1; i <= 7; i++)
-        r->d[i] = rd32(m, r->a[7] + 4u * (uint32_t)(8 - i));
+    for (int i = 1; i <= 7; i++)               /* 0x0EDEDC movem.l (a7)+ */
+        r->d[i] = rd32(m, r->a[7] + 4u * (uint32_t)(i - 1));
+    r->a[1] = rd32(m, r->a[7] + 28u);
     r->a[7] += 32u;
     r->a[7] += 4u;                             /* 0x0EDEE0 rts */
     return 0;

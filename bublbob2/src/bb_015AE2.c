@@ -1,7 +1,10 @@
 /* ROM 0x015AE2: playfield collision of the object at A6 (hitbox A4) against
  * the tile map at A5-0xB22 (0x24 bytes per row), the variant that looks at
  * whole columns: horizontal check 0x015D36 (column test 0x016510) then the
- * vertical landing check 0x015E24 (needs a solid tile with free space above). */
+ * vertical landing check 0x015E24 (needs a solid tile with free space above).
+ * Fixed (Codewhale, stack check): the callee save frame gets the live D5/D6/D7/A0.
+ */
+
 #include "bb_auto.h"
 
 #define MAP (-0x0B22)   /* $f4de(a5) */
@@ -80,7 +83,7 @@ static void h_015D36(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6], a4 = r->a[4], a5 = r->a[5];
     uint32_t sv[5] = { r->d[4], r->d[5], r->d[6], r->d[7], r->a[0] };
-    uint32_t x, a0, d4l;
+    uint32_t x, a0, d4l, sv_d5, sv_d6, sv_d7, sv_a0;
     uint16_t d4, d5, d6, d7;
     int neg;
 
@@ -115,6 +118,16 @@ static void h_015D36(const f3mem_t *m, f3regs_t *r)
     d4l = (uint32_t)d4 * 0x24u;                 /* 0x015D9E mulu.w #$24,d4 */
     d4 = (uint16_t)((uint16_t)d4l + d7);        /* 0x015DA2 add.w d7,d4 */
     a0 = a5 + (uint32_t)MAP + (uint32_t)(int32_t)(int16_t)d4; /* 0x015DA4 */
+    /* 0x016510 saves the live D5/D7/A0: D7 keeps the swapped-in high word
+     * (swap d7), D5 the moved word, A0 the map pointer. */
+    sv_d5 = r->d[5];
+    sv_d6 = r->d[6];
+    sv_d7 = r->d[7];
+    sv_a0 = r->a[0];
+    r->d[7] = ((uint32_t)(x & 0xFFFFu) << 16) | d7;
+    r->d[5] = (r->d[5] & 0xFFFF0000u) | d5;
+    r->d[6] = (r->d[6] & 0xFFFF0000u) | (neg ? 0xFFFFu : 0u); /* 0x015D46 smi/ext */
+    r->a[0] = a0;
     r->a[7] -= 4u;                              /* 0x015DAA pea (a0) */
     wr32(m, r->a[7], a0);
     r->a[7] -= 2u;                              /* 0x015DAC move.w d5,-(a7) */
@@ -123,6 +136,10 @@ static void h_015D36(const f3mem_t *m, f3regs_t *r)
     h_016510(m, r);
     d5 = rd16(m, r->a[7]);                      /* 0x015DB2 move.w (a7),d5 */
     r->a[7] += 6u;                              /* 0x015DB4 adda.w #6,a7 */
+    r->d[5] = sv_d5;                            /* the caller's save frame holds */
+    r->d[6] = sv_d6;                            /* the values from 0x015D36's entry */
+    r->d[7] = sv_d7;
+    r->a[0] = sv_a0;
     if (d5 == 0u)                               /* 0x015DB8 tst.w ; beq out */
         goto out;
     {

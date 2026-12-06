@@ -2,6 +2,8 @@
  * A5+0x32B..A5+0x344 and its count byte A5+0x32A (0x01BC5A), queue the record
  * 0x0000BDCC in list 5 through 0x01BC70 and push yield code 1 for Line-A
  * 0xA010.
+ * Fixed (stack compare): 0x01BCA8 is PEA.L $444000(d0.w) (full-format base-suppressed),
+ * not $444000(a0,d0.l): the pushed 0x00445400 had 0xBDCC added.
  * PREFIX ONLY: the capture exits inside 0x01BC70 at the Line-A 0xA01F trap
  * (0x01BCC0), so that helper is translated up to the trap; the service itself
  * (and the 0x00BAFA $A010 yield) are not translated. */
@@ -48,7 +50,7 @@ static int h_01BC70(const f3mem_t *m, f3regs_t *r)
             d0 = (uint16_t)(d0 << 6);            /* 0x01BCA4 lsl.w #$6,d0 */
             r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
             push_long(m, r, a0);                 /* 0x01BCA6 pea.l (a0) */
-            push_long(m, r, a0 + 0x00444000u + (uint32_t)d0); /* 0x01BCA8 pea.l $444000(a0,d0.l) */
+            push_long(m, r, 0x00444000u + (uint32_t)(int32_t)(int16_t)d0); /* 0x01BCA8 pea.l $444000(d0.w): base suppressed */
             push_word(m, r, 0x0020u);            /* 0x01BCB0 move.w #$20,-(a7) */
             push_word(m, r, 4u);                 /* 0x01BCB4 move.w #$4,-(a7) */
             push_word(m, r, 4u);                 /* 0x01BCB8 move.w #$4,-(a7) */

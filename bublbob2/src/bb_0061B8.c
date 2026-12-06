@@ -15,6 +15,8 @@ int Bb_0061B8(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t val = rd16(m, r->a[7] + 0x12u);    /* 0x0061B8 */
 
+    r->d[1] = val;                              /* 0x0061B8 moveq #0,d1 ; 0x0061BA move.w $12(a7),d1 */
+
     r->a[7] -= 4u; wr32(m, r->a[7], 0x004052FE);    /* dest */
     r->a[7] -= 4u; wr32(m, r->a[7], 0x00006284);    /* glyph table */
     r->a[7] -= 2u; wr16(m, r->a[7], 2u);        /* 2 digits */

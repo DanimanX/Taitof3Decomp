@@ -1,6 +1,7 @@
 /* ROM 0x0CBFE6: boss wall-crawl phase: step along current edge (+0x62 = 0..3),
  * update facing, spawn trail effect every 3rd tick via 0x042694(0x1A), and
- * ramp +0x10/+0x11 up to 0xF0F0 before advancing +0x67. */
+ * ramp +0x10/+0x11 up to 0xF0F0 before advancing +0x67.
+ * Stack fix: 0x0CBB64's jsr pushes 0x0CBB70; 0x042694 leaves d3=count-1, d4=0x12+2*count. */
 #include "bb_auto.h"
 
 /* ROM 0x0CBA64: edge 0 wall-follow step. */
@@ -95,7 +96,8 @@ static void h_0CBB64(const f3mem_t *m, f3regs_t *r)
     uint8_t edge = rd8(m, a6 + 0x62u);
 
     r->d[0] = (uint32_t)edge;                  /* 0x0CBB64-0x0CBB66 */
-    switch (edge) {                            /* 0x0CBB6A jsr ([$cbb74,pc,d0.w*4]) */
+    push_long(m, r, 0x000CBB70u);              /* 0x0CBB6A jsr ([$cbb74,pc,d0.w*4]) */
+    switch (edge) {
     case 0:
         wr32(m, a6 + 6u, rd32(m, a6 + 6u) + d5); /* 0x0CBB84 */
         wr32(m, a6 + 0x0Au, rd32(m, a6 + 0x0Au) - d5); /* 0x0CBB88 */
@@ -117,6 +119,7 @@ static void h_0CBB64(const f3mem_t *m, f3regs_t *r)
         wr8(m, a6 + 3u, (uint8_t)(rd8(m, a6 + 3u) & ~1u)); /* 0x0CBBBC */
         break;
     }
+    r->a[7] += 4u;                             /* 0x0CBB70 handler rts */
     r->a[7] += 4u;                             /* 0x0CBB72 rts */
 }
 
@@ -162,6 +165,8 @@ static int h_042694(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
     r->d[1] = d1;
     r->d[2] = d2;
+    r->d[3] = (r->d[3] & 0xFFFF0000u) | (uint16_t)(d3 - 1u); /* 0x0426B6-0x0426BA */
+    r->d[4] = (r->d[4] & 0xFFFF0000u) | d4;    /* 0x0426B2-0x0426C2 */
     r->a[7] -= 4u; wr32(m, r->a[7], a6);       /* 0x0426C8 pea (a6) */
     r->a[7] -= 4u; wr32(m, r->a[7], a1);       /* 0x0426CA pea (a1) */
     r->a[7] -= 4u; wr32(m, r->a[7], d1);       /* 0x0426CC move.l d1,-(a7) */

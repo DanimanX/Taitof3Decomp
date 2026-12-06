@@ -6,6 +6,7 @@
  * list 0x00CC12; finally hands the block list 0x00CC3C to 0x01B4C2.
  * 0x00C83C and 0x00C88A are mid-loop entries of the same body. */
 /* Fixed: moveq #3,d7 sets the whole long; dbra leaves D7 = 0x0000FFFF, not 0xFFFFFFFF. */
+/* Fixed (stack check): fix Line-A saved d0/a0 slots, compute live CCR from move.l d0,-(a7) at 0x0EE0F2, and update A0/A1/A2 before 0x01B4C2/0x01B434. */
 #include "bb_auto.h"
 
 /* ROM 0x00EE0DC: Line-A 0xA03A service (0x0EA2BC dispatches here): for each
@@ -15,8 +16,8 @@
  * flipped (A5-0x8000). */
 static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp0 = r->a[7], a6 = r->a[6], sv_d0 = r->d[0];
-    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a0 = r->a[0], sv_a1 = r->a[1];
+    uint32_t sp0 = r->a[7], a6 = r->a[6];
+    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a1 = r->a[1];
     uint32_t a1 = rd32(m, a6 + 0x0Cu), y, frame;
     uint16_t d0, d1;
 
@@ -41,16 +42,17 @@ static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, r->d[0]);                      /* 0x0EE0F0 move.l d0,-(a7) */
         y = r->a[7];
         /* 0x0EE0F2 dc.w $a038 -> 0x0EA2BC Line-A handler -> 0x0EE180 */
+        uint16_t trap_sr = (uint16_t)((r->sr & 0xFFF0u) | (r->d[0] == 0u ? 4u : 0u) | ((r->d[0] & 0x80000000u) ? 8u : 0u));
         r->a[7] -= 8u;
-        wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-        wr32(m, r->a[7] + 2u, 0x0000EE0F6u);
+        wr16(m, r->a[7] + 0u, trap_sr);
+        wr32(m, r->a[7] + 2u, 0x000EE0F6u);
         wr16(m, r->a[7] + 6u, 0x0028u);
         push_long(m, r, a6);                           /* 0x0EA2BC link.w a6,#0 */
         frame = r->a[7];
         r->a[6] = frame;
         r->a[7] -= 8u;                                 /* 0x0EA2C0 movem.l d0/a0,-(a7) */
-        wr32(m, r->a[7] + 0u, sv_d0);
-        wr32(m, r->a[7] + 4u, sv_a0);
+        wr32(m, r->a[7] + 0u, r->d[0]);
+        wr32(m, r->a[7] + 4u, r->a[0]);
         r->d[0] = 0x00000038u;                         /* 0x0EA2D0 andi.w #$7f */
         push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr 0x0EE180 */
         if (Bb_0EE180(m, r) < 0)
@@ -106,7 +108,7 @@ static int h_01C760(const f3mem_t *m, f3regs_t *r)
     r->a[6] = frame;
     r->a[7] -= 8u;                                     /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, sv_a0);
+    wr32(m, r->a[7] + 4u, r->a[0]);
     r->d[0] = 0x0000003Au;                             /* 0x0EA2D0 andi.w #$7f */
     push_long(m, r, 0x0000EA2DAu);                     /* 0x0EA2D4 jsr ([$ea2e4,pc,d0.w*4]) */
     if (h_00EE0DC(m, r) < 0)
@@ -137,8 +139,10 @@ static int h_01B4C2(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7], sv_d0);
     wr32(m, r->a[7] + 4u, sv_a0);
     a0 = rd32(m, r->a[7] + 0x0Cu);                     /* 0x01B4C6 movea.l $c(a7),a0 */
+    r->a[0] = a0;
     push_long(m, r, rd32(m, a0));                      /* 0x01B4CA move.l (a0)+,-(a7) */
     a0 += 4u;
+    r->a[0] = a0;
     push_long(m, r, 0x0001B4D2u);                      /* 0x01B4CC jsr $1c760 */
     if (h_01C760(m, r) < 0)
         return -1;
@@ -153,6 +157,7 @@ static int h_01B4C2(const f3mem_t *m, f3regs_t *r)
         a0 += 2u;
         push_long(m, r, rd32(m, a0));                  /* 0x01B4DC move.l (a0)+,-(a7) */
         a0 += 4u;
+        r->a[0] = a0;
         push_long(m, r, 0x0001B4E2u);                  /* 0x01B4DE bsr.w $1b434 */
         Bb_01B434_copy(m, r);
         r->a[7] += 10u;                                /* 0x01B4E2 lea $a(a7),a7 */
@@ -291,14 +296,14 @@ int Bb_00C7A4(const f3mem_t *m, f3regs_t *r)
         a0 += 0x20u;                                   /* 0x00C900 */
         /* 0x00C904 bra.b $c8d6 */
     }
+    r->a[0] = a0;
+    r->a[1] = a1;
+    r->a[2] = a2;
     push_long(m, r, 0x0000CC3Cu);                      /* 0x00C906 pea.l $cc3c(pc) */
     push_long(m, r, 0x0000C910u);                      /* 0x00C90A jsr $1b4c2 */
     if (h_01B4C2(m, r) < 0)
         return -1;
     r->a[7] += 4u;                                     /* 0x00C910 adda.w #$4,a7 */
-    r->a[0] = a0;
-    r->a[1] = a1;
-    r->a[2] = a2;
     r->a[7] += 4u;                                     /* 0x00C914 rts */
     return 0;
 }

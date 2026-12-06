@@ -10,6 +10,7 @@
  * 0x0013B4 after its trap) shows the bsr path: entry SP + 2 (addq) - 4 (bsr) -
  * 2 (the released slot word) = entry SP - 4, every register unchanged, no Work
  * RAM writes (slot 6 was not armed in that state). The bne path to the $A010
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4); movem.l save at entry.
  * yield at 0x0013A0 is not reached by any capture. */
 #include "bb_auto.h"
 
@@ -35,7 +36,7 @@ static int h_0E975E(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, d0);                           /* 0x0E9774 move.w d0,-(a7) */
         y = r->a[7];
         r->a[7] -= 8u;                                 /* 0x0E9776 dc.w $a013 -> 0x0E96A2 */
-        wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+        wr16(m, r->a[7] + 0u, 0x2700u);
         wr32(m, r->a[7] + 2u, 0x0000E977Au);
         wr16(m, r->a[7] + 6u, 0x0028u);
         push_long(m, r, sv_a6);                        /* 0x0EA2BC link.w a6,#0 */
@@ -45,6 +46,8 @@ static int h_0E975E(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] + 0u, r->d[0]);
         wr32(m, r->a[7] + 4u, sv_a0);
         r->d[0] = 0x00000013u;                         /* 0x0EA2D0 andi.w #$7f,d0 */
+        r->a[0] = 0x0000E977Au;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x0000E977Au - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
         push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr 0x0E96A2 */
         if (Bb_0E96A2(m, r) < 0)
             return -1;
@@ -67,7 +70,8 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r, uint32_t a0)
     uint16_t d0 = (uint16_t)r->d[0], d1 = 0x000Fu;
     uint16_t d2 = 0u;
 
-    r->a[7] = sp0 - 8u;                                /* 0x0E9784 movem.l d1-d2,-(a7) */
+    r->a[7] = sp0;                          /* 0x movem.l d1-d2,-(a7) */
+    push_movem(m, r, 0x0006u);
     wr32(m, r->a[7], sv_d1);
     wr32(m, r->a[7] + 4u, sv_d2);
     for (;;) {
@@ -77,7 +81,7 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r, uint32_t a0)
             push_word(m, r, d2);                       /* 0x0E9792 move.w d2,-(a7) */
             y = r->a[7];
             r->a[7] -= 8u;                             /* 0x0E9794 dc.w $a042 -> 0x0E975E */
-            wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+            wr16(m, r->a[7] + 0u, 0x2700u);
             wr32(m, r->a[7] + 2u, 0x0000E9798u);
             wr16(m, r->a[7] + 6u, 0x0028u);
             push_long(m, r, sv_a6);
@@ -87,6 +91,8 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r, uint32_t a0)
             wr32(m, r->a[7] + 0u, r->d[0]);
             wr32(m, r->a[7] + 4u, sv_a0);
             r->d[0] = 0x00000042u;                     /* 0x0EA2D0 andi.w #$7f,d0 */
+            r->a[0] = 0x0000E9798u;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+            r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x0000E9798u - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
             push_long(m, r, 0x0000EA2DAu);             /* 0x0EA2D4 jsr 0x0E975E */
             if (h_0E975E(m, r) < 0)
                 return -1;
@@ -114,7 +120,7 @@ static int trap_a042(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6], y = r->a[7], frame;
 
     r->a[7] -= 8u;                                     /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                            /* 0x0EA2BC link.w a6,#0 */
@@ -124,6 +130,8 @@ static int trap_a042(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, sv_a0);
     r->d[0] = 0x00000042u;                             /* 0x0EA2D0 andi.w #$7f,d0 */
+    r->a[0] = ret_pc;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, ret_pc - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);                     /* 0x0EA2D4 jsr 0x0E975E */
     if (h_0E975E(m, r) < 0)
         return -1;
@@ -145,7 +153,7 @@ int Bb_0013A4(const f3mem_t *m, f3regs_t *r)
     }
     push_long(m, r, 0x000013B0u);              /* 0x0013AC bsr.w $13b4 */
     push_word(m, r, 6u);                       /* 0x0013B4 move.w #$6,-(a7) */
-    if (trap_a042(m, r, 0x000013BAu) < 0)      /* 0x0013B8 dc.w $a042 */
+    if (trap_a042(m, r, 0x0013BCu) < 0)      /* 0x0013B8 dc.w $a042 */
         return -1;
     /* 0x0013BA nop: the capture's exit; 0x0013BC (a separate entry) pops the
      * argument word, then 0x0013BE-0x0013C6 release slot 0x0C and 0x0013C8

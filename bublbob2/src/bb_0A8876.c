@@ -1,7 +1,9 @@
 /* ROM 0x0A8876: enemy dash/charge behavior: roll RNG (Line-A 0xA014 ->
  * 0x0E9B1E) to enter dash mode (A6+0x62 bit 4), move horizontally at slow or
  * dash speed, handle wall-turn countdown A6+0x63, and clear dash state outside
- * vertical bounds [0x29..0xD8]. */
+ * vertical bounds [0x29..0xD8].
+ * Fixed (Codewhale, stack check): the 0xA014 trap frame stores SR with the
+ * interrupt mask raised to 7 (0x2700). */
 #include "bb_auto.h"
 
 int Bb_0A8876(const f3mem_t *m, f3regs_t *r)
@@ -17,7 +19,9 @@ int Bb_0A8876(const f3mem_t *m, f3regs_t *r)
         wr8(m, a6 + 0x62u, (uint8_t)(rd8(m, a6 + 0x62u) | 0x40u)); /* 0x0A887E */
         /* 0x0A8884 dc.w $a014 -> 0x0EA2BC Line-A handler -> Bb_0E9B1E */
         r->a[7] -= 8u;
-        wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+        /* Line-A trap frame: the CPU pushes SR with S set and the interrupt
+         * mask raised to 7, then the return PC and the vector word. */
+        wr16(m, r->a[7] + 0u, (uint16_t)((r->sr & 0x00FFu) | 0x2700u));
         wr32(m, r->a[7] + 2u, 0x000A8888u);
         wr16(m, r->a[7] + 6u, 0x0028u);
         push_long(m, r, sv_a6);

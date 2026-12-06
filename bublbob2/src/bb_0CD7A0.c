@@ -1,4 +1,6 @@
-/* ROM 0x0CD7A0: initialize enemy/boss slot A6 with palette group 3 (0x01BC70), timers (0x0C95AA), and mode 1 (0x01BE54). */
+/* ROM 0x0CD7A0: initialize enemy/boss slot A6 with palette group 3 (0x01BC70), timers (0x0C95AA), and mode 1 (0x01BE54).
+ * Fixed (stack compare): D0 must hold the ROM's value at the 0x01BE54 call (lsr.w result 0x1E); the callee's movem save showed it stale.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: return cached palette slot for group SP+4, or 0 if cache is full. */
@@ -76,8 +78,11 @@ int Bb_0CD7A0(const f3mem_t *m, f3regs_t *r)
     t78 = rd16(m, a6 + 0x78u);                 /* 0x0CD87A */
     wr16(m, a6 + 0x62u, (uint16_t)(t78 << 1)); /* 0x0CD87E-0x0CD880 */
     t7a = rd16(m, a6 + 0x7Au);                 /* 0x0CD884 */
-    wr16(m, a6 + 0x60u, (uint16_t)(t7a << 2)); /* 0x0CD888-0x0CD88A */
-    wr16(m, a6 + 0x74u, (uint16_t)(t7a >> 1)); /* 0x0CD88E-0x0CD894 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(t7a << 2)); /* 0x0CD888-0x0CD88A */
+    wr16(m, a6 + 0x60u, (uint16_t)(t7a << 2));
+    t7a = rd16(m, a6 + 0x7Au);                 /* 0x0CD88E */
+    r->d[0] = set_word(r->d[0], (uint16_t)(t7a >> 1)); /* 0x0CD892 */
+    wr16(m, a6 + 0x74u, (uint16_t)(t7a >> 1)); /* 0x0CD894 */
     push_long(m, r, a6);                       /* 0x0CD898 */
     push_word(m, r, 1u);                       /* 0x0CD89A */
     push_long(m, r, 0x000CD8A4u);              /* 0x0CD89E jsr $1be54 */

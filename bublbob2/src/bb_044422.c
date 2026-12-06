@@ -1,5 +1,8 @@
 /* ROM 0x044422: (mid-function entry) restart an object's animation script,
- * step it twice through 0x0431AE, and retire it when bit 7 of +2 is set. */
+ * step it twice through 0x0431AE, and retire it when bit 7 of +2 is set.
+ * Fixed (Codewhale, stack check): bsr.w return addresses corrected (4-byte bsr: +2).
+ */
+
 #include "bb_auto.h"
 
 int Bb_044422(const f3mem_t *m, f3regs_t *r)
@@ -13,12 +16,12 @@ int Bb_044422(const f3mem_t *m, f3regs_t *r)
     wr16(m, a6 + 0x3Eu, 0xFFFFu);                /* 0x044436 move.w #$FFFF,$3E(A6) */
     wr16(m, a6 + 0x3Cu, 0u);                     /* 0x04443C move.w #0,$3C(A6) */
     push_long(m, r, a6);                         /* 0x044442 pea.l (A6) */
-    push_long(m, r, 0x044446u);                  /* 0x044444 bsr.w $431AE */
+    push_long(m, r, 0x044448u);                  /* 0x044444 bsr.w $431AE */
     if (Bb_0431AE(m, r) < 0)
         return -1;
     r->a[7] += 4u;                               /* 0x044448 adda.w #4,A7 */
     push_long(m, r, a6);                         /* 0x04444C pea.l (A6) */
-    push_long(m, r, 0x044450u);                  /* 0x04444E bsr.w $431AE */
+    push_long(m, r, 0x044452u);                  /* 0x04444E bsr.w $431AE */
     if (Bb_0431AE(m, r) < 0)
         return -1;
     r->a[7] += 4u;                               /* 0x044452 adda.w #4,A7 */

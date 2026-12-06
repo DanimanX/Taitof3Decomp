@@ -1,4 +1,5 @@
 /* ROM 0x000400: boot/attract-task step: queue the four "LineFx" row blits of
+ * Fixed (stack pass 2): Line-A 0xA002 frame: SR 0x2700 and resume PC after the opcode word + nop.
  * Bb_000464, then run the Line-A 0xA002 system service (dispatcher 0x0EA2BC,
  * handler 0x0EEA46 = clear the 8 KiB character map at 0x61C000) and continue at
  * 0x000408. The capture's post state is taken at 0x000408, so the service's
@@ -16,8 +17,8 @@ static int h_a002(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
 
     y = r->a[7];
     r->a[7] -= 8u;                             /* dc.w $a002 (0x0EA2BC) */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, ret_pc + 2u);
+    wr16(m, r->a[7] + 0u, 0x2700u);            /* Line-A frame SR: supervisor, IPL 7 (as the ROM runs it) */
+    wr32(m, r->a[7] + 2u, ret_pc + 4u);        /* resume PC after the opcode word + nop */
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                    /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];

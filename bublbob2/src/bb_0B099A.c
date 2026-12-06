@@ -1,5 +1,7 @@
 /* ROM 0x0B099A: grant the round-dependent bonus at A6's position when
- * A5+0x1E0 selects a recipient. */
+ * A5+0x1E0 selects a recipient.
+ * Fixed (round 3): d0 = the points value before the 0x005FE6 call, so the
+ * d0 saved in 0x005FE6's movem frame is the score (0x9C40/0xC8). */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add points and update the high score and its tie-break. */
@@ -76,7 +78,8 @@ static int award_bonus(const f3mem_t *m, f3regs_t *r)
     uint32_t points = rd16(m, r->a[2] + 2u + (uint32_t)(4 * kind)); /* 0x0A9FFE-0x0AA000 */
     if (points == 0xFFFFu)                           /* 0x0AA004-0x0AA00A */
         points = 100000u;
-    push_word(m, r, player);                         /* 0x0AA010 */
+    r->d[0] = points;                                /* 0x0AA000 clr.l d0 ; move.w (a2,d2),d0 */
+    push_word(m, r, player);                         /* 0x0AA010 move.w d3,-(a7) */
     push_long(m, r, points);                         /* 0x0AA012 */
     push_long(m, r, 0x0AA01Au);                      /* 0x0AA014 */
     add_score(m, r);

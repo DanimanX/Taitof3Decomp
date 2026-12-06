@@ -5,7 +5,9 @@
  * once it is off the top it clears the object's visible bit, starts sound
  * 0x1E6 (unless demo/versus), bumps the effect counters A5+0x2286/+0x2284, sets
  * the mode byte A5+0x6A63, bumps the running counter A5+0x6A81 via 0x005FC6,
- * runs 0x01B8E2 (enemy sprite-tile refresh) and yields with Line-A 0xA017. */
+ * runs 0x01B8E2 (enemy sprite-tile refresh) and yields with Line-A 0xA017.
+ * fixed: 0x01B8E2 movem order (d1 at the lower address); the frame was written in the wrong register order.
+ */
 #include "bb_auto.h"
 
 #define BF29(m, a5) ((uint16_t)(((rd32(m, (a5) - 0x8000u) >> 2) & 1u)))
@@ -22,8 +24,8 @@ static void h_01B8E2(const f3mem_t *m, f3regs_t *r)
     uint16_t d1 = 0x000Fu;                             /* 0x01B8EA */
 
     r->a[7] = sp - 8u;                                 /* 0x01B8E2 movem.l d1/a6,-(a7) */
-    wr32(m, r->a[7], sv_a6);
-    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7], sv_d1);
+    wr32(m, r->a[7] + 4u, sv_a6);
     do {
         if ((rd8(m, a6) & 0x80u) != 0u &&             /* 0x01B8EE btst #7,(a6) */
             (rd8(m, a6 + 3u) & 0x80u) == 0u &&        /* 0x01B8F4 btst #7,$3(a6) */

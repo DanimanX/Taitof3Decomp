@@ -1,4 +1,6 @@
-/* ROM 0x0D1050: steer child A6 toward A0 + (+0x62, +0x64); on snap within 10 px, set bit 7 of A5+0x6F01 and init anim 0x000CDE64. */
+/* ROM 0x0D1050: steer child A6 toward A0 + (+0x62, +0x64); on snap within 10 px, set bit 7 of A5+0x6F01 and init anim 0x000CDE64.
+ * Fixed: the inner 0D15D2 sets D1/D2 to the shifted target before the 0BDC16 call and D0/D1
+ * to its results before the 0BDD3E call (both callees' movem frames save them). */
 #include "bb_auto.h"
 
 /* ROM 0x0D15D2: steer object A6 at speed 0x60 toward A0 + (+0x62(A6), +0x64(A6)). */
@@ -9,6 +11,8 @@ static void h_0D15D2(const f3mem_t *m, f3regs_t *r)
     uint32_t d2 = (uint32_t)(uint16_t)(rd16(m, a0 + 0x0Au) + rd16(m, a6 + 0x64u)) << 16; /* 0x0D15DA-0x0D15E8 */
     uint16_t d0;
 
+    r->d[1] = d1;                                                /* 0x0D15E2-0x0D15E4 */
+    r->d[2] = d2;                                                /* 0x0D15E6-0x0D15E8 */
     push_long(m, r, d1);                                         /* 0x0D15EA */
     push_long(m, r, d2);                                         /* 0x0D15EC */
     push_long(m, r, rd32(m, a6 + 0x06u));                        /* 0x0D15EE */
@@ -21,6 +25,8 @@ static void h_0D15D2(const f3mem_t *m, f3regs_t *r)
     d1 = rd32(m, r->a[7]);                                       /* 0x0D160A */
     r->a[7] += 0x16u;                                            /* 0x0D160C */
     d0 = (uint16_t)((d0 >> 8) & 0x00FFu);                        /* 0x0D1610-0x0D1612 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;                      /* 0x0D1606 move.w 4(a7),d0 */
+    r->d[1] = d1;                                                /* 0x0D160A move.l (a7),d1 */
     push_word(m, r, d0);                                         /* 0x0D1616 */
     push_word(m, r, 0x0060u);                                    /* 0x0D1618 */
     push_long(m, r, 0u);                                         /* 0x0D161C */

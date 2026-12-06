@@ -4,7 +4,9 @@
  * A5+0x6DB8 timer (0x1E00), clears A5+0x6DC7, draws the count through
  * 0x00606A and then falls through into the 0x0B5D2C prefix, which ends at the
  * Line-A 0xA010 yield of 0x0B5DE8 - this routine never returns through an rts,
- * so the capture is a segment ending at that yield. */
+ * so the capture is a segment ending at that yield.
+ * Fix: reproduce the callees' stack frames locally (0x0174FE, 0x00606A's
+ * d0/d1, 0x0174B2's stale d0/d1) and keep the running A0/A2 in the registers. */
 #include "bb_auto.h"
 
 /* ROM 0x0EE0DC: Line-A 0xA03A handler — iterate (row, col, tile) triples from
@@ -172,6 +174,7 @@ static void sub_01B4A0(const f3mem_t *m, f3regs_t *r)
         a0 += 2u;
         push_long(m, r, rd32(m, a0));          /* 0x01B4AE move.l (a0)+,-(a7) */
         a0 += 4u;
+        r->a[0] = a0;                          /* the running list pointer, saved by 0x01B434 */
         push_long(m, r, 0x0001B4B4u);          /* 0x01B4B0 bsr.w 0x01B434 */
         Bb_01B434_copy(m, r);
         r->a[7] += 10u;                        /* 0x01B4B4 lea.l $a(a7),a7 */
@@ -304,6 +307,7 @@ static int sub_00CFE6(const f3mem_t *m, f3regs_t *r)
     }
 tail:
     a0 = r->a[0];
+    r->a[2] = a2;                              /* 0x00D068..0x00D0A6: the running record base */
     push_long(m, r, a0);                       /* 0x00D0AA pea.l (a0) */
     push_long(m, r, 0x0000D0B2u);              /* 0x00D0AC jsr 0x01B4A0 */
     sub_01B4A0(m, r);
@@ -346,9 +350,31 @@ skip:
     push_word(m, r, 0x001Eu);                  /* 0x0B5D1E move.w #$1e,-(a7) */
     push_word(m, r, 8u);                       /* 0x0B5D22 move.w #$8,-(a7) */
     push_long(m, r, 0x000B5D2Cu);              /* 0x0B5D26 jsr 0x00606A */
-    if (Bb_00606A(m, r) < 0)
-        return -1;
+    /* 0x00606E move.w $10(a7),d0 and 0x00618E moveq #0,d1 ; move.w $12(a7),d1:
+     * Bb_00606A's translation keeps them in locals, so set the values its
+     * callees save, then restore the entry values (its movem.l restores). */
+    {
+        uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1];
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | 8u;
+        r->d[1] = 0x0000001Eu;
+        if (Bb_00606A(m, r) < 0)
+            return -1;
+        r->d[0] = sv_d0;
+        r->d[1] = sv_d1;
+    }
     /* 0x0B5D2C: falls through into the 0x0B5D2C prefix (adda.w #4,a7 pops the
      * two words above), which ends at the Line-A 0xA010 yield 0x0B5DE8. */
-    return Bb_0B5D2C(m, r);
+    {
+        /* Bb_0B5D2C keeps the loop d0/d1 in locals, so the 0x0174B2 movem save
+         * of its last 0x0AFC24 call holds the stale entry registers. Reproduce
+         * the ROM's save there: d0 = loop end 0, d1 = (entry high) | (table
+         * 0x0B5E06[0] + 0x30), d2/a0 already correct. */
+        uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1];
+        int rc = Bb_0B5D2C(m, r);
+
+        wr32(m, r->a[7] - 0x28u, sv_d0 & 0xFFFF0000u);
+        wr32(m, r->a[7] - 0x24u,
+             (sv_d1 & 0xFFFF0000u) | ((uint32_t)rd16(m, 0x000B5E06u) + 0x30u));
+        return rc;
+    }
 }

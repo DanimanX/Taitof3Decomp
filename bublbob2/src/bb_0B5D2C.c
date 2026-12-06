@@ -8,7 +8,9 @@
  * argument at SP+4, which `adda.w #4,a7` keeps): the body ends at the $A010
  * task yield at 0x0B5DE8 (the sound step at 0x0B5DF0 and the 0x1C87E call run
  * after the yield), so the capture's post state is taken at that instruction
- * and the draft stops there with A7 as the ROM has it. */
+ * and the draft stops there with A7 as the ROM has it.
+ * Fix: publish the loop d0/d1 before each 0x0AFC24 call (its 0x0174B2 save
+ * reads them) instead of leaving the stale entry values in the registers. */
 #include "bb_auto.h"
 
 int Bb_0B5D2C(const f3mem_t *m, f3regs_t *r)
@@ -26,6 +28,7 @@ int Bb_0B5D2C(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0x00A0u);                        /* 0x0B5D3E */
         push_word(m, r, (uint16_t)d1);                   /* 0x0B5D42 */
         push_long(m, r, 0x000B5D4Au);                    /* 0x0B5D44 jsr 0x0AFC24 */
+        r->d[0] = d0; r->d[1] = d1;                      /* registers the callee saves */
         Bb_0AFC24(m, r);
         r->a[7] += 6u;                                   /* 0x0B5D4A lea.l $6(a7),a7 */
         if (!(r->sr & 1u)) {                             /* 0x0B5D4E bcs */
@@ -47,6 +50,7 @@ int Bb_0B5D2C(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0x00A0u);                        /* 0x0B5D76 */
         push_word(m, r, (uint16_t)d1);                   /* 0x0B5D7A */
         push_long(m, r, 0x000B5D82u);                    /* 0x0B5D7C jsr 0x0AFC24 */
+        r->d[0] = d0; r->d[1] = d1;                      /* registers the callee saves */
         Bb_0AFC24(m, r);
         r->a[7] += 6u;                                   /* 0x0B5D82 lea.l $6(a7),a7 */
         if (!(r->sr & 1u)) {                             /* 0x0B5D86 bcs */
@@ -58,6 +62,7 @@ int Bb_0B5D2C(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0x00A0u);                        /* 0x0B5D98 */
         push_word(m, r, (uint16_t)d1);                   /* 0x0B5D9C */
         push_long(m, r, 0x000B5DA4u);                    /* 0x0B5D9E jsr 0x0AFC24 */
+        r->d[0] = d0; r->d[1] = d1;                      /* registers the callee saves */
         Bb_0AFC24(m, r);
         r->a[7] += 6u;                                   /* 0x0B5DA4 lea.l $6(a7),a7 */
         if (r->sr & 1u)                                  /* 0x0B5DA8 bcs */

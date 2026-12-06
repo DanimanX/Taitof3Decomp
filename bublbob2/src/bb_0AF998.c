@@ -1,12 +1,20 @@
-/* ROM 0x0AF998: dispatch the current round's text-plane transition. */
+/* ROM 0x0AF998: dispatch the current round's text-plane transition.
+ * Round 2: 0x01B416 now writes its movem.l d0/a0 frame (SP-8) and pops it. */
 #include "bb_auto.h"
 
 /* ROM 0x01B416: clear the 8 KiB text plane, preserving D0 and A0. */
 static void clear_text_plane(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t fr = r->a[7] - 8u;                    /* 0x01B416 movem.l d0/a0,-(a7) */
+
+    r->a[7] = fr;
+    wr32(m, fr + 0u, r->d[0]);
+    wr32(m, fr + 4u, r->a[0]);
     for (uint32_t addr = 0x616000u; addr < 0x618000u; addr += 4u)
         wr32(m, addr, 0u);                          /* 0x01B41A-0x01B42A */
-    r->a[7] += 4u;                                 /* 0x01B416/0x01B42E-0x01B432 */
+    r->d[0] = rd32(m, fr + 0u);                    /* 0x01B42E movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, fr + 4u);
+    r->a[7] = fr + 12u;                            /* pop + 0x01B432 rts */
 }
 
 /* 0x0AFB0E: clear the overlay and draw the round-specific text block. */

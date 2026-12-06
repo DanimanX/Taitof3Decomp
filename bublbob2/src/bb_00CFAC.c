@@ -1,6 +1,7 @@
 /* ROM 0x00CFAC: clear tilemap/gfx RAM banks (0x01B3FE, 0x01B40A, 0x01B416),
  * then if not on round 0x15 (A5+0xF6) and flag A5+0x207 is nonzero, clear
- * script pointers A5+0x150 and A5+0x106; otherwise enter 0x00CFFC (Line-A 0xA01F). */
+ * script pointers A5+0x150 and A5+0x106; otherwise enter 0x00CFFC (Line-A 0xA01F).
+ * Fixed (Codewhale, stack check): the 14-long d0-d7/a0-a4/a6 save frame is written. */
 #include "bb_auto.h"
 
 /* ROM 0x01B416: clear 8 KiB of video RAM at 0x616000 (0x800 longs, shared loop
@@ -24,12 +25,18 @@ int Bb_00CFAC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], sp = r->a[7];
     uint32_t svd[8], sva[5], sva6;
+    int i;
 
     svd[0] = r->d[0]; svd[1] = r->d[1]; svd[2] = r->d[2]; svd[3] = r->d[3];
     svd[4] = r->d[4]; svd[5] = r->d[5]; svd[6] = r->d[6]; svd[7] = r->d[7];
     sva[0] = r->a[0]; sva[1] = r->a[1]; sva[2] = r->a[2]; sva[3] = r->a[3];
     sva[4] = r->a[4]; sva6 = r->a[6];
-    r->a[7] = sp - 0x38u;                      /* 0x00CFAC movem.l d0-d7/a0-a4/a6,-(a7) */
+    for (i = 0; i < 8; i++)                    /* 0x00CFAC movem.l d0-d7/a0-a4/a6,-(a7) */
+        wr32(m, sp - 0x38u + 4u * (uint32_t)i, svd[i]);
+    for (i = 0; i < 5; i++)
+        wr32(m, sp - 0x18u + 4u * (uint32_t)i, sva[i]);
+    wr32(m, sp - 4u, sva6);
+    r->a[7] = sp - 0x38u;
     push_long(m, r, 0x0000CFB6u);              /* 0x00CFB0 jsr 0x01B3FE */
     if (Bb_01B3FE(m, r) < 0) return -1;
     push_long(m, r, 0x0000CFBCu);              /* 0x00CFB6 jsr 0x01B40A */

@@ -1,4 +1,5 @@
 /* ROM 0x001BAA: apply tile-edge auto-shading over the 40x26 padded block-map
+ * Fixed (stack pass 2): writes its movem.l d0-d3/a0-a2 frame.
  * buffer at SP+4: replace tile 2 or >= 9 based on a 3-bit neighbor mask
  * (left, down-left, down < 2) via the 8-byte table at 0x001C1C. */
 #include "bb_auto.h"
@@ -11,6 +12,16 @@ int Bb_001BAA(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = rd32(m, sp + 0x04u) + 2u;    /* 0x001BAE-0x001BB6 */
     uint32_t a2 = 0x00001C1Cu;                 /* 0x001BB2 lea $1c1c(pc),a2 */
     uint16_t d0 = 0x19u;                       /* 0x001BBA move.w #$19,d0 */
+
+    /* Whalefix: write the movem.l d0-d3/a0-a2 frame this routine pushes. */
+    r->a[7] = sp - 28u;                        /* 0x001BAA movem.l d0-d3/a0-a2,-(a7) */
+    wr32(m, sp - 28u, sv_d0);
+    wr32(m, sp - 24u, sv_d1);
+    wr32(m, sp - 20u, sv_d2);
+    wr32(m, sp - 16u, sv_d3);
+    wr32(m, sp - 12u, sv_a0);
+    wr32(m, sp - 8u, sv_a1);
+    wr32(m, sp - 4u, sv_a2);
 
     for (;;) {
         uint32_t a1 = a0;                      /* 0x001BBE movea.l a0,a1 */

@@ -1,4 +1,7 @@
-/* ROM 0x0D3724: handle state 0 by checking the path and turning at walls. */
+/* ROM 0x0D3724: handle state 0 by checking the path and turning at walls.
+ * Fix: check_clear_space writes its movem.l d0-d5/a0-a1 frame, restores it, and leaves D0 = row at each 0x2160 probe.
+ * Fixed (stack compare): same check_clear_space bug: movem.l d0-d5/a0-a1 frame + epilogue restore, and D0 = row at each 0x2160 probe
+ */
 #include "bb_auto.h"
 
 /* ROM 0x002160: read a tile from the supplied 36-column map. */
@@ -40,6 +43,7 @@ static void check_clear_space(const f3mem_t *m, f3regs_t *r)
         uint16_t clear = 0u;                             /* 0x0D3BAA */
         uint16_t col = (uint16_t)((rd16(m, a6 + 6u) >> 3) - 2u); /* 0x0D3BAC-0x0D3BB2 */
         uint16_t row = (uint16_t)((rd16(m, a6 + 0xAu) >> 3) - 1u); /* 0x0D3BB6-0x0D3BBC */
+        r->d[0] = set_word(r->d[0], row);                /* 0x0D3BBE move.w d0,-(a7): the callee saves D0 */
 
         while (probe_tile(m, r, row, col, 0x0D3BCEu) == 0u) { /* 0x0D3BB4-0x0D3BD8 */
             ++clear;                                     /* 0x0D3BDC */
@@ -48,6 +52,7 @@ static void check_clear_space(const f3mem_t *m, f3regs_t *r)
         }
         col = (uint16_t)((rd16(m, a6 + 6u) >> 3) - 2u);  /* 0x0D3BE6-0x0D3BEC */
         row = (uint16_t)((rd16(m, a6 + 0xAu) >> 3) - 1u); /* 0x0D3BF0-0x0D3BF6 */
+        r->d[0] = set_word(r->d[0], row);                /* 0x0D3BF8 move.w d0,-(a7): the callee saves D0 */
         while (probe_tile(m, r, row, col, 0x0D3C08u) == 0u) { /* 0x0D3BEE-0x0D3C12 */
             ++clear;                                     /* 0x0D3C16 */
             if ((int16_t)--col < 0)                      /* 0x0D3C14, 0x0D3C18-0x0D3C1C */
@@ -56,6 +61,15 @@ static void check_clear_space(const f3mem_t *m, f3regs_t *r)
         if ((int16_t)clear < 5)                          /* 0x0D3C1E-0x0D3C22 */
             wr8(m, a6 + 0x63u, 2u);                     /* 0x0D3C24 */
     }
+    /* 0x0D3C2A movem.l (a7)+,d0-d5/a0-a1: restore the saved registers. */
+    r->d[0] = rd32(m, r->a[7]);
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->d[3] = rd32(m, r->a[7] + 12u);
+    r->d[4] = rd32(m, r->a[7] + 16u);
+    r->d[5] = rd32(m, r->a[7] + 20u);
+    r->a[0] = rd32(m, r->a[7] + 24u);
+    r->a[1] = rd32(m, r->a[7] + 28u);
     r->a[7] += 36u;                                     /* 0x0D3C2A-0x0D3C2E */
 }
 

@@ -1,5 +1,6 @@
 /* ROM 0x0CB698: boss entry phase dispatcher (states 0..4 at +0x74) with
- * two ticks of the palette/flash fade counter (+0x10). */
+ * two ticks of the palette/flash fade counter (+0x10).
+ * Stack fix: 0x0BDC16's movem.l d0-d4/a0-a2 save is written before the call. */
 #include "bb_auto.h"
 
 /* ROM 0x0CB6E6: initialize the spiral movement timer (+0x70 = 0x3C),
@@ -45,6 +46,14 @@ static int steer_toward(const f3mem_t *m, f3regs_t *r, uint32_t tx, uint32_t ty,
     r->a[7] -= 2u; wr16(m, r->a[7], 0u);
     r->a[7] -= 4u; wr32(m, r->a[7], 0u);
     push_long(m, r, ret1);                     /* jsr 0x0BDC16 */
+    wr32(m, r->a[7] - 32u, r->d[0]);           /* 0x0BDC16 movem.l d0-d4/a0-a2,-(a7) */
+    wr32(m, r->a[7] - 28u, r->d[1]);
+    wr32(m, r->a[7] - 24u, r->d[2]);
+    wr32(m, r->a[7] - 20u, r->d[3]);
+    wr32(m, r->a[7] - 16u, r->d[4]);
+    wr32(m, r->a[7] - 12u, r->a[0]);
+    wr32(m, r->a[7] -  8u, r->a[1]);
+    wr32(m, r->a[7] -  4u, r->a[2]);
     if (Bb_0BDC16(m, r) < 0)
         return -1;
     d0w = rd16(m, r->a[7] + 4u);

@@ -2,7 +2,9 @@
  * to 0xCC7AC, sets A5+0x6ED8=1 and +1(A6) bit 7, plays SFX 0x47, spawns two
  * explosion bursts via 0x042694 (0x21, 0x29), clears boss GFX area 0x610108
  * (0x0D18DC), triggers enemy clear 0x0C97C8, and awards round bonus via 0x0A9F54
- * if A5+0x1E0 != 0. */
+ * if A5+0x1E0 != 0.
+ * Fixed (stack check): added movem saves/pops in h_005FE6 and h_0C97C8, updated
+ * D3/D4/A2 in h_042694 and D0/A1/A2 in h_0A9F54, and wrote muted sound check word. */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add long SP+4 to player SP+8 score A5+0x230+4p during play. */
@@ -13,6 +15,7 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     uint32_t p, d1;
     uint16_t d2;
 
+    push_movem(m, r, 0x0003u);                 /* 0x005FE6 movem.l d0-d1,-(a7) */
     if (rd8(m, a5 - 0x326Bu) != 2u)            /* 0x005FEA */
         goto out;
     p = (uint32_t)(int32_t)(int16_t)rd16(m, sp + 8u); /* 0x005FF2 */
@@ -33,7 +36,8 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
 out:
     r->d[0] = sv0;
     r->d[1] = sv1;
-    r->a[7] += 4u;                             /* 0x006034 movem.l (a7)+,d0-d1 ; rts */
+    r->a[7] += 8u;                             /* 0x006034 movem.l (a7)+,d0-d1 */
+    r->a[7] += 4u;                             /* 0x006038 rts */
 }
 
 /* ROM 0x0A9F54: spawn score/chain sparkle at (x, y) and award player points. */
@@ -70,24 +74,39 @@ static int h_0A9F54(const f3mem_t *m, f3regs_t *r)
         uint16_t off;
 
         a2 = (rd8(m, a5 + 0x6A60u) == 0u) ? 0x000AA03Cu : 0x000AA09Cu; /* 0x0A9F7E-0x0A9F8A */
+        r->a[2] = a2;
         if ((int16_t)d2 > 0x17)                /* 0x0A9F8E-0x0A9F92 */
             d2 = 0x000Fu;                      /* 0x0A9F94 */
+        r->d[2] = set_word(r->d[2], d2);
         if ((int16_t)d2 > 0x0F) {              /* 0x0A9F98-0x0A9F9C */
             uint16_t sfx = rd16(m, 0x000AA024u + (uint32_t)(int16_t)d3 * 2u); /* 0x0A9FA8 */
 
+            r->d[0] = set_word(r->d[0], sfx);
             if (rd8(m, a5 - 0x7E62u) != 0u || rd8(m, a5 + 0x021Cu) == 0u ||
-                rd8(m, a5 - 0x326Bu) == 2u || sfx == 0x008Bu) { /* 0x0A9FAE-0x0A9FCC */
+                rd8(m, a5 - 0x326Bu) == 2u) { /* 0x0A9FAE-0x0A9FC0 */
                 wr16(m, a5 - 0x32B4u, sfx);    /* 0x0A9FCE */
                 push_word(m, r, sfx);          /* 0x0A9FD2 */
                 push_long(m, r, 0x000A9FDAu);  /* 0x0A9FD4 jsr 0x0F42E6 */
                 if (Bb_0F42E6(m, r) < 0)
                     return -1;
                 r->a[7] += 2u;                 /* 0x0A9FDA */
+            } else {
+                wr16(m, r->a[7] - 2u, sfx);    /* 0x0A9FC2 move.w d0,-(a7) ; cmpi.w #$8b,(a7) */
+                if (sfx == 0x008Bu) {
+                    wr16(m, a5 - 0x32B4u, sfx);
+                    push_word(m, r, sfx);
+                    push_long(m, r, 0x000A9FDAu);
+                    if (Bb_0F42E6(m, r) < 0)
+                        return -1;
+                    r->a[7] += 2u;
+                }
             }
         }
         wr16(m, a3 + 4u, rd16(m, a2 + (uint32_t)(int16_t)d2 * 4u)); /* 0x0A9FDC */
         a1 = (a5 - 0x36B8u) + ((uint32_t)d3 << 7); /* 0x0A9FE2-0x0A9FEC */
         off = (uint16_t)(rd16(m, a1 + 0x6Eu) + rd16(m, a1 + 0x66u)); /* 0x0A9FEE-0x0A9FF2 */
+        r->a[1] = a1;
+        r->d[0] = (uint32_t)off;
         wr8(m, a3 + 0x0Eu, rd8(m, 0x000A9EA4u + (uint32_t)(int16_t)off)); /* 0x0A9FF6 */
     } else {
         a2 = r->a[2];
@@ -95,6 +114,7 @@ static int h_0A9F54(const f3mem_t *m, f3regs_t *r)
     pts = (uint32_t)rd16(m, a2 + 2u + (uint32_t)(int16_t)d2 * 4u); /* 0x0A9FFE-0x0AA000 */
     if (pts == 0xFFFFu)                        /* 0x0AA004-0x0AA008 */
         pts = 0x000186A0u;                     /* 0x0AA00A */
+    r->d[0] = pts;
     push_word(m, r, d3);                       /* 0x0AA010 */
     push_long(m, r, pts);                      /* 0x0AA012 */
     push_long(m, r, 0x000AA01Au);              /* 0x0AA014 jsr 0x005FE6 */
@@ -147,7 +167,12 @@ static int h_042694(const f3mem_t *m, f3regs_t *r)
             if (cnt-- == 0u)
                 break;
         }
+        r->d[3] = set_word(r->d[3], cnt);
+    } else {
+        r->d[3] = set_word(r->d[3], 0xFFFFu);
     }
+    r->d[4] = set_word(r->d[4], d4);
+    r->a[2] = extra_a2;
     r->a[6] = a6;
     r->a[0] = a0 + 4u;
     r->a[1] = a1;
@@ -202,9 +227,11 @@ static void h_0D18DC(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x0C97C8: mark active bubbles/helpers in 4-entry pool A5-0x43B8 for clear. */
 static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0];
     uint32_t a0 = r->a[5] - 0x43B8u;           /* 0x0C97CC */
     uint16_t d0 = 3u;                          /* 0x0C97D0 */
 
+    push_movem(m, r, 0x0101u);                 /* 0x0C97C8 movem.l d0/a0,-(a7) */
     for (;;) {
         if (rd8(m, a0) & 0x80u) {              /* 0x0C97D4-0x0C97D8 */
             wr8(m, a0 + 0x36u, 0u);            /* 0x0C97DA */
@@ -216,7 +243,10 @@ static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
         if (d0 == 0xFFFFu)
             break;
     }
-    r->a[7] += 4u;                             /* 0x0C97F2-0x0C97F6 */
+    r->d[0] = sv_d0;
+    r->a[0] = sv_a0;
+    r->a[7] += 8u;                             /* 0x0C97F2 movem.l (a7)+,d0/a0 */
+    r->a[7] += 4u;                             /* 0x0C97F6 rts */
 }
 
 int Bb_0CD1B0(const f3mem_t *m, f3regs_t *r)
@@ -240,6 +270,8 @@ int Bb_0CD1B0(const f3mem_t *m, f3regs_t *r)
         if (Bb_0F42E6(m, r) < 0)
             return -1;
         r->a[7] += 2u;                         /* 0x0CD1FE */
+    } else {
+        wr16(m, r->a[7] - 2u, 0x0047u);        /* 0x0CD1E0 move.w #$47,-(a7) ; cmpi.w #$8b,(a7) */
     }
 
     push_word(m, r, 0u);                       /* 0x0CD200 */

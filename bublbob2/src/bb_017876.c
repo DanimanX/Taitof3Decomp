@@ -7,6 +7,7 @@
  * anim/sprite pointers +0x22/+0x32 out of 0x1773C/0x17740, then runs
  * 0x01BE54, 0x01B34E, 0x019714, the palette DMA 0x019852, 0x017868,
  * 0x0C97C8 and 0x017A26. d0-d3/a4/a6 are saved and restored. */
+/* Stack fix: write movem saves in 017876/019852/0EA2BC/0C97C8, fix Line-A frame vector 0x0028, and keep r-> regs synced. */
 #include "bb_auto.h"
 
 /* 0x0AA0FC (no capture reaches it yet, not counted): sprite tile of the
@@ -20,6 +21,11 @@ static void h_0AA0FC(const f3mem_t *m, f3regs_t *r)
     uint32_t d0, d1, d2, d3, a1;
 
     r->a[7] = sp - 0x14u;                      /* movem.l d0-d3/a1,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_d2);
+    wr32(m, r->a[7] + 12u, sv_d3);
+    wr32(m, r->a[7] + 16u, sv_a1);
     d3 = rd16(m, sp + 4u);                     /* 0x0AA100 move.w $18(a7),d3 */
     d1 = rd16(m, a5 + 0xF6u);                  /* 0x0AA104 */
     d1 = (d1 - 1u) & 0xFFFFu;                  /* 0x0AA108 subq.w #$1,d1 */
@@ -56,6 +62,11 @@ static void h_019852(const f3mem_t *m, f3regs_t *r)
     uint16_t w1 = (uint16_t)(rd16(m, sp + 4u) << 7);
     uint32_t frame_a6;
 
+    wr32(m, sp - 8u, sv_d0);                   /* 0x019852 movem.l d0-d1,-(a7) */
+    wr32(m, sp - 4u, sv_d1);
+    r->d[0] = set_word(sv_d0, w0);
+    r->d[1] = set_word(sv_d1, w1);
+
     r->a[7] = sp - 36u;
     frame_a6 = r->a[7];
     wr32(m, frame_a6 + 0x18u, 0x0001988Cu + (uint32_t)(int32_t)(int16_t)w1);
@@ -64,12 +75,16 @@ static void h_019852(const f3mem_t *m, f3regs_t *r)
     wr16(m, frame_a6 + 0x10u, 0x0004u);
     wr16(m, frame_a6 + 0x0Eu, 0x0004u);
     wr16(m, frame_a6 + 0x0Cu, 0x0004u);
-    wr16(m, frame_a6 + 0x0Au, 0x0080u);
-    wr32(m, frame_a6 + 0x06u, 0x00019880u);
-    wr16(m, frame_a6 + 0x04u, (uint16_t)r->sr);
-    wr32(m, frame_a6 + 0x00u, sv_a6);
+    wr16(m, frame_a6 + 0x0Au, 0x0028u);        /* Line-A format 0 + vector 0x28 */
+    wr32(m, frame_a6 + 0x06u, 0x00019882u);
+    wr16(m, frame_a6 + 0x04u, (uint16_t)(r->sr & 0xFF00u));
+    wr32(m, frame_a6 + 0x00u, sv_a6);          /* 0x0EA2BC link.w a6,#0 */
     r->a[6] = frame_a6;
-    push_long(m, r, 0x000EA2DAu);
+    push_long(m, r, sv_a0);                    /* 0x0EA2C0 movem.l d0/a0,-(a7) */
+    push_long(m, r, r->d[0]);
+    r->a[0] = 0x00019882u;                     /* 0x0EA2C4-0x0EA2CC */
+    r->d[0] = set_word(r->d[0], 0x1Fu);        /* 0x0EA2D0 */
+    push_long(m, r, 0x000EA2DAu);              /* 0x0EA2D4 */
     Bb_0ED85C(m, r);
     r->d[0] = sv_d0;
     r->d[1] = sv_d1;
@@ -94,6 +109,9 @@ static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0];
     uint32_t d0 = 3u;
 
+    r->a[7] = sp - 8u;                         /* 0x0C97C8 movem.l d0/a0,-(a7) */
+    wr32(m, r->a[7], sv_d0);
+    wr32(m, r->a[7] + 4u, sv_a0);
     for (;;) {
         if (rd8(m, a0) & 0x80u) {                  /* 0x0C97D4 btst.b #7,(a0) */
             wr8(m, a0 + 0x36u, 0u);                /* 0x0C97DA clr.b $36(a0) */
@@ -120,7 +138,14 @@ int Bb_017876(const f3mem_t *m, f3regs_t *r)
     uint32_t d0w, d2w;
 
     r->a[7] = sp - 0x18u;                       /* 0x017876 movem.l d0-d3/a4/a6,-(a7) */
+    wr32(m, r->a[7] + 0x00u, sv_d0);
+    wr32(m, r->a[7] + 0x04u, sv_d1);
+    wr32(m, r->a[7] + 0x08u, sv_d2);
+    wr32(m, r->a[7] + 0x0Cu, sv_d3);
+    wr32(m, r->a[7] + 0x10u, sv_a4);
+    wr32(m, r->a[7] + 0x14u, sv_a6);
     a6 = rd32(m, sp + 4u);                      /* 0x01787A movea.l $1c(a7),a6 */
+    r->a[6] = a6;
     /* 0x01787E move.b #$84,(a6) */
     wr8(m, a6, 0x84u);
     /* 0x017882 bfextu $7a(a6){15:1},d2 : bit 0 of the word at +0x7A */
@@ -157,9 +182,13 @@ int Bb_017876(const f3mem_t *m, f3regs_t *r)
     wr8(m, 0x408272u + d0, (uint8_t)d1);
     /* 0x0178DE move.w $f8(a5),d1 ; 0x0178E2 cmp.w $1e2(a5),d1 ; 0x0178E6 bne.b */
     d1 = (d1 & 0xFFFF0000u) | rd16(m, a5 + 0xF8u);
+    r->d[0] = d0;
+    r->d[1] = d1;
+    r->d[2] = d2;
     if ((int16_t)(uint16_t)d1 == (int16_t)rd16(m, a5 + 0x1E2u)) {
         /* 0x0178E8 move.w $7a(a6),-(a7) ; 0x0178EC jsr $aa0fc */
         push_word(m, r, (uint16_t)rd16(m, a6 + 0x7Au));
+        push_long(m, r, 0x0178F2u);
         h_0AA0FC(m, r);
         r->a[7] += 2u;                          /* 0x0178F2 adda.w #$2,a7 */
     }
@@ -195,6 +224,9 @@ int Bb_017876(const f3mem_t *m, f3regs_t *r)
     /* 0x017948 adda.w #$4,a4 ; 0x01794C move.l a4,$32(a6) */
     a4 += 4u;
     wr32(m, a6 + 0x32u, a4);
+    r->d[0] = d0;
+    r->d[2] = d2;
+    r->a[4] = a4;
     /* 0x017950 pea.l (a6) ; 0x017952 move.w #$1,-(a7) ; 0x017956 jsr $1be54 */
     push_long(m, r, a6);
     push_word(m, r, 1u);
@@ -212,7 +244,6 @@ int Bb_017876(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x017970u);
     if (Bb_019714(m, r) < 0)
         return -1;
-    r->a[7] += 4u;
     /* 0x017970-0x017990: clear the per-player fields A5+0x24A/0x252/0x25A/
      * 0x262/0x276 */
     wr8(m, a5 + 0x24Au + d0, 0u);
@@ -239,7 +270,6 @@ int Bb_017876(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0179B6u);
     if (Bb_017A26(m, r) < 0)
         return -1;
-    r->a[7] += 4u;
     /* 0x0179B6 movem.l (a7)+,d0-d3/a4/a6 */
     r->d[0] = sv_d0;
     r->d[1] = sv_d1;

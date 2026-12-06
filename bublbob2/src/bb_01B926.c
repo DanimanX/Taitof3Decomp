@@ -1,7 +1,9 @@
 /* ROM 0x01B926: when the round target count A5+0xF8 differs from A5+0x1E2, scan
  * the 16 enemies at A5-0x3EB8 (0x80 apart); if exactly one is hit (+0x3E != 0),
  * delayed (+0x58 == 4), or has +0x58 < 2, call 0x01B8E2 to enrage (bit 4 of
- * +1, +0xE = 0x98). */
+ * +1, +0xE = 0x98).
+ * Fix: 0x01B8E2's own movem.l d1/a6,-(a7) save (8 bytes at SP-24..SP-17) is
+ * written, and the scan's dbra leaves d1 = 0xFFFF for that save. */
 #include "bb_auto.h"
 
 /* ROM 0x01B8E2: enrage every live enemy without bit 7 of +3 that is hit or has
@@ -9,7 +11,12 @@
 static void h_01B8E2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[5] - 0x3EB8u;           /* 0x01B8E6 */
+    uint32_t sp = r->a[7];
     int i;
+
+    r->a[7] = sp - 8u;                         /* 0x01B8E2 movem.l d1/a6,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[1]);            /* saved d1 = 0x0000FFFF */
+    wr32(m, r->a[7] + 4u, r->a[6]);            /* saved a6 = A5-0x3EB8+0x800 */
 
     for (i = 0x0F; i >= 0; i--) {              /* 0x01B8EA move.w #$f,d1 ... dbra */
         if ((rd8(m, a6) & 0x80u) && !(rd8(m, a6 + 3u) & 0x80u)) { /* 0x01B8EE-0x01B8F4 */
@@ -21,6 +28,7 @@ static void h_01B8E2(const f3mem_t *m, f3regs_t *r)
         }
         a6 += 0x80u;                           /* 0x01B918 */
     }
+    r->a[7] = sp;                              /* 0x01B920 movem.l (a7)+,d1/a6 */
     r->a[7] += 4u;                             /* 0x01B924 rts */
 }
 
@@ -53,6 +61,8 @@ int Bb_01B926(const f3mem_t *m, f3regs_t *r)
         a6 += 0x80u;                           /* 0x01B96A */
     }
     if (a0 != 0u) {                            /* 0x01B972 */
+        r->d[1] = (r->d[1] & 0xFFFF0000u) | 0x0000FFFFu; /* 0x01B93E dbra d1 -> 0xFFFF */
+        r->a[6] = a6;                          /* 0x01B96A scan left a6 at A5-0x3EB8+0x800 */
         push_long(m, r, 0x0001B97Eu);          /* 0x01B97A bsr.w 0x01B8E2 */
         h_01B8E2(m, r);
     }

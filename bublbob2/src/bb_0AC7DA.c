@@ -1,6 +1,9 @@
 /* ROM 0x0AC7DA: item state 6: blink palette byte +0xE to 0x78 when (+0x26 % 60) < 3,
  * switch to state 0x0E via 0x0ACA12 if stage timer A5+0x1B4 < 0x3C, freeze bit 0
- * of A5+0x6A61 is set, or +0x26 underflows; otherwise run 0x0AC814 pickup/anim. */
+ * of A5+0x6A61 is set, or +0x26 underflows; otherwise run 0x0AC814 pickup/anim.
+ * Round 3: 0x005FE6/0x0A9E82 write their call frames (movem.l d0-d1 and the
+ * 0x0A9E8C bsr return), 0x0AE7D0/0x0AE7D8 push their 0x0AE7D4/0x0AE7DE
+ * returns and 0x0AC830 pushes the stat stub's jsr return. */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add long SP+4 to player SP+8 score A5+0x230+4p during play. */
@@ -10,6 +13,8 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     uint32_t p, d1;
     uint16_t d2;
 
+    wr32(m, sp - 8u, r->d[0]);                 /* 0x005FE6 movem.l d0-d1,-(a7) */
+    wr32(m, sp - 4u, r->d[1]);
     if (rd8(m, a5 - 0x326Bu) != 2u)            /* 0x005FEA */
         goto out;
     p = (uint32_t)(int32_t)(int16_t)rd16(m, sp + 8u);
@@ -28,6 +33,8 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     wr32(m, a5 + 0x220u, d1);
     wr16(m, a5 + 0x240u, rd16(m, a5 + 0x242u + p * 2u));
 out:
+    r->d[0] = rd32(m, sp - 8u);                /* 0x006034 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, sp - 4u);
     r->a[7] += 4u;
 }
 
@@ -74,6 +81,7 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
     if ((uint16_t)d3 != 4u) {
         uint16_t spk = rd16(m, 0x000A9EB4u + (uint32_t)(int32_t)d3 * 2u);
         r->d[5] = (r->d[5] & 0xFFFF0000u) | spk;
+        push_long(m, r, 0x000A9E8Eu);          /* 0x0A9E8C bsr.b $a9e44 */
         push_word(m, r, spk);
         push_word(m, r, rd16(m, a4 + 6u));
         push_word(m, r, rd16(m, a4 + 0x0Au));
@@ -90,6 +98,7 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
             r->d[5] = idx;
             wr8(m, r->a[3] + 0x0Eu, rd8(m, 0x000A9EA4u + (uint32_t)(int32_t)(int16_t)idx));
         }
+        r->a[7] += 4u;                         /* 0x0A9E80 rts (bsr frame) */
     }
     d5 = rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u + 2u);
     r->d[5] = d5;
@@ -144,7 +153,11 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         uint8_t cap = 0u, cur;
         r->d[3] = (r->d[3] & 0xFFFF0000u) | sub;
         if (sub == 0u) {
+            /* 0x0AE7D0 bsr.w $ae7d8 ; 0x0AE7D8 jsr ([$ae82c,pc,d3.w*4]) */
+            push_long(m, r, 0x000AE7D4u);
+            push_long(m, r, 0x000AE7DEu);
             r->a[0] = a5 + 0x6A7Au; push_long(m, r, 0x000AE7FAu); h_0B05E2(m, r);
+            r->a[7] += 8u;                         /* 0x0AE7DE rts ; 0x0AE7D4 clr.l (a4) ; rts */
             r->a[3] = a5 + 0x025Au; cap = 3u;
         } else if (sub == 1u) {
             /* 0x0AE804 (no capture reaches it yet, not counted) */
@@ -188,9 +201,16 @@ static int h_0AC830(const f3mem_t *m, f3regs_t *r)
         return -1;
     d3 = (uint16_t)r->d[3];
     if (d3 < 12u && stat_off[d3] != 0u) {
+        /* return address of the stub's jsr 0x0B05E2 (0x0AC83C..0x0AC890) */
+        static const uint32_t stub_ret[12] = {
+            0x000AC876u, 0x000AC882u, 0x000AC846u, 0x000AC86Au, 0x000AC890u, 0x000AC85Eu,
+            0x000AC86Au, 0x000AC85Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu
+        };
         r->a[0] = a5 + stat_off[d3];
-        push_long(m, r, 0x000AC83Au);
+        push_long(m, r, 0x000AC83Au);          /* 0x0AC834 jsr ([$ac892,pc,d3.w*4]) */
+        push_long(m, r, stub_ret[d3]);         /* stub's jsr 0x0B05E2 */
         h_0B05E2(m, r);
+        r->a[7] += 4u;                         /* stub rts */
     }
     r->a[7] += 4u;
     return 0;

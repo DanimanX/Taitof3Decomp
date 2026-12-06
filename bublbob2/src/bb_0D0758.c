@@ -1,4 +1,9 @@
-/* ROM 0x0D0758: dispatch boss part action by *(A0+0x74) (charge/attack/return/reset) and handle hit flag via 0x0D1748. */
+/* ROM 0x0D0758: dispatch boss part action by *(A0+0x74) (charge/attack/return/reset) and handle hit flag via 0x0D1748.
+ * Fixed (stack pass 2): d0/d1 values live into 0x0BDC16 frames.
+ * Fix (stack check): case 4 must leave D0/D1 = (x,y)<<16 before the
+ * Bb_0BDC16 call (its movem save shows those registers).
+ * Fixed (stack compare): case 4 left D0/D1 stale before the Bb_0BDC16 call (frame wants (x,y)<<16); fixed. Residual only Bb_0BDC16's movem frame (p3 case 3, p8 case 4), 14/14 with that frame written
+ */
 #include "bb_auto.h"
 
 /* ROM 0x042694: spawn effect/object via table 0x0426DE[d0]. */
@@ -143,6 +148,8 @@ int Bb_0D0758(const f3mem_t *m, f3regs_t *r)
                 uint32_t d1 = (uint32_t)ty << 16;              /* 0x0D0868-0x0D086A */
                 uint16_t ang;
 
+                r->d[0] = d0;                                  /* 0x0D0864 lsl.l #8,d0 x2 */
+                r->d[1] = d1;                                  /* 0x0D0868 lsl.l #8,d1 x2 */
                 wr8(m, a6 + 2u, (uint8_t)(rd8(m, a6 + 2u) | 0x40u)); /* 0x0D084E */
                 push_long(m, r, d0);                           /* 0x0D086C */
                 push_long(m, r, d1);                           /* 0x0D086E */

@@ -1,4 +1,5 @@
 /* ROM 0x0CE61E: phase-2 boss tick: dispatch A6+0x6C via 0x0CE63E, then run
+ * Fixed (stack pass 2): angle kept in d0 for the Bb_0BDD3E frame.
  * motion 0x0CEA1A (0x0CEA36 for sub-state 0), and reset A6+0x6C when
  * A5+0x6EFD reaches 3. */
 #include "bb_auto.h"
@@ -19,6 +20,7 @@ static void h_0CEA36(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000CEA5Au);                 /* 0x0CEA54 jsr $bdc16.l */
     Bb_0BDC16(m, r);
     ang = (uint16_t)((rd16(m, r->a[7] + 4u) >> 8) & 0x00FFu); /* 0x0CEA5A..0x0CEA64 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | ang;      /* Whalefix: d0 carries the angle into 0BDD3E */
     r->a[7] += 0x16u;                             /* 0x0CEA5E adda.w #$16,a7 */
 
     r->a[7] -= 2u; wr16(m, r->a[7], ang);         /* 0x0CEA68 */

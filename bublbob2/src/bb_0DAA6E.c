@@ -1,15 +1,19 @@
-/* ROM 0x0DAA6E: on timer expiry, scan up to five map cells in the facing direction. */
+/* ROM 0x0DAA6E: on timer expiry, scan up to five map cells in the facing direction.
+ * Fixed: 0x2160 now writes its movem.l {D0,A0} stack save. */
 #include "bb_auto.h"
 
 /* ROM 0x002160: read a map cell indexed by the stack row and column. */
 static int step_002160(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];                            /* 0x002160 */
+    push_long(m, r, r->a[0]);                         /* 0x002160 movem.l {D0,A0},-(a7) */
+    push_long(m, r, r->d[0]);
     uint32_t map = rd32(m, sp + 4u);                  /* 0x002164 */
     uint16_t cell = (uint16_t)(rd16(m, sp + 10u) * 36u + rd16(m, sp + 12u)); /* 0x002168-0x002170 */
 
     wr16(m, sp + 8u, rd8(m, map + (uint32_t)(int32_t)(int16_t)cell)); /* 0x002174-0x00217C */
-    r->a[7] += 4u;                                    /* 0x002180-0x002184 */
+    r->a[7] += 8u;                                    /* 0x002180 movem.l (a7)+,{D0,A0} */
+    r->a[7] += 4u;                                    /* 0x002184 rts */
     return 0;
 }
 

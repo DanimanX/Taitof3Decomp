@@ -17,7 +17,7 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);                   /* the push move.w #$4 cleared N/Z */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* link.w a6,#0 */
@@ -86,7 +86,7 @@ static int sub_09B97E(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 4u);                       /* 0x09B9D8 */
     push_word(m, r, 4u);                       /* 0x09B9DC */
     push_word(m, r, 4u);                       /* 0x09B9E0 */
-    queue_copy(m, r, 0x0009B9E6u);             /* 0x09B9E4 dc.w $a01f ; nop */
+    queue_copy(m, r, 0x0009B9E8u);             /* 0x09B9E4 dc.w $a01f ; nop */
     r->a[7] += 16u;                            /* 0x09B9E8 adda.w #$10,a7 ; D0 keeps the handler's result */
     push_word(m, r, 1u);                       /* 0x09B9EC move.w #$1,-(a7) */
     /* 0x09B9F0 dc.w $a010: task yield for one frame; the capture's post state

@@ -15,9 +15,10 @@
 static int h_trap(const f3mem_t *m, f3regs_t *r, uint8_t code, uint32_t retpc)
 {
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6], y = r->a[7], frame;
+    uint16_t sr_trap = (uint16_t)(r->sr & 0xFF10u); /* move.w #5/6,-(a7) keeps X, clears N/Z/V/C */
 
     r->a[7] -= 8u;                                 /* exception frame (SR, PC, SR) */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, sr_trap);
     wr32(m, r->a[7] + 2u, retpc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                        /* 0x0EA2BC link.w a6,#0 */
@@ -26,7 +27,8 @@ static int h_trap(const f3mem_t *m, f3regs_t *r, uint8_t code, uint32_t retpc)
     r->a[7] -= 8u;                                 /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, sv_a0);
-    r->d[0] = code;                                /* 0x0EA2D0 andi.w #$7f */
+    r->a[0] = retpc;                               /* 0x0EA2C4-CA */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | code;      /* 0x0EA2C8/D0 andi.w #$7f */
     push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr ([$ea2e4,pc,d0.w*4]) */
     switch (code) {
     case 0x13u:
@@ -43,6 +45,7 @@ static int h_trap(const f3mem_t *m, f3regs_t *r, uint8_t code, uint32_t retpc)
     r->d[0] = rd32(m, frame - 8u);                 /* 0x0EA2DC movem.l (a7)+,d0/a0 */
     r->a[0] = rd32(m, frame - 4u);
     r->a[6] = rd32(m, frame);                      /* 0x0EA2E0 unlk a6 ; 0x0EA2E2 rte */
+    r->sr = sr_trap;
     r->a[7] = y;
     return 0;
 }

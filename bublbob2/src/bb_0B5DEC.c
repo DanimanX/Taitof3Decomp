@@ -16,23 +16,31 @@
  * F3_INJECT_ABORT=1 F3_POKE8=408344=01 F3_NOIRQ=1, state P_play2500: 4/4
  * pairs (D0/A0/A1 = the line-RAM cells, gfx RAM rewritten).
  * Fix: F3_EXITPC=1 posts the capture at the 0x0B5DF4 rts, so SP ends at
- * entry+2; the trailing rts +4 was wrong. */
+ * entry+2; the trailing rts +4 was wrong.
+ * Fix: the Line-A 0xA038 frames need SR 0x2704 and PC 0x01C99E / 0x01C9BC. */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC Line-A 0xA038 text-RAM service (0x0EE180): with the code word
  * and the row word pushed, returns the line-RAM cell address in D0 (and in
  * the dispatcher's A6-8 slot) and leaves the two pushed words to the caller's
  * adda.w #4,a7. */
-static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t row)
+static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t row,
+                          uint32_t ret_pc)
 {
     uint32_t sv_a6 = r->a[6], frame, y, cell;
+    uint16_t fsr;
 
     push_word(m, r, (uint16_t)code);
     push_word(m, r, (uint16_t)row);
     y = r->a[7];
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, 0u);
+    /* SR at the trap: supervisor + IPL mask 7 plus the flags of the last
+     * move.w (the pushed row: Z when zero). */
+    fsr = (uint16_t)((r->sr & 0xF000u) | 0x0700u);
+    if ((row & 0xFFFFu) == 0u) fsr |= 4u;
+    else if (row & 0x8000u) fsr |= 8u;
+    wr16(m, r->a[7] + 0u, fsr);
+    wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -64,14 +72,14 @@ static int h_01C98A(const f3mem_t *m, f3regs_t *r)
     d0w = (uint32_t)(int32_t)(int16_t)(r->d[0] & 0xFFFFu);
     row = rd16(m, r->a[0] + 0x64D4u + d0w * 2u);                  /* 0x01C98E move.w $64d4(a0,d0.w*2),d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | row;
-    a0 = text_cell(m, r, 0x0201u, row);         /* 0x01C996 */
+    a0 = text_cell(m, r, 0x0201u, row, 0x0001C99Eu); /* 0x01C996 */
     r->a[7] += 4u;                              /* 0x01C9A0 adda.w #$4,a7 */
     r->a[0] = a0;
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x8000u);   /* 0x01C9A6 */
     d0w = (uint32_t)(int32_t)(int16_t)(r->d[0] & 0xFFFFu);
     row = rd16(m, r->a[0] + 0x64D4u + d0w * 2u);                  /* 0x01C9AA */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | row;
-    a1 = text_cell(m, r, 0x0202u, row);         /* 0x01C9B2 */
+    a1 = text_cell(m, r, 0x0202u, row, 0x0001C9BCu); /* 0x01C9B2 */
     r->a[7] += 4u;                              /* 0x01C9BC adda.w #$4,a7 */
     r->a[1] = a1;
     d1 = 0x00DFu;                               /* 0x01C9C2 move.w #$df,d1 */

@@ -1,4 +1,6 @@
-/* ROM 0x0CE4FC: main boss flight/attack phase: update speed/rates (0x0CED62/0x0CE5AE), dispatch phase A5+0x6EFD (0x0CE540), handle hits/transition (0x0CEACC), and update HP bar (0x0D1788). */
+/* ROM 0x0CE4FC: main boss flight/attack phase: update speed/rates (0x0CED62/0x0CE5AE), dispatch phase A5+0x6EFD (0x0CE540), handle hits/transition (0x0CEACC), and update HP bar (0x0D1788).
+ * Fixed: 0x0D1788 dispatch return address is the nop at 0x0D179C (the jsr is 6 bytes).
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0CED62: load attack interval A5+0x6F04 and rate A5+0x6F06 from tables indexed by A5+0x6D3C. */
@@ -590,7 +592,7 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
 
     uint16_t d4 = rd8(m, a5 + 0x6F1Au);        /* 0x0D17B0-0x0D17B6 */
     uint8_t state = rd8(m, a5 + 0x6F0Eu);      /* 0x0D1792 */
-    push_long(m, r, 0x000D179Eu);              /* 0x0D1796 */
+    push_long(m, r, 0x000D179Cu);              /* 0x0D1796 jsr (d16,pc,d0.w*4) resumes at the nop 0x0D179C */
     if (state == 0u) {                         /* 0x0D17D4 */
         uint8_t cnt = rd8(m, a5 + 0x6F0Fu);
         wr8(m, a5 + 0x6F0Fu, (uint8_t)(cnt - 1u));

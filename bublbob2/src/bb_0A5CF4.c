@@ -35,14 +35,31 @@ static void load_sprites(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x0A5DDC: draw the text overlay and load the scene's sprites. */
 static int draw_scene(const f3mem_t *m, f3regs_t *r)
 {
-    /* Bb_005F16 preserves the registers saved by this MOVEM. */
-    r->a[7] -= 60u;                                /* 0x0A5DDC */
+    uint32_t sv_d[8], sv_a[7], frame;
+    int i;
+
+    /* 0x0A5DDC movem.l d0-d7/a0-a6,-(a7): D0 at SP-60 ... A6 at SP-4. */
+    for (i = 0; i < 8; i++)
+        sv_d[i] = r->d[i];
+    for (i = 0; i < 7; i++)
+        sv_a[i] = r->a[i];
+    r->a[7] -= 60u;
+    frame = r->a[7];
+    for (i = 0; i < 8; i++)
+        wr32(m, frame + (uint32_t)i * 4u, sv_d[i]);
+    for (i = 0; i < 7; i++)
+        wr32(m, frame + 32u + (uint32_t)i * 4u, sv_a[i]);
+
     push_long(m, r, 0x0A5FC4u);                  /* 0x0A5DE0 */
     push_long(m, r, 0x0A5DEAu);                     /* 0x0A5DE4 */
     if (Bb_005F16(m, r) < 0)
         return -1;
     r->a[7] += 4u;                                 /* 0x0A5DEA */
-    r->a[7] += 60u;                                /* 0x0A5DEE */
+    r->a[7] += 60u;                                /* 0x0A5DEE movem.l (a7)+,d0-d7/a0-a6 */
+    for (i = 0; i < 8; i++)
+        r->d[i] = sv_d[i];
+    for (i = 0; i < 7; i++)
+        r->a[i] = sv_a[i];
 
     r->a[2] = r->a[5] - 0x6B78u;                   /* 0x0A5DF2 */
     r->a[1] = 0x0A64C8u;                         /* 0x0A5DF6 */

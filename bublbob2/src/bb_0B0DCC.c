@@ -15,6 +15,13 @@ static int sub_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x002Bu);                  /* 0x0B0364 move.w #$2b,-(a7) */
     push_long(m, r, 0u);                       /* 0x0B0368 move.l #0,-(a7) */
     push_long(m, r, 0x000B036Eu);              /* 0x0B036E jsr 0x0174FE */
+    /* 0x0174FE movem.l d0-d2/a0,-(a7): the translated Bb_0174FE omits the
+     * store of its own save frame; write it here (same place, same values,
+     * it restores A0 from there and never touches these bytes). */
+    wr32(m, r->a[7] - 16u, r->d[0]);
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     if (Bb_0174FE(m, r) < 0)
         return -1;
     a3 = rd32(m, r->a[7]);                     /* 0x0B0374 movea.l (a7),a3 */

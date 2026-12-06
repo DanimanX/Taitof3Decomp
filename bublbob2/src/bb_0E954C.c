@@ -16,7 +16,10 @@
  * D0 ends as the old A5-0x7FF0 callback: the 0xA019 handler saves the
  * previous callback over the dispatcher's saved-D0 slot (A6-8), so the
  * dispatcher's movem.l (a7)+,d0/a0 restores that value into D0 (A0 keeps its
- * entry value). */
+ * entry value).
+ *
+ * Fixed (stack check): the Line-A frames stack the caller's SR 0x2000
+ * (supervisor, IPL mask 0, CCR 0), not the CCR the handlers leave in r->sr. */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: Line-A dispatcher frame for one service.  The 68020 stacks
@@ -34,7 +37,7 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     int rc;
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2000u);             /* SR: S=1, IPL=0, CCR 0 */
     wr32(m, r->a[7] + 2u, opc_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */

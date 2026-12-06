@@ -1,4 +1,4 @@
-/* ROM 0x0DCE74: launch a spread when no player is in range and the timer expires. */
+/* ROM 0x0DCE74: launch a spread when no player is in range and the timer expires. */ /* Fixed (stack pass 2): 0x0DDF0A movem.l d1-d5/a0-a1 frame written and popped. */
 #include "bb_auto.h"
 
 /* ROM 0x0DDF0A: test the four player slots for a player in the facing direction. */
@@ -8,7 +8,8 @@ static void check_players(const f3mem_t *m, f3regs_t *r)
     uint32_t player = r->a[5] - 0x36B8u;              /* 0x0DDF12 */
     uint32_t state = r->a[5] - 0x3280u;               /* 0x0DDF0E */
 
-    /* 0x0DDF0A: d1-d5/a0-a1 saved; locals leave them intact. */
+    /* Whalefix: write the 0x0DDF0A movem.l d1-d5/a0-a1,-(a7) frame. */
+    push_movem(m, r, 0x033Eu);                        /* 0x0DDF0A d1-d5/a0-a1 */
     r->d[0] = UINT32_MAX;                             /* 0x0DDF62 */
     for (unsigned i = 0; i < 4; ++i, ++state, player += 0x80u) { /* 0x0DDF16, 0x0DDF56-0x0DDF5E */
         if (rd8(m, state) != 2u)                      /* 0x0DDF18-0x0DDF1C */
@@ -26,7 +27,15 @@ static void check_players(const f3mem_t *m, f3regs_t *r)
             break;
         }
     }
-    r->a[7] += 4u;                                   /* 0x0DDF64-0x0DDF68 */
+    r->d[1] = rd32(m, r->a[7] + 0u);                  /* 0x0DDF64 movem.l (a7)+,d1-d5/a0-a1 */
+    r->d[2] = rd32(m, r->a[7] + 4u);
+    r->d[3] = rd32(m, r->a[7] + 8u);
+    r->d[4] = rd32(m, r->a[7] + 12u);
+    r->d[5] = rd32(m, r->a[7] + 16u);
+    r->a[0] = rd32(m, r->a[7] + 20u);
+    r->a[1] = rd32(m, r->a[7] + 24u);
+    r->a[7] += 28u;
+    r->a[7] += 4u;                                   /* 0x0DDF68 rts */
 }
 
 /* ROM 0x042694: dispatch effect 0x17, which takes zero extra words. */

@@ -1,6 +1,7 @@
 /* ROM 0x0ACB7E: item state 0x12 (falling): once y (+0xA) >= 0xD5 settle into
  * state 5 via 0x0ACB70; otherwise if +0x25 bit 0 is set dispatch pickup via
- * 0x0AC830, else fall by +2.0 px (+0x20000 to +0xA). */
+ * 0x0AC830, else fall by +2.0 px (+0x20000 to +0xA).
+ * Stack fix: add 0x0A9E8C bsr 0x0A9E44 frame and 0x0AC834 jump-table + wrapper return pushes. */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add long SP+4 to player SP+8 score A5+0x230+4p during play. */
@@ -43,43 +44,57 @@ static void h_0B05E2(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 }
 
+/* ROM 0x0A9E44: spawn score sparkle for item category D3 and player D1. */
+static int h_0A9E44(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a4 = r->a[4], a5 = r->a[5], a2 = r->a[2];
+    int16_t d2 = (int16_t)(uint16_t)r->d[2];
+    int16_t d3 = (int16_t)(uint16_t)r->d[3];
+    uint16_t spk = rd16(m, 0x000A9EB4u + (uint32_t)(int32_t)d3 * 2u);
+
+    r->d[5] = (r->d[5] & 0xFFFF0000u) | spk;   /* 0x0A9E44 */
+    push_word(m, r, spk);                      /* 0x0A9E4A */
+    push_word(m, r, rd16(m, a4 + 6u));         /* 0x0A9E4C */
+    push_word(m, r, rd16(m, a4 + 0x0Au));      /* 0x0A9E50 */
+    push_long(m, r, 0x000A9E5Au);              /* 0x0A9E54 jsr 0x0AFC24 */
+    if (Bb_0AFC24(m, r) < 0)
+        return -1;
+    r->a[7] += 6u;                             /* 0x0A9E5A lea 6(a7),a7 */
+    if (!(r->sr & 1u)) {                       /* 0x0A9E5E bcs 0x0A9E80 */
+        uint32_t a1 = a5 - 0x36B8u + ((uint32_t)(uint16_t)r->d[1] << 7);
+        uint16_t idx;
+        wr16(m, r->a[3] + 4u, rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u)); /* 0x0A9E60 */
+        r->a[1] = a1;                          /* 0x0A9E66 */
+        idx = (uint16_t)(rd16(m, a1 + 0x6Eu) + rd16(m, a1 + 0x66u)); /* 0x0A9E72-0x0A9E76 */
+        r->d[5] = idx;
+        wr8(m, r->a[3] + 0x0Eu, rd8(m, 0x000A9EA4u + (uint32_t)(int32_t)(int16_t)idx)); /* 0x0A9E7A */
+    }
+    r->a[7] += 4u;                             /* 0x0A9E80 rts */
+    return 0;
+}
+
 /* ROM 0x0A9E82: spawn score sparkle and award points D2 to player D1. */
 static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a4 = r->a[4], a5 = r->a[5], a2 = 0x000AA348u;
+    uint32_t a2 = 0x000AA348u;
     int16_t d2 = (int16_t)(uint16_t)r->d[2];
     int16_t d3 = (int16_t)(uint16_t)r->d[3];
     uint32_t d5;
 
-    r->a[2] = a2;
-    if ((uint16_t)d3 != 4u) {
-        uint16_t spk = rd16(m, 0x000A9EB4u + (uint32_t)(int32_t)d3 * 2u);
-        r->d[5] = (r->d[5] & 0xFFFF0000u) | spk;
-        push_word(m, r, spk);
-        push_word(m, r, rd16(m, a4 + 6u));
-        push_word(m, r, rd16(m, a4 + 0x0Au));
-        push_long(m, r, 0x000A9E5Au);
-        if (Bb_0AFC24(m, r) < 0)
+    r->a[2] = a2;                              /* 0x0A9E82 */
+    if ((uint16_t)d3 != 4u) {                  /* 0x0A9E86-0x0A9E8A */
+        push_long(m, r, 0x000A9E8Eu);          /* 0x0A9E8C bsr.b 0x0A9E44 */
+        if (h_0A9E44(m, r) < 0)
             return -1;
-        r->a[7] += 6u;
-        if (!(r->sr & 1u)) {
-            uint32_t a1 = a5 - 0x36B8u + ((uint32_t)(uint16_t)r->d[1] << 7);
-            uint16_t idx;
-            wr16(m, r->a[3] + 4u, rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u));
-            r->a[1] = a1;
-            idx = (uint16_t)(rd16(m, a1 + 0x6Eu) + rd16(m, a1 + 0x66u));
-            r->d[5] = idx;
-            wr8(m, r->a[3] + 0x0Eu, rd8(m, 0x000A9EA4u + (uint32_t)(int32_t)(int16_t)idx));
-        }
     }
-    d5 = rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u + 2u);
+    d5 = rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u + 2u); /* 0x0A9E8E-0x0A9E90 */
     r->d[5] = d5;
-    push_word(m, r, (uint16_t)r->d[1]);
-    push_long(m, r, d5);
-    push_long(m, r, 0x000A9E9Eu);
+    push_word(m, r, (uint16_t)r->d[1]);        /* 0x0A9E94 */
+    push_long(m, r, d5);                       /* 0x0A9E96 */
+    push_long(m, r, 0x000A9E9Eu);              /* 0x0A9E98 jsr 0x005FE6 */
     h_005FE6(m, r);
-    r->a[7] += 6u;
-    r->a[7] += 4u;
+    r->a[7] += 6u;                             /* 0x0A9E9E lea 6(a7),a7 */
+    r->a[7] += 4u;                             /* 0x0A9EA2 rts */
     return 0;
 }
 
@@ -141,19 +156,25 @@ static int h_0AC830(const f3mem_t *m, f3regs_t *r)
         0x6A85u, 0x6A89u, 0x6A88u, 0x6A86u, 0x0000u, 0x6A87u,
         0x6A86u, 0x6A87u, 0x6A84u, 0x6A84u, 0x6A84u, 0x6A84u
     };
+    static const uint32_t ret_pc[12] = {
+        0x000AC876u, 0x000AC882u, 0x000AC846u, 0x000AC86Au, 0u, 0x000AC85Eu,
+        0x000AC86Au, 0x000AC85Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu
+    };
     uint32_t a5 = r->a[5];
     uint16_t d3;
 
-    push_long(m, r, 0x000AC834u);
+    push_long(m, r, 0x000AC834u);              /* 0x0AC830 bsr.w 0x0AE492 */
     if (h_0AE492(m, r) < 0)
         return -1;
     d3 = (uint16_t)r->d[3];
+    push_long(m, r, 0x000AC83Au);              /* 0x0AC834 jsr ([$ac892,pc,d3.w*4]) */
     if (d3 < 12u && stat_off[d3] != 0u) {
         r->a[0] = a5 + stat_off[d3];
-        push_long(m, r, 0x000AC83Au);
+        push_long(m, r, ret_pc[d3]);           /* per-entry jsr 0x0B05E2 */
         h_0B05E2(m, r);
     }
-    r->a[7] += 4u;
+    r->a[7] += 4u;                             /* per-entry rts (pops 0x000AC83A) */
+    r->a[7] += 4u;                             /* 0x0AC83A rts */
     return 0;
 }
 

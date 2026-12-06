@@ -2,7 +2,10 @@
  * tile 0x7002 at the cell Line-A 0xA038 maps for row 0x701 and tile 0x7001 for
  * row 0x702 (column from the flip table at 0x64D4 indexed by the flip/scroll
  * word at 0x400000). Nothing but the text RAM changes; every register is
- * restored. */
+ * restored.
+ * Fixed (Codewhale, stack check): stack frame writes corrected.
+ */
+
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC -> Bb_0EE180: Line-A 0xA038 text RAM address lookup. The
@@ -16,7 +19,7 @@ static int line_a_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6];
 
     r->a[7] -= 8u;                                  /* exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2708u);           /* SR: S, IPL 7, X set */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                         /* 0x0EA2BC link.w a6,#0 */

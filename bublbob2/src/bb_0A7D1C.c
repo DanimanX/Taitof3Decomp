@@ -1,4 +1,5 @@
 /* ROM 0x0A7D1C: main enemy AI tick (target selection, jump/turn/attack triggers, tile check and horizontal movement). */
+/* Fixed (stack check): use bsr 0x0A7EB6 (not bra) in check_edge_and_step, bsr 0x0A8B56 in check_wall_bounce, and update D0/D1 in launch_vertical before 0x01C1A6. */
 #include "bb_auto.h"
 
 /* ROM 0x01C1A6: install vertical speed, set airborne mode and initialize takeoff height/direction. */
@@ -44,8 +45,10 @@ static int launch_vertical(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp - 8u, sv1);
     wr32(m, sp - 4u, sva6);
     r->a[6] = enemy;                                      /* 0x01C170 */
+    r->d[0] = set_word(r->d[0], dir);                     /* 0x01C174 */
     int16_t sc = (int16_t)rd16(m, enemy + 0x4Cu);         /* 0x01C178 */
     uint32_t vy = rd32(m, 0x0001BDACu + (uint32_t)(int32_t)sc * 4u); /* 0x01C17C */
+    r->d[1] = vy;
     r->a[7] -= 10u;                                       /* 0x01C184-0x01C188 */
     wr32(m, r->a[7] + 6u, enemy);
     wr16(m, r->a[7] + 4u, dir);
@@ -483,7 +486,11 @@ static int check_edge_and_step(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], limit);
     if ((uint8_t)limit <= cnt)                            /* 0x0A8550-0x0A8554 */
         return -1; /* 0x0A8558-0x0A85B6 (no capture reaches it yet, not counted; Line-A 0xA014) */
-    return apply_horiz_step(m, r);                        /* 0x0A85BA bra 0x0A7EB6 */
+    push_long(m, r, 0x000A85BEu);                         /* 0x0A85BA bsr.w 0x0A7EB6 */
+    if (apply_horiz_step(m, r) < 0)
+        return -1;
+    r->a[7] += 4u;                                        /* 0x0A85BE rts */
+    return 0;
 }
 
 /* ROM 0x0A7F94: promote +0x65 bits 0..1 to bit 2 when both are set. */
@@ -504,7 +511,8 @@ static int check_wall_bounce(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6];
 
-    /* 0x0A7F44 bsr 0x0A8B56 (immediate rts) */
+    push_long(m, r, 0x000A7F48u);                         /* 0x0A7F44 bsr 0x0A8B56 */
+    r->a[7] += 4u;                                        /* 0x0A8B56 rts */
     if ((rd8(m, a6 + 0x03u) & 0x01u) != 0u) {             /* 0x0A7F48-0x0A7F4E */
         if ((rd8(m, a6 + 0x01u) & 0x08u) != 0u) {         /* 0x0A7F50-0x0A7F56 */
             if ((rd8(m, a6 + 0x65u) & 0x04u) != 0u) {     /* 0x0A7F5A-0x0A7F60 */

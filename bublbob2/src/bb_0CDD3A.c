@@ -1,4 +1,6 @@
-/* ROM 0x0CDD3A: launch a vertical jump via 0x01C16C in direction +0x68 when +0x6D is 0 and +0x71 is set, then clear +0x71. */
+/* ROM 0x0CDD3A: launch a vertical jump via 0x01C16C in direction +0x68 when +0x6D is 0 and +0x71 is set, then clear +0x71.
+ * Fixed: 0x01C16C now sets D0 = direction at 0x01C174 so the callee's saved D0 is right.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x01C1A6: install vertical speed, set airborne mode and initialize takeoff height/direction. */
@@ -44,6 +46,7 @@ static int h_01C16C(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp - 8u, sv1);
     wr32(m, sp - 4u, sva6);
     r->a[6] = enemy;                           /* 0x01C170 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | dir;   /* 0x01C174 move.w $10(a7),d0 */
     int16_t sc = (int16_t)rd16(m, enemy + 0x4Cu); /* 0x01C178 */
     uint32_t vy = rd32(m, 0x0001BDACu + (uint32_t)(int32_t)sc * 4u); /* 0x01C17C */
     r->a[7] -= 10u;                            /* 0x01C184-0x01C188 */

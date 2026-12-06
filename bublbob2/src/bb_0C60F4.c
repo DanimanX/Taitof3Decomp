@@ -1,4 +1,5 @@
-/* ROM 0x0C60F4: shrink the projectile and switch it to its traveling state when its size underflows. */
+/* ROM 0x0C60F4: shrink the projectile and switch it to its traveling state when its size underflows.
+ * Fixed: d0 = the step byte (moveq #0 / move.b $26(a6)) before the 0x0431AE call. */
 #include "bb_auto.h"
 
 static void animate(const f3mem_t *m, f3regs_t *r, uint32_t ret)
@@ -16,6 +17,7 @@ int Bb_0C60F4(const f3mem_t *m, f3regs_t *r)
     uint32_t effect = r->a[6];
 
     uint8_t step = rd8(m, effect + 0x26u); /* 0x0C60F8–0x0C60FA */
+    r->d[0] = step;                        /* 0x0C60F8 moveq #$0,d0 ; 0x0C60FA move.b */
     wr8(m, effect + 0x11u, rd8(m, effect + 0x11u) - step); /* 0x0C60FE */
     uint8_t size = (uint8_t)(rd8(m, effect + 0x10u) - step);
     wr8(m, effect + 0x10u, size); /* 0x0C6102 */

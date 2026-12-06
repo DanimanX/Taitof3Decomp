@@ -5,7 +5,8 @@
  * SEGMENT ONLY: the 0x0B5C66 branch calls 0x0B5CE8, which suspends the task, so
  * the rest of the routine (0x0B5CE8 -> 0x0B6588, the 0x0B6568 tail and the
  * A5+0x6DC8 == 0 path at 0x0B6558) lives in later frames. The capture stops at
- * 0x0B5C66. */
+ * 0x0B5C66.
+ * Fix: the return address after bsr 0x0B5F34 is 0x0B5C5E, not 0x0B5C60. */
 #include "bb_auto.h"
 
 int Bb_0B5C3C(const f3mem_t *m, f3regs_t *r)
@@ -24,7 +25,7 @@ int Bb_0B5C3C(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000B5C5Cu);              /* 0x0B5C56 bsr.w $b5e58 */
     if (Bb_0B5E58(m, r) < 0)
         return -1;
-    push_long(m, r, 0x000B5C60u);              /* 0x0B5C5A bsr.w $b5f34 */
+    push_long(m, r, 0x000B5C5Eu);              /* 0x0B5C5A bsr.w $b5f34 */
     if (Bb_0B5F34(m, r) < 0)
         return -1;
 

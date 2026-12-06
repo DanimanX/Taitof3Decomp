@@ -6,7 +6,10 @@
  * each resume, writes the 0xE0 words of one row (values 0xFFFF, 0xEEEE, ...)
  * and ORs the cell attribute bits. The capture's post state is taken at that
  * first $A010 (0x01C8CA); the row loop after it (0x01C8CE-0x01C8EE) is not
- * covered by any capture yet. */
+ * covered by any capture yet.
+ * Fixed (Codewhale, stack check): Line-A frame: SR word and the PC the handler rewrites (0x0EA2CC) now match the ROM.
+ */
+
 #include "bb_auto.h"
 
 /* 0x0EA2BC Line-A frame: SR, return PC, 0x0028, then link A6 on it; the pushed
@@ -16,8 +19,8 @@ static void line_a_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_
     uint32_t sv_a6 = r->a[6];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, ret_pc);
+    wr16(m, r->a[7] + 0u, 0x2704u);          /* SR at the trap */
+    wr32(m, r->a[7] + 2u, ret_pc + 2u);      /* 0x0EA2CC rewrites the PC */
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* link a6,#0 */
     *frame = r->a[7];

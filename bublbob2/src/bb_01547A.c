@@ -2,14 +2,17 @@
  * with hitbox A4 against map A5-0xB22 (same logic as 0x0153DE). Computes top
  * rows (A6+0xA / A6+0x1E + y0) >> 3; when both lie in [2, 0x1B] and differ, scans
  * new row across hitbox X columns [2..0x25]. On any solid tile (0), snaps A6+0xA
- * below that row (preserving D7 entry high word) and sets bit 0 of +2 and +1. */
+ * below that row (preserving D7 entry high word) and sets bit 0 of +2 and +1.
+ * Fixed (Codewhale, stack check): added the missing movem.l prologue save below SP (and the matching rts/stack accounting).
+ */
+
 #include "bb_auto.h"
 
 #define MI(a, b) (((uint16_t)((uint16_t)(a) - (uint16_t)(b))) & 0x8000u)
 #define ASR3(x) ((uint16_t)((int16_t)(uint16_t)(x) >> 3))
 #define SX(x) ((uint32_t)(int32_t)(int16_t)(uint16_t)(x))
 
-int Bb_01547A(const f3mem_t *m, f3regs_t *r)
+static int s_01547A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5], a6 = r->a[6];
     uint16_t y0 = rd16(m, a4 + 4u);
@@ -50,4 +53,23 @@ int Bb_01547A(const f3mem_t *m, f3regs_t *r)
 out:
     r->a[7] += 4u;                              /* 0x015510-0x015514 */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d4-d7/a0-a1 at entry (movem.l d4-d7/a0-a1,-(a7))
+ * and pops it before the rts; the body is s_01547A (unchanged translation). */
+int Bb_01547A(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x18u;                    /* movem.l d4-d7/a0-a1,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[4]);
+    wr32(m, r->a[7] + 0x04u, r->d[5]);
+    wr32(m, r->a[7] + 0x08u, r->d[6]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[7]);
+    wr32(m, r->a[7] + 0x10u, r->a[0]);
+    wr32(m, r->a[7] + 0x14u, r->a[1]);
+    rc = s_01547A(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

@@ -1,13 +1,16 @@
 /* ROM 0x0C9654: process pending player list at A5+0x6EA6 (flags A5+0x6ED0):
- * run slot handlers at A5-0x43B8 (+0x30 -> 0x0C96D8 table) or mark matching slots. */
+ * run slot handlers at A5-0x43B8 (+0x30 -> 0x0C96D8 table) or mark matching slots.
+ * Stack: 0x0C96E2's movem.l d0/a0-a3,-(a7) save and its 0x0C9692 return address are written. */
 #include "bb_auto.h"
 
 /* ROM 0x0C96E2: clear +0x30(A2), transfer +0x3C(A2) to another active slot matching A1 if different from A1, and increment D2. */
 static int sub_0C96E2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], a1 = r->a[1], a2 = r->a[2];
+    uint32_t sp = r->a[7];
     uint32_t a3;
 
+    push_movem(m, r, 0x0F01u);                 /* 0x0C96E2 movem.l d0/a0-a3,-(a7) */
     wr8(m, a2 + 0x30u, 0u);                    /* 0x0C96E6 */
     a3 = rd32(m, a2 + 0x3Cu);                  /* 0x0C96EA */
     if (a3 != a1) {                            /* 0x0C96EE-0x0C96F0 */
@@ -27,7 +30,7 @@ static int sub_0C96E2(const f3mem_t *m, f3regs_t *r)
         } while (d0 != 0xFFFFu);
     }
     r->d[2] = set_word(r->d[2], (uint16_t)(r->d[2] + 1u)); /* 0x0C971C */
-    r->a[7] += 4u;                             /* 0x0C971E rts */
+    r->a[7] = sp + 4u;                         /* 0x0C971E rts (after the 20-byte movem pop) */
     return 0;
 }
 
@@ -61,7 +64,9 @@ int Bb_0C9654(const f3mem_t *m, f3regs_t *r)
                     d1 = rd8(m, r->a[2] + 0x30u); /* 0x0C9686-0x0C9688 */
                     target = rd32(m, 0x000C96D8u + (uint32_t)((int32_t)(int16_t)d1 * 4)); /* 0x0C968C */
                     if (target == 0x000C96E2u) {
-                        push_long(m, r, 0x000C9694u);
+                        r->a[0] = a0;          /* A0 = list pointer at the jsr */
+                        r->d[0] = cnt;         /* D0 = dbra counter at the jsr */
+                        push_long(m, r, 0x000C9692u); /* 0x0C968C jsr (a16,d1.w*4), next PC 0x0C9692 */
                         if (sub_0C96E2(m, r) < 0)
                             return -1;
                     } else if (target != 0x000C96E0u) {

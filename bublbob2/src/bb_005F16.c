@@ -1,6 +1,7 @@
 /* ROM 0x005F16: draw null-terminated text strings (0xFF end, 0x0A newline)
  * from script pointer SP+4: each record gives column, row, palette/attr
  * byte, and characters (8x8 tiles from 0x0F5480 into 0x630000 and attr
+ * Stack fix: movem.l save at entry.
  * words into 0x61C000). */
 #include "bb_auto.h"
 
@@ -15,6 +16,7 @@ int Bb_005F16(const f3mem_t *m, f3regs_t *r)
     uint8_t b, ch;
     int i;
 
+    push_movem(m, r, 0x0F0Fu);                 /* 0x005F16 movem.l d0-d3/a0-a3,-(a7) */
     for (;;) {
         b = rd8(m, a0++);                      /* 0x005F1E-0x005F24 */
         if (b == 0xFFu)                        /* 0x005F26 cmpi.b #$ff,d0 ; beq */
@@ -53,8 +55,15 @@ int Bb_005F16(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    r->d[0] = sv_d0; r->d[1] = sv_d1; r->d[2] = sv_d2; r->d[3] = sv_d3; /* 0x005FA0 */
-    r->a[0] = sv_a0; r->a[1] = sv_a1; r->a[2] = sv_a2; r->a[3] = sv_a3;
+    {   /* 0x005FA0 movem.l (a7)+,d0-d3/a0-a3 */
+        uint32_t base = r->a[7];
+        r->d[0] = rd32(m, base + 0x00u); r->d[1] = rd32(m, base + 0x04u);
+        r->d[2] = rd32(m, base + 0x08u); r->d[3] = rd32(m, base + 0x0Cu);
+        r->a[0] = rd32(m, base + 0x10u); r->a[1] = rd32(m, base + 0x14u);
+        r->a[2] = rd32(m, base + 0x18u); r->a[3] = rd32(m, base + 0x1Cu);
+    }
+    (void)sv_d0; (void)sv_d1; (void)sv_d2; (void)sv_d3;
+    (void)sv_a0; (void)sv_a1; (void)sv_a2; (void)sv_a3;
     r->a[7] = sp + 4u;                         /* 0x005FA4 rts */
     return 0;
 }

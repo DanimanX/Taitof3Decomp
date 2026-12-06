@@ -1,4 +1,5 @@
-/* ROM 0x0C269E: start an attack when its timer and target distance permit. */
+/* ROM 0x0C269E: start an attack when its timer and target distance permit.
+ * Fixed: 0x042694 extra-args read at SP+0x12, and Bb_0431AE's d0 = velocity movem slot (SP-0x2C). */
 #include "bb_auto.h"
 
 /* ROM 0x042694: dispatch the effect constructor indexed by the stack ID. */
@@ -19,7 +20,7 @@ static int spawn_effect(const f3mem_t *m, f3regs_t *r)
     r->a[0] = entry + 4u;
     r->d[1] = rd32(m, sp + 14u);                            /* 0x0426A6 */
     r->d[2] = rd32(m, sp + 10u);                            /* 0x0426AA */
-    r->a[2] = sp + 20u;                                     /* 0x0426AE */
+    r->a[2] = sp + 0x12u;                                  /* 0x0426AE ($36(a7) after the 36-byte movem) */
     uint16_t extra = rd16(m, r->a[2]);                      /* 0x0426B2-0x0426BA */
     r->a[2] += 2u;
     r->d[3] = set_word(r->d[3], extra - 1u);
@@ -42,6 +43,16 @@ static int spawn_effect(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0426D6u);                             /* 0x0426D2 */
     if (rd32(m, r->a[0]) != 0x0C451Cu || Bb_0C451C(m, r) < 0)
         return -1;
+    /* 0x0C4600: Bb_0431AE (translated elsewhere) saves d0 = the velocity at
+     * SP-0x2C; that C omits the store, so write the same slot here. */
+    if (rd32(m, r->a[7] - 0x20u) != 0u) {
+        uint32_t parent = saved_a6;
+        uint32_t index = (uint32_t)(int32_t)(int16_t)rd16(m, parent + 0x4Cu); /* 0x0C45C2 */
+        uint32_t vel = rd32(m, 0x0001BCE0u + index * 4u) + 0x00020000u; /* 0x0C45C6-0x0C45CE */
+        if (rd8(m, parent + 3u) & 1u)          /* 0x0C45D4-0x0C45DC */
+            vel = 0u - vel;
+        wr32(m, r->a[7] - 0x30u, vel);         /* 0x0431AE movem.l d0 save */
+    }
     for (unsigned i = 0; i < 5; ++i)
         r->d[i] = saved_d[i];
     for (unsigned i = 0; i < 3; ++i)

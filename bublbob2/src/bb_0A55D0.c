@@ -1,11 +1,18 @@
-/* ROM 0x0A55D0: finish the credit timer animation and arm the falling sprite. */
+/* ROM 0x0A55D0: finish the credit timer animation and arm the falling sprite.
+ *
+ * Fixed (stack check): the move.l a2,-(a7) save at SP-4, its pop and the
+ * routine's normal rts (SP += 8 total) are now modelled. */
 #include "bb_auto.h"
 
 int Bb_0A55D0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
+    uint32_t sv_a2 = r->a[2];
     uint32_t state = a5 + 0x698Bu;
     uint32_t sprite = a5 - 0x6B58u;           /* 0x0A55DA */
+
+    r->a[7] -= 4u;                            /* 0x0A55D0 move.l a2,-(a7) */
+    wr32(m, r->a[7], sv_a2);
 
     if (rd8(m, state) == 1u) {                /* 0x0A55D2 / 0x0A55D8 */
         uint8_t timer = (uint8_t)(rd8(m, sprite + 0x14u) - 1u);
@@ -38,6 +45,8 @@ int Bb_0A55D0(const f3mem_t *m, f3regs_t *r)
             wr16(m, sprite + 4u, 0xE25u);     /* 0x0A55F0 */
         }
     }
-    r->a[7] += 4u;                            /* 0x0A55F6–0x0A55F8 / 0x0A5656–0x0A5658 */
+    r->a[2] = sv_a2;                          /* 0x0A5658 movea.l (a7)+,a2 */
+    r->a[7] += 4u;
+    r->a[7] += 4u;                            /* 0x0A5658 rts */
     return 0;
 }

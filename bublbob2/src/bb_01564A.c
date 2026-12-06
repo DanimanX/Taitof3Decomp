@@ -1,14 +1,17 @@
 /* ROM 0x01564A: right-wall collision check (type 5, direction D5 = -2) for object A6
  * with hitbox A4 against map A5-0xB22. If X + x1 >= 0x130, restores previous X (+0x1A);
  * else requires both top and bottom rows in [3, 0x1A] and restores previous X if any
- * tile in column (X + x1) >> 3 over those rows is solid (0). Sets bits 1..2 of +1. */
+ * tile in column (X + x1) >> 3 over those rows is solid (0). Sets bits 1..2 of +1.
+ * Fixed (Codewhale, stack check): added the missing movem.l prologue save below SP (and the matching rts/stack accounting).
+ */
+
 #include "bb_auto.h"
 
 #define MI(a, b) (((uint16_t)((uint16_t)(a) - (uint16_t)(b))) & 0x8000u)
 #define ASR3(x) ((uint16_t)((int16_t)(uint16_t)(x) >> 3))
 #define SX(x) ((uint32_t)(int32_t)(int16_t)(uint16_t)(x))
 
-int Bb_01564A(const f3mem_t *m, f3regs_t *r)
+static int s_01564A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5], a6 = r->a[6];
     uint16_t d7 = (uint16_t)(rd16(m, a6 + 6u) + rd16(m, a4 + 2u)); /* 0x01564E-0x015652 */
@@ -40,4 +43,25 @@ hit:
 out:
     r->a[7] += 4u;                              /* 0x0156C6-0x0156CA */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d3-d7/a0-a1/a6 at entry (movem.l d3-d7/a0-a1/a6,-(a7))
+ * and pops it before the rts; the body is s_01564A (unchanged translation). */
+int Bb_01564A(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x20u;                    /* movem.l d3-d7/a0-a1/a6,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[3]);
+    wr32(m, r->a[7] + 0x04u, r->d[4]);
+    wr32(m, r->a[7] + 0x08u, r->d[5]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[6]);
+    wr32(m, r->a[7] + 0x10u, r->d[7]);
+    wr32(m, r->a[7] + 0x14u, r->a[0]);
+    wr32(m, r->a[7] + 0x18u, r->a[1]);
+    wr32(m, r->a[7] + 0x1Cu, r->a[6]);
+    rc = s_01564A(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

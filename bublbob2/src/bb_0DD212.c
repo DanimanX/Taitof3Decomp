@@ -1,8 +1,10 @@
-/* ROM 0x0DD212: move horizontally and set the action flag when the timer expires. */
+/* ROM 0x0DD212: move horizontally and set the action flag when the timer expires. 
+ * Fixed: restore the bsr $dd368 return address on the stack (0x0DD216).
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0DD368: move along the current heading and reverse at the corresponding wall. */
-static void move_horizontally(const f3mem_t *m, const f3regs_t *r)
+static void move_horizontally(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t obj = r->a[6];
     uint32_t x = rd32(m, obj + 6u);
@@ -22,6 +24,7 @@ static void move_horizontally(const f3mem_t *m, const f3regs_t *r)
             wr8(m, obj + 3u, rd8(m, obj + 3u) & ~1u); /* 0x0DD3A4 */
         }
     }                                           /* 0x0DD3AA */
+    r->a[7] += 4u;                              /* 0x0DD3AA rts */
 }
 
 int Bb_0DD212(const f3mem_t *m, f3regs_t *r)
@@ -29,7 +32,8 @@ int Bb_0DD212(const f3mem_t *m, f3regs_t *r)
     uint32_t obj = r->a[6];
     uint16_t timer;
 
-    move_horizontally(m, r);                    /* 0x0DD212 */
+    push_long(m, r, 0x0DD216u);                 /* 0x0DD212 bsr.w $dd368 */
+    move_horizontally(m, r);
     timer = (uint16_t)(rd16(m, obj + 0x64u) - 1u);
     wr16(m, obj + 0x64u, timer);                /* 0x0DD216 */
     if (timer & 0x8000u) {                      /* 0x0DD21A */

@@ -74,6 +74,8 @@ int Bb_01D314(const f3mem_t *m, f3regs_t *r)
     a6 = a5 - 0x3EB8u;                          /* 0x01D23C lea -$3eb8(a5),a6 */
     d1 = 0x000Fu;                               /* 0x01D240 move.w #$f,d1 */
     for (;;) {                                  /* 0x01D244 .. 0x01D25A */
+        r->a[6] = a6;
+        r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
         if ((rd8(m, a6) & 0x80u) != 0u) {       /* 0x01D244 btst.b #$7,(a6) ; beq */
             if ((rd8(m, a6 + 2u) & 0x08u) == 0u) { /* 0x01D24A btst.b #$3,$2(a6) ; bne */
                 push_long(m, r, 0x01D256u);     /* 0x01D252 bsr.w $1d31a */
@@ -86,6 +88,7 @@ int Bb_01D314(const f3mem_t *m, f3regs_t *r)
         if (d1 == 0xFFFFu)
             break;
     }
+    r->a[6] = a6;
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
 
     if (rd16(m, 0x00000308u) != 0u)             /* 0x01D25E tst.w ; beq */
@@ -108,12 +111,12 @@ int Bb_01D314(const f3mem_t *m, f3regs_t *r)
     if (rd16(m, 0x00000308u) != 0u)             /* 0x01D2BE tst.w ; beq */
         wr32(m, 0x004403BCu, 0x00FFFF00u);      /* 0x01D2C6 (dead code) */
 
-    push_long(m, r, 0x01D2D0u); if (Bb_017AF8(m, r) < 0) return -1; /* 0x01D2D0 */
-    push_long(m, r, 0x01D2D6u); if (Bb_01BA24(m, r) < 0) return -1; /* 0x01D2D6 */
+    push_long(m, r, 0x01D2D6u); if (Bb_017AF8(m, r) < 0) return -1; /* 0x01D2D0 */
+    push_long(m, r, 0x01D2DCu); if (Bb_01BA24(m, r) < 0) return -1; /* 0x01D2D6 */
     push_long(m, r, 0x01D2E0u); if (Bb_01D332(m, r) < 0) return -1; /* 0x01D2DC */
     push_long(m, r, 0x01D2E6u); if (Bb_0AB9D8(m, r) < 0) return -1; /* 0x01D2E0 */
-    push_long(m, r, 0x01D2ECu); if (Bb_01D3EE(m, r) < 0) return -1; /* 0x01D2E6 */
-    push_long(m, r, 0x01D2F2u); if (Bb_01D484(m, r) < 0) return -1; /* 0x01D2EA */
+    push_long(m, r, 0x01D2EAu); if (Bb_01D3EE(m, r) < 0) return -1; /* 0x01D2E6 */
+    push_long(m, r, 0x01D2EEu); if (Bb_01D484(m, r) < 0) return -1; /* 0x01D2EA */
 
     if (rd16(m, a5 + 0x049Cu) == 0u) {          /* 0x01D2EE tst.w $49c(a5) ; bne */
         push_long(m, r, 0x01D2FAu);             /* 0x01D2F4 jsr $44af2.l */
@@ -125,6 +128,7 @@ int Bb_01D314(const f3mem_t *m, f3regs_t *r)
         wr32(m, 0x004403BCu, 0u);               /* 0x01D302 (dead code) */
 
     push_word(m, r, 1u);                        /* 0x01D30C move.w #$1,-(a7) */
+    r->sr = (uint16_t)(r->sr & 0xFF10u);        /* move.w #1,-(a7) preserves X, clears N/Z/V/C */
     /* 0x01D310 dc.w $a010: suspend the task for one frame; the capture's post
      * state is taken at this trap. */
     return 0;

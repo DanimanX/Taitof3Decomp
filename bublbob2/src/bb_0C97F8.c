@@ -1,10 +1,13 @@
-/* ROM 0x0C97F8: when A5+0x6EC1 != 0, test slot 0 at A5-0x43B8 (missing A0 advance in ROM loop of $0003.w+1); set A5+0x6EC0 if none active. */
+/* ROM 0x0C97F8: when A5+0x6EC1 != 0, test slot 0 at A5-0x43B8 (missing A0 advance in ROM loop of $0003.w+1); set A5+0x6EC0 if none active.
+ * Stack: the entry movem.l d0-d3/a0-a1,-(a7) save is written too. */
 #include "bb_auto.h"
 
 int Bb_0C97F8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
+    uint32_t sp = r->a[7];
 
+    push_movem(m, r, 0x030Fu);                 /* 0x0C97F8 movem.l d0-d3/a0-a1,-(a7) */
     if (rd8(m, a5 + 0x6EC1u) != 0u) {          /* 0x0C97FC-0x0C9800 */
         uint8_t d0 = 0u;                       /* 0x0C9802 */
         uint32_t a0 = a5 - 0x43B8u;            /* 0x0C9804 */
@@ -23,6 +26,6 @@ int Bb_0C97F8(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    r->a[7] += 4u;                             /* 0x0C982C-0x0C9830 movem.l (a7)+ ; rts */
+    r->a[7] = sp + 4u;                         /* 0x0C982C-0x0C9830 movem.l (a7)+ ; rts */
     return 0;
 }

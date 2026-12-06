@@ -1,6 +1,8 @@
 /* ROM 0x0EE9C0: clear one character-RAM row. Bb_0EE84E positions the cursor
  * from (A6+0xE)+A5[-0x78A4] / (A6+0xC)+A5[-0x78A2]; then words are cleared at
- * the cursor until one is 0 (empty) or 0x20 (end marker of the text row). */
+ * the cursor until one is 0 (empty) or 0x20 (end marker of the text row).
+ * Fixed: move.l d1,-(a7) was written at SP-4 but SP was not decremented, so
+ * the bsr return address overwrote the save (D1 at SP-4, return at SP-8). */
 #include "bb_auto.h"
 
 #define LO(x) ((uint16_t)(x))
@@ -11,7 +13,8 @@ int Bb_0EE9C0(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, d0, d1;
     uint32_t sa = r->a[5];
 
-    wr32(m, r->a[7] - 4u, sv_d1);
+    r->a[7] -= 4u;                                         /* 0x0EE9C0 move.l d1,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d1);
 
     d0 = r->d[0]; d1 = r->d[1]; a0 = r->a[0];
     d0 = set_word(d0, (uint16_t)rd16(m, r->a[6] + 0x0Eu)); /* 0x0EE9C2 move.w $e(a6),d0 */
@@ -36,7 +39,8 @@ int Bb_0EE9C0(const f3mem_t *m, f3regs_t *r)
     }
 
     r->d[0] = d0;
-    r->d[1] = sv_d1;                                       /* 0x0EE9E6 move.l (a7)+,d1 */
+    r->d[1] = rd32(m, r->a[7] + 0u);                       /* 0x0EE9E6 move.l (a7)+,d1 */
+    r->a[7] += 4u;
     r->a[0] = a0;
     r->a[7] += 4u;                                         /* 0x0EE9E8 rts */
     return 0;

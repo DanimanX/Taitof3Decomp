@@ -54,6 +54,7 @@ static int h_0F4F30(const f3mem_t *m, f3regs_t *r)
         if (d2-- == 0u)                        /* 0x0F4F7E dbra d2 */
             break;
     }
+    r->a[0] = a0;                              /* a0 is not saved: it ends past the digits pair loop */
     r->d[2] = sv_d2;                           /* 0x0F4F82 movem.l (a7)+,d2 */
     r->a[6] = rd32(m, frame_a6);               /* 0x0F4F86 unlk a6 */
     r->a[7] = sp + 4u;                         /* 0x0F4F88 rts */

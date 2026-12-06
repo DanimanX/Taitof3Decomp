@@ -1,16 +1,17 @@
 /* ROM 0x0AD208: item state 0x11: count down +0x26; on underflow play sound
  * 0x76 via 0x0F44B6 and clear (A4); above 0x258 adjust scroll/shake A5-0x7D60 by
  * +-8 according to +0x27 bit 0; at 0x258 restore A5-0x7D60 = A5+0x6CB0; below
- * 0x258 every 32 frames spawn effect 0x18 via 0x042694 (0x0B2506). */
+ * 0x258 every 32 frames spawn effect 0x18 via 0x042694 (0x0B2506).
+ * Fixed (stack check): each Line-A A014 frame takes its SR (0x2700 plus the CCR at that trap); the third trap follows move.l #$fff00000 and stores SR 0x2708 (N=1). */
 #include "bb_auto.h"
 
-static int line_a_a014(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
+static int line_a_a014(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint16_t frame_sr)
 {
     uint32_t frame_a6;
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6];
 
     r->a[7] -= 8u;                                       /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, frame_sr);  /* SR at the trap: S/I7 + the CCR the ROM has there */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                              /* 0x0EA2BC link.w a6,#0 */
@@ -81,7 +82,7 @@ static int h_0B2506(const f3mem_t *m, f3regs_t *r)
         uint32_t d0;
 
         wr8(m, effect + 2u, (uint8_t)(rd8(m, effect + 2u) | 0x40u)); /* 0x0B2518 */
-        if (line_a_a014(m, r, 0x000B2522u) < 0)          /* 0x0B251E dc.w $a014 */
+        if (line_a_a014(m, r, 0x000B2522u, 0x2700u) < 0)          /* 0x0B251E dc.w $a014 */
             return -1;
         d0 = set_word(r->d[0], (uint16_t)(r->d[0] & 3u)); /* 0x0B2522 */
         r->d[0] = d0;
@@ -91,7 +92,7 @@ static int h_0B2506(const f3mem_t *m, f3regs_t *r)
         wr8(m, effect + 0x14u, rd8(m, r->a[7] + 0x15u)); /* 0x0B253A */
         wr8(m, effect + 0x22u, 0u);                      /* 0x0B2540 */
         wr16(m, effect + 0x26u, 0u);                     /* 0x0B2546 */
-        if (line_a_a014(m, r, 0x000B254Eu) < 0)          /* 0x0B254A dc.w $a014 */
+        if (line_a_a014(m, r, 0x000B254Eu, 0x2700u) < 0)          /* 0x0B254A dc.w $a014 */
             return -1;
         d0 = r->d[0] & 0xFFu;                            /* 0x0B254E */
         d0 = set_word(d0, (uint16_t)(d0 + 0x20u));       /* 0x0B2554 */
@@ -99,7 +100,7 @@ static int h_0B2506(const f3mem_t *m, f3regs_t *r)
         r->d[0] = d0;
         wr32(m, effect + 6u, d0);                        /* 0x0B255A */
         wr32(m, effect + 0x0Au, 0xFFF00000u);            /* 0x0B255E */
-        if (line_a_a014(m, r, 0x000B256Au) < 0)          /* 0x0B2566 dc.w $a014 */
+        if (line_a_a014(m, r, 0x000B256Au, 0x2708u) /* move.l #$fff00000 sets N */ < 0)          /* 0x0B2566 dc.w $a014 */
             return -1;
         d0 = set_word(r->d[0], (uint16_t)(r->d[0] & 3u)); /* 0x0B256A */
         r->d[0] = d0;

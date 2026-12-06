@@ -5,7 +5,8 @@
  * A5+0x6DC8+D7 is non-zero, step it (0x0B62B0). Finally mark A5+0x6DC7 = 1.
  *
  * The entry is a task body (`addq.l #$2,a7`), so the capture stops at the rts
- * at 0x0B601A: a synthetic jsr cannot leave a matching 2-byte frame. */
+ * at 0x0B601A: a synthetic jsr cannot leave a matching 2-byte frame.
+ * Fix: write 0x0B6050's movem.l d0-d7 save before calling it. */
 #include "bb_auto.h"
 
 int Bb_0B5FD0(const f3mem_t *m, f3regs_t *r)
@@ -41,6 +42,16 @@ int Bb_0B5FD0(const f3mem_t *m, f3regs_t *r)
         if (Bb_0B6034(m, r) < 0)
             return -1;
         push_long(m, r, 0x000B6000u);          /* 0x0B5FFC bsr.w $b6050 */
+        /* 0x0B6050 movem.l d0-d7,-(a7): its translation keeps the save in a
+         * local array, so write the frame here. */
+        wr32(m, r->a[7] - 32u, r->d[0]);
+        wr32(m, r->a[7] - 28u, r->d[1]);
+        wr32(m, r->a[7] - 24u, r->d[2]);
+        wr32(m, r->a[7] - 20u, r->d[3]);
+        wr32(m, r->a[7] - 16u, r->d[4]);
+        wr32(m, r->a[7] - 12u, r->d[5]);
+        wr32(m, r->a[7] -  8u, r->d[6]);
+        wr32(m, r->a[7] -  4u, r->d[7]);
         if (Bb_0B6050(m, r) < 0)
             return -1;
         v = rd8(m, a5 + 0x6DC8u + (uint32_t)(int32_t)(int16_t)(r->d[7] & 0xFFFFu));

@@ -10,7 +10,8 @@
 /* Fix (full-register check): A2 was never written. The dispatch loads the
  * handler table base at 0x0A6956 (0x0A68FA) and the velocity path moves A2 on
  * to 0x0A8C68 (0x0A6918) and ends with `lea $a6c94(pc),a2` (0x0A692A), so a
- * captured call must leave A2 = 0x000A6C94. */
+ * captured call must leave A2 = 0x000A6C94.
+ * Fixed (stack check): add jsr ([a2]) return push (0x000A690C) and set r->d[1] = add (0x0A6930) before Bb_0431AE. */
 #include "bb_auto.h"
 
 /* 0x0A6956: per-type setup handlers (index = parent's +0x77). Translated:
@@ -71,6 +72,7 @@ int Bb_0A686A(const f3mem_t *m, f3regs_t *r)
         uint32_t csp = r->a[7];
         uint32_t rec = rd32(m, csp + 0x0Cu);
         uint16_t cnt = rd16(m, csp + 8u), stride = rd16(m, csp + 0x0Au);
+        uint16_t idx = 0u;
 
         wr32(m, csp - 16u, r->d[0]);
         wr32(m, csp - 12u, r->d[1]);
@@ -84,10 +86,11 @@ int Bb_0A686A(const f3mem_t *m, f3regs_t *r)
                 wr8(m, rec + 3u, 0u);
                 wr8(m, rec + 0x0Fu, 0u);
                 wr32(m, csp + 4u, rec);
-                wr16(m, csp + 8u, 0u);
+                wr16(m, csp + 8u, idx);
                 break;
             }
             rec += (uint32_t)(int32_t)(int16_t)stride;
+            idx += 1u;
             cnt = (uint16_t)(cnt - 1u);
             if (cnt == 0xFFFFu)
                 break;
@@ -121,23 +124,22 @@ int Bb_0A686A(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0A68F6-0x0A6908: clr.l d1 ; clr.l d2 ; D2 = +0x77(a0) ;
      * lea 0x0A6956 ; lsl.w #2,d2 ; adda.w d2,a2 ; jsr ([a2]) */
+    r->d[1] = 0u;                                         /* 0x0A68F6 clr.l d1 */
     type = (uint16_t)rd8(m, a0 + 0x77u);
     r->a[2] = 0x000A6956u + 4u * (uint32_t)type;          /* 0x0A68FA lea $a6956(pc),a2
                                                           * ; 0x0A6904 lsl.w #2,d2
                                                           * ; 0x0A6906 adda.w d2,a2 */
+    push_long(m, r, 0x000A690Cu);                         /* 0x0A6908 jsr ([a2]) */
     if (type == 5u) {
         type5_setup(m, a0, a6);
         d0 = 0xFFFC0000u;                                 /* 0x0A6B10 move.l #$fffc0000,d0 */
     } else if (type == 0u) {
         type0_setup(m, a0, a6);
-        d0 = rd32(m, 0x000A8C68u);                        /* 0x0A6918 lea $a8c68 */
-        d0 = rd32(m, d0 + 4u * (uint32_t)rd16(m, a0 + 0x4Cu)); /* 0x0A6922-0x0A6926 */
-        d0 += rd32(m, 0x000A6C94u);                       /* 0x0A6930-0x0A6934 */
-        if ((rd8(m, a0 + 3u) & 0x01u) != 0u)              /* 0x0A6936 btst.b #0 ; beq */
-            d0 = (uint32_t)(-(int32_t)d0);                /* 0x0A693E neg.l d0 */
+        d0 = r->d[0];
     } else {
         return -1;                                        /* other table entries not decompiled */
     }
+    r->a[7] += 4u;                                        /* rts from ([a2]) */
     r->d[0] = d0;                                         /* the handler leaves D0 */
 
     /* 0x0A690C: clr.l d2 ; D2 = +0x77(a0) ; cmpi.b #5 ; beq $a6940 */
@@ -148,9 +150,11 @@ int Bb_0A686A(const f3mem_t *m, f3regs_t *r)
         /* 0x0A6918-0x0A693E: velocity = table[type][+0x4C(a0)] + table[type] */
         uint32_t veh = rd32(m, 0x000A8C68u + 4u * (uint32_t)type);
         uint32_t add = rd32(m, 0x000A6C94u + 4u * (uint32_t)type);
+        r->d[1] = add;                                    /* 0x0A6930 move.l (a2,d2.w*4),d1 */
         d0 = rd32(m, veh + 4u * (uint32_t)rd16(m, a0 + 0x4Cu)) + add;
         if ((rd8(m, a0 + 3u) & 0x01u) != 0u)              /* 0x0A6936 btst.b #0 ; beq */
             d0 = (uint32_t)(-(int32_t)d0);                /* 0x0A693E neg.l d0 */
+        r->d[0] = d0;
         wr32(m, a6 + 0x2Cu, d0);                          /* 0x0A6940 */
         /* A2 ends on the add-table base: 0x0A692A lea $a6c94(pc),a2 */
         r->a[2] = 0x000A6C94u;

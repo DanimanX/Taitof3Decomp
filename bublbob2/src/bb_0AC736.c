@@ -1,6 +1,7 @@
 /* ROM 0x0AC736: item state 9: count down word timer +0x26; on underflow,
  * stage timer A5+0x1B4 < 0x3C, or freeze bit 0 of A5+0x6A61 switch to expire
- * state 0x0E via 0x0ACA12; otherwise fall through to state 8 (0x0AC752). */
+ * state 0x0E via 0x0ACA12; otherwise fall through to state 8 (0x0AC752).
+ * Fixed (stack check): add bsr 0x0A9E44 return push in h_0A9E82 and jsr 0x0AC834 return/stat pushes in h_0AC830. */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add long SP+4 to player SP+8 score A5+0x230+4p during play. */
@@ -72,6 +73,7 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
 
     r->a[2] = a2;                              /* 0x0A9E82 */
     if ((uint16_t)d3 != 4u) {                  /* 0x0A9E86 */
+        push_long(m, r, 0x000A9E8Eu);          /* 0x0A9E8C bsr.b 0x0A9E44 */
         uint16_t spk = rd16(m, 0x000A9EB4u + (uint32_t)(int32_t)d3 * 2u); /* 0x0A9E44 */
         r->d[5] = (r->d[5] & 0xFFFF0000u) | spk;
         push_word(m, r, spk);                  /* 0x0A9E4A */
@@ -90,6 +92,7 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
             r->d[5] = idx;
             wr8(m, r->a[3] + 0x0Eu, rd8(m, 0x000A9EA4u + (uint32_t)(int32_t)(int16_t)idx)); /* 0x0A9E7A */
         }
+        r->a[7] += 4u;                         /* 0x0A9E80 rts */
     }
     d5 = rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u + 2u); /* 0x0A9E8E-0x0A9E90 */
     r->d[5] = d5;
@@ -160,6 +163,10 @@ static int h_0AC830(const f3mem_t *m, f3regs_t *r)
         0x6A85u, 0x6A89u, 0x6A88u, 0x6A86u, 0x0000u, 0x6A87u,
         0x6A86u, 0x6A87u, 0x6A84u, 0x6A84u, 0x6A84u, 0x6A84u
     };
+    static const uint32_t stat_ret[12] = {
+        0x000AC876u, 0x000AC882u, 0x000AC846u, 0x000AC86Au, 0u, 0x000AC85Eu,
+        0x000AC86Au, 0x000AC85Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu
+    };
     uint32_t a5 = r->a[5];
     uint16_t d3;
 
@@ -167,10 +174,14 @@ static int h_0AC830(const f3mem_t *m, f3regs_t *r)
     if (h_0AE492(m, r) < 0)
         return -1;
     d3 = (uint16_t)r->d[3];                    /* 0x0AC834 */
-    if (d3 < 12u && stat_off[d3] != 0u) {
-        r->a[0] = a5 + stat_off[d3];
-        push_long(m, r, 0x000AC83Au);
-        h_0B05E2(m, r);
+    if (d3 < 12u) {
+        push_long(m, r, 0x000AC83Au);          /* 0x0AC834 jsr ([$ac892,pc,d3.w*4]) */
+        if (stat_off[d3] != 0u) {
+            r->a[0] = a5 + stat_off[d3];
+            push_long(m, r, stat_ret[d3]);     /* jsr 0x0B05E2 */
+            h_0B05E2(m, r);
+        }
+        r->a[7] += 4u;                         /* rts from stat handler */
     }
     r->a[7] += 4u;                             /* 0x0AC83A rts */
     return 0;

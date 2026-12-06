@@ -1,6 +1,7 @@
 /* ROM 0x000790: start a new round's state block: clear the round flags
  * (A5-0x3263, A5-0x3294, A5+0x1E2, A5+0x344, A5+0x22BA, A5-0x3270), copy the
  * coin/credit byte 0x404D4A into A5-0x3268 and create the scheduler task whose
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4).
  * entry is the 0x000160A table slot *(0x00000330) through Line-A 0xA011. */
 #include "bb_auto.h"
 
@@ -12,7 +13,7 @@ static int line_a_a011(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t frame, sv_a6 = r->a[6];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* link a6,#0 */
@@ -21,6 +22,8 @@ static int line_a_a011(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     r->a[7] -= 8u;                              /* movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = ret_pc;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, ret_pc - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x000EA2DAu);               /* jsr ([$ea2e4,pc,d0.w*4]) */
     if (Bb_0E9812(m, r) < 0)
         return -1;

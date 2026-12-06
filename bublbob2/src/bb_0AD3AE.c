@@ -10,7 +10,7 @@ static int line_a_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6];
 
     r->a[7] -= 8u;                                       /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                              /* 0x0EA2BC link.w a6,#0 */

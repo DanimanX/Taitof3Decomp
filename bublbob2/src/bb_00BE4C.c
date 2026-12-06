@@ -3,7 +3,8 @@
  * sound command 5 through Line-A 0xA015.
  * PREFIX ONLY: the capture exits at the $A015 trap (0x00BE5C); the sound
  * service itself, the second $A015 (command 6) and the rest of the block are
- * not translated. */
+ * not translated.
+ * Fixed (stack check): h_0F456E now saves/restores all 9 movem registers (a3 was missing, frame 36 bytes). */
 #include "bb_auto.h"
 
 /* ROM 0x0C97C8: for each of the four records at A5-0x43B8 (0x40 bytes apart),
@@ -47,13 +48,14 @@ static int h_0F456E(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5], sp = r->a[7];
     uint32_t a1 = 0x00C00000u;                   /* 0x0F4572 lea $c00000.l,a1 */
     uint32_t d0, d1, d2, d3, d4, a2, a3;
-    uint32_t sv[8];
+    uint32_t sv[9];
     int i;
 
     sv[0] = r->d[0]; sv[1] = r->d[1]; sv[2] = r->d[2]; sv[3] = r->d[3];
     sv[4] = r->d[4]; sv[5] = r->a[0]; sv[6] = r->a[1]; sv[7] = r->a[2];
-    r->a[7] = sp - 32u;                          /* 0x0F456E movem.l d0-d4/a0-a3,-(a7) */
-    for (i = 0; i < 8; i++)
+    sv[8] = r->a[3];
+    r->a[7] = sp - 36u;                          /* 0x0F456E movem.l d0-d4/a0-a3,-(a7) */
+    for (i = 0; i < 9; i++)
         wr32(m, r->a[7] + (uint32_t)i * 4u, sv[i]);
 
     d1 = rd16(m, a1 + 0x0480u);                  /* 0x0F4578 */
@@ -111,10 +113,11 @@ static int h_0F456E(const f3mem_t *m, f3regs_t *r)
     r->d[1] = d1;
     wr16(m, a1 + 0x0480u, (uint16_t)d1);          /* 0x0F461A */
 
-    for (i = 0; i < 8; i++)                       /* 0x0F461E movem.l (a7)+ */
+    for (i = 0; i < 9; i++)                       /* 0x0F461E movem.l (a7)+ */
         sv[i] = rd32(m, r->a[7] + (uint32_t)i * 4u);
     r->d[0] = sv[0]; r->d[1] = sv[1]; r->d[2] = sv[2]; r->d[3] = sv[3];
     r->d[4] = sv[4]; r->a[0] = sv[5]; r->a[1] = sv[6]; r->a[2] = sv[7];
+    r->a[3] = sv[8];
     r->a[7] = sp + 4u;                            /* 0x0F4620 lea (a7),a7 ; rts */
     return 0;
 }

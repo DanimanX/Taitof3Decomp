@@ -1,7 +1,10 @@
 /* ROM 0x0ADEB8: orbit inward around *A5+0x6B98 by advancing angle byte A4+0x29
  * by 4 and shrinking radius A4+0x2A by 8 until underflow; on underflow set
  * A5+0x6CE9 = 1 and either launch into state 0x44 (if A5+0x6A4C < 0x01010101)
- * or clear (A4). */
+ * or clear (A4).
+ *
+ * Fixed (stack check): D0 keeps the angle from 0x0ADECE (move.w/andi.w), which
+ * the 0x0BDD3E movem frame saves at SP-16. */
 #include "bb_auto.h"
 
 int Bb_0ADEB8(const f3mem_t *m, f3regs_t *r)
@@ -36,7 +39,8 @@ int Bb_0ADEB8(const f3mem_t *m, f3regs_t *r)
         uint16_t ang = rd16(m, a4 + 0x28u) & 0xFFu; /* 0x0ADECE-0x0ADED2 */
         uint32_t d0, d1, a1;
 
-        push_word(m, r, ang);                   /* 0x0ADED6 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | ang; /* 0x0ADECE move.w $28(a4),d0 */
+        push_word(m, r, ang);                   /* 0x0ADED6 move.w d0,-(a7) */
         push_word(m, r, rd16(m, a4 + 0x2Au));   /* 0x0ADED8 */
         push_long(m, r, 0u);                    /* 0x0ADEDC */
         push_long(m, r, 0u);                    /* 0x0ADEE2 */

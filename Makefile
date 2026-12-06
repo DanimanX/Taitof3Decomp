@@ -107,7 +107,7 @@ test-elvactr: build/test_elvactr
 # bublbob2/work/ram captures (run from the repository root).
 BB_SRC := $(wildcard bublbob2/src/*.c)
 build/test_bublbob2: tests/test_fn.c tests/capture.h bublbob2/tests/fn_auto.inc bublbob2/src/bb_auto.h $(BB_SRC) build/libf3.a
-	$(CC) $(CFLAGS) -Wno-type-limits -Wno-unused-function -iquote src/auto -DGAME_INC='"../bublbob2/tests/fn_auto.inc"' -DGAME_HDR='"../bublbob2/src/bb_auto.h"' \
+	$(CC) $(CFLAGS) -Wno-type-limits -Wno-unused-function -iquote src/auto -DCMP_STACK -DGAME_INC='"../bublbob2/tests/fn_auto.inc"' -DGAME_HDR='"../bublbob2/src/bb_auto.h"' \
 	  -DGAME_ROM='"bublbob2/work/maincpu.bin"' -o $@ tests/test_fn.c $(BB_SRC) build/libf3.a
 .PHONY: test-bublbob2
 test-bublbob2: build/test_bublbob2

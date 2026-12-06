@@ -1,4 +1,5 @@
 /* ROM 0x0A9E82: award item/enemy pickup score *(0x0AA348 + 2 + d2*4) to player
+ * Fixed (stack pass 2): 0x005FE6 movem.l d0-d1 frame written and popped.
  * d1 (0x005FE6) and spawn the score sparkle via 0x0A9E44 unless d3 == 4.
  * Modifies a2, d5, and (when d3 != 4) a1, a3. */
 #include "bb_auto.h"
@@ -37,6 +38,8 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     uint32_t p, d1;
     uint16_t d2;
 
+    push_movem(m, r, 0x0003u);                 /* Whalefix: 0x005FE6 movem.l d0-d1,-(a7) */
+
     if (rd8(m, a5 - 0x326Bu) != 2u)            /* 0x005FEA */
         goto out;
     p = (uint32_t)(int32_t)(int16_t)rd16(m, sp + 8u); /* 0x005FF2 */
@@ -55,7 +58,10 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     wr32(m, a5 + 0x220u, d1);                  /* 0x006028 */
     wr16(m, a5 + 0x240u, rd16(m, a5 + 0x242u + p * 2u)); /* 0x00602C */
 out:
-    r->a[7] += 4u;                             /* 0x006034 movem.l (a7)+,d0-d1 ; rts */
+    r->d[0] = rd32(m, r->a[7] + 0u);           /* 0x006034 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+    r->a[7] += 4u;                             /* 0x006038 rts */
 }
 
 int Bb_0A9E82(const f3mem_t *m, f3regs_t *r)

@@ -3,7 +3,9 @@
  * (long -> A4, long -> +0x22), +0x0E = low byte of word(+0x7A), +0x32 = A4+4,
  * then mode 1 through 0x01BE54 and mode 0 through 0x01B308 and finally the
  * 0x20-unit palette copy of 0x019852. D0/D2/A4/A6 are saved and restored, so
- * only D4 (the entry `negx.w d4`) and Work RAM change. */
+ * only D4 (the entry `negx.w d4`) and Work RAM change.
+ * Round 2: entry movem.l d0/d2/a4/a6 frame written; the 0xA01F frame stores
+ * SR 0x2700 and the advanced PC (opcode+4). */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC Line-A 0xA01F dispatcher helper: queue one block copy. The 16
@@ -14,9 +16,12 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    /* the trap stores the supervisor SR with the mask 7 the ROM runs under and
+     * the CCR left by the `move.w #$4,-(a7)` before it (N=Z=0), so $2700. */
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
+    wr32(m, r->a[7] + 2u, ret_pc + 2u);        /* 0x0EA2C4-0x0EA2CC: a0 = $6(a6) ; addq.l #2,a0 ; move.l a0,$6(a6) */
     push_long(m, r, r->a[6]);                  /* link.w a6,#0 */
     frame = r->a[7];
     r->a[6] = frame;
@@ -67,6 +72,10 @@ int Bb_0179C4(const f3mem_t *m, f3regs_t *r)
     r->d[4] = (r->d[4] & 0xFFFF0000u) |
               (uint16_t)(0u - (r->d[4] & 0xFFFFu)); /* 0x0179C4 negx.w d4 */
     r->a[7] = sp0 - 16u;                       /* 0x0179C6 movem.l d0/d2/a4/a6,-(a7) */
+    wr32(m, r->a[7] + 0u, svd0);
+    wr32(m, r->a[7] + 4u, svd2);
+    wr32(m, r->a[7] + 8u, sva4);
+    wr32(m, r->a[7] + 12u, sva6);
     a6 = rd32(m, sp0 + 4u);                    /* 0x0179CA movea.l $14(a7),a6 */
     r->a[6] = a6;
     r->d[2] = (r->d[2] & 0xFFFF0000u) | rd16(m, a6 + 0x6Eu); /* 0x0179CE move.w $6e(a6),d2 */

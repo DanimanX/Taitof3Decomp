@@ -7,7 +7,8 @@
  * words/longs at +0x15/+6/+0xA.
  *
  * Stack arguments (the 0x042694 dispatcher pushed them before jsr):
- *   +4 word, +6 long, +0xA long, +0x0E long, +0x12 long, +0x16 word. */
+ *   +4 word, +6 long, +0xA long, +0x0E long, +0x12 long, +0x16 word.
+ * Stack fix: wrote the own and 0x0174FE movem.l save frames and the trap SR word. */
 #include "bb_auto.h"
 
 /* Line-A 0xA014 (0x0EA2BC -> table[0x14] = 0x0E9B1E, the random step): the
@@ -19,7 +20,7 @@ static void line_a_14(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;                             /* the Line-A exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);            /* stacked SR: supervisor, IPL 7 */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* 0x0EA2BC link.w a6,#0 */
@@ -54,6 +55,12 @@ static int h_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x002Bu);                  /* 0x0B0364 move.w #$2b,-(a7) */
     push_long(m, r, 0u);                       /* 0x0B0368 move.l #$0,-(a7) */
     push_long(m, r, 0x000B0374u);              /* 0x0B036E jsr $174fe.l */
+    /* 0x0174FE movem.l d0-d2/a0,-(a7): the translated Bb_0174FE omits the
+     * store, so write its save frame here with the values it saves. */
+    wr32(m, r->a[7] - 16u, r->d[0]);
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     if (Bb_0174FE(m, r) < 0) {
         r->a[7] += 16u;
         return -1;
@@ -86,6 +93,10 @@ int Bb_0B108A(const f3mem_t *m, f3regs_t *r)
     uint32_t obj;
 
     r->a[7] = s - 16u;                         /* 0x0B108A movem.l d0-d1/a0/a3,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_a0);
+    wr32(m, r->a[7] + 12u, sv_a3);
     r->a[0] = rd32(m, s + 0x12u);              /* 0x0B108E movea.l $22(a7),a0 */
 
     push_long(m, r, 0x000B1098u);              /* 0x0B1092 jsr $b035c.l */

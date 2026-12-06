@@ -209,7 +209,7 @@ def build_run(G, a, src):
         return None, "COMPILE ERROR:\n" + (c0.stderr or c0.stdout)[:3000]
     others = [obj_of(G, f, inc) for f in glob.glob(f"{G.g}/src/{G.p}_*.c") if not f.endswith(f"{G.p}_{A}.c")]
     c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, f"-DFN1={G.P}_{A}", f'-DFN1_ADDR="{A}"',
-                        f'-DFN1_DIR="{G.g}/work/ram/fn_"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), *(["-DFN1_FULL"] if G.g == "bublbob2" else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
+                        f'-DFN1_DIR="{G.g}/work/ram/fn_"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), *(["-DFN1_FULL", "-DCMP_STACK"] if G.g == "bublbob2" else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
                         "-o", exe, "tests/test_fn.c", src, *others, "build/libf3.a"], capture_output=True, text=True)
     if c.returncode:
         return None, "COMPILE/LINK ERROR:\n" + (c.stderr or c.stdout)[:3000]

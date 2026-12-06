@@ -4,6 +4,8 @@
  * values, this object's position and the shared angle/speed pair. The block is
  * entered by fall-through (its caller's movem frame is restored at 0x0B9C4C);
  * the capture's post state is taken at the rts 0x0B9C50. */
+/* Stack fidelity: 0x0BDC16's d0-d4/a0-a2 save (a7-32..-4) and 0x0174FE's
+ * d0-d2/a0 save inside 0x0B035C. */
 #include "bb_auto.h"
 
 /* 0x0B035C: take the first free 0x40-byte effect slot at A5-0x60B8 (stride
@@ -18,6 +20,10 @@ static int s_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x002Bu);                  /* 0x0B0364 move.w #$2b,-(a7) */
     push_long(m, r, 0u);                       /* 0x0B0368 move.l #$0,-(a7) */
     push_long(m, r, 0x000B0374u);              /* 0x0B036E jsr 0x0174FE */
+    wr32(m, r->a[7] - 16u, r->d[0]);           /* 0x0174FE movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     if (Bb_0174FE(m, r) < 0)
         return -1;
     a3 = rd32(m, r->a[7]);                     /* 0x0B0374 movea.l (a7),a3 */
@@ -48,6 +54,14 @@ int Bb_0B9B84(const f3mem_t *m, f3regs_t *r)
     uint16_t d0l, d1l;
 
     push_long(m, r, 0x000B9B8Au);              /* 0x0B9B84 jsr 0x0BDC16 */
+    wr32(m, r->a[7] - 32u, r->d[0]);           /* 0x0BDC16 movem.l d0-d4/a0-a2,-(a7) */
+    wr32(m, r->a[7] - 28u, r->d[1]);
+    wr32(m, r->a[7] - 24u, r->d[2]);
+    wr32(m, r->a[7] - 20u, r->d[3]);
+    wr32(m, r->a[7] - 16u, r->d[4]);
+    wr32(m, r->a[7] - 12u, r->a[0]);
+    wr32(m, r->a[7] - 8u, r->a[1]);
+    wr32(m, r->a[7] - 4u, r->a[2]);
     if (Bb_0BDC16(m, r) < 0)
         return -1;
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[7] + 4u); /* 0x0B9B8A move.w $4(a7),d0 */

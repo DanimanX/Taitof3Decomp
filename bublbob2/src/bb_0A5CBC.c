@@ -1,4 +1,6 @@
-/* ROM 0x0A5CBC: draw the first ending scene's text and load its sprite list. */
+/* ROM 0x0A5CBC: draw the first ending scene's text and load its sprite list.
+ * Fixed: 0x0A5ED0 pops its own return address (no extra pop in the caller) and the
+ * 0x0A5D90 movem.l d0-d7/a0-a6 frame is written/restored at its real base. */
 #include "bb_auto.h"
 
 /* ROM 0x0A5ED0: load 8-byte sprite records from A1 into entries at A2
@@ -35,21 +37,31 @@ static void load_sprites(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x0A5D90: draw the text overlay and load the scene's sprites. */
 static int draw_scene(const f3mem_t *m, f3regs_t *r)
 {
-    /* Bb_005F16 preserves the registers saved by this MOVEM. */
-    r->a[7] -= 60u;                                /* 0x0A5D90 */
-    push_long(m, r, 0x0A5F28u);                  /* 0x0A5D94 */
-    push_long(m, r, 0x0A5D9Eu);                     /* 0x0A5D98 */
+    uint32_t mv;
+
+    /* 0x0A5D90 movem.l d0-d7/a0-a6,-(a7): D0 at SP-60 ... A6 at SP-4. */
+    push_movem(m, r, 0x7FFFu);
+    mv = r->a[7];
+    push_long(m, r, 0x0A5F28u);                  /* 0x0A5D94 pea */
+    push_long(m, r, 0x0A5D9Eu);                  /* 0x0A5D98 jsr 0x005F16 */
     if (Bb_005F16(m, r) < 0)
         return -1;
-    r->a[7] += 4u;                                 /* 0x0A5D9E */
-    r->a[7] += 60u;                                /* 0x0A5DA2 */
+    r->a[7] += 4u;                               /* 0x0A5D9E adda.w #4,a7 */
+    for (unsigned i = 0; i < 15; ++i) {          /* 0x0A5DA2 movem.l (a7)+,d0-d7/a0-a6 */
+        uint32_t v = rd32(m, mv + 4u * i);
+        if (i < 8)
+            r->d[i] = v;
+        else
+            r->a[i - 8] = v;
+    }
+    r->a[7] = mv + 60u;
 
     r->a[2] = r->a[5] - 0x6B78u;                   /* 0x0A5DA6 */
     r->a[1] = 0x0A6280u;                         /* 0x0A5DAA */
     /* 0x0A5DAE: nop. */
-    push_long(m, r, 0x0A5DB4u);                   /* 0x0A5DB0 */
+    push_long(m, r, 0x0A5DB4u);                   /* 0x0A5DB0 bsr.w 0x0A5ED0 */
     load_sprites(m, r);
-    r->a[7] += 4u;                                 /* 0x0A5DB4 */
+    r->a[7] += 4u;                                /* 0x0A5DB4 rts */
     return 0;
 }
 
@@ -64,8 +76,8 @@ int Bb_0A5CBC(const f3mem_t *m, f3regs_t *r)
     r->a[2] = a5 - 0x6B78u;                        /* 0x0A5CC8 */
     r->a[1] = 0x0A6196u;                         /* 0x0A5CCC */
     /* 0x0A5CD0: nop. */
-    push_long(m, r, 0x0A5CD6u);                   /* 0x0A5CD2 */
+    push_long(m, r, 0x0A5CD6u);                   /* 0x0A5CD2 bsr.w 0x0A5ED0 */
     load_sprites(m, r);
-    r->a[7] += 4u;                                 /* 0x0A5CD6 */
+    r->a[7] += 4u;                                /* 0x0A5CD6 rts */
     return 0;
 }

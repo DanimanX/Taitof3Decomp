@@ -3,7 +3,8 @@
  * column (count 0xDF, start line 1, value D2, section D1) through Line-A
  * 0xA039, drop those words too, and when D0 runs out paint the 4x4 tile grid
  * descriptor at 0x0EE2B8 with Line-A 0xA03A and store the section flag 0x0800
- * in 0x626000 (0x6261C2 on a flipped screen) before returning. */
+ * in 0x626000 (0x6261C2 on a flipped screen) before returning.
+ * Fixed: Line-A frame SR is the supervisor value (0x2000). */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: Line-A dispatcher frame for one service (see bb_0004BA.c). */
@@ -12,7 +13,10 @@ static void line_a_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_
     uint32_t sv_a6 = r->a[6];
 
     r->a[7] -= 8u;                             /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    /* The CPU pushes its supervisor SR (S set, no CCR bit left by the
+     * preceding instruction); the stacked PC is the module address of the
+     * Line-A word, and the dispatcher skips opcode + extension word. */
+    wr16(m, r->a[7] + 0u, 0x2000u);          /* CCR is clear at the trap */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                    /* 0x0EA2BC link.w a6,#0 */

@@ -1,4 +1,6 @@
-/* ROM 0x0B1936: Move the effect horizontally, checking the adjacent tile and support. */
+/* ROM 0x0B1936: Move the effect horizontally, checking the adjacent tile and support.
+ * Fix: the in-file helper 0x002160 now writes its own movem.l d0/a0 frame
+ * (lowering SP) and rewrites the argument reads from the changed SP. */
 #include "bb_auto.h"
 
 /* ROM 0x002160: read a tile from the supplied 36-column map. */
@@ -9,8 +11,18 @@ static int read_tile(const f3mem_t *m, f3regs_t *r)
     uint16_t row = rd16(m, sp + 0xAu);            /* 0x002168 */
     uint16_t col = rd16(m, sp + 0xCu);            /* 0x00216C-0x002170 */
     int16_t index = (int16_t)(row * 0x24u + col);
+
+    r->a[7] = sp - 8u;                            /* 0x002160 movem.l d0/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->a[0]);
+    map = rd32(m, sp + 4u);                       /* 0x002164 movea.l $c(a7),a0 */
+    row = rd16(m, sp + 0xAu);                     /* 0x002168 */
+    col = rd16(m, sp + 0xCu);                     /* 0x00216C-0x002170 */
+    index = (int16_t)(row * 0x24u + col);
     wr16(m, sp + 8u, rd8(m, map + index));        /* 0x002174-0x00217C */
-    r->a[7] += 4u;                               /* 0x002180-0x002184 */
+    r->d[0] = rd32(m, r->a[7] + 0u);              /* 0x002180 movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, r->a[7] + 4u);
+    r->a[7] = sp + 4u;                           /* 0x002184 rts */
     return 0;
 }
 

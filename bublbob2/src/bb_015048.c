@@ -3,7 +3,8 @@
  * clears bit 5 of +3 and compares Y (+0xA) against previous Y (+0x1E). Moving
  * above Y = -16 (0xFFF00000) wraps by +256 px (+0x01000000); moving at/below
  * Y = +240 (0x00F00000) wraps by -256 px (-0x01000000); sets bit 5 of +3 and
- * for players (D4 = 0x404948 or 0x4049C8) increments A5+0x6A77 via 0x005FC6. */
+ * for players (D4 = 0x404948 or 0x4049C8) increments A5+0x6A77 via 0x005FC6.
+ * Fixed: D0 carries the object's Y (0x01505A) when 0x005FC6 saves it. */
 #include "bb_auto.h"
 
 int Bb_015048(const f3mem_t *m, f3regs_t *r)
@@ -16,6 +17,7 @@ int Bb_015048(const f3mem_t *m, f3regs_t *r)
         goto out;
     wr8(m, a6 + 3u, (uint8_t)(rd8(m, a6 + 3u) & ~0x20u)); /* 0x015054 bclr.b #5,$3(a6) */
     d0 = rd32(m, a6 + 0x0Au);                   /* 0x01505A move.l $a(a6),d0 */
+    r->d[0] = d0;                               /* D0 holds Y for the 0x005FC6 call */
     py = rd32(m, a6 + 0x1Eu);                   /* 0x01505E cmp.l $1e(a6),d0 */
     if (d0 == py)                               /* 0x015062 beq */
         goto out;

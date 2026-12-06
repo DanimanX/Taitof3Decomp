@@ -2,7 +2,10 @@
  * with hitbox A4 against map A5-0xB22. If X + x1 >= 0x130, snaps to column 0x26;
  * else scans column (X + x1) >> 3 over clamped rows [2, 0x1B] for solid tiles (0).
  * Snaps only when at least one tile is solid and the bottom-most row is solid,
- * writing X.hi = (col << 3) - x1 - 1, X.lo = 0xFFFF, and bits 1..2 of +1. */
+ * writing X.hi = (col << 3) - x1 - 1, X.lo = 0xFFFF, and bits 1..2 of +1.
+ * Fixed (Codewhale, stack check): added the missing movem.l prologue save below SP (and the matching rts/stack accounting).
+ */
+
 #include "bb_auto.h"
 
 #define MI(a, b) (((uint16_t)((uint16_t)(a) - (uint16_t)(b))) & 0x8000u)
@@ -18,7 +21,7 @@ static uint16_t clamp_row(uint16_t v)
     return v;
 }
 
-int Bb_015516(const f3mem_t *m, f3regs_t *r)
+static int s_015516(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5], a6 = r->a[6];
     uint16_t x1 = rd16(m, a4 + 2u);
@@ -54,4 +57,25 @@ int Bb_015516(const f3mem_t *m, f3regs_t *r)
 out:
     r->a[7] += 4u;                              /* 0x0155B6-0x0155BA */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d3-d7/a0-a1/a6 at entry (movem.l d3-d7/a0-a1/a6,-(a7))
+ * and pops it before the rts; the body is s_015516 (unchanged translation). */
+int Bb_015516(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x20u;                    /* movem.l d3-d7/a0-a1/a6,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[3]);
+    wr32(m, r->a[7] + 0x04u, r->d[4]);
+    wr32(m, r->a[7] + 0x08u, r->d[5]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[6]);
+    wr32(m, r->a[7] + 0x10u, r->d[7]);
+    wr32(m, r->a[7] + 0x14u, r->a[0]);
+    wr32(m, r->a[7] + 0x18u, r->a[1]);
+    wr32(m, r->a[7] + 0x1Cu, r->a[6]);
+    rc = s_015516(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

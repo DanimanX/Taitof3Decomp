@@ -6,7 +6,10 @@
  * Captured region 0x0E955C-0x0E98E6 (injection exit at the branch target; the
  * loop resets A7 to 0x41F400 and never comes back, so the routine has no
  * return path).  The Line-A service leaves its long argument on the stack, so
- * SP is entry SP - 4 at the exit. */
+ * SP is entry SP - 4 at the exit.
+ *
+ * Fixed (stack check): the Line-A frame stacks the caller's SR 0x2704
+ * (supervisor, IPL mask 7, Z set) instead of r->sr, which the harness seeds 0. */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: Line-A dispatcher frame for one service (see bb_0004BA.c):
@@ -21,7 +24,7 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     int rc;
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2704u);             /* SR: S=1, IPL=7, Z */
     wr32(m, r->a[7] + 2u, opc_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */

@@ -1,4 +1,4 @@
-/* ROM 0x0CF15A: move boss sub-part at speed 0x40 toward parent + offset, spawn trail 0x37 every 9 ticks, and snap/lock on arrival. */
+/* ROM 0x0CF15A: move boss sub-part at speed 0x40 toward parent + offset, spawn trail 0x37 every 9 ticks, and snap/lock on arrival. */ /* Fixed (stack pass 2): (x,y)<<16 kept in d0/d1 for the 0x0BDC16 frame. */
 #include "bb_auto.h"
 
 /* ROM 0x042694: dispatch effect spawner by ROM descriptor table 0x0426DE[d0]. */
@@ -61,8 +61,10 @@ int Bb_0CF15A(const f3mem_t *m, f3regs_t *r)
         wr8(m, a6 + 2u, (uint8_t)(rd8(m, a6 + 2u) | 0x40u)); /* 0x0CF174 */
         d0 = (uint16_t)(rd16(m, a0 + 6u) + rd16(m, a6 + 0x62u)); /* 0x0CF17A-0x0CF17E */
         d1 = (uint16_t)(rd16(m, a0 + 0x0Au) + rd16(m, a6 + 0x64u)); /* 0x0CF182-0x0CF186 */
-        push_long(m, r, (uint32_t)d0 << 16);   /* 0x0CF18A-0x0CF192 */
-        push_long(m, r, d1 << 16);             /* 0x0CF18E-0x0CF194 */
+        r->d[0] = (uint32_t)d0 << 16;          /* Whalefix: (x,y)<<16 live in d0/d1 */
+        r->d[1] = (uint32_t)d1 << 16;
+        push_long(m, r, r->d[0]);              /* 0x0CF18A-0x0CF192 */
+        push_long(m, r, r->d[1]);              /* 0x0CF18E-0x0CF194 */
         push_long(m, r, rd32(m, a6 + 6u));     /* 0x0CF196 */
         push_long(m, r, rd32(m, a6 + 0x0Au));  /* 0x0CF19A */
         push_word(m, r, 0u);                   /* 0x0CF19E */

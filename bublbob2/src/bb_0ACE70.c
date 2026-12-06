@@ -1,7 +1,10 @@
 /* ROM 0x0ACE70: item state 0x0C: apply gravity and X clamping to item A4,
  * animate via 0x0431AE when bit 3 of +0x25 is set, switch to state 5 or 7 when
  * bit 1 of +2 is set (checking 0x0AAA60[+0x22].w+6 == 0x22), and collect via
- * 0x0AC830 when bit 0 of +0x25 is set and +0x28 > 1. */
+ * 0x0AC830 when bit 0 of +0x25 is set and +0x28 > 1.
+ * Fixed round 2: 0x0AC830's jsr ([$ac892,pc,d3.w*4]) dispatch and its
+ * handlers' jsr 0x0B05E2 return addresses are now pushed (the table picks the
+ * per-category counter offset and the handler's return PC). */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add score SP+4 to player SP+8 when in game mode (A5-0x326B == 2). */
@@ -152,31 +155,47 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AC830: item pickup handler and per-category counter increment (0x0B05E2). */
+/* ROM 0x0AC830: item pickup: 0x0AE492 (score/sound/cleanup), then dispatch
+ * on D3 through the 7-entry table 0x0AC892. Each handler loads A0 with a
+ * per-category counter at A5+0x6Axx and calls 0x0B05E2 (increment it, saturate
+ * at 0xFF, only in game mode A5-0x326B == 2). */
+static void bump_counter(const f3mem_t *m, f3regs_t *r, uint16_t off, uint32_t ret_pc)
+{
+    r->a[0] = r->a[5] + off;                             /* lea off(a5),a0 */
+    push_long(m, r, ret_pc);                             /* jsr 0x0B05E2 */
+    if (rd8(m, r->a[5] - 0x326Bu) == 2u) {               /* 0x0B05E2 */
+        uint8_t v = (uint8_t)(rd8(m, r->a[0]) + 1u);     /* 0x0B05EA addq.b #1,(a0) */
+        if (v == 0u)
+            v = 0xFFu;                                   /* 0x0B05EC bcc ; 0x0B05EE st.b */
+        wr8(m, r->a[0], v);
+    }
+    r->a[7] += 4u;                                       /* 0x0B05F0 rts */
+}
+
 static int h_0AC830(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a5 = r->a[5], target;
-    static const uint16_t offs[8] = {
-        0x6A85u, 0x6A89u, 0x6A88u, 0x6A86u, 0u, 0x6A87u, 0x6A86u, 0x6A87u
-    };
+    uint32_t target;
     uint16_t d3;
 
-    push_long(m, r, 0x000AC834u);                        /* 0x0AC830 bsr 0x0AE492 */
+    push_long(m, r, 0x000AC834u);                        /* 0x0AC830 bsr.w 0x0AE492 */
     if (h_0AE492(m, r) < 0)
         return -1;
     d3 = (uint16_t)r->d[3];
-    target = rd32(m, 0x000AC892u + (uint32_t)(int16_t)d3 * 4); /* 0x0AC834 */
-    (void)target;
-    if ((d3 & 7u) != 4u && (uint16_t)d3 < 8u) {
-        r->a[0] = a5 + offs[d3];                         /* 0x0AC83C..0x0AC884 */
-        if (rd8(m, a5 - 0x326Bu) == 2u) {                /* 0x0B05E2 */
-            uint8_t v = (uint8_t)(rd8(m, r->a[0]) + 1u);
-            if (v == 0u)
-                v = 0xFFu;                               /* 0x0B05EC bcc ; st (a0) */
-            wr8(m, r->a[0], v);
-        }
+    target = rd32(m, 0x000AC892u + (uint32_t)(int16_t)d3 * 4u); /* 0x0AC834 jsr ([$ac892,pc,d3.w*4]) */
+    push_long(m, r, 0x000AC83Au);
+    switch (target) {
+    case 0x000AC83Cu: bump_counter(m, r, 0x6A88u, 0x000AC846u); break;
+    case 0x000AC848u: bump_counter(m, r, 0x6A8Bu, 0x000AC852u); break;
+    case 0x000AC854u: bump_counter(m, r, 0x6A87u, 0x000AC85Eu); break;
+    case 0x000AC860u: bump_counter(m, r, 0x6A86u, 0x000AC86Au); break;
+    case 0x000AC86Cu: bump_counter(m, r, 0x6A85u, 0x000AC876u); break;
+    case 0x000AC878u: bump_counter(m, r, 0x6A89u, 0x000AC882u); break;
+    case 0x000AC884u: bump_counter(m, r, 0x6A84u, 0x000AC88Eu); break;
+    case 0x000AC876u: break;                             /* shared bare rts */
+    default: return -1;
     }
-    r->a[7] += 4u;                                       /* 0x0AC83A rts */
+    r->a[7] += 4u;                                       /* handler rts pops the 0x0AC83A jsr return */
+    r->a[7] += 4u;                                       /* 0x0AC83A rts (pops the caller's return) */
     return 0;
 }
 

@@ -106,10 +106,13 @@ int Bb_0C6FF2(const f3mem_t *m, f3regs_t *r)
         uint32_t index = (uint32_t)(int32_t)(int16_t)r->d[3] * 4u;
         uint16_t dx = rd16(m, 0x0C70EEu + index); /* 0x0C70AA */
         uint16_t dy = rd16(m, 0x0C70F0u + index); /* 0x0C70B2 */
+        r->d[0] = set_word(r->d[0], dx);
+        r->d[1] = set_word(r->d[1], dy);
         uint32_t velocity = r->d[2]; /* 0x0C70BA–0x0C70C2 */
         if (!(rd8(m, parent) & 2u)) { /* 0x0C70C6–0x0C70CA */
             velocity = 0u - velocity; /* 0x0C70CC */
             dx = (uint16_t)(0u - dx); /* 0x0C70D0 */
+            r->d[0] = set_word(r->d[0], dx);
         }
         wr32(m, effect + 0x2Cu, velocity);
         wr16(m, effect + 6u, rd16(m, effect + 6u) + dx); /* 0x0C70D2 */

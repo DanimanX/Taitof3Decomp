@@ -4,7 +4,8 @@
  * sound DPRAM, palette RAM and EEPROM snapshots. The C translation runs from
  * the captured pre registers through an adapter. The runner compares the post
  * snapshots, skipping the stack window [SP-0x100, SP) below the entry SP
- * (locals, saved registers and the callee's frames live there). Selected
+ * (locals, saved registers and the callee's frames live there) unless built
+ * with -DCMP_STACK (bublbob2), which compares those bytes too. Selected
  * output registers are compared under a mask when the table entry asks.
  * Exception captures compare PC, SR and all general registers, including
  * SP, and check the handler's register saves in Work RAM.
@@ -546,8 +547,13 @@ static int run(const fn_entry_t *e, const uint8_t *rom)
         if (skip_hi > skip_lo && skip_lo >= F3_WRAM_BASE && skip_hi <= F3_WRAM_BASE + F3_WRAM_SIZE)
             memcpy(w + (skip_lo - F3_WRAM_BASE), cap_wram(&c, i, 1) + (skip_lo - F3_WRAM_BASE), skip_hi - skip_lo);
         uint32_t sp = c.pre[i][CR_SP];
+#ifdef CMP_STACK   /* bublbob2: the stack below the entry SP is compared too */
+        uint32_t stk_lo = exception ? sp : 0u, stk_hi = exception ? sp : 0u;
+#else
+        uint32_t stk_lo = exception ? sp : sp - 0x100u, stk_hi = sp;
+#endif
         int d = cap_diff_region(e->name, i, F3_WRAM_BASE, w, cap_wram(&c, i, 1), F3_WRAM_SIZE,
-                                exception ? sp : sp - 0x100u, sp, !task0, &budget);
+                                stk_lo, stk_hi, !task0, &budget);
         if (g) d += cap_diff(e->name, i, F3_GFX_BASE, g, cap_gfx(&c, i, 1), F3_GFX_SIZE, 0, 0, &budget);
         if (s) d += cap_diff(e->name, i, F3_SPR_BASE, s, cap_spr(&c, i, 1), F3_SPR_SIZE, 0, 0, &budget);
         /* sound DPRAM 0xC00000-0xC007FF, for captures taken with F3_DPRAM=1 */
@@ -578,6 +584,13 @@ static int run(const fn_entry_t *e, const uint8_t *rom)
                 d++;
             }
         }
+#ifdef CMP_SR   /* bublbob2: SR after the call, when the capture has it (_sr.tsv sidecar) */
+        if (!exception && c.srpost && r.sr != c.srpost[i]) {
+            if (budget-- > 0)
+                printf("  %s pair %d SR got=%04X want=%04X\n", e->name, i, r.sr, c.srpost[i]);
+            d++;
+        }
+#endif
         if (d == 0) ok++;
     }
     int obs = c.pairs - (task0 ? 0 : undec + irq);

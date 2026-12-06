@@ -1,4 +1,6 @@
 /* ROM 0x0BE5D8: execute the overlapping byte operations and initialize the enemy. */
+/* Fixed: the 0x01BC70 movem.l d0-d2/a0 and 0x0C95AA movem.l d0-d2 save
+ * frames are now written where the ROM writes them. */
 #include "bb_auto.h"
 
 static void clear_bits(const f3mem_t *m, uint32_t addr, uint8_t mask)
@@ -9,17 +11,24 @@ static void clear_bits(const f3mem_t *m, uint32_t addr, uint8_t mask)
 /* ROM 0x01BC70: resolve a cached enemy palette or report exhausted slots. */
 static int palette(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t arg = r->a[7] + 4u;                                     /* 0x01BC70–0x01BC74 */
     uint32_t pool = r->a[5] + 0x32Au;
-    uint8_t cached = rd8(m, pool + 1u + (int16_t)rd16(m, arg));        /* 0x01BC78 */
+    uint32_t sp = r->a[7];
+    uint8_t cached;
+
+    r->a[7] = sp - 16u;                                              /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 12u, r->a[0]);
+    cached = rd8(m, pool + 1u + (int16_t)rd16(m, r->a[7] + 0x14u)); /* 0x01BC74–0x01BC78 */
     if (cached != 0u) {                                              /* 0x01BC7E */
-        wr16(m, arg, (uint16_t)((r->d[2] & 0xFF00u) | cached));       /* 0x01BCCA–0x01BCCE */
+        wr16(m, r->a[7] + 0x14u, (uint16_t)((r->d[2] & 0xFF00u) | cached)); /* 0x01BCCA–0x01BCCE */
     } else if (((uint8_t)(rd8(m, pool) - 8u) & 0x80u) == 0u) {        /* 0x01BC80–0x01BC8A */
-        wr16(m, arg, 0u);                                            /* 0x01BCD0 */
+        wr16(m, r->a[7] + 0x14u, 0u);                                /* 0x01BCD0 */
     } else {
         return -1;                                                  /* 0x01BC8C–0x01BCC8 Line-A palette load */
     }
-    r->a[7] += 4u;                                                   /* 0x01BCD6–0x01BCDA */
+    r->a[7] = sp + 4u;                                               /* 0x01BCD6–0x01BCDA */
     return 0;
 }
 
@@ -29,6 +38,8 @@ static void enemy_parameters(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5], a6 = r->a[6];                             /* 0x0C95AA–0x0C95B0 */
     uint8_t first = rd8(m, a5 + 0x6EC8u);
     uint8_t second = rd8(m, a5 + 0x6EC9u);
+
+    push_movem(m, r, 0x0007u);                                       /* 0x0C95AA movem.l d0-d2,-(a7) */
     if ((int8_t)first > 0x14) first = 0u;                            /* 0x0C95B2–0x0C95BA */
     if ((int8_t)second > 0x14) second = 0u;                           /* 0x0C95BE–0x0C95C6 */
     uint16_t a = rd16(m, 0x0C94F4u + 2u * first);                     /* 0x0C95CA–0x0C95CE */
@@ -45,7 +56,7 @@ static void enemy_parameters(const f3mem_t *m, f3regs_t *r)
     wr16(m, a6 + 0x78u, b);                                          /* 0x0C95FA */
     wr8(m, a5 + 0x6EC8u, (uint8_t)(first + 1u));                     /* 0x0C95FE */
     wr8(m, a5 + 0x6EC9u, (uint8_t)(second + 1u));                    /* 0x0C9602 */
-    r->a[7] += 4u;                                                   /* 0x0C9606–0x0C960A */
+    r->a[7] += 12u;                                                  /* 0x0C9606–0x0C960A */
 }
 
 int Bb_0BE5D8(const f3mem_t *m, f3regs_t *r)

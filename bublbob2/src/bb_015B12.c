@@ -5,6 +5,14 @@
 static int screen_edges_x(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t object = r->a[6], box = r->a[4]; /* 0x0162A6 movem */
+
+    r->a[7] -= 20u; /* 0x0162A6 movem.l d4-d7/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[4]);
+    wr32(m, r->a[7] + 4u, r->d[5]);
+    wr32(m, r->a[7] + 8u, r->d[6]);
+    wr32(m, r->a[7] + 12u, r->d[7]);
+    wr32(m, r->a[7] + 16u, r->a[0]);
+
     uint32_t position = rd32(m, object + 6u);
     uint32_t previous = rd32(m, object + 0x1Au);
     uint32_t delta = position - previous; /* 0x0162AA-0x0162BA */
@@ -29,7 +37,8 @@ static int screen_edges_x(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    r->a[7] += 4u; /* 0x0162BC-0x0162C0, 0x0162F6-0x0162FA, 0x01632A-0x01632E */
+    r->a[7] += 20u; /* 0x0162BC-0x0162C0, 0x0162F6-0x0162FA, 0x01632A-0x01632E movem.l (a7)+ */
+    r->a[7] += 4u;  /* rts */
     return 0;
 }
 
@@ -37,6 +46,14 @@ static int screen_edges_x(const f3mem_t *m, f3regs_t *r)
 static int screen_edges_y(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t object = r->a[6], box = r->a[4]; /* 0x016330 movem */
+
+    r->a[7] -= 20u; /* 0x016330 movem.l d4-d7/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[4]);
+    wr32(m, r->a[7] + 4u, r->d[5]);
+    wr32(m, r->a[7] + 8u, r->d[6]);
+    wr32(m, r->a[7] + 12u, r->d[7]);
+    wr32(m, r->a[7] + 16u, r->a[0]);
+
     uint32_t position = rd32(m, object + 0xAu);
     uint32_t previous = rd32(m, object + 0x1Eu);
     uint32_t delta = position - previous; /* 0x016334-0x016344 */
@@ -44,7 +61,7 @@ static int screen_edges_y(const f3mem_t *m, f3regs_t *r)
     if (delta & 0x80000000u) {
         uint16_t extent = rd16(m, box + 4u);
         int tile = (int16_t)((position >> 16) + extent) >> 3;
-        int old_tile = (int16_t)((previous >> 16)) >> 3; /* 0x01638C-0x01639A */
+        int old_tile = (int16_t)((previous >> 16) + extent) >> 3; /* 0x01638C-0x01639A */
         if (tile != old_tile && tile < 2) { /* 0x01639C-0x0163A6 */
             wr16(m, r->a[5] + 0x212u, (uint16_t)(16u - extent)); /* 0x0163A8-0x0163B0 */
             wr8(m, object + 2u, rd8(m, object + 2u) | 0x01u); /* 0x0163B4 */
@@ -61,7 +78,8 @@ static int screen_edges_y(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    r->a[7] += 4u; /* 0x016346-0x01634A, 0x016386-0x01638A, 0x0163C0-0x0163C4 */
+    r->a[7] += 20u; /* 0x016346-0x01634A, 0x016386-0x01638A, 0x0163C0-0x0163C4 movem.l (a7)+ */
+    r->a[7] += 4u;  /* rts */
     return 0;
 }
 

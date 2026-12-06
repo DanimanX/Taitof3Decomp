@@ -6,7 +6,8 @@
  *   0EE478  link.w A6,#-0x10 ; movem.l {D0-D2 D6-D7 A0-A4},-(A7)
  *   0EE480  A4 = (A6) ; A0 = 0xC(A4) ; A1 = 0x10(A4)
  *   0EE48A  A2 = A5-0x78A8 ; move.b #2,A6-4 ; bsr 0EE4A4
- *   0EE498  A5-0x78A8 = A2 ; movem.l (A7)+ ; unlk A6 ; rts */
+ *   0EE498  A5-0x78A8 = A2 ; movem.l (A7)+ ; unlk A6 ; rts
+ * Fixed: the bsr 0x0EE4A4 return address is 0x0EE498. */
 #include "bb_auto.h"
 
 int Bb_0EE478(const f3mem_t *m, f3regs_t *r)
@@ -39,7 +40,7 @@ int Bb_0EE478(const f3mem_t *m, f3regs_t *r)
     r->a[2] = rd32(m, r->a[5] - 0x78A8u);         /* 0x0EE48A */
     wr8(m, a6 - 4u, 2u);                          /* 0x0EE48E move.b #2,-4(a6) */
 
-    push_long(m, r, 0x0EE494u);                   /* 0x0EE494 bsr 0EE4A4 */
+    push_long(m, r, 0x0EE498u);                   /* 0x0EE494 bsr 0EE4A4 */
     Bb_0EE4A4(m, r);
 
     wr32(m, r->a[5] - 0x78A8u, r->a[2]);          /* 0x0EE498 move.l a2,-0x78A8(a5) */

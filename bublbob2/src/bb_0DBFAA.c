@@ -1,4 +1,5 @@
-/* ROM 0x0DBFAA: fly straight, then turn to orbit or switch to the removal animation. */
+/* ROM 0x0DBFAA: fly straight, then turn to orbit or switch to the removal animation.
+ * Fixed: the prologue's movem.l {D0,D1,A0} save. */
 #include "bb_auto.h"
 
 /* ROM 0x0DC37E: load the orbit timer from the round table. */
@@ -16,7 +17,7 @@ int Bb_0DBFAA(const f3mem_t *m, f3regs_t *r)
     uint32_t saved_d0 = r->d[0], saved_d1 = r->d[1], saved_a0 = r->a[0];
     uint16_t timer;
 
-    r->a[7] = sp - 12u;                         /* 0x0DBFAA */
+    push_movem(m, r, 0x0103u);                   /* 0x0DBFAA movem.l {D0,D1,A0},-(a7) */
     wr8(m, enemy + 2u, rd8(m, enemy + 2u) | 0x40u); /* 0x0DBFAE */
     timer = (uint16_t)(rd16(m, enemy + 0x62u) - 1u);
     wr16(m, enemy + 0x62u, timer);               /* 0x0DBFB4 */

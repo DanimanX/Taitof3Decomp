@@ -4,13 +4,14 @@
  * continues with the rest of the sequence, which yields through Line-A $A010
  * at 0x00B7C0. The capture is taken at 0x00B65E (jsr 0x00CE12), so the
  * translation stops before that instruction; only 0x01C93C, 0x0F456E and the
- * bare rts at 0x00CF84 run. */
+ * bare rts at 0x00CF84 run.
+ * Fixed (stack check): text_cell now writes the ROM SR 0x2700, the resume PC and the dispatcher A0; h_0F456E now saves/restores all 9 movem registers (a3 was missing, frame 36 bytes); the final bsr $CF84 return word is written. */
 #include "bb_auto.h"
 
 /* One `move.w #code,-(a7) ; move.w d0,-(a7) ; dc.w $a038` text-RAM service
  * (Line-A 0x0EA2BC -> 0x0EE180): returns the line-RAM cell in D0 and leaves
  * the two pushed words for the caller's `adda.w #4,a7`. */
-static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t row)
+static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t row, uint32_t ret_pc)
 {
     uint32_t sv_a6 = r->a[6], frame, y, cell;
 
@@ -18,8 +19,8 @@ static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t
     push_word(m, r, (uint16_t)row);
     y = r->a[7];
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, 0u);
+    wr16(m, r->a[7] + 0u, 0x2700u);             /* SR at the trap as the ROM runs it */
+    wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -27,6 +28,7 @@ static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t
     r->a[7] -= 8u;                              /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = ret_pc;                           /* 0x0EA2C4-0x0EA2CC dispatcher: a0 = frame PC */
     r->d[0] = 0x00000038u;                      /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);              /* 0x0EA2D4 jsr 0x0EE180 */
     Bb_0EE180(m, r);
@@ -49,13 +51,13 @@ static void h_01C93C(const f3mem_t *m, f3regs_t *r)
 
     d0 = rd16(m, 0x000064D4u + (uint32_t)rd16(m, a5 - 0x8000u) * 2u); /* 0x01C93C-0x01C940 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)d0;
-    a0 = text_cell(m, r, 0x0201u, d0);           /* 0x01C948 */
+    a0 = text_cell(m, r, 0x0201u, d0, 0x0001C952u);           /* 0x01C948 */
     r->a[7] += 4u;                               /* 0x01C952 adda.w #4,a7 */
     r->a[0] = a0;
 
     d0 = rd16(m, 0x000064D4u + (uint32_t)rd16(m, a5 - 0x8000u) * 2u); /* 0x01C958 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)d0;
-    a1 = text_cell(m, r, 0x0202u, d0);           /* 0x01C964 */
+    a1 = text_cell(m, r, 0x0202u, d0, 0x0001C96Eu);           /* 0x01C964 */
     r->a[7] += 4u;                               /* 0x01C96E */
     r->a[1] = a1;
 
@@ -81,13 +83,14 @@ static int h_0F456E(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5], sp = r->a[7];
     uint32_t a1 = 0x00C00000u;                   /* 0x0F4572 lea $c00000.l,a1 */
     uint32_t d0, d1, d2, d3, d4, a2, a3;
-    uint32_t sv[8];
+    uint32_t sv[9];
     int i;
 
     sv[0] = r->d[0]; sv[1] = r->d[1]; sv[2] = r->d[2]; sv[3] = r->d[3];
     sv[4] = r->d[4]; sv[5] = r->a[0]; sv[6] = r->a[1]; sv[7] = r->a[2];
-    r->a[7] = sp - 32u;                          /* 0x0F456E movem.l d0-d4/a0-a3,-(a7) */
-    for (i = 0; i < 8; i++)
+    sv[8] = r->a[3];
+    r->a[7] = sp - 36u;                          /* 0x0F456E movem.l d0-d4/a0-a3,-(a7) */
+    for (i = 0; i < 9; i++)
         wr32(m, r->a[7] + (uint32_t)i * 4u, sv[i]);
 
     d1 = rd16(m, a1 + 0x0480u);                  /* 0x0F4578 */
@@ -145,10 +148,11 @@ static int h_0F456E(const f3mem_t *m, f3regs_t *r)
     r->d[1] = d1;
     wr16(m, a1 + 0x0480u, (uint16_t)d1);          /* 0x0F461A */
 
-    for (i = 0; i < 8; i++)                       /* 0x0F461E movem.l (a7)+ */
+    for (i = 0; i < 9; i++)                       /* 0x0F461E movem.l (a7)+ */
         sv[i] = rd32(m, r->a[7] + (uint32_t)i * 4u);
     r->d[0] = sv[0]; r->d[1] = sv[1]; r->d[2] = sv[2]; r->d[3] = sv[3];
     r->d[4] = sv[4]; r->a[0] = sv[5]; r->a[1] = sv[6]; r->a[2] = sv[7];
+    r->a[3] = sv[8];
     r->a[7] = sp + 4u;                            /* 0x0F4620 lea (a7),a7 ; rts */
     return 0;
 }
@@ -166,7 +170,9 @@ int Bb_00B64E(const f3mem_t *m, f3regs_t *r)
         return -1;
     r->a[7] = sp;
 
-    /* 0x00B65A jsr 0x00CF84 is the bare rts of the palette helper: it only
-     * consumes the return address. */
+    /* 0x00B65A bsr.w 0x00CF84 is a bare rts: it pushes and pops 0x00B65E,
+     * which stays on the stack below the exit SP. */
+    push_long(m, r, 0x0000B65Eu);
+    r->a[7] += 4u;
     return 0;                                    /* stop at 0x00B65E (captured exit) */
 }

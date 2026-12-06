@@ -1,6 +1,7 @@
 /* ROM 0x018DF6: clear player A6's timer byte A5+0x26A[+0x7A] and dispatch
  * to the state handler selected by +0x58 via jump table 0x018E0E, storing
- * the handler in (A4). */
+ * the handler in (A4).
+ * Fixed: 0x0C932A's movem.l d0-d5/a0-a3 prologue/epilogue frame is written. */
 #include "bb_auto.h"
 
 /* ROM 0x0B2B20: decrement A5+0x6D3C (clamped to A5+0x6D40) when A5-0x326B == 2 */
@@ -35,7 +36,14 @@ static void h_017868(const f3mem_t *m, f3regs_t *r)
 static void h_0C932A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], a6 = r->a[6];
+    uint32_t sp = r->a[7] - 40u;               /* 0x0C932A movem.l d0-d5/a0-a3,-(a7) */
+    uint32_t sv[10] = { r->d[0], r->d[1], r->d[2], r->d[3], r->d[4], r->d[5],
+                        r->a[0], r->a[1], r->a[2], r->a[3] };
     uint16_t i;
+    int k;
+
+    for (k = 0; k < 10; k++)
+        wr32(m, sp + 4u * (uint32_t)k, sv[k]);
 
     for (i = 0u; i < 4u; i++) {                /* 0x0C932E-0x0C934A */
         if (rd32(m, 0x000C9B78u + (uint32_t)i * 4u) == a6) {
@@ -49,7 +57,12 @@ static void h_0C932A(const f3mem_t *m, f3regs_t *r)
     }
     if (rd8(m, a5 + 0x6EC5u) & 1u)             /* 0x0C936C-0x0C9372 */
         wr8(m, a5 + 0x6ED5u, 1u);              /* 0x0C9374 */
-    r->a[7] += 4u;                             /* 0x0C937E rts */
+    for (k = 0; k < 10; k++)                   /* 0x0C937A movem.l (a7)+,d0-d5/a0-a3 */
+        wr32(m, sp + 4u * (uint32_t)k, sv[k]);
+    r->d[0] = sv[0]; r->d[1] = sv[1]; r->d[2] = sv[2]; r->d[3] = sv[3];
+    r->d[4] = sv[4]; r->d[5] = sv[5];
+    r->a[0] = sv[6]; r->a[1] = sv[7]; r->a[2] = sv[8]; r->a[3] = sv[9];
+    r->a[7] = sp + 40u + 4u;                   /* 0x0C937C ; 0x0C937E rts */
 }
 
 /* 0x018FBE (no capture reaches it yet, not counted): fall-through from 0x018FB8 */

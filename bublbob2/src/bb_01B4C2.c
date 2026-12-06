@@ -2,8 +2,17 @@
  * the (row, col, tile) triple list for 0x01C760 (Line-A 0xA03A -> 0x0EE0DC ->
  * Bb_0EE180, i.e. a text-plane fill), then D0+1 times a (source long, count
  * word, destination long) record goes through 0x01B434's block copy. d0/a0
- * are saved and restored. */
+ * are saved and restored.
+ * Fixed (stack check): the 0x01B4C2 movem.l d0/a0 save is written, the
+ * descriptor cursor lives in A0 (not a C local) and the 0x0EE0DC frame keeps
+ * the live CCR for its Line-A SR. */
 #include "bb_auto.h"
+
+/* CCR after a word logic/compare result (X preserved). */
+static void set_ccr_nz(f3regs_t *r, uint16_t v)
+{
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | (v == 0u ? 0x0004u : (v & 0x8000u ? 0x0008u : 0u)));
+}
 
 /* ROM 0x0EE0DC: Line-A 0xA03A handler — iterate (row, col, tile) triples from
  * *(A6+0xC) until row < 0, resolve each row/col via Line-A 0xA038 (Bb_0EE180),
@@ -37,6 +46,7 @@ static int h_0EE0DC(const f3mem_t *m, f3regs_t *r)
         d0 = (uint16_t)(row << 8);                     /* 0x0EE0EA lsl.w #8,d0 */
         d0 |= rd16(m, a1);                             /* 0x0EE0EC or.w (a1)+,d0 */
         a1 += 2u;
+        set_ccr_nz(r, (uint16_t)d0);                   /* or.w sets N/Z */
         tile = rd16(m, a1);                            /* 0x0EE0EE move.w (a1)+,d1 */
         a1 += 2u;
 
@@ -131,36 +141,37 @@ int Bb_01B4C2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0];
-    uint32_t a0, d0 = r->d[0];
 
     /* 0x01B4C2 movem.l d0/a0,-(a7) */
     r->a[7] = sp - 8u;
-    a0 = rd32(m, sp + 4u);                    /* 0x01B4C6 movea.l $c(a7),a0 */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_a0);
+    r->a[0] = rd32(m, sp + 4u);               /* 0x01B4C6 movea.l $c(a7),a0 */
     /* 0x01B4CA move.l (a0)+,-(a7) ; 0x01B4CC jsr $1c760 ; 0x01B4D2 adda.w #$4,a7 */
-    push_long(m, r, rd32(m, a0));
-    a0 += 4u;
+    push_long(m, r, rd32(m, r->a[0]));
+    r->a[0] += 4u;
     push_long(m, r, 0x01B4D2u);
     if (h_01C760(m, r) < 0)
         return -1;
     r->a[7] += 4u;
     /* 0x01B4D6 move.w (a0)+,d0 */
-    d0 = (d0 & 0xFFFF0000u) | rd16(m, a0);
-    a0 += 2u;
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[0]);
+    r->a[0] += 2u;
     for (;;) {
         /* 0x01B4D8 move.l (a0)+,-(a7) ; 0x01B4DA move.w (a0)+,-(a7) ;
          * 0x01B4DC move.l (a0)+,-(a7) ; 0x01B4DE bsr.w $1b434 */
-        push_long(m, r, rd32(m, a0));
-        a0 += 4u;
-        push_word(m, r, rd16(m, a0));
-        a0 += 2u;
-        push_long(m, r, rd32(m, a0));
-        a0 += 4u;
+        push_long(m, r, rd32(m, r->a[0]));
+        r->a[0] += 4u;
+        push_word(m, r, rd16(m, r->a[0]));
+        r->a[0] += 2u;
+        push_long(m, r, rd32(m, r->a[0]));
+        r->a[0] += 4u;
         push_long(m, r, 0x01B4E2u);
         Bb_01B434_copy(m, r);
         r->a[7] += 10u;                       /* 0x01B4E2 lea.l $a(a7),a7 */
         /* 0x01B4E6 dbra d0,0x1B4D8 */
-        d0 = ((d0 - 1u) & 0xFFFFu) | (d0 & 0xFFFF0000u);
-        if ((d0 & 0xFFFFu) == 0xFFFFu)
+        r->d[0] = ((r->d[0] - 1u) & 0xFFFFu) | (r->d[0] & 0xFFFF0000u);
+        if ((r->d[0] & 0xFFFFu) == 0xFFFFu)
             break;
     }
     /* 0x01B4EA movem.l (a7)+,d0/a0 ; 0x01B4EE rts */

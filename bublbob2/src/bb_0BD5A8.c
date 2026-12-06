@@ -1,20 +1,30 @@
 /* ROM 0x0BD5A8: initialize the enemy with its cached palette, timers and behavior. */
+/* Fixed: the 0x01BC70 movem.l d0-d2/a0 and 0x0C95AA movem.l d0-d2 save
+ * frames are now written, plus the 0x0BD5BA move.w (a7),d0. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: return the cached palette slot or zero if the cache is full. */
 static int enemy_palette(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];
-    uint16_t group = rd16(m, sp + 4u);                    /* 0x01BC70–0x01BC74 */
-    uint8_t slot = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)group); /* 0x01BC78 */
+    uint16_t group;
+    uint8_t slot;
+
+    r->a[7] = sp - 16u;                                  /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 12u, r->a[0]);
+    group = rd16(m, r->a[7] + 0x14u);                    /* 0x01BC74 move.w $14(a7),d1 */
+    slot = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)group); /* 0x01BC78 */
     if (slot == 0u) {                                     /* 0x01BC7E */
         if (((uint8_t)(rd8(m, a5 + 0x32Au) - 8u) & 0x80u) != 0u) /* 0x01BC80–0x01BC8A */
             return -1; /* 0x01BC8C–0x01BCC8: allocation calls Line-A 0xA01F. */
-        wr16(m, sp + 4u, 0u);                              /* 0x01BCD0 */
+        wr16(m, r->a[7] + 0x14u, 0u);                      /* 0x01BCD0 */
     } else {
-        wr16(m, sp + 4u, slot);                            /* 0x01BCCA–0x01BCCE */
+        wr16(m, r->a[7] + 0x14u, slot);                    /* 0x01BCCA–0x01BCCE */
     }
-    r->a[7] += 4u;                                        /* 0x01BCD6–0x01BCDA */
+    r->a[7] = sp + 4u;                                    /* 0x01BCD6–0x01BCDA */
     return 0;
 }
 
@@ -24,6 +34,8 @@ static void seed_enemy_timers(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5], a6 = r->a[6];
     uint8_t first = rd8(m, a5 + 0x6EC8u);
     uint8_t second = rd8(m, a5 + 0x6EC9u);
+
+    push_movem(m, r, 0x0007u);                            /* 0x0C95AA movem.l d0-d2,-(a7) */
     if ((int8_t)first > 0x14) first = 0u;                 /* 0x0C95B2–0x0C95BA */
     if ((int8_t)second > 0x14) second = 0u;               /* 0x0C95BE–0x0C95C6 */
     uint16_t timer = rd16(m, 0x0C94F4u + 2u * first);    /* 0x0C95CA–0x0C95CE */
@@ -40,7 +52,7 @@ static void seed_enemy_timers(const f3mem_t *m, f3regs_t *r)
     wr16(m, a6 + 0x78u, timer);                            /* 0x0C95FA */
     wr8(m, a5 + 0x6EC8u, (uint8_t)(first + 1u));           /* 0x0C95FE */
     wr8(m, a5 + 0x6EC9u, (uint8_t)(second + 1u));          /* 0x0C9602 */
-    r->a[7] += 4u;                                        /* 0x0C9606–0x0C960A */
+    r->a[7] += 16u;                                       /* 0x0C9606–0x0C960A movem+ret */
 }
 
 int Bb_0BD5A8(const f3mem_t *m, f3regs_t *r)
@@ -53,7 +65,8 @@ int Bb_0BD5A8(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0BD5BAu);                           /* 0x0BD5B4 */
     if (enemy_palette(m, r) < 0)
         return -1;
-    uint16_t slot = rd16(m, r->a[7]);                     /* 0x0BD5BA */
+    uint16_t slot = rd16(m, r->a[7]);                     /* 0x0BD5BA move.w (a7),d0 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | slot;
     r->a[7] += 6u;                                        /* 0x0BD5BC */
     if (slot == 0u) {                                     /* 0x0BD5C0–0x0BD5C2 */
         wr32(m, a6, 0u);                                  /* 0x0BD5C6–0x0BD5C8 */

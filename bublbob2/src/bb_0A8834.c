@@ -4,15 +4,17 @@
 #include "bb_auto.h"
 
 /* Shared Line-A 0xA014 (0x0EA2BC -> Bb_0E9B1E) RNG step. */
-static int h_linea_a014(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
+static int h_linea_a014(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc)
 {
     uint32_t sv_a6 = r->a[6];
     uint32_t sp0 = r->a[7];
     uint32_t frame_a6;
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, ret_pc);
+    /* trap SR: supervisor + IPL 7 with the live CCR; the stacked PC is the
+     * opcode+4 the dispatcher stores back into the frame */
+    wr16(m, r->a[7] + 0u, (uint16_t)(0x2700u | (r->sr & 0x00FFu)));
+    wr32(m, r->a[7] + 2u, opc_pc + 4u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);
     frame_a6 = r->a[7];
@@ -43,13 +45,15 @@ static int h_0A8AAA(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
     wr8(m, a6 + 0x64u, (uint8_t)(rd8(m, a6 + 0x64u) | 0x10u)); /* 0x0A8AB2 */
-    if (h_linea_a014(m, r, 0x000A8ABCu) < 0)            /* 0x0A8AB8 dc.w $a014 */
+    if (h_linea_a014(m, r, 0x000A8AB8u) < 0)            /* 0x0A8AB8 dc.w $a014 */
         return -1;
     rnd = (uint8_t)(r->d[0] & 0x3Fu);                   /* 0x0A8ABC andi.b #$3f,d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | rnd;
-    r->a[2] = 0x000A947Cu + 2u;                         /* 0x0A8AC0-0x0A8AE0 */
+    push_long(m, r, 0x000A8AC8u);                       /* 0x0A8AC4 bsr.w 0x0A8ADA */
+    r->a[2] = 0x000A947Cu + 2u;                         /* 0x0A8ADA-0x0A8AE0 */
     idx = rd8(m, a6 + 0x77u);                           /* 0x0A8AE2-0x0A8AE4 */
     thr = rd8(m, r->a[2] + (uint32_t)(int32_t)(int16_t)idx * 4u); /* 0x0A8AE8 */
+    r->a[7] += 4u;                                      /* 0x0A8AEC rts */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | thr;
     if ((int8_t)rnd <= (int8_t)thr) {                   /* 0x0A8AC8-0x0A8ACA bgt */
         wr8(m, a6 + 0x64u, (uint8_t)(rd8(m, a6 + 0x64u) | 0x08u)); /* 0x0A8ACC */
@@ -67,7 +71,7 @@ static int h_0A8876(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, a6 + 0x62u) & 0x40u) == 0u) {
         uint8_t rnd;
         wr8(m, a6 + 0x62u, (uint8_t)(rd8(m, a6 + 0x62u) | 0x40u));
-        if (h_linea_a014(m, r, 0x000A8888u) < 0)
+        if (h_linea_a014(m, r, 0x000A8884u) < 0)
             return -1;
         rnd = (uint8_t)(r->d[0] & 0x3Fu);
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | rnd;

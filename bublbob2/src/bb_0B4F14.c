@@ -5,7 +5,8 @@
  * arg byte into +0x14, its +0x15, a cleared hit box, gravity 0x800000 and,
  * through a Line-A 0xA01F (0x0EA2BC -> Bb_0ED85C) DMA job, the position from
  * the caller's +0x1A/+0x16 longs. Carry from 0x0B035C (no free slot) skips
- * the whole body. d0-d1/a0/a3 are saved and restored. */
+ * the whole body. d0-d1/a0/a3 are saved and restored.
+ * Fix: the Line-A format-0 frame pushes SR 0x2700 (no SR sidecar here). */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: take the first free record of the 0x2B slots of 0x40 bytes at
@@ -92,7 +93,9 @@ int Bb_0B4F14(const f3mem_t *m, f3regs_t *r)
     sv_d0 = r->d[0];
     sv_a0 = r->a[0];
     r->a[7] -= 8u;                             /* 0x0B4F8E dc.w $a01f exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    /* format-0 frame pushes the 68020 supervisor SR (0x2700; the capture has
+     * no SR sidecar, so the architectural trap value is used). */
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, 0x000B4F92u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, a6);                       /* 0x0EA2BC link.w a6,#0 */

@@ -1,6 +1,7 @@
 /* ROM 0x0CC7AC: boss defeated / phase-3 state dispatcher: mark +0 bit 2,
  * +1 bit 7, hitbox +0x16=6, sprite +0x0E=0xAC, and dispatch +0x70 via 0x0CC7D2
- * (0x0CD2C0 init, 0x0CD328 spiral descent, 0x0CD3B8 fall off screen). */
+ * (0x0CD2C0 init, 0x0CD328 spiral descent, 0x0CD3B8 fall off screen).
+ * Stack fix: the 6-byte jsr at 0x0CC7C8 pushes 0x0CC7CE (was 0x0CC7D0). */
 #include "bb_auto.h"
 
 /* ROM 0x0CD2C0: boss phase-3 init step (+0x70 == 0). */
@@ -111,7 +112,7 @@ int Bb_0CC7AC(const f3mem_t *m, f3regs_t *r)
     wr16(m, a6 + 0x16u, 6u);                           /* 0x0CC7B6 */
     wr8(m, a6 + 0x0Eu, 0xACu);                         /* 0x0CC7BC */
     r->d[0] = d0;                                      /* 0x0CC7C2-0x0CC7C4 */
-    push_long(m, r, 0x000CC7D0u);                      /* 0x0CC7C8 jsr ([$cc7d2,pc,d0.w*4]) */
+    push_long(m, r, 0x000CC7CEu);                      /* 0x0CC7C8 jsr ([$cc7d2,pc,d0.w*4]), next PC */
     switch (d0) {
     case 0:
         if (h_0CD2C0(m, r) < 0) return -1;

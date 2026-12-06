@@ -1,5 +1,7 @@
 /* ROM 0x00DA6C: player HUD state 2 dispatcher (ready / press start):
  * if credits A5-0x7DDE == 0, switch to state 0x100 (0x00DA88); otherwise
+ * Stack fix: Line-A frame SR word and the handler's movem.l d0/a0 + link a6
+ * frame below it (SP-44), PC advanced past the trap word, vector 0x28.
  * jump via 0x00DA80 by substate byte A5+0x185+D7*2 (0 = 0x00DA92, 1 = 0x00DBDA). */
 #include "bb_auto.h"
 
@@ -13,19 +15,30 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
     uint16_t w0 = (uint16_t)(rd16(m, sp + 6u) << 8);
     uint16_t w1 = (uint16_t)(rd16(m, sp + 4u) << 7);
     uint32_t frame_a6;
+    uint32_t trap_d0 = (sv_d0 & 0xFFFF0000u) | (uint32_t)w0; /* 0x01985A lsl.w #8,d0 */
 
-    r->a[7] = sp - 36u;
-    frame_a6 = r->a[7];
+    wr32(m, sp - 8u, sv_d0);                   /* 0x019852 movem.l d0-d1,-(a7) */
+    wr32(m, sp - 4u, sv_d1);
+    wr32(m, sp - 12u, 0x0001988Cu + SX(w1));   /* 0x019862 pea.l $1988c(pc,d1.w) */
+    wr32(m, sp - 16u, 0x00445000u + SX(w0));   /* 0x019866 pea.l $445000(d0.w) */
+    wr16(m, sp - 18u, 0x0020u);                /* 0x01986E move.w #$20,-(a7) */
+    wr16(m, sp - 20u, 0x0004u);                /* 0x019872 */
+    wr16(m, sp - 22u, 0x0004u);                /* 0x019876 */
+    wr16(m, sp - 24u, 0x0004u);                /* 0x01987A */
+    r->a[7] = sp - 44u;                        /* 0x0EA2C0 movem.l d0/a0,-(a7) under the link */
+    frame_a6 = sp - 36u;                       /* 0x0EA2BC link.w a6,#0 ; a6 = frame base */
+    wr32(m, frame_a6 - 8u, trap_d0);           /* 0x0EA2C0 saved d0 */
+    wr32(m, frame_a6 - 4u, sv_a0);             /* 0x0EA2C0 saved a0 */
     wr32(m, frame_a6 + 0x18u, 0x0001988Cu + SX(w1));
     wr32(m, frame_a6 + 0x14u, 0x00445000u + SX(w0));
     wr16(m, frame_a6 + 0x12u, 0x0020u);
     wr16(m, frame_a6 + 0x10u, 0x0004u);
     wr16(m, frame_a6 + 0x0Eu, 0x0004u);
     wr16(m, frame_a6 + 0x0Cu, 0x0004u);
-    wr16(m, frame_a6 + 0x0Au, 0x0080u);
-    wr32(m, frame_a6 + 0x06u, 0x00019880u);
-    wr16(m, frame_a6 + 0x04u, (uint16_t)r->sr);
-    wr32(m, frame_a6 + 0x00u, sv_a6);
+    wr16(m, frame_a6 + 0x0Au, 0x0028u);        /* 0xA01F Line-A vector 10*4 */
+    wr32(m, frame_a6 + 0x06u, 0x00019882u);    /* saved PC, advanced past the trap word */
+    wr16(m, frame_a6 + 0x04u, 0x2700u);        /* SR at the trap: S + IPL 7, CCR 0 */
+    wr32(m, frame_a6 + 0x00u, sv_a6);          /* 0x0EA2BC link.w a6,#0 pushes a6 */
     r->a[6] = frame_a6;
     push_long(m, r, 0x000EA2DAu);
     if (Bb_0ED85C(m, r) < 0)

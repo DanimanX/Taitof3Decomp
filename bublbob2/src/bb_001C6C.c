@@ -6,6 +6,9 @@
  * the state table 0x257A and tile table 0x21254, 2 leaves the tile slot alone,
  * >=9 uses the 8x8 table at 0x001C5C+ch*0x20.
  * The tail pops the 14 registers 0x001C24 saved in its prologue (the chunk has
+ * Fixed round 2: the per-chunk 0x001D30 pop / 0x001D34-0x001D38 advance /
+ * 0x001D3C movem.l a1/a4,-(a7) re-push is modelled, so the frame keeps the
+ * values advanced by 0x20/0x80 per chunk (26 chunks with the captured D0).
  * no prologue of its own), so the return leaves SP at entry+0x38. */
 #include "bb_auto.h"
 
@@ -18,7 +21,8 @@ int Bb_001C6C(const f3mem_t *m, f3regs_t *r)
     uint32_t a3, a6, row_a1, row_a4;
     int i;
 
-    r->a[7] = sp - 8u;                          /* 0x001C6C movem.l a1/a4,-(a7) */
+    r->a[7] = sp;                           /* 0x movem.l a1/a4,-(a7) */
+    push_movem(m, r, 0x1200u);
     wr32(m, r->a[7], a1);
     wr32(m, r->a[7] + 4u, a4);
 
@@ -75,8 +79,15 @@ int Bb_001C6C(const f3mem_t *m, f3regs_t *r)
         } while ((int16_t)(uint16_t)d1 < 0x28); /* 0x001D26-0x001D2A */
 
         d6 += 1u;                               /* 0x001D2E addq.l #1,d6 */
-        a1 = row_a1 + 0x20u;                    /* 0x001D30-0x001D38 */
-        a4 = row_a4 + 0x80u;
+        /* 0x001D30 movem.l (a7)+,a1/a4: read the frame back, then advance */
+        row_a1 = rd32(m, sp - 8u);
+        row_a4 = rd32(m, sp - 4u);
+        a1 = row_a1 + 0x20u;                    /* 0x001D38 adda.w #$20,a1 */
+        a4 = row_a4 + 0x80u;                    /* 0x001D34 adda.w #$80,a4 */
+        /* 0x001D3C movem.l a1/a4,-(a7): push the advanced pair again, so the
+         * frame memory keeps the last chunk's values (a1 lower address). */
+        wr32(m, sp - 8u, a1);
+        wr32(m, sp - 4u, a4);
         if (d0-- == 0u)                         /* 0x001D40 dbra d0 ; 0x001D42 -> 0x001C70 */
             break;
     }

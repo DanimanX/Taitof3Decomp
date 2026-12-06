@@ -3,7 +3,9 @@
  * word): each live object (bit 7) gets the wrap-around 0x015048 and, unless
  * it ignores the map (bit 6 of +2), cleared hit flags and the collision
  * test 0x0150E4. d0-d6/a0/a6 are saved and restored (A4 is left at the
- * last hit box). */
+ * last hit box).
+ * Fixed (round 3): 0x015048 pushes d0 (move.l d0,-(a7)) and pops it at its
+ * rts, which is now written and restored. */
 #include "bb_auto.h"
 
 /* 0x015048 (only captured without a wrap, not counted): vertical
@@ -30,6 +32,7 @@ static int h_015048(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6], d0;
 
+    push_long(m, r, r->d[0]);                  /* 0x015048 move.l d0,-(a7) */
     if (rd8(m, a6 + 3u) & 0x40u)               /* 0x01504A */
         goto out;
     wr8(m, a6 + 3u, (uint8_t)(rd8(m, a6 + 3u) & ~0x20u)); /* 0x015054 */
@@ -48,11 +51,13 @@ static int h_015048(const f3mem_t *m, f3regs_t *r)
         count(m, r);                           /* 0x0150C2-0x0150DC */
     }
 out:
-    r->a[7] += 4u;                             /* 0x0150E0 move.l (a7)+,d0 ; rts */
+    r->d[0] = rd32(m, r->a[7]);                /* 0x0150E0 move.l (a7)+,d0 */
+    r->a[7] += 4u;
+    r->a[7] += 4u;                             /* rts */
     return 0;
 }
 
-int Bb_014FEC(const f3mem_t *m, f3regs_t *r)
+static int s_014FEC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sv[9] = { r->d[0], r->d[1], r->d[2], r->d[3], r->d[4], r->d[5], r->d[6], r->a[0], r->a[6] };
     uint32_t a0 = 0x00016614u, a6;
@@ -88,4 +93,26 @@ int Bb_014FEC(const f3mem_t *m, f3regs_t *r)
     r->d[5] = sv[5]; r->d[6] = sv[6]; r->a[0] = sv[7]; r->a[6] = sv[8]; /* 0x015042 movem.l (a7)+ */
     r->a[7] += 4u;                             /* 0x015046 rts */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d0-d6/a0/a6 at entry (movem.l d0-d6/a0/a6,-(a7))
+ * and pops it before the rts; the body is s_014FEC (unchanged translation). */
+int Bb_014FEC(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x24u;                    /* movem.l d0-d6/a0/a6,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[0]);
+    wr32(m, r->a[7] + 0x04u, r->d[1]);
+    wr32(m, r->a[7] + 0x08u, r->d[2]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[3]);
+    wr32(m, r->a[7] + 0x10u, r->d[4]);
+    wr32(m, r->a[7] + 0x14u, r->d[5]);
+    wr32(m, r->a[7] + 0x18u, r->d[6]);
+    wr32(m, r->a[7] + 0x1Cu, r->a[0]);
+    wr32(m, r->a[7] + 0x20u, r->a[6]);
+    rc = s_014FEC(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

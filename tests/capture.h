@@ -77,8 +77,10 @@ static inline int cap_load(capture_t *c, const char *pfx)
     snprintf(p, sizeof p, "%s_regs.tsv", pfx);
     FILE *f = fopen(p, "r");
     char line[512];
+    int has_pc = 0;
     if (f && fgets(line, sizeof line, f)) {
-        if (strstr(line, "\tPC\tSR")) {
+        has_pc = strstr(line, "\tPC") != NULL;
+        if (strstr(line, "\tSR")) {
             c->srpre = calloc((size_t)c->pairs + 1, sizeof *c->srpre);
             c->srpost = calloc((size_t)c->pairs + 1, sizeof *c->srpost);
         }
@@ -92,12 +94,26 @@ static inline int cap_load(capture_t *c, const char *pfx)
             for (int t = 0; t < 3; t++) s = strchr(s, '\t') + 1;
             for (int k = 0; k < CR_N; k++) dst[k] = (uint32_t)strtoul(s, &s, 16);
             int post = dst == c->post[i];
-            (post ? c->pcpost : c->pcpre)[i] = (uint32_t)strtoul(s, &s, 16);
+            if (has_pc) (post ? c->pcpost : c->pcpre)[i] = (uint32_t)strtoul(s, &s, 16);
             if (c->srpre)
                 (post ? c->srpost : c->srpre)[i] = (uint16_t)strtoul(s, NULL, 16);
         }
     }
     if (f) fclose(f);
+    /* SR sidecar <prefix>_sr.tsv (pair, which, SR): the SR column of a
+     * recapture that matched this capture byte for byte (F3_SRCOL=1). */
+    snprintf(p, sizeof p, "%s_sr.tsv", pfx);
+    if (!c->srpre && (f = fopen(p, "r")) != NULL) {
+        c->srpre = calloc((size_t)c->pairs + 1, sizeof *c->srpre);
+        c->srpost = calloc((size_t)c->pairs + 1, sizeof *c->srpost);
+        while (fgets(line, sizeof line, f)) {
+            int i; char which[8]; unsigned v;
+            if (sscanf(line, "%d\t%7s\t%x", &i, which, &v) != 3 || i < 0 || i >= c->pairs) continue;
+            if (!strcmp(which, "pre")) c->srpre[i] = (uint16_t)v;
+            else if (!strcmp(which, "post")) c->srpost[i] = (uint16_t)v;
+        }
+        fclose(f);
+    }
     return 0;
 }
 

@@ -3,7 +3,8 @@
  * code: word/count pairs ending 0x0000/0xFFFF). Resolve palette id 0x0D via
  * 0x01BC70; a zero result clears the object, else stamp the sprite/anim fields,
  * seed +0x12 with a 6-bit counter, hand the slot to 0x01BE54, advance 0x0C95AA,
- * set bit 2 of +2 and seed +0x64 = 0x5A, +0x66 = 0, +0x6A = 0x1E. */
+ * set bit 2 of +2 and seed +0x64 = 0x5A, +0x66 = 0, +0x6A = 0x1E.
+ * Fixed: 0x01BC70's 16-byte and 0x0C95AA's 12-byte movem.l saves. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: resolve a cached enemy palette or report exhausted slots. */
@@ -11,8 +12,10 @@ static int palette(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t arg = r->a[7] + 4u;                                     /* 0x01BC70-0x01BC74 */
     uint32_t pool = r->a[5] + 0x32Au;
-    uint8_t cached = rd8(m, pool + 1u + (int16_t)rd16(m, arg));       /* 0x01BC78 */
+    uint8_t cached;
 
+    push_movem(m, r, 0x0107u);                                       /* 0x01BC70 movem.l {D0,D1,D2,A0},-(a7) */
+    cached = rd8(m, pool + 1u + (int16_t)rd16(m, arg));              /* 0x01BC78 */
     if (cached != 0u) {                                              /* 0x01BC7E */
         wr16(m, arg, (uint16_t)((r->d[2] & 0xFF00u) | cached));       /* 0x01BCCA-0x01BCCE */
     } else if (((uint8_t)(rd8(m, pool) - 8u) & 0x80u) == 0u) {        /* 0x01BC80-0x01BC8A */
@@ -20,7 +23,12 @@ static int palette(const f3mem_t *m, f3regs_t *r)
     } else {
         return -1;                                                   /* 0x01BC8C-0x01BCC8 Line-A palette load */
     }
-    r->a[7] += 4u;                                                   /* 0x01BCD6-0x01BCDA */
+    r->d[0] = rd32(m, r->a[7]);                                      /* 0x01BCD6 movem.l (a7)+,{D0,D1,D2,A0} */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[0] = rd32(m, r->a[7] + 12u);
+    r->a[7] += 16u;
+    r->a[7] += 4u;                                                   /* 0x01BCDA rts */
     return 0;
 }
 
@@ -32,6 +40,7 @@ static void enemy_parameters(const f3mem_t *m, f3regs_t *r)
     uint8_t second = rd8(m, a5 + 0x6EC9u);
     uint16_t a, b;
 
+    push_movem(m, r, 0x0007u);                                       /* 0x0C95AA movem.l {D0,D1,D2},-(a7) */
     if ((int8_t)first > 0x14) first = 0u;                            /* 0x0C95B2-0x0C95BA */
     if ((int8_t)second > 0x14) second = 0u;                          /* 0x0C95BE-0x0C95C6 */
     a = rd16(m, 0x0C94F4u + 2u * first);                             /* 0x0C95CA-0x0C95CE */
@@ -48,7 +57,11 @@ static void enemy_parameters(const f3mem_t *m, f3regs_t *r)
     wr16(m, a6 + 0x78u, b);                                          /* 0x0C95FA */
     wr8(m, a5 + 0x6EC8u, (uint8_t)(first + 1u));                     /* 0x0C95FE */
     wr8(m, a5 + 0x6EC9u, (uint8_t)(second + 1u));                    /* 0x0C9602 */
-    r->a[7] += 4u;                                                   /* 0x0C9606-0x0C960A */
+    r->d[0] = rd32(m, r->a[7]);                                      /* 0x0C9606 movem.l (a7)+,{D0,D1,D2} */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[7] += 12u;
+    r->a[7] += 4u;                                                   /* 0x0C960A rts */
 }
 
 int Bb_0DB8C8(const f3mem_t *m, f3regs_t *r)

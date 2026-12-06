@@ -7,6 +7,7 @@
  * capture is an abort capture on the rts at 0x0C09C0: the first instruction
  * ANDs the return address with 8, so the rts itself cannot be followed. */
 /* Fixed: 0x0C08B0 andi.w #$10,-(a4) must predecrement the live A4 (entry+2); A4 nets zero. */
+/* Fixed: 0x0C08E0's missing movem.l d0,-(a7) store is now written before the fall-through. */
 #include "bb_auto.h"
 
 int Bb_0C0880(const f3mem_t *m, f3regs_t *r)
@@ -53,6 +54,8 @@ int Bb_0C0880(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0C08E0: the real init; the captured pair stops on its rts, so undo
      * the 4 bytes the rts pops. */
+    /* Fixed: 0x0C08E0 movem.l d0,-(a7) store is missing from its translation */
+    wr32(m, r->a[7] - 4u, r->d[0]);
     if (Bb_0C08E0(m, r) < 0)
         return -1;
     r->a[7] -= 4u;

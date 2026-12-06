@@ -4,6 +4,7 @@
  * wall (bits 2/3 of +1) mirrors the swing. At angle 0xC0 it drops: hit box
  * cleared, bit 6 of +2 cleared, next handler 0x0C10DE. d0-d1/a6 are saved and
  * restored. */
+/* Fixed: D0 is now built by the moveq/move.b/move.w/lsl.w sequence so 0x0BDD3E's movem save matches. */
 #include "bb_auto.h"
 
 int Bb_0C101A(const f3mem_t *m, f3regs_t *r)
@@ -23,8 +24,12 @@ int Bb_0C101A(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[4], 0x000C10DEu);         /* 0x0C10D2 */
         goto out;
     }
-    r->a[7] -= 2u; wr16(m, r->a[7], a);        /* 0x0C103E-0x0C1044 */
-    r->a[7] -= 2u; wr16(m, r->a[7], (uint16_t)(rd16(m, a6 + 0x62u) << 1)); /* 0x0C1046-0x0C104C */
+    r->d[0] = 0u;                              /* 0x0C103E moveq #$0, d0 */
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | a;     /* 0x0C1040 move.b $60(a6), d0 */
+    r->a[7] -= 2u; wr16(m, r->a[7], (uint16_t)r->d[0]); /* 0x0C1044 move.w d0,-(a7) */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a6 + 0x62u); /* 0x0C1046 move.w $62(a6), d0 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)((r->d[0] & 0xFFFFu) << 1); /* 0x0C104A lsl.w #1, d0 */
+    r->a[7] -= 2u; wr16(m, r->a[7], (uint16_t)r->d[0]); /* 0x0C104C move.w d0,-(a7) */
     r->a[7] -= 4u; wr32(m, r->a[7], 0u);       /* 0x0C104E */
     r->a[7] -= 4u; wr32(m, r->a[7], 0u);       /* 0x0C1054 */
     push_long(m, r, 0x000C1060u);              /* 0x0C105A jsr 0x0BDD3E */

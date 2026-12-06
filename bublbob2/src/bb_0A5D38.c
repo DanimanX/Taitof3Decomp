@@ -1,4 +1,5 @@
-/* ROM 0x0A5D38: set ending scroll and sprite offsets, then load the fifth scene's sprites and text. */
+/* ROM 0x0A5D38: set ending scroll and sprite offsets, then load the fifth scene's sprites and text.
+ * Fix: 0x0A5E3A's movem.l (a7)+ pops from the frame base, not past it. */
 #include "bb_auto.h"
 
 /* ROM 0x0A5ED0: load 8-byte sprite records from A1 into entries at A2
@@ -35,14 +36,19 @@ static void load_sprites(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x0A5E28: draw the text overlay and load the scene's sprites. */
 static int draw_scene(const f3mem_t *m, f3regs_t *r)
 {
-    /* Bb_005F16 preserves the registers saved by this MOVEM. */
-    r->a[7] -= 60u;                                /* 0x0A5E28 */
+    /* 0x0A5E28 movem.l d0-d7/a0-a6,-(a7): D0 at SP-60 ... A6 at SP-4. */
+    push_movem(m, r, 0x7FFFu);
     push_long(m, r, 0x0A6060u);                  /* 0x0A5E2C */
     push_long(m, r, 0x0A5E36u);                     /* 0x0A5E30 */
     if (Bb_005F16(m, r) < 0)
         return -1;
     r->a[7] += 4u;                                 /* 0x0A5E36 */
-    r->a[7] += 60u;                                /* 0x0A5E3A */
+    /* 0x0A5E3A movem.l (a7)+,d0-d7/a0-a6: pop from the frame base (the old
+     * code added 60 first, so it restored the words ABOVE the frame). */
+    for (unsigned i = 0; i < 8; ++i, r->a[7] += 4u)
+        r->d[i] = rd32(m, r->a[7]);
+    for (unsigned i = 0; i < 7; ++i, r->a[7] += 4u)
+        r->a[i] = rd32(m, r->a[7]);
 
     r->a[2] = r->a[5] - 0x6B78u;                   /* 0x0A5E3E */
     r->a[1] = 0x0A670Cu;                         /* 0x0A5E42 */

@@ -1,4 +1,4 @@
-/* ROM 0x044468: allocate and initialize a bubble-group object at A5-0x66B8 and record A5-0xBE4. */
+/* ROM 0x044468: allocate and initialize a bubble-group object at A5-0x66B8 and record A5-0xBE4. */ /* Fixed (stack pass 2): writes its movem.l d0-d1/a0/a6 frame; d0 kept live into 0x044D7C/0x0431AE. */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find a free slot: the first of count+1 records with bit 7 of byte 0 clear. */
@@ -40,6 +40,11 @@ int Bb_044468(const f3mem_t *m, f3regs_t *r)
     uint32_t a6;
 
     r->a[7] = sp_entry - 16u;                                            /* 0x044468 movem.l d0-d1/a0/a6,-(a7) */
+    /* Whalefix: write that movem frame (d0,d1,a0,a6 ascending). */
+    wr32(m, sp_entry - 16u, sv_d0);
+    wr32(m, sp_entry - 12u, sv_d1);
+    wr32(m, sp_entry - 8u, sv_a0);
+    wr32(m, sp_entry - 4u, sv_a6);
     push_long(m, r, a5 - 0x66B8u);                                       /* 0x04446C */
     push_word(m, r, 0x40u);                                              /* 0x044470 */
     push_word(m, r, 0x17u);                                              /* 0x044474 */
@@ -60,6 +65,7 @@ int Bb_044468(const f3mem_t *m, f3regs_t *r)
         wr8(m, a6 + 0x0Eu, 0u);                                          /* 0x0444B4 */
         wr32(m, a6 + 0x38u, 0x04507Eu);                                  /* 0x0444BA */
         d0w = rd16(m, r->a[7] + 0x28u);                                  /* 0x0444C2 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;  /* Whalefix: d0 stays live into callees */
         wr8(m, a6 + 0x29u, (uint8_t)d0w);                                /* 0x0444C6 */
         wr16(m, a6 + 4u, 0u);                                            /* 0x0444CA */
         wr16(m, a6 + 0x10u, 0x8080u);                                    /* 0x0444D0 */
@@ -80,6 +86,7 @@ int Bb_044468(const f3mem_t *m, f3regs_t *r)
         wr32(m, a6 + 6u, rd32(m, r->a[7] + 0x1Au));                      /* 0x044508 */
         wr32(m, a6 + 0x0Au, rd32(m, r->a[7] + 0x16u));                   /* 0x04450E */
         d0w = rd16(m, r->a[7] + 0x2Au);                                  /* 0x044514 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
         wr32(m, a5 - 0x0BE4u, rd32(m, 0x044526u + (int32_t)(int16_t)d0w * 4)); /* 0x044518 */
         wr16(m, a6 + 0x30u, d0w);                                        /* 0x044520 */
     }

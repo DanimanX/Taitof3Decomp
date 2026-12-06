@@ -428,13 +428,15 @@ emu.register_periodic(function()
     if not pokefn and not pokeat then poke_a0() end
     if sweep > 0 then sp:write_u16(spv + ret_size, sweep_base + pairs_done % sweep) end
     if eep_poke then eep_poke() end
+    -- F3_NOIRQ: raise the mask before the pre row, so its SR is the one the
+    -- routine runs with
+    if noirq and not inject_exc then saved_sr = cpu.state["SR"].value; cpu.state["SR"].value = saved_sr | 0x0700 end
     pre_snap = snapshot(true); pre_regs = regline_str(pairs_done, "pre"); pending_logs = {}; have_pre = true
     if portf then
       local t = {}
       for k = 0, 31 do t[#t + 1] = string.format("%02X", sp:read_u8(0x4A0000 + k)) end
       pre_ports = table.concat(t)
     end
-    if noirq and not inject_exc then saved_sr = cpu.state["SR"].value; cpu.state["SR"].value = saved_sr | 0x0700 end
     linger_left = linger
     if exit_a6 then
       ret_pc = cpu.state["A6"].value & 0xFFFFFF

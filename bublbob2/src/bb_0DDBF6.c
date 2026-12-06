@@ -1,4 +1,6 @@
-/* ROM 0x0DDBF6: trigger the boss defeat, clear graphics and helpers, and award the round bonus. */
+/* ROM 0x0DDBF6: trigger the boss defeat, clear graphics and helpers, and award the round bonus. 
+ * Fixed: 0x005FE6 movem.l d0-d1 save and d0 = points before the push.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add long SP+4 to player SP+8 score A5+0x230+4p during play. */
@@ -9,6 +11,8 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     uint32_t p, d1;
     uint16_t d2;
 
+    wr32(m, sp - 8u, sv0);                     /* 0x005FE6 movem.l d0-d1,-(a7) */
+    wr32(m, sp - 4u, sv1);
     if (rd8(m, a5 - 0x326Bu) != 2u)            /* 0x005FEA */
         goto out;
     p = (uint32_t)(int32_t)(int16_t)rd16(m, sp + 8u); /* 0x005FF2 */
@@ -91,6 +95,7 @@ static int h_0A9F54(const f3mem_t *m, f3regs_t *r)
     pts = (uint32_t)rd16(m, a2 + 2u + (uint32_t)(int16_t)d2 * 4u); /* 0x0A9FFE-0x0AA000 */
     if (pts == 0xFFFFu)                        /* 0x0AA004-0x0AA008 */
         pts = 0x000186A0u;                     /* 0x0AA00A */
+    r->d[0] = set_word(r->d[0], (uint16_t)pts); /* 0x0A9FFE-0x0AA00A */
     push_word(m, r, d3);                       /* 0x0AA010 */
     push_long(m, r, pts);                      /* 0x0AA012 */
     push_long(m, r, 0x000AA01Au);              /* 0x0AA014 jsr 0x005FE6 */

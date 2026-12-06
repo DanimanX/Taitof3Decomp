@@ -1,5 +1,6 @@
 /* ROM 0x0B6050: check active player D7's 8-byte name against the 37 preset
- * strings at 0x0B58BC and dispatch any substring match via 0x0B60B4. */
+ * strings at 0x0B58BC and dispatch any substring match via 0x0B60B4.
+ * Fix: write movem.l d0-d7,-(a7) and keep the running d1 in the register. */
 #include "bb_auto.h"
 
 /* ROM 0x0B6180: replace 8-byte name A5+0x6DCC+8*D4 from 0x0B59E4+8*D0. */
@@ -67,6 +68,9 @@ int Bb_0B6050(const f3mem_t *m, f3regs_t *r)
 
     for (i = 0; i < 8; i++)                    /* 0x0B6050 movem.l d0-d7,-(a7) */
         saved_d[i] = r->d[i];
+    r->a[7] -= 32u;
+    for (i = 0; i < 8; i++)
+        wr32(m, r->a[7] + 4u * (uint32_t)i, saved_d[i]);
     d4b = rd8(m, a5 + 0x6DC8u + (uint32_t)(int16_t)r->d[7]); /* 0x0B6054 */
     r->d[4] = (r->d[4] & 0xFFFFFF00u) | d4b;
     if (d4b != 0u) {                           /* 0x0B605A beq.b 0x0B60AE */
@@ -110,6 +114,7 @@ int Bb_0B6050(const f3mem_t *m, f3regs_t *r)
 
                     r->d[0] = set_word(r->d[0], d0);
                     r->d[2] = set_word(r->d[2], d0); /* 0x0B609A */
+                    r->d[1] = set_word(r->d[1], d1); /* 0x0B6092: running match pointer */
                     push_long(m, r, 0x000B60A2u); /* 0x0B609C jsr */
                     switch (target) {
                     case 0x000B6180u:
@@ -135,6 +140,7 @@ int Bb_0B6050(const f3mem_t *m, f3regs_t *r)
 done:
     for (i = 0; i < 8; i++)                    /* 0x0B60AE movem.l (a7)+,d0-d7 */
         r->d[i] = saved_d[i];
+    r->a[7] += 32u;                            /* movem.l (a7)+ */
     r->a[7] += 4u;                             /* 0x0B60B2 rts */
     return 0;
 }

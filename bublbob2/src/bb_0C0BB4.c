@@ -1,4 +1,5 @@
 /* ROM 0x0C0BB4: update the chase timer and move while it is active */
+/* Fixed: the 0x0C0C4E path now pushes the 0x2160 arguments and movem.l d0/a0 frame. */
 #include "bb_auto.h"
 
 static uint32_t low_word(uint32_t reg, uint16_t word)
@@ -6,12 +7,30 @@ static uint32_t low_word(uint32_t reg, uint16_t word)
     return (reg & 0xFFFF0000u) | word;
 }
 
-/* ROM 0x002160: read one cell from the 36-column block map. */
-static uint8_t map_cell(const f3mem_t *m, uint32_t a5, uint16_t row, uint16_t col)
+/* ROM 0x002160: read one cell from the 36-column block map. Entry A7 points
+ * at the jsr return address; the routine saves d0/a0 with movem.l, takes the
+ * row/col/map-base arguments pushed above that, and stores the cell over the
+ * pushed zero word. */
+static uint8_t map_cell(const f3mem_t *m, f3regs_t *r)
 {
-    /* 0x002164-0x00217C: word index, sign-extended for the byte load. */
-    int16_t index = (int16_t)(row * 36u + col);
-    return rd8(m, a5 - 0xAD8u + (uint32_t)(int32_t)index);
+    uint32_t sp = r->a[7];
+    uint16_t row, col, index;
+    uint8_t cell;
+    uint32_t a0;
+
+    wr32(m, sp - 8u, r->d[0]);                       /* 0x002160 movem.l d0/a0,-(a7) */
+    wr32(m, sp - 4u, r->a[0]);
+    r->a[7] = sp - 8u;
+    a0 = rd32(m, r->a[7] + 0x0Cu);                   /* 0x002164 movea.l $c(a7),a0 */
+    row = rd16(m, r->a[7] + 0x12u);                  /* 0x002168 move.w $12(a7),d0 */
+    col = rd16(m, r->a[7] + 0x14u);                  /* 0x002170 add.w $14(a7),d0 */
+    index = (uint16_t)(row * 36u + col);             /* 0x00216C-0x002174 */
+    cell = rd8(m, a0 + (uint32_t)(int32_t)(int16_t)index);
+    wr16(m, r->a[7] + 0x10u, (uint16_t)cell);        /* 0x00217C move.w d0,$10(a7) */
+    r->d[0] = rd32(m, r->a[7]);                      /* 0x002180 movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, r->a[7] + 4u);
+    r->a[7] = sp + 4u;                               /* 0x002184 rts */
+    return cell;
 }
 
 /* ROM 0x0C0C00: walk and count blocked turns */
@@ -58,9 +77,17 @@ static int h_0C0C4E(const f3mem_t *m, f3regs_t *r)
         r->d[1] = low_word(r->d[1], col);
         r->d[2] = low_word(r->d[2], 4);               /* 0x0C0C92 */
         do {
-            uint16_t row = (y >> 3) - (uint16_t)r->d[2] - 2u; /* 0x0C0C96-0x0C0CA2 */
-            uint8_t cell = map_cell(m, r->a[5], row, col); /* 0x0C0CA4-0x0C0CB6 */
-            r->d[0] = low_word(r->d[0], cell);
+            uint16_t row = (y >> 3) - (uint16_t)r->d[2] - 2u;
+            uint8_t cell;
+            r->a[7] -= 2u; wr16(m, r->a[7], (uint16_t)r->d[1]); /* 0x0C0C96 move.w d1,-(a7) */
+            r->d[0] = low_word(r->d[0], row);        /* 0x0C0C98-0x0C0CA0 */
+            r->a[7] -= 2u; wr16(m, r->a[7], (uint16_t)r->d[0]); /* 0x0C0CA2 move.w d0,-(a7) */
+            r->a[7] -= 2u; wr16(m, r->a[7], 0u);     /* 0x0C0CA4 move.w #$0,-(a7) */
+            r->a[7] -= 4u; wr32(m, r->a[7], r->a[5] - 0xAD8u); /* 0x0C0CA8 pea.l -$ad8(a5) */
+            push_long(m, r, 0x000C0CB2u);            /* 0x0C0CAC jsr $2160 */
+            cell = map_cell(m, r);
+            r->d[0] = low_word(r->d[0], cell);       /* 0x0C0CB2 move.w $4(a7),d0 */
+            r->a[7] += 0x0Au;                        /* 0x0C0CB6 lea $a(a7),a7 */
             if (!cell) {                             /* 0x0C0CBA-0x0C0CBC */
                 uint8_t timer = rd8(m, enemy + 0x6Du) - 1u; /* 0x0C0CC6 */
                 wr8(m, enemy + 0x6Du, timer);

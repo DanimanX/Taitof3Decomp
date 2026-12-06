@@ -1,5 +1,6 @@
 /* ROM 0x0AE384: copy the next batch of results into display records
- * and award the player bonus when the batch sequence ends. */
+ * and award the player bonus when the batch sequence ends.
+ * Fixed (stack check): added movem.l d0-d1 save/restore in h_005FE6. */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add the results bonus to the player score. */
@@ -9,6 +10,7 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     uint32_t p, d1;
     uint16_t d2;
 
+    push_movem(m, r, 0x0003u);                 /* 0x005FE6 movem.l d0-d1,-(a7) */
     if (rd8(m, a5 - 0x326Bu) != 2u)            /* 0x005FEA */
         goto out;
     p = (uint32_t)(int32_t)(int16_t)rd16(m, sp + 8u); /* 0x005FF2 */
@@ -27,7 +29,10 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     wr32(m, a5 + 0x220u, d1);                  /* 0x006028 */
     wr16(m, a5 + 0x240u, rd16(m, a5 + 0x242u + p * 2u)); /* 0x00602C */
 out:
-    r->a[7] += 4u;                             /* 0x006034 movem.l (a7)+,d0-d1 ; rts */
+    r->d[0] = rd32(m, r->a[7] + 0u);           /* 0x006034 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+    r->a[7] += 4u;                             /* 0x006038 rts */
 }
 
 int Bb_0AE384(const f3mem_t *m, f3regs_t *r)

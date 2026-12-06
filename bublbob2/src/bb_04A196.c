@@ -1,14 +1,23 @@
 /* ROM 0x04A196: mid-function entry into 0x04A15C init (resolve first buffer
- * address via Line-A 0xA038, set up second buffer, and run 0x04A204 wave). */
+ * address via Line-A 0xA038, set up second buffer, and run 0x04A204 wave).
+ * Fixed (r6): the 0xA038 frame SR word keeps the caller's live interrupt mask
+ * (r->sr, supervisor S bit set) instead of a hard-coded 0x2000; the CCR is the
+ * N/Z of the column word, as 0x04A196 move.w and the following move.w pushes set it. */
 #include "bb_auto.h"
 
-static int line_a_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
+static int line_a_a038(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint16_t col)
 {
     uint32_t frame_a6;
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    /* SR at the trap: 0x04A196 move.w $64d4(d0.w*2),d0 set N/Z from the
+     * column word (the pushes below are move.w to memory, which also set
+     * N/Z from the source: 0x602 and the column again); the interrupt mask
+     * is the live one, supervisor (S bit) set. */
+    wr16(m, r->a[7] + 0u, (uint16_t)((r->sr & 0xFF00u) | 0x2000u |
+                                     (col == 0u ? 0x04u : 0u) |
+                                     ((col & 0x8000u) ? 0x08u : 0u)));
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);
@@ -73,7 +82,7 @@ int Bb_04A196(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], col);
     push_word(m, r, 0x0602u);                  /* 0x04A19E */
     push_word(m, r, col);                      /* 0x04A1A2 */
-    if (line_a_a038(m, r, 0x0004A1A8u) < 0)    /* 0x04A1A4 dc.w $a038 */
+    if (line_a_a038(m, r, 0x0004A1A8u, col) < 0)  /* 0x04A1A4 dc.w $a038 */
         return -1;
     r->a[7] += 4u;                             /* 0x04A1A8 adda.w #4,a7 */
     r->d[0] += 0x0100u;                        /* 0x04A1AC addi.l #$100,d0 */
@@ -91,7 +100,7 @@ int Bb_04A196(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], col);
     push_word(m, r, 0x0602u);                  /* 0x04A1E6 */
     push_word(m, r, col);                      /* 0x04A1EA */
-    if (line_a_a038(m, r, 0x0004A1F0u) < 0)    /* 0x04A1EC dc.w $a038 */
+    if (line_a_a038(m, r, 0x0004A1F0u, col) < 0)  /* 0x04A1EC dc.w $a038 */
         return -1;
     r->a[7] += 4u;                             /* 0x04A1F0 adda.w #4,a7 */
     r->d[0] += 0x0100u;                        /* 0x04A1F4 addi.l #$100,d0 */

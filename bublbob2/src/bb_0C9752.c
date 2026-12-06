@@ -1,12 +1,15 @@
-/* ROM 0x0C9752: mark active boss/special slots at A5-0x43B8 when within 0x14 pixels of any player at A5-0x36B8. */
+/* ROM 0x0C9752: mark active boss/special slots at A5-0x43B8 when within 0x14 pixels of any player at A5-0x36B8.
+ * Stack: the entry movem.l d0-d7/a0-a4/a6,-(a7) save is written too. */
 #include "bb_auto.h"
 
 int Bb_0C9752(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
+    uint32_t sp = r->a[7];
     uint32_t a0 = a5 - 0x43B8u;                /* 0x0C9756 */
     uint16_t d0 = 3u;                          /* 0x0C975A */
 
+    push_movem(m, r, 0x5FFFu);                 /* 0x0C9752 movem.l d0-d7/a0-a4/a6,-(a7) */
     do {
         if (rd8(m, a0) & 0x80u) {              /* 0x0C975C-0x0C9760 */
             uint32_t a1 = a5 - 0x36B8u;        /* 0x0C9762 */
@@ -34,6 +37,6 @@ int Bb_0C9752(const f3mem_t *m, f3regs_t *r)
         d0 = (uint16_t)(d0 - 1u);              /* 0x0C97AA */
     } while (d0 != 0xFFFFu);
 
-    r->a[7] += 4u;                             /* 0x0C97AE-0x0C97B2 movem.l (a7)+ ; rts */
+    r->a[7] = sp + 4u;                         /* 0x0C97AE-0x0C97B2 movem.l (a7)+ ; rts */
     return 0;
 }

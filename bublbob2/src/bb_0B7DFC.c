@@ -1,7 +1,9 @@
 /* ROM 0x0B7DFC: spawn a radial fan of type-0x17 projectiles/enemies from A6
  * using angle step table 0x0B83D8[A5+0x6D3C & 0x1F] until angle A5+0x6E1C
  * exceeds 0x80 (or enemy slots fill up), then play sound 0x53 via 0x0F42E6
- * unless muted. */
+ * unless muted.
+ * fixed: the inline 0x0B05F2/0x0B7DFC push_movem masks were transposed (d/a bits), so every saved register landed at the wrong address; now 0x5EFF / 0x01C3 and d1 is live for the callee frame.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find a free slot: the first of count+1 records (word SP+8,
@@ -94,7 +96,7 @@ static int h_0B05F2(const f3mem_t *m, f3regs_t *r)
     for (int i = 0; i < 8; i++) sv[k++] = r->d[i];
     for (int i = 1; i <= 4; i++) sv[k++] = r->a[i];
     sv[k++] = r->a[6];
-    push_movem(m, r, 0xFF7Au);                            /* 0x0B05F2 movem.l d0-d7/a1-a4/a6,-(a7) */
+    push_movem(m, r, 0x5EFFu);                            /* 0x0B05F2 movem.l d0-d7/a1-a4/a6,-(a7) */
     push_long(m, r, a5 - 0x3EB8u);                        /* 0x0B05F6 */
     push_word(m, r, 0x80u);                               /* 0x0B05FA */
     push_word(m, r, 0x0Fu);                               /* 0x0B05FE */
@@ -114,6 +116,7 @@ static int h_0B05F2(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
     wr32(m, a0, 0u);                                      /* 0x0B061C */
+    r->d[1] = set_word(r->d[1], d1);                      /* 0x0B0622 move.w $3c(a7),d1 */
     wr8(m, a0, 0x84u);                                    /* 0x0B061E */
     wr16(m, a0 + 8u, 0u);                                 /* 0x0B0626 */
     wr16(m, a0 + 0x0Cu, 0u);                              /* 0x0B062A */
@@ -165,7 +168,7 @@ int Bb_0B7DFC(const f3mem_t *m, f3regs_t *r)
     uint32_t sv0 = r->d[0], sv1 = r->d[1], sv6 = r->d[6], sv7 = r->d[7], sva0 = r->a[0];
     uint16_t idx, step, cur;
 
-    push_movem(m, r, 0xC380u);                            /* 0x0B7DFC movem.l d0-d1/d6-d7/a0,-(a7) */
+    push_movem(m, r, 0x01C3u);                            /* 0x0B7DFC movem.l d0-d1/d6-d7/a0,-(a7) */
     wr16(m, a5 + 0x6E1Cu, 0u);                            /* 0x0B7E00 */
     wr16(m, a5 + 0x6E1Eu, 1u);                            /* 0x0B7E04 */
     idx = rd16(m, a5 + 0x6D3Cu) & 0x1Fu;                  /* 0x0B7E0A-0x0B7E0E */
@@ -173,6 +176,7 @@ int Bb_0B7DFC(const f3mem_t *m, f3regs_t *r)
     r->d[7] = set_word(r->d[7], step);
     for (;;) {
         uint16_t y = (uint16_t)(rd16(m, a6 + 0x0Au) - 0x10u); /* 0x0B7E18-0x0B7E1C */
+        r->d[0] = set_word(r->d[0], y);                   /* move.w into d0 stays live for the callees */
 
         push_word(m, r, 0x17u);                           /* 0x0B7E20 */
         push_word(m, r, rd16(m, a6 + 6u));                /* 0x0B7E24 */

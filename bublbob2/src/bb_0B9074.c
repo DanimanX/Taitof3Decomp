@@ -1,4 +1,6 @@
 /* ROM 0x0B9074: boss dash-prep state: clear attack bit 7 of +2, aim toward target player A1 (+6/+0x0A) via 0x0BDC16, load dash speed table A5+0x6E30, face target (bit 0 of +3), set animation 0x0B8960 and handler 0x0B90FA, and tick 0x0B9486. */
+/* Fix (stack): 0x0D1788 now sets A0/A1/D0 and pushes return PC 0x0D179C, so the
+ * 0x01B434 movem save and the dispatcher frame match the ROM. */
 #include "bb_auto.h"
 
 /* ROM 0x0B090E: request player reselection if current target is inactive. */
@@ -103,7 +105,7 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] + (uint32_t)i * 4u, sv[i]);
     d4 = rd8(m, a5 + 0x6F1Au);                           /* 0x0D17B0-0x0D17B6 */
     state = rd8(m, a5 + 0x6F0Eu);                        /* 0x0D1792 */
-    push_long(m, r, 0x000D179Eu);                        /* 0x0D1796 */
+    push_long(m, r, 0x000D179Cu);                        /* 0x0D1796 jsr ([$d17a4,pc,d0.w*4]) */
     if (state == 0u) {                                   /* 0x0D17D4 */
         uint8_t cnt = rd8(m, a5 + 0x6F0Fu);
         wr8(m, a5 + 0x6F0Fu, (uint8_t)(cnt - 1u));       /* 0x0D17D4 */
@@ -119,6 +121,9 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             } else {
                 uint32_t dest = rd32(m, a5 + 0x6F10u);
                 uint32_t src = (rd8(m, a5 + 0x6F14u) == 0u) ? 0x00084C22u : 0x00084C1Eu; /* 0x0D1808-0x0D183A */
+                r->a[0] = dest;                  /* 0x0D180E movea.l $6f10(a5),a0 */
+                r->a[1] = src;                   /* 0x0D1812 movea.l #$84c22,a1 */
+                r->d[0] = (r->d[0] & 0xFFFF0000u) | d0; /* 0x0D17E2-0x0D17EC d0 = digit << d4 */
                 push_long(m, r, src);
                 push_word(m, r, 0x0056u);
                 push_long(m, r, dest);

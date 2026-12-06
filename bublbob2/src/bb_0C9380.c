@@ -1,6 +1,7 @@
 /* ROM 0x0C9380: run the round/hud/hurry-up update sequence: 0x0C9392,
  * 0x0C960C, the four 0x0BFD14 slots at A5-0x43B8 (0x0C9720), and the hurry-up
- * timer/music trigger (0x0C9A3A). */
+ * timer/music trigger (0x0C9A3A).
+ * Stack fix: h_0C9720 omitted the 0x0C9720 movem.l d0-d5/a0-a4/a6,-(a7) save. */
 #include "bb_auto.h"
 
 #define SX(x) ((uint32_t)(int32_t)(int16_t)(uint16_t)(x))
@@ -11,15 +12,27 @@ static int h_0C9720(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7], a0 = r->a[5] - 0x43B8u; /* 0x0C9720-0x0C9724 */
     int i;
 
+    push_movem(m, r, 0x5F3Fu);                 /* 0x0C9720 movem.l d0-d5/a0-a4/a6,-(a7) */
     for (i = 3; i >= 0; i--) {                 /* 0x0C972E moveq #3,d0 ... dbra */
         if (rd8(m, a0) & 0x80u) {              /* 0x0C9730 btst #7,(a0) */
             /* 0x0C9736 (no capture reaches it yet, not counted) */
-            (void)sp;
             return -1;
         }
         a0 += 0x40u;                           /* 0x0C9742 */
     }
-    r->a[7] = sp + 4u;                         /* 0x0C9750 rts */
+    r->d[0] = rd32(m, r->a[7] + 0u);           /* 0x0C974A movem.l (a7)+,d0-d5/a0-a4/a6 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->d[3] = rd32(m, r->a[7] + 0xCu);
+    r->d[4] = rd32(m, r->a[7] + 0x10u);
+    r->d[5] = rd32(m, r->a[7] + 0x14u);
+    r->a[0] = rd32(m, r->a[7] + 0x18u);
+    r->a[1] = rd32(m, r->a[7] + 0x1Cu);
+    r->a[2] = rd32(m, r->a[7] + 0x20u);
+    r->a[3] = rd32(m, r->a[7] + 0x24u);
+    r->a[4] = rd32(m, r->a[7] + 0x28u);
+    r->a[6] = rd32(m, r->a[7] + 0x2Cu);
+    r->a[7] = sp + 4u;                         /* 0x0C974E-0x0C9750 rts */
     return 0;
 }
 

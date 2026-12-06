@@ -2,7 +2,8 @@
  * substate 1): if start is pressed (bit 7 of input+2) and credits A5-0x7DDE > 0,
  * consume one credit (0x0ED5EA), log via 0x0F4CB8, enter game state 2 /
  * player state 0x400 / char state 1 and call 0x0B2AE8; otherwise step
- * animation (0x00E824) and update tiles via 0x00DC54 and 0x00DCD0. */
+ * animation (0x00E824) and update tiles via 0x00DC54 and 0x00DCD0.
+ * Fixed: 0x00DBF2 movem.l d0-d7/a0-a6 (60 bytes) is now written below SP. */
 #include "bb_auto.h"
 
 #define SX(x) ((uint32_t)(int32_t)(int16_t)(uint16_t)(x))
@@ -173,6 +174,8 @@ int Bb_00DBDA(const f3mem_t *m, f3regs_t *r)
         for (int i = 0; i < 8; i++) sv[i] = r->d[i];             /* 0x00DBF2 movem.l d0-d7/a0-a6,-(a7) */
         for (int i = 0; i < 7; i++) sv[8 + i] = r->a[i];
         r->a[7] -= 60u;
+        for (int i = 0; i < 15; i++)
+            wr32(m, r->a[7] + 4u * (uint32_t)i, sv[i]);
 
         push_word(m, r, rd16(m, a5 + 0xF4u));                    /* 0x00DBF6 */
         r->a[7] -= 2u;

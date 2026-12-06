@@ -1,12 +1,20 @@
 /* ROM 0x0C00C0: execute the overlapping byte operations and initialize the enemy. */
+/* Fixed: 0x01BC70 palette now writes its movem.l d0-d2/a0,-(a7) frame. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: resolve a cached enemy palette or report exhausted slots. */
 static int palette(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t arg = r->a[7] + 4u;                                     /* 0x01BC70–0x01BC74 */
+    uint32_t sp = r->a[7];
+    uint32_t arg = sp + 4u;                                          /* 0x01BC74 */
     uint32_t pool = r->a[5] + 0x32Au;
-    uint8_t cached = rd8(m, pool + 1u + (int16_t)rd16(m, arg));        /* 0x01BC78 */
+    uint8_t cached;
+
+    /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    wr32(m, sp - 16u, r->d[0]); wr32(m, sp - 12u, r->d[1]);
+    wr32(m, sp - 8u, r->d[2]);  wr32(m, sp - 4u, r->a[0]);
+    r->a[7] = sp - 16u;
+    cached = rd8(m, pool + 1u + (int16_t)rd16(m, arg));                /* 0x01BC78 */
     if (cached != 0u) {                                              /* 0x01BC7E */
         wr16(m, arg, (uint16_t)((r->d[2] & 0xFF00u) | cached));       /* 0x01BCCA–0x01BCCE */
     } else if (((uint8_t)(rd8(m, pool) - 8u) & 0x80u) == 0u) {        /* 0x01BC80–0x01BC8A */
@@ -14,7 +22,11 @@ static int palette(const f3mem_t *m, f3regs_t *r)
     } else {
         return -1;                                                  /* 0x01BC8C–0x01BCC8 Line-A palette load */
     }
-    r->a[7] += 4u;                                                   /* 0x01BCD6–0x01BCDA */
+    r->d[0] = rd32(m, r->a[7]);                                      /* 0x01BCD6 movem.l (a7)+,d0-d2/a0 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[0] = rd32(m, r->a[7] + 12u);
+    r->a[7] = sp + 4u;                                               /* 0x01BCDA rts */
     return 0;
 }
 

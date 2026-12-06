@@ -28,6 +28,11 @@ int Bb_001F2E(const f3mem_t *m, f3regs_t *r)
         sv[i] = r->d[i];
     sv[8] = r->a[0]; sv[9] = r->a[1]; sv[10] = r->a[2];
     sv[11] = r->a[3]; sv[12] = r->a[4];
+    /* the 13-long save frame the movem writes at SP-0x34 (d0 lowest address);
+     * the routine reads its argument at 0x38(a7), i.e. SP+4 after the push. */
+    r->a[7] = sp - 0x34u;
+    for (i = 0; i < 13; i++)
+        wr32(m, r->a[7] + (uint32_t)(i * 4), sv[i]);
 
     for (;;) {
         uint32_t a4 = d6;                      /* 0x001F50 movea.l d6,a4 */

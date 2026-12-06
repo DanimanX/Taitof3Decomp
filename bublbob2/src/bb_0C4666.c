@@ -1,5 +1,6 @@
 /* ROM 0x0C4666: slide the effect while its timer and map probes allow it,
- * then switch to the ending animation and burst handler. */
+ * then switch to the ending animation and burst handler.
+ * Fixed: keep d0 = the 0x002160 cell result so Bb_0431AE's d0 save matches the ROM. */
 #include "bb_auto.h"
 
 /* ROM 0x002160: read map[row * 0x24 + column]. At entry, the map pointer
@@ -57,13 +58,19 @@ int Bb_0C4666(const f3mem_t *m, f3regs_t *r)
     x = rd16(m, effect + 6u) >> 3;              /* 0x0C469E-0x0C46A6 */
     y = (uint16_t)((rd16(m, effect + 10u) >> 3) - 2u); /* 0x0C46A8-0x0C46B0 */
     r->d[0] = (saved_d0 & 0xFFFF0000u) | y;
-    if (cell(m, r, (uint16_t)(x - 2u), y, 0x0C46C0u) != 0u) { /* 0x0C46B2-0x0C46CA */
-        unsigned offset = rd32(m, effect + 0x2Cu) & 0x80000000u
-            ? 3u : 1u;                        /* 0x0C46CC-0x0C46E4 */
-        if (cell(m, r, (uint16_t)(x - offset), y, 0x0C46FEu) != 0u) { /* 0x0C46E6-0x0C4708 */
-            r->d[0] = rd32(m, effect + 0x2Cu); /* 0x0C4726 */
-            wr32(m, effect + 6u, rd32(m, effect + 6u) + r->d[0]); /* 0x0C472A */
-            goto animate;
+    {
+        uint16_t cellv = cell(m, r, (uint16_t)(x - 2u), y, 0x0C46C0u); /* 0x0C46B2-0x0C46C4 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | cellv; /* 0x0C46C0 move.w 4(a7),d0 */
+        if (cellv != 0u) {                      /* 0x0C46C8-0x0C46CA */
+            unsigned offset = rd32(m, effect + 0x2Cu) & 0x80000000u
+                ? 3u : 1u;                    /* 0x0C46CC-0x0C46E4 */
+            cellv = cell(m, r, (uint16_t)(x - offset), y, 0x0C46FEu); /* 0x0C46E6-0x0C4702 */
+            r->d[0] = (r->d[0] & 0xFFFF0000u) | cellv; /* 0x0C46FE move.w 4(a7),d0 */
+            if (cellv != 0u) {                  /* 0x0C4706-0x0C4708 */
+                r->d[0] = rd32(m, effect + 0x2Cu); /* 0x0C4726 */
+                wr32(m, effect + 6u, rd32(m, effect + 6u) + r->d[0]); /* 0x0C472A */
+                goto animate;
+            }
         }
     }
     wr32(m, effect + 0x38u, 0x0C30FCu);        /* 0x0C470A */

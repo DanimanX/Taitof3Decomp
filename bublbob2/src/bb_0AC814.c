@@ -95,6 +95,7 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
     if ((uint16_t)d3 != 4u) {
         uint16_t spk = rd16(m, 0x000A9EB4u + (uint32_t)(int32_t)d3 * 2u);
         r->d[5] = (r->d[5] & 0xFFFF0000u) | spk;
+        push_long(m, r, 0x000A9E8Eu);              /* 0x0A9E8C bsr.b 0x0A9E44 */
         push_word(m, r, spk);
         push_word(m, r, rd16(m, a4 + 6u));
         push_word(m, r, rd16(m, a4 + 0x0Au));
@@ -111,6 +112,7 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
             r->d[5] = idx;
             wr8(m, r->a[3] + 0x0Eu, rd8(m, 0x000A9EA4u + (uint32_t)(int32_t)(int16_t)idx));
         }
+        r->a[7] += 4u;                             /* 0x0A9E80 rts of the bsr'd block */
     }
     d5 = rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u + 2u);
     r->d[5] = d5;
@@ -164,13 +166,14 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         wr32(m, a4, 0u);
         r->a[7] += 4u;
         break;
-    case 4u: {                                 /* 0x0AE75C */
+    case 4u: {                                 /* 0x0AE75C, bsr 0x0AE770 */
         uint32_t a1 = a5 - 0x36B8u;
         uint16_t idx0, idx1;
         r->a[3] = a5 + 0x6A52u;
         wr16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)d1 * 2u,
              (uint16_t)(rd16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)d1 * 2u) + 1u));
         wr16(m, a5 + 0x6A5Au, (uint16_t)(rd16(m, a5 + 0x6A5Au) - 1u));
+        push_long(m, r, 0x000AE76Cu);          /* 0x0AE768 bsr.w 0x0AE770 */
         push_word(m, r, rd16(m, a5 + 0x6A52u));
         idx0 = (uint16_t)(rd16(m, a1 + 0x6Eu) + rd16(m, a1 + 0x66u));
         d0 = (uint16_t)rd8(m, 0x000AE7B6u + (uint32_t)(int32_t)(int16_t)idx0);
@@ -187,6 +190,7 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         if (Bb_00606A(m, r) < 0)
             return -1;
         r->a[7] += 10u;
+        r->a[7] += 4u;                         /* 0x0AE76C clr.l (a4) ; rts */
         wr32(m, a4, 0u);
         r->a[7] += 4u;
         break;
@@ -195,6 +199,8 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         uint16_t sub = (uint16_t)(rd16(m, a4 + 0x22u) - 0xC8u);
         uint8_t cap = 0u, cur;
         r->d[3] = (r->d[3] & 0xFFFF0000u) | sub;
+        push_long(m, r, 0x000AE7D4u);          /* 0x0AE7D0 bsr.w 0x0AE7D8 */
+        push_long(m, r, 0x000AE7DEu);          /* 0x0AE7D8 jsr ([$ae82c,pc,d3.w*4]) */
         if (sub == 0u) {
             r->a[0] = a5 + 0x6A7Au; push_long(m, r, 0x000AE7FAu); h_0B05E2(m, r);
             r->a[3] = a5 + 0x025Au; cap = 3u;
@@ -210,20 +216,24 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         if ((int8_t)cap < (int8_t)cur)
             cur = cap;
         r->d[4] = (r->d[4] & 0xFFFFFF00u) | cur;
-        wr8(m, r->a[3] + (uint32_t)(int32_t)(int16_t)d1, cur);
-        wr32(m, a4, 0u);
-        r->a[7] += 4u;
+        wr8(m, r->a[3] + (uint32_t)(int32_t)(int16_t)d1, cur); /* 0x0AE7DE-0x0AE7EA */
+        r->a[7] += 4u;                         /* 0x0AE7DE rts of the handler */
+        wr32(m, a4, 0u);                       /* 0x0AE7D4 clr.l (a4) */
+        r->a[7] += 4u;                         /* 0x0AE7D4 rts */
+        r->a[7] += 4u;                         /* 0x0AE504 handler rts */
         break;
     }
     case 9u: {                                 /* 0x0AE83C */
         uint16_t amt = (uint16_t)(rd16(m, a4 + 0x22u) - 0xCBu + 1u);
         uint8_t val = (uint8_t)(rd8(m, a5 + 0x262u + (uint32_t)(int32_t)(int16_t)d1) + (uint8_t)amt);
         r->d[5] = (r->d[5] & 0xFFFF0000u) | amt;
+        push_long(m, r, 0x000AE848u);          /* 0x0AE844 bsr.w 0x0AE84C */
         if ((int8_t)val > 3)
             val = 3u;
         r->d[4] = (r->d[4] & 0xFFFFFF00u) | val;
         wr8(m, a5 + 0x262u + (uint32_t)(int32_t)(int16_t)d1, val);
-        wr32(m, a4, 0u);
+        r->a[7] += 4u;                         /* 0x0AE84C rts */
+        wr32(m, a4, 0u);                       /* 0x0AE848 clr.l (a4) */
         r->a[7] += 4u;
         break;
     }
@@ -264,6 +274,11 @@ int Bb_0AC814(const f3mem_t *m, f3regs_t *r)
         0x6A85u, 0x6A89u, 0x6A88u, 0x6A86u, 0x0000u, 0x6A87u,
         0x6A86u, 0x6A87u, 0x6A84u, 0x6A84u, 0x6A84u, 0x6A84u
     };
+    /* the handler thunk of 0x0AC892[d3]: lea (4 bytes) ; jsr 0x0B05E2 (6) ; rts */
+    static const uint32_t bump_h[12] = {
+        0x0AC86Cu, 0x0AC878u, 0x0AC83Cu, 0x0AC860u, 0x0AC890u, 0x0AC854u,
+        0x0AC860u, 0x0AC854u, 0x0AC884u, 0x0AC884u, 0x0AC884u, 0x0AC884u
+    };
     uint32_t a4 = r->a[4], a5 = r->a[5];
 
     if (rd8(m, a4 + 0x25u) & 0x08u) {          /* 0x0AC814 */
@@ -281,10 +296,14 @@ int Bb_0AC814(const f3mem_t *m, f3regs_t *r)
         if (h_0AE492(m, r) < 0)
             return -1;
         d3 = (uint16_t)r->d[3];                /* 0x0AC834 jsr ([$ac892,pc,d3.w*4]) */
-        if (d3 < 12u && stat_off[d3] != 0u) {
-            r->a[0] = a5 + stat_off[d3];
-            push_long(m, r, 0x000AC83Au);
-            h_0B05E2(m, r);
+        if (d3 < 12u) {
+            push_long(m, r, 0x000AC83Au);          /* 0x0AC834 jsr ([$ac892,pc,d3.w*4]) */
+            if (stat_off[d3] != 0u) {
+                r->a[0] = a5 + stat_off[d3];
+                push_long(m, r, bump_h[d3] + 0x0Au);   /* jsr 0x0B05E2 inside the thunk */
+                h_0B05E2(m, r);
+            }
+            r->a[7] += 4u;                         /* 0x0AC83A rts (thunk or bare) */
         }
     }
     r->a[7] += 4u;                             /* 0x0AC83A rts */

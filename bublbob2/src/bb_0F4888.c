@@ -3,17 +3,25 @@
  * but it queues sound command 0x68C = (A0) (A0+2) 01 <low byte of the SP+4
  * long> through 0x0F4238 into the 0xC00000 DPRAM ring (index 0xC00480/2,
  * stored back doubled). One long argument: high word = command number, low
- * byte = data byte. d0-d1/a0-a2 are saved and restored. */
+ * byte = data byte. d0-d1/a0-a2 are saved and restored.
+ * Fix: write the missing movem.l d0-d1/a0-a2,-(a7) save (5 longs) and pop it at the rts. */
 #include "bb_auto.h"
 
 int Bb_0F4888(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], entry_sp = r->a[7];
     uint32_t sv[5] = { r->d[0], r->d[1], r->a[0], r->a[1], r->a[2] };
-    uint32_t sp = r->a[7] - 20u;                /* 0x0F4888 movem.l d0-d1/a0-a2,-(a7) */
+    uint32_t sp = r->a[7];
     uint32_t a0, a1, a2, d0, d1;
 
-    d0 = (sv[0] & 0xFFFF0000u) | rd16(m, sp + 0x18u); /* 0x0F488C move.w $18(a7),d0 */
+    /* 0x0F4888 movem.l d0-d1/a0-a2,-(a7) */
+    push_long(m, r, sv[4]);                     /* A2 at SP-4 */
+    push_long(m, r, sv[3]);                     /* A1 at SP-8 */
+    push_long(m, r, sv[2]);                     /* A0 at SP-12 */
+    push_long(m, r, sv[1]);                     /* D1 at SP-16 */
+    push_long(m, r, sv[0]);                     /* D0 at SP-20 */
+
+    d0 = (sv[0] & 0xFFFF0000u) | rd16(m, sp + 0x4u); /* 0x0F488C move.w $18(a7),d0 */
     a0 = rd32(m, a5 - 0x7348u);                 /* 0x0F4890 movea.l -$7348(a5),a0 */
     a0 = rd32(m, a0 + (uint32_t)((int32_t)(int16_t)(uint16_t)d0 * 4)); /* 0x0F4894 */
     a0 += 1u;                                   /* 0x0F4898 adda.w #$1,a0 */
@@ -40,7 +48,7 @@ int Bb_0F4888(const f3mem_t *m, f3regs_t *r)
     a2 += 1u;
     wr8(m, a2, 0x01u);                          /* 0x0F48D2 move.b #$1,(a2)+ */
     a2 += 1u;
-    wr8(m, a2, rd8(m, sp + 0x1Bu));             /* 0x0F48D6 move.b $1b(a7),(a2)+ */
+    wr8(m, a2, rd8(m, sp + 0x7u));             /* 0x0F48D6 move.b $1b(a7),(a2)+ */
     a2 += 1u;
     r->d[0] = d0;                               /* 0x0F48DA bsr.w 0x0F4238 */
     r->d[1] = d1;

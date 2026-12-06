@@ -1,4 +1,6 @@
-/* ROM 0x0C8D80: Aim the projectile at its parent’s target and install the motion handler. */
+/* ROM 0x0C8D80: Aim the projectile at its parent’s target and install the motion handler.
+ * Stack fix: 0x0BDC16 opens with movem.l d0-d4/a0-a2,-(a7); its translation in
+ * src/bb_0BDC16.c does not store the save, so the 32 bytes are written here. */
 #include "bb_auto.h"
 
 int Bb_0C8D80(const f3mem_t *m, f3regs_t *r)
@@ -17,6 +19,15 @@ int Bb_0C8D80(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0u); /* 0x0C8DA4 */
     push_long(m, r, 0u); /* 0x0C8DA8 */
     push_long(m, r, 0x0C8DB4u); /* 0x0C8DAE */
+    /* 0x0BDC16 movem.l d0-d4/a0-a2,-(a7) (omitted by the translated callee) */
+    wr32(m, r->a[7] - 32u, r->d[0]);
+    wr32(m, r->a[7] - 28u, r->d[1]);
+    wr32(m, r->a[7] - 24u, r->d[2]);
+    wr32(m, r->a[7] - 20u, r->d[3]);
+    wr32(m, r->a[7] - 16u, r->d[4]);
+    wr32(m, r->a[7] - 12u, r->a[0]);
+    wr32(m, r->a[7] -  8u, r->a[1]);
+    wr32(m, r->a[7] -  4u, r->a[2]);
     if (Bb_0BDC16(m, r) < 0)
         return -1;
     r->d[0] = set_word(r->d[0], rd16(m, r->a[7] + 4u)); /* 0x0C8DB4 */

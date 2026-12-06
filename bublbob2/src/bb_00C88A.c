@@ -1,7 +1,9 @@
 /* ROM 0x00C88A: mid-body entry of 0x00C7A4 (its `bra.b $c85c`): continue the
  * 10-byte effect list 0x00CA32 into the 0x20-byte records at A0, then the
  * A5+0x6CED-selected list through the pointer table 0x00C926, the 0x00CC12
- * list and the text block list 0x00CC3C via 0x01B4C2. */
+ * list and the text block list 0x00CC3C via 0x01B4C2.
+ * Fixed (stack check): update r->a[0]/r->a[1] before h_01B4C2, save live r->d[0]/r->a[0] and
+ * CCR in Line-A 0xA03A/0xA038 frames, keep high word of r->d[0] on word ops. */
 #include "bb_auto.h"
 
 /* ---- callee chain 0x01B4C2 -> 0x01C760 -> Line-A 0xA03A -> 0x00EE0DC ---- */
@@ -12,8 +14,8 @@
  * at cell and cell+0x800, stepping +/-2 on the flipped screen (A5-0x8000). */
 static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp0 = r->a[7], a6 = r->a[6], sv_d0 = r->d[0];
-    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a0 = r->a[0], sv_a1 = r->a[1];
+    uint32_t sp0 = r->a[7], a6 = r->a[6];
+    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a1 = r->a[1];
     uint32_t a1 = rd32(m, a6 + 0x0Cu), y, frame;
     uint16_t d0, d1;
 
@@ -23,6 +25,7 @@ static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 8u, sv_a1);
 
     for (;;) {
+        r->d[0] = 0u;                                  /* 0x0EE0E4 clr.l d0 */
         d0 = rd16(m, a1);                              /* 0x0EE0E6 move.w (a1)+,d0 */
         r->d[0] = d0;
         a1 += 2u;
@@ -30,13 +33,21 @@ static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
             break;
         d0 = (uint16_t)((uint16_t)(d0 << 8) | rd16(m, a1)); /* 0x0EE0EA-0x0EE0EC */
         a1 += 2u;
-        r->d[0] = d0;
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
         d1 = rd16(m, a1);                              /* 0x0EE0EE move.w (a1)+,d1 */
         a1 += 2u;
         r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
 
         push_long(m, r, r->d[0]);                      /* 0x0EE0F0 move.l d0,-(a7) */
         y = r->a[7];
+        {
+            uint16_t sr = (uint16_t)(r->sr & ~0x000Fu);
+            if (r->d[0] & 0x80000000u)
+                sr |= 8u;
+            if (r->d[0] == 0u)
+                sr |= 4u;
+            r->sr = sr;
+        }
         r->a[7] -= 8u;                                 /* 0x0EE0F2 dc.w $a038 (0x0EA2BC) */
         wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
         wr32(m, r->a[7] + 2u, 0x0000EE0F6u);
@@ -45,9 +56,10 @@ static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
         frame = r->a[7];
         r->a[6] = frame;
         r->a[7] -= 8u;                                 /* 0x0EA2C0 movem.l d0/a0,-(a7) */
-        wr32(m, r->a[7] + 0u, sv_d0);
-        wr32(m, r->a[7] + 4u, sv_a0);
-        r->d[0] = 0x00000038u;                         /* 0x0EA2D0 andi.w #$7f */
+        wr32(m, r->a[7] + 0u, r->d[0]);
+        wr32(m, r->a[7] + 4u, r->a[0]);
+        r->a[0] = 0x0000EE0F6u;                        /* 0x0EA2C4-0x0EA2CC */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0038u;   /* 0x0EA2D0 andi.w #$7f */
         push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr 0x0EE180 */
         if (Bb_0EE180(m, r) < 0)
             return -1;
@@ -91,6 +103,7 @@ static int h_01C760(const f3mem_t *m, f3regs_t *r)
     r->a[0] = rd32(m, r->a[7] + 8u);                   /* 0x01C762 movea.l $8(a7),a0 */
     push_long(m, r, r->a[0]);                          /* 0x01C766 pea.l (a0) */
     y = r->a[7];
+    r->sr = (uint16_t)(r->sr & ~0x000Fu);              /* CCR from move.l a0,-(a7) */
     r->a[7] -= 8u;                                     /* 0x01C768 dc.w $a03a (0x0EA2BC) */
     wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
     wr32(m, r->a[7] + 2u, 0x0001C76Cu);
@@ -100,8 +113,9 @@ static int h_01C760(const f3mem_t *m, f3regs_t *r)
     r->a[6] = frame;
     r->a[7] -= 8u;                                     /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, sv_a0);
-    r->d[0] = 0x0000003Au;                             /* 0x0EA2D0 andi.w #$7f */
+    wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = 0x0001C76Cu;                             /* 0x0EA2C4-0x0EA2CC */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x003Au;       /* 0x0EA2D0 andi.w #$7f */
     push_long(m, r, 0x0000EA2DAu);                     /* 0x0EA2D4 jsr 0x0EE0DC */
     if (h_00EE0DC(m, r) < 0)
         return -1;
@@ -133,6 +147,7 @@ static int h_01B4C2(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, r->a[7] + 0x0Cu);                     /* 0x01B4C6 movea.l $c(a7),a0 */
     push_long(m, r, rd32(m, a0));                      /* 0x01B4CA move.l (a0)+,-(a7) */
     a0 += 4u;
+    r->a[0] = a0;
     push_long(m, r, 0x0001B4D2u);                      /* 0x01B4CC jsr $1c760 */
     if (h_01C760(m, r) < 0)
         return -1;
@@ -147,6 +162,7 @@ static int h_01B4C2(const f3mem_t *m, f3regs_t *r)
         a0 += 2u;
         push_long(m, r, rd32(m, a0));                  /* 0x01B4DC move.l (a0)+,-(a7) */
         a0 += 4u;
+        r->a[0] = a0;
         push_long(m, r, 0x0001B4E2u);                  /* 0x01B4DE bsr.w $1b434 */
         Bb_01B434_copy(m, r);
         r->a[7] += 10u;                                /* 0x01B4E2 lea $a(a7),a7 */
@@ -249,13 +265,13 @@ static int h_tail_C88C(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
         a0 += 0x20u;                                   /* 0x00C900 */
         /* 0x00C904 bra.b $c8d6 */
     }
+    r->a[0] = a0;
+    r->a[1] = a1;
     push_long(m, r, 0x0000CC3Cu);                      /* 0x00C906 pea.l $cc3c(pc) */
     push_long(m, r, 0x0000C910u);                      /* 0x00C90A jsr $1b4c2 */
     if (h_01B4C2(m, r) < 0)
         return -1;
     r->a[7] += 4u;                                     /* 0x00C910 adda.w #$4,a7 */
-    r->a[0] = a0;
-    r->a[1] = a1;
     r->a[7] += 4u;                                     /* 0x00C914 rts */
     return 0;
 }

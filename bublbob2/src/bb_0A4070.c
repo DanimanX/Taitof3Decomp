@@ -1,7 +1,11 @@
 /* ROM 0x0A4070: (re)start the title/demo script 0x0A44D6: reset the video
  * layers and script pointers through 0x00CFE6 (descriptor 0x04B5FE), then arm
  * the script stream A5+0x68EC with the step list 0x0A44D6 and clear its delay
- * counter A5+0x68E8. */
+ * counter A5+0x68E8.
+ * Stack-check fixes: 0x00CFE6's movem.l d0-d7/a0-a4/a6 frame is written, the
+ * Line-A helper frames save D0/A0 as they are AT THE TRAP (not at entry), the
+ * $A01F helper takes D0 back from the handler's saved slot, and A1/A2 keep the
+ * values the descriptor walk leaves (the 0x01B4A0 caller reads them). */
 #include "bb_auto.h"
 
 /* ROM 0x01B416: clear 8 KiB of video RAM at 0x616000 (0x800 longs); D0/A0 are
@@ -27,8 +31,8 @@ static void h_01B416(const f3mem_t *m, f3regs_t *r)
  * flipped (A5-0x8000). */
 static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp0 = r->a[7], a6 = r->a[6], sv_d0 = r->d[0];
-    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a0 = r->a[0], sv_a1 = r->a[1];
+    uint32_t sp0 = r->a[7], a6 = r->a[6];
+    uint32_t sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a1 = r->a[1];
     uint32_t a1 = rd32(m, a6 + 0x0Cu), y, frame;
     uint16_t d0, d1;
 
@@ -61,8 +65,8 @@ static int h_00EE0DC(const f3mem_t *m, f3regs_t *r)
         frame = r->a[7];
         r->a[6] = frame;
         r->a[7] -= 8u;                                 /* 0x0EA2C0 movem.l d0/a0,-(a7) */
-        wr32(m, r->a[7] + 0u, sv_d0);
-        wr32(m, r->a[7] + 4u, sv_a0);
+        wr32(m, r->a[7] + 0u, r->d[0]);                /* the values at the trap, not at entry */
+        wr32(m, r->a[7] + 4u, r->a[0]);
         r->d[0] = 0x00000038u;                         /* 0x0EA2D0 andi.w #$7f */
         push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr 0x0EE180 */
         if (Bb_0EE180(m, r) < 0)
@@ -118,7 +122,7 @@ static int h_01C760(const f3mem_t *m, f3regs_t *r)
     r->a[6] = frame;
     r->a[7] -= 8u;                                     /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, sv_a0);
+    wr32(m, r->a[7] + 4u, r->a[0]);                    /* a0 = the descriptor read at 0x01C762 */
     r->d[0] = 0x0000003Au;                             /* 0x0EA2D0 andi.w #$7f */
     push_long(m, r, 0x0000EA2DAu);                     /* 0x0EA2D4 jsr 0x0EE0DC */
     if (h_00EE0DC(m, r) < 0)
@@ -141,7 +145,7 @@ static int h_01C760(const f3mem_t *m, f3regs_t *r)
  * pushed. */
 static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
 {
-    uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
+    uint32_t frame, sp0 = r->a[7];
 
     r->a[7] -= 8u;
     wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
@@ -151,13 +155,14 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     frame = r->a[7];
     r->a[6] = frame;
     r->a[7] -= 8u;
-    wr32(m, r->a[7] + 0u, sv_d0);
-    wr32(m, r->a[7] + 4u, sv_a0);
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->a[0]);
     r->d[0] = 0x0000001Fu;                     /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x000EA2DAu);
     Bb_0ED85C(m, r);
-    r->d[0] = sv_d0;
-    r->a[0] = sv_a0;
+    r->d[0] = rd32(m, frame - 8u);             /* 0x0EA2DC movem.l (a7)+,d0: the handler's
+                                                * result lands in the saved d0 slot */
+    r->a[0] = rd32(m, frame - 4u);
     r->a[6] = rd32(m, frame);
     r->a[7] = sp0;                             /* rte */
 }
@@ -178,6 +183,11 @@ static int h_00CFE6(const f3mem_t *m, f3regs_t *r)
     for (i = 0; i < 5; i++) sa[i] = r->a[i];
     sa6 = r->a[6];
     r->a[7] = sp0 - 0x38u;                     /* 0x00CFE6 movem.l d0-d7/a0-a4/a6,-(a7) */
+    for (i = 0; i < 8; i++)                    /* saved d0-d7 at sp0-0x38..sp0-0x1C */
+        wr32(m, sp0 - 0x38u + (uint32_t)i * 4u, sd[i]);
+    for (i = 0; i < 5; i++)                    /* saved a0-a4 at sp0-0x18..sp0-0x08 */
+        wr32(m, sp0 - 0x18u + (uint32_t)i * 4u, sa[i]);
+    wr32(m, sp0 - 0x04u, sa6);                 /* saved a6 at sp0-0x04 */
 
     push_long(m, r, 0x0000CFEAu);              /* 0x00CFEA jsr 0x01B3FE */
     if (Bb_01B3FE(m, r) < 0) return -1;
@@ -222,10 +232,12 @@ static int h_00CFE6(const f3mem_t *m, f3regs_t *r)
     }
 
     a2 = a5 + 0x106u;                          /* 0x00D068 lea $106(a5),a2 */
+    r->a[2] = a2;                              /* A2/A1 stay live for the 0x01B4A0 caller */
     d7 = 3u;                                   /* 0x00D06C move.w #$3,d7 */
     for (;;) {
         a1 = rd32(m, a0);                      /* 0x00D070 movea.l (a0)+,a1 */
         a0 += 4u;
+        r->a[1] = a1;
         if (a1 == 0u)                          /* 0x00D072 cmpa.l #0,a1 ; beq */
             break;
         wr32(m, a2, a1);                       /* 0x00D07A move.l a1,(a2) */
@@ -234,6 +246,7 @@ static int h_00CFE6(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 4u, 0u);                  /* 0x00D086 move.w #$0,$4(a2) */
         wr16(m, a2 + 8u, 0xFFFFu);             /* 0x00D08C move.w #$ffff,$8(a2) */
         a2 += 0x0Au;                           /* 0x00D092 adda.w #$a,a2 */
+        r->a[2] = a2;
         d7 = (uint16_t)(d7 - 1u);
         if (d7 == 0xFFFFu)                     /* 0x00D096 dbra d7,$d070 */
             goto blocks;
@@ -241,11 +254,13 @@ static int h_00CFE6(const f3mem_t *m, f3regs_t *r)
     for (;;) {                                 /* 0x00D09C */
         wr32(m, a2, 0u);
         a2 += 0x0Au;                           /* 0x00D0A2 */
+        r->a[2] = a2;
         d7 = (uint16_t)(d7 - 1u);
         if (d7 == 0xFFFFu)                     /* 0x00D0A6 dbra d7,$d09c */
             break;
     }
 blocks:
+    r->a[0] = a0;                              /* A0 is the descriptor cursor here */
     push_long(m, r, a0);                       /* 0x00D0AA pea.l (a0) */
     push_long(m, r, 0x0000D0B2u);              /* 0x00D0AC jsr 0x01B4A0 */
     if (Bb_01B4A0(m, r) < 0) return -1;

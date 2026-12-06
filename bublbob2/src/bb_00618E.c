@@ -12,12 +12,15 @@
  * frame 0x00606A pushed; entered directly it pops whatever is above SP.
  *
  * Fixed (full-register check): the capture's post state is taken at the rts
- * 0x0061B6, so the return-address pop is NOT part of the pair (SP ends +12). */
+ * 0x0061B6, so the return-address pop is NOT part of the pair (SP ends +12).
+ * Round 2: d1 = the SP+0x12 word (moveq/w) is also kept in the register, so
+ * the callee 0x0062D4 saves that value (stack byte at SP-0x2d). */
 #include "bb_auto.h"
 
 int Bb_00618E(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t val = rd16(m, r->a[7] + 0x12u);    /* 0x00618E-0x006192 */
+    r->d[1] = val;                              /* 0x00618E moveq #0,d1 ; move.w $12(a7),d1 */
 
     r->a[7] -= 4u; wr32(m, r->a[7], 0x004052E8u); /* 0x006194 */
     r->a[7] -= 4u; wr32(m, r->a[7], 0x0000620Cu); /* 0x00619A */

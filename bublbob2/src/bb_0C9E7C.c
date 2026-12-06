@@ -2,7 +2,8 @@
  * active run 0x0CA1E0/0x0CA256 only, else compare Y with target (0x0C9F04),
  * load speed D5 (0x0C9ED0), dispatch vertical state +0x71 (0x0C9F80/0x0C9F50/
  * 0x0C9F88), move horizontally (0x0C9EDE), check turn limit (0x0CA2D2), and
- * tail-call 0x0CA14C. */
+ * tail-call 0x0CA14C. Stack: 0x0F42E6's D0 (velocity) / D1 (Y+dx) save slots
+ * are written as 0x0C7116 computes them. */
 #include "bb_auto.h"
 
 /* ROM 0x002160: return map[row * 36 + col] in the caller's stack word. */
@@ -86,6 +87,27 @@ static int h_0C9F88(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* ROM 0x0F42E6 (reached through 0x0CA256 -> 0x042694 -> 0x0C7116) saves the
+ * effect velocity in D0 and Y+dx in D1 at SP-0x80/SP-0x7C of the entry SP;
+ * its translation leaves the command word and the bare Y in those slots. */
+static void fix_sound_frame(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t parent = r->a[6], velocity, dx;
+    int32_t index;
+
+    if (rd32(m, r->a[7] - 0x84u) != 0x000F4342u)    /* 0x0F42E6 jsr return word */
+        return;
+    index = (int16_t)rd16(m, parent + 0x4Cu);
+    velocity = rd32(m, 0x0001BCE0u + (uint32_t)(index * 4)) + 0x18000u;
+    dx = 0x20000u;
+    if (rd8(m, parent + 3u) & 1u) {
+        velocity = 0u - velocity;
+        dx = 0u - dx;
+    }
+    wr32(m, r->a[7] - 0x80u, velocity);
+    wr32(m, r->a[7] - 0x7Cu, rd32(m, parent + 6u) + dx);
+}
+
 int Bb_0C9E7C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6];
@@ -101,6 +123,8 @@ int Bb_0C9E7C(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x000C9EC2u);                  /* 0x0C9EBE bsr.w 0x0CA256 */
         if (Bb_0CA256(m, r) < 0)
             return -1;
+        /* 0x0F42E6's D0/D1 save slots, as 0x0C7116 computes them. */
+        fix_sound_frame(m, r);
         r->a[7] += 4u;                                 /* 0x0C9EC2 rts */
         return 0;
     }
@@ -157,6 +181,7 @@ int Bb_0C9E7C(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000C9EC2u);                      /* 0x0C9EBE bsr.w 0x0CA256 */
     if (Bb_0CA256(m, r) < 0)
         return -1;
+    fix_sound_frame(m, r);                             /* 0x0F42E6's D0/D1 save slots */
     r->a[7] += 4u;                                     /* 0x0C9EC2 rts */
     return 0;
 }

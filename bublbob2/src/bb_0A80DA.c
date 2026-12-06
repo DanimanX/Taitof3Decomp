@@ -1,4 +1,5 @@
-/* ROM 0x0A80DA: run enemy attack cooldown/proximity check (0x0A8264) and step multi-frame attack animation/shot spawn via 0x042694. */
+/* ROM 0x0A80DA: run enemy attack cooldown/proximity check (0x0A8264) and step multi-frame attack animation/shot spawn via 0x042694.
+ * Fixed (stack check): fix h_0A686A movem mask (0xC082 -> 0x4103) and jsr ([a2]) return push. */
 #include "bb_auto.h"
 
 /* ROM 0x01C1A6: initialize the vertical movement state. */
@@ -130,7 +131,7 @@ static int h_0A686A(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7], a5 = r->a[5];
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a0 = r->a[0], sv_a6 = r->a[6];
 
-    push_movem(m, r, 0xC082u);                         /* 0x0A686A movem.l d0-d1/a0/a6,-(a7) */
+    push_movem(m, r, 0x4103u);                         /* 0x0A686A movem.l d0-d1/a0/a6,-(a7) */
     uint32_t parent = rd32(m, sp + 18u);               /* 0x0A686E movea.l $22(a7),a0 */
     r->a[0] = parent;
 
@@ -169,7 +170,8 @@ static int h_0A686A(const f3mem_t *m, f3regs_t *r)
         uint32_t d0 = r->d[0];
         r->d[2] = d2;
         r->a[2] = 0x000A6956u + d2 * 4u;               /* 0x0A68FE-0x0A6906 */
-        switch (rd32(m, r->a[2])) {                    /* 0x0A6908 jsr ([a2]) */
+        push_long(m, r, 0x000A690Cu);                  /* 0x0A6908 jsr ([a2]) */
+        switch (rd32(m, r->a[2])) {
         case 0x000A69A6u:
         case 0x000A69D2u:
             wr32(m, eff + 0x38u, 0x000A7678u);         /* 0x0A69A6 / 0x0A69D2 */
@@ -229,6 +231,7 @@ static int h_0A686A(const f3mem_t *m, f3regs_t *r)
         default:
             return -1;
         }
+        r->a[7] += 4u;                                 /* rts from ([a2]) */
         d2 = rd8(m, parent + 0x77u);                   /* 0x0A690C-0x0A690E */
         r->d[2] = d2;
         if (d2 != 5u) {                                /* 0x0A6912-0x0A6916 */
@@ -236,6 +239,7 @@ static int h_0A686A(const f3mem_t *m, f3regs_t *r)
             int16_t spd = (int16_t)rd16(m, parent + 0x4Cu); /* 0x0A6922 */
             d0 = rd32(m, tbl + (uint32_t)(spd * 4));   /* 0x0A6926 */
             uint32_t add = rd32(m, 0x000A6C94u + d2 * 4u); /* 0x0A692A-0x0A6930 */
+            r->d[1] = add;
             d0 += add;                                 /* 0x0A6934 */
             if (rd8(m, parent + 3u) & 1u)              /* 0x0A6936-0x0A693C */
                 d0 = (uint32_t)(-(int32_t)d0);         /* 0x0A693E */

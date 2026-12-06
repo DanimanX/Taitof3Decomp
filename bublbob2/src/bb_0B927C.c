@@ -1,4 +1,7 @@
 /* ROM 0x0B927C: boss aerial barrage state: bail to A5+0x6E24 if a live player is not targeted, fire projectile group 0x49 every 64 ticks via 0x042694 (0x0B9B54), and step 0x0B9486 until +0x64 underflows. */
+/* Stack fidelity: 0x0D1788 helper (jsr return 0x0D179C, handler D0/A0/A1), the
+ * 0x0174FE movem save in 0x0B035C (d0-d2/a0 at a7-16..-4) and 0x0BDC16's
+ * d0-d4/a0-a2 save at a7-32..-4. */
 #include "bb_auto.h"
 
 /* ROM 0x0B090E: request player reselection if current target is inactive. */
@@ -103,7 +106,7 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] + (uint32_t)i * 4u, sv[i]);
     d4 = rd8(m, a5 + 0x6F1Au);                           /* 0x0D17B0-0x0D17B6 */
     state = rd8(m, a5 + 0x6F0Eu);                        /* 0x0D1792 */
-    push_long(m, r, 0x000D179Eu);                        /* 0x0D1796 */
+    push_long(m, r, 0x000D179Cu);                        /* 0x0D1796 */
     if (state == 0u) {                                   /* 0x0D17D4 */
         uint8_t cnt = rd8(m, a5 + 0x6F0Fu);
         wr8(m, a5 + 0x6F0Fu, (uint8_t)(cnt - 1u));       /* 0x0D17D4 */
@@ -111,7 +114,8 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             wr8(m, a5 + 0x6F0Fu, 8u);                    /* 0x0D17DC */
             d0 = rd8(m, a5 + 0x6F16u);                   /* 0x0D17E4 */
             if (d4 != 0u)                                /* 0x0D17E8 */
-                d0 = (uint16_t)(d0 << d4);               /* 0x0D17EC */
+                d0 = (d4 >= 16u) ? 0u : (uint16_t)(d0 << d4); /* 0x0D17EC */
+            r->d[0] = d0;                                /* moveq #0,d0 ; move.b */
             if ((int16_t)d0 >= (int16_t)rd16(m, a5 + 0x6F0Cu)) { /* 0x0D17EE-0x0D17F2 */
                 if (rd8(m, a5 + 0x6F14u) == 0u)          /* 0x0D17F4 */
                     wr32(m, a5 + 0x6F10u, rd32(m, a5 + 0x6F10u) - 4u); /* 0x0D17FA */
@@ -119,6 +123,8 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             } else {
                 uint32_t dest = rd32(m, a5 + 0x6F10u);
                 uint32_t src = (rd8(m, a5 + 0x6F14u) == 0u) ? 0x00084C22u : 0x00084C1Eu; /* 0x0D1808-0x0D183A */
+                r->a[0] = dest;                          /* 0x0D180E/0x0D1836 movea.l (a5),a0 */
+                r->a[1] = src;                           /* 0x0D1812/0x0D183A movea.l #src,a1 */
                 push_long(m, r, src);
                 push_word(m, r, 0x0056u);
                 push_long(m, r, dest);
@@ -178,6 +184,10 @@ static uint32_t h_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x002Bu);                            /* 0x0B0364 */
     push_long(m, r, 0u);                                 /* 0x0B0368 */
     push_long(m, r, 0x000B0374u);                        /* 0x0B036E jsr 0x0174FE */
+    wr32(m, r->a[7] - 16u, r->d[0]);                     /* 0x0174FE movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     Bb_0174FE(m, r);
     slot = rd32(m, r->a[7]);                             /* 0x0B0374 */
     r->a[3] = slot;
@@ -260,6 +270,14 @@ static int h_0B9B54(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0u);                             /* 0x0B9B7A */
         push_long(m, r, 0u);                             /* 0x0B9B7E */
         push_long(m, r, 0x000B9B8Au);                    /* 0x0B9B84 jsr 0x0BDC16 */
+        wr32(m, r->a[7] - 32u, r->d[0]);                 /* 0x0BDC16 movem.l d0-d4/a0-a2,-(a7) */
+        wr32(m, r->a[7] - 28u, r->d[1]);
+        wr32(m, r->a[7] - 24u, r->d[2]);
+        wr32(m, r->a[7] - 20u, r->d[3]);
+        wr32(m, r->a[7] - 16u, r->d[4]);
+        wr32(m, r->a[7] - 12u, r->a[0]);
+        wr32(m, r->a[7] - 8u, r->a[1]);
+        wr32(m, r->a[7] - 4u, r->a[2]);
         if (Bb_0BDC16(m, r) < 0)
             return -1;
         ang = (uint16_t)((rd16(m, r->a[7] + 4u) >> 8) & 0xFFu); /* 0x0B9B8A-0x0B9B94 */

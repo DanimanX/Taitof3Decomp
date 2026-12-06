@@ -1,7 +1,10 @@
-/* ROM 0x015850: restore the previous X position on a left-edge collision. */
+/* ROM 0x015850: restore the previous X position on a left-edge collision.
+ * Fixed (Codewhale, stack check): added the missing movem.l prologue save below SP (and the matching rts/stack accounting).
+ */
+
 #include "bb_auto.h"
 
-int Bb_015850(const f3mem_t *m, f3regs_t *r)
+static int s_015850(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t object = r->a[6], box = r->a[4]; /* 0x015850 */
     uint16_t probe = (uint16_t)(rd16(m, object + 6u) - 1u + rd16(m, box)); /* 0x015854-0x01585A */
@@ -31,4 +34,25 @@ collision:
 done:
     r->a[7] += 4u; /* 0x0158DA-0x0158DE */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d3-d7/a0-a1/a6 at entry (movem.l d3-d7/a0-a1/a6,-(a7))
+ * and pops it before the rts; the body is s_015850 (unchanged translation). */
+int Bb_015850(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x20u;                    /* movem.l d3-d7/a0-a1/a6,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[3]);
+    wr32(m, r->a[7] + 0x04u, r->d[4]);
+    wr32(m, r->a[7] + 0x08u, r->d[5]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[6]);
+    wr32(m, r->a[7] + 0x10u, r->d[7]);
+    wr32(m, r->a[7] + 0x14u, r->a[0]);
+    wr32(m, r->a[7] + 0x18u, r->a[1]);
+    wr32(m, r->a[7] + 0x1Cu, r->a[6]);
+    rc = s_015850(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

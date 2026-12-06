@@ -1,4 +1,6 @@
-/* ROM 0x018370: handle shooting, jumping, horizontal movement, and idle actions. */
+/* ROM 0x018370: handle shooting, jumping, horizontal movement, and idle actions.
+ * Round 3: 0x005FE6 now writes its movem.l d0-d1,-(a7) frame and restores
+ * d0/d1 from it (the capture compares the bytes below the entry SP). */
 #include "bb_auto.h"
 
 static int sound(const f3mem_t *m, f3regs_t *r, uint16_t command, uint32_t ret)
@@ -30,7 +32,9 @@ static int player_audio(const f3mem_t *m, uint32_t a5)
 static int h_005FE6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];
-    /* 0x005FE6/0x006034 save and restore D0-D1. */
+    /* 0x005FE6 movem.l d0-d1,-(a7): d0 at the lowest address. */
+    wr32(m, sp - 8u, r->d[0]);
+    wr32(m, sp - 4u, r->d[1]);
     if (rd8(m, a5 - 0x326Bu) == 2u) {          /* 0x005FEA */
         uint32_t p = (uint32_t)(int32_t)(int16_t)rd16(m, sp + 8u); /* 0x005FF2 */
         uint32_t score = rd32(m, a5 + 0x230u + p * 4u) + rd32(m, sp + 4u); /* 0x005FF6-0x005FFC */
@@ -50,6 +54,8 @@ static int h_005FE6(const f3mem_t *m, f3regs_t *r)
         }
     }
 done:
+    r->d[0] = rd32(m, sp - 8u);                 /* 0x006034 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, sp - 4u);
     r->a[7] = sp + 4u;                          /* 0x006038 */
     return 0;
 }

@@ -6,18 +6,21 @@
  * (stride 4, indexed by +0x6E + +0x66) to the sprite-frame bytes
  * A5+0x262/0x25A/0x252, then queues a Line-A 0xA01F DMA job (0x0EA2BC ->
  * Bb_0ED85C) from the sprite table at 0x195EC/0x195F4 + the 0x196F4 offset.
- * d0-d4/a0-a4 are saved on entry and restored. */
+ * d0-d4/a0-a4 are saved on entry and restored.
+ * Fixed (Codewhale, stack check): added the missing movem.l prologue save below SP (and the matching rts/stack accounting); Line-A frame: SR word and the PC the handler rewrites (0x0EA2CC) now match the ROM.
+ */
+
 #include "bb_auto.h"
 
-int Bb_019414(const f3mem_t *m, f3regs_t *r)
+static int s_019414(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp = r->a[7];
+    uint32_t sp = r->a[7] + 0x28u;
     uint32_t a5 = 0x408000u;
     uint32_t a0 = a5 - 0x36B8u;        /* 0x404948: player objects */
     uint32_t a1 = a5 - 0x3280u;        /* 0x404D80: player state bytes */
     uint32_t a2 = 0x445004u;
-    uint32_t d0, d1 = 0x00000001u, d2 = 0x00000000u, d3, d4;
-    /* 0x019414 movem.l d0-d4/a0-a4,-(a7) (frame below SP: not compared) */
+    uint32_t d0, d1 = (r->d[1] & 0xFFFF0000u) | 0x00000001u, d2 = 0x00000000u, d3, d4;
+    /* 0x019414 movem.l d0-d4/a0-a4,-(a7) (saved by the Bb_ wrapper above) */
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_d2 = r->d[2];
     uint32_t sv_d3 = r->d[3], sv_d4 = r->d[4];
     uint32_t sv_a0 = r->a[0], sv_a1 = r->a[1], sv_a2 = r->a[2];
@@ -139,7 +142,16 @@ int Bb_019414(const f3mem_t *m, f3regs_t *r)
             /* 0x0195A4 movem.l d1-d2/a0/a2,-(a7) ; 0x0195A8 pea.l (a3) */
             {
                 uint32_t sv6 = r->a[6], frame_a6;
-                uint32_t args = r->a[7];
+                uint32_t args = r->a[7], base;
+                uint32_t d1_l = (r->d[1] & 0xFFFF0000u) | (uint16_t)d1;
+
+                /* 0x0195A4 movem.l d1-d2/a0/a2,-(a7) */
+                r->a[7] = args - 0x10u;
+                base = r->a[7];
+                wr32(m, base + 0x0u, d1_l);
+                wr32(m, base + 0x4u, d2);
+                wr32(m, base + 0x8u, a0);
+                wr32(m, base + 0xCu, a2);
 
                 push_long(m, r, a3);                    /* 0x0195A8 */
                 push_long(m, r, a4);                    /* 0x0195AA */
@@ -147,9 +159,11 @@ int Bb_019414(const f3mem_t *m, f3regs_t *r)
                 push_word(m, r, 4u);                    /* 0x0195B0 */
                 push_word(m, r, 4u);                    /* 0x0195B4 */
                 push_word(m, r, 4u);                    /* 0x0195B8 */
-                /* 0x0195BC dc.w $a01f -> 0x0EA2BC Line-A handler */
+                /* 0x0195BC dc.w $a01f -> 0x0EA2BC Line-A handler: the CPU
+                 * stacks SR, the PC after the opcode and format $28; 0x0EA2BC
+                 * then rewrites the stacked PC to opcode+4 (0x0EA2CC). */
                 r->a[7] -= 8u;
-                wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+                wr16(m, r->a[7] + 0u, 0x2000u);
                 wr32(m, r->a[7] + 2u, 0x000195BEu);
                 wr16(m, r->a[7] + 6u, 0x0028u);
                 push_long(m, r, sv6);                   /* 0x0EA2BC link.w a6,#0 */
@@ -157,14 +171,20 @@ int Bb_019414(const f3mem_t *m, f3regs_t *r)
                 r->a[6] = frame_a6;
                 r->a[7] -= 8u;                          /* 0x0EA2C0 movem.l d0/a0,-(a7) */
                 wr32(m, r->a[7] + 0u, r->d[0]);
-                wr32(m, r->a[7] + 4u, r->a[0]);
+                wr32(m, r->a[7] + 4u, a0);              /* 0x0EA2C0 movem.l d0/a0 */
+                wr32(m, frame_a6 + 6u, 0x000195C0u);    /* 0x0EA2C4-0x0EA2CC resume PC */
                 push_long(m, r, 0x000EA2DAu);           /* 0x0EA2D4 jsr 0x0ED85C */
                 if (Bb_0ED85C(m, r) < 0)
                     return -1;
                 r->a[6] = rd32(m, frame_a6);            /* 0x0EA2E0 unlk ; rte */
-                r->a[7] = args;                         /* 0x0195C0 adda.w #$10,a7 */
+                r->a[7] = base;                         /* 0x0195C0 adda.w #$10,a7 */
+                /* 0x0195C4 movem.l (a7)+,d1-d2/a0/a2 */
+                d1 = rd32(m, base + 0x0u);
+                d2 = rd32(m, base + 0x4u);
+                a0 = rd32(m, base + 0x8u);
+                a2 = rd32(m, base + 0xCu);
+                r->a[7] = args;
             }
-            /* 0x0195C4 movem.l (a7)+,d1-d2/a0/a2 */
         }
     next_player:
         /* 0x0195C8 addq.l #$1,d2 */
@@ -191,4 +211,27 @@ int Bb_019414(const f3mem_t *m, f3regs_t *r)
     r->a[4] = sv_a4;
     r->a[7] = sp + 4u;                                  /* 0x0195DA rts */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d0-d4/a0-a4 at entry (movem.l d0-d4/a0-a4,-(a7))
+ * and pops it before the rts; the body is s_019414 (unchanged translation). */
+int Bb_019414(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x28u;                    /* movem.l d0-d4/a0-a4,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[0]);
+    wr32(m, r->a[7] + 0x04u, r->d[1]);
+    wr32(m, r->a[7] + 0x08u, r->d[2]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[3]);
+    wr32(m, r->a[7] + 0x10u, r->d[4]);
+    wr32(m, r->a[7] + 0x14u, r->a[0]);
+    wr32(m, r->a[7] + 0x18u, r->a[1]);
+    wr32(m, r->a[7] + 0x1Cu, r->a[2]);
+    wr32(m, r->a[7] + 0x20u, r->a[3]);
+    wr32(m, r->a[7] + 0x24u, r->a[4]);
+    rc = s_019414(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

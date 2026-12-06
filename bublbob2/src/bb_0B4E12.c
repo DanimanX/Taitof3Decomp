@@ -1,4 +1,5 @@
-/* ROM 0x0B4E12: spawn the offset effect with tile 0x0BD4. */
+/* ROM 0x0B4E12: spawn the offset effect with tile 0x0BD4.
+ * Fix: write 0x0174FE's movem.l d0-d2/a0 save (its translation omits it). */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: allocate and initialize the last available effect slot. */
@@ -11,6 +12,11 @@ static int allocate_effect(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[7], 0x2Bu);                    /* 0x0B0364 */
     push_long(m, r, 0u);                        /* 0x0B0368 */
     push_long(m, r, 0x0B0374u);                 /* 0x0B036E */
+    /* 0x0174FE movem.l d0-d2/a0,-(a7): its translation omits the save. */
+    wr32(m, r->a[7] - 16u, r->d[0]);
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] -  8u, r->d[2]);
+    wr32(m, r->a[7] -  4u, r->a[0]);
     if (Bb_0174FE(m, r) < 0)
         return -1;
     uint32_t slot = rd32(m, r->a[7]);           /* 0x0B0374 */

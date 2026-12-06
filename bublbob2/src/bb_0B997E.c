@@ -1,4 +1,6 @@
 /* ROM 0x0B997E: spawn a boss projectile effect, register it, and attach a sparkle via 0x0AFC24. */
+/* Stack fidelity: own d0-d1/a0/a3 movem save (a7-16..-4) and 0x0174FE's d0-d2/a0
+ * save inside 0x0B035C. */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: allocate an effect from the pool and clear its base fields. */
@@ -9,6 +11,10 @@ static uint32_t h_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x2Bu);                    /* 0x0B0364 */
     push_long(m, r, 0u);                       /* 0x0B0368 */
     push_long(m, r, 0x0B0374u);                /* 0x0B036E */
+    wr32(m, r->a[7] - 16u, r->d[0]);           /* 0x0174FE movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] - 12u, r->d[1]);
+    wr32(m, r->a[7] - 8u, r->d[2]);
+    wr32(m, r->a[7] - 4u, r->a[0]);
     Bb_0174FE(m, r);
     uint32_t slot = rd32(m, r->a[7]);          /* 0x0B0374 */
     r->a[3] = slot;
@@ -36,7 +42,11 @@ int Bb_0B997E(const f3mem_t *m, f3regs_t *r)
     uint32_t parent = rd32(m, sp + 0x12u);     /* 0x0B9982 */
     uint32_t slot;
 
-    r->a[7] -= 0x10u;                          /* 0x0B997E movem */
+    r->a[7] -= 0x10u;                          /* 0x0B997E movem.l d0-d1/a0/a3,-(a7) */
+    wr32(m, r->a[7] + 0u, saved_d0);
+    wr32(m, r->a[7] + 4u, saved_d1);
+    wr32(m, r->a[7] + 8u, saved_a0);
+    wr32(m, r->a[7] + 12u, saved_a3);
     r->a[0] = parent;
     push_long(m, r, 0x0B998Cu);                /* 0x0B9986 */
     slot = h_0B035C(m, r);

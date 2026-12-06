@@ -1,4 +1,5 @@
-/* ROM 0x0CDA4C: horizontal obstacle/edge patrol and vertical headroom scan for enemy A6 (using map at A5-0xAD8 via 0x002160). */
+/* ROM 0x0CDA4C: horizontal obstacle/edge patrol and vertical headroom scan for enemy A6 (using map at A5-0xAD8 via 0x002160).
+ * Fixed (stack compare): D0 = row before the 0x002160 map-cell jsr (the callee saves D0). */
 #include "bb_auto.h"
 
 /* ROM 0x002160: return map[row * 36 + col] in the caller's stack word. */
@@ -20,6 +21,7 @@ static uint16_t map_cell(const f3mem_t *m, f3regs_t *r, uint16_t col, uint16_t r
 {
     uint16_t v;
 
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | row;   /* d0 = row at the 0x002160 jsr */
     push_word(m, r, col);
     push_word(m, r, row);
     push_word(m, r, 0u);

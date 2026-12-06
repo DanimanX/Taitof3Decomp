@@ -1,4 +1,6 @@
-/* ROM 0x0C6282: move the projectile down and dampen its horizontal drift until impact. */
+/* ROM 0x0C6282: move the projectile down and dampen its horizontal drift until impact.
+ * Stack fix: d0/d1 hold the step and friction the ROM leaves there, so 0x0431AE's
+ * movem.l save shows them; track them in r->d[0]/r->d[1]. */
 #include "bb_auto.h"
 
 static void animate(const f3mem_t *m, f3regs_t *r, uint32_t ret)
@@ -23,6 +25,7 @@ int Bb_0C6282(const f3mem_t *m, f3regs_t *r)
         uint32_t step = rd32(m, effect + 0x2Cu); /* 0x0C629A */
         if (step >> 31) /* 0x0C629E–0x0C62A2 */
             step = 0u - step;
+        r->d[0] = step; /* 0x0C629A–0x0C62A2: d0 = |effect+0x2C| (visible in 0x0431AE's save) */
         wr32(m, effect + 0xAu, rd32(m, effect + 0xAu) + step); /* 0x0C62A4 */
         if (flags & 2u) { /* 0x0C62A8–0x0C62AE */
             wr32(m, effect + 0x38u, 0x0C33D0u); /* 0x0C62B0 */
@@ -32,10 +35,12 @@ int Bb_0C6282(const f3mem_t *m, f3regs_t *r)
         } else {
             uint32_t drift = rd32(m, effect + 0x28u);
             uint32_t friction = (drift >> 31) ? 0xFFFFF000u : 0x1000u; /* 0x0C62CA–0x0C62D6 */
+            r->d[1] = friction; /* 0x0C62CA–0x0C62D6 move.l #$1000,d1 ; neg.l d1 */
             uint8_t frames = (uint8_t)(rd8(m, effect + 0x23u) - 1u);
             wr8(m, effect + 0x23u, frames); /* 0x0C62D8 */
             if (!(frames & 0x80u)) { /* 0x0C62DC */
-                wr32(m, effect + 6u, rd32(m, effect + 6u) + ((drift >> 1) | (drift & 0x80000000u))); /* 0x0C62DE–0x0C62E4 */
+                r->d[0] = (drift >> 1) | (drift & 0x80000000u); /* 0x0C62DE–0x0C62E2 move.l d0 ; asr.l #1 */
+                wr32(m, effect + 6u, rd32(m, effect + 6u) + r->d[0]); /* 0x0C62DE–0x0C62E4 */
                 wr32(m, effect + 0x28u, drift - friction); /* 0x0C62E8 */
             }
         }

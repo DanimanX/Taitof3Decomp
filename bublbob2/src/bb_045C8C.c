@@ -1,4 +1,5 @@
-/* ROM 0x045C8C: process a pending fade and return through a saved D0 slot. */
+/* ROM 0x045C8C: process a pending fade and return through a saved D0 slot.
+ * Fix: 0x0F464A's movem.l d0-d1/a0-a2,-(a7) save (20 bytes) is written. */
 #include "bb_auto.h"
 /* ROM 0x0F464A: enqueue sound command 0x89 for an active sound channel. */
 static int enqueue_fade(const f3mem_t *m, f3regs_t *r)
@@ -10,8 +11,13 @@ static int enqueue_fade(const f3mem_t *m, f3regs_t *r)
     uint32_t entry = rd32(m, table + 4u * (int16_t)sound) + 1u; /* 0x0F4656-0x0F465A */
     uint8_t channel = rd8(m, entry);                           /* 0x0F465E-0x0F4662 */
 
+    r->a[7] -= 20u;                                           /* 0x0F464A movem.l d0-d1/a0-a2,-(a7) */
+    wr32(m, r->a[7] +  0u, d0);
+    wr32(m, r->a[7] +  4u, d1);
+    wr32(m, r->a[7] +  8u, a0);
+    wr32(m, r->a[7] + 12u, a1);
+    wr32(m, r->a[7] + 16u, a2);
     if (rd8(m, a5 - 0x7340u + (channel & 0x7Fu))) {           /* 0x0F4666-0x0F466E */
-        r->a[7] -= 20u;                                       /* 0x0F464A */
         r->a[0] = entry;                                      /* 0x0F465A */
         r->a[1] = 0xC00000u;                                 /* 0x0F4670 */
         r->d[0] = channel & 0x7Fu;                           /* 0x0F465E-0x0F4662 */

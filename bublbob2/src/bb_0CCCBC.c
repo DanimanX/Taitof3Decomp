@@ -1,7 +1,8 @@
 /* ROM 0x0CCCBC: boss phase-5 scatter attack step; sets bit 1 of +0x76(A6),
  * counts down A5+0x6EE4 (spawning 6 projectiles via 0x042694(0x32) every 4
  * ticks), and when it underflows clears bit 1 of +0x76, sets bit 5 of +2(A6),
- * advances +0x70(A6), and picks edge index +0x62(A6) relative to target +0x7C. */
+ * advances +0x70(A6), and picks edge index +0x62(A6) relative to target +0x7C.
+ * Fixed (stack compare): 0x042694 sets A2 = extra-word pointer and D3 = 0xFFFF before the constructor. */
 #include "bb_auto.h"
 
 /* ROM 0x042694: dispatch projectile/effect constructor 0x32 -> Bb_0C5AB0. */
@@ -43,6 +44,8 @@ static int h_042694_32(const f3mem_t *m, f3regs_t *r)
     r->a[6] = a6;
     r->a[0] = a0 + 4u;
     r->a[1] = a1;
+    r->a[2] = extra_a2;                        /* 0x0426AE lea $36(a7),a2; 0x0426B6 (a2)+ */
+    r->d[3] = set_word(r->d[3], 0xFFFFu);      /* 0x0426B8-0x0426C4 subq/dbra end */
     r->d[0] = set_word(r->d[0], d0);
     r->d[1] = d1;
     r->d[2] = d2;

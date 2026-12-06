@@ -1,5 +1,5 @@
 /* ROM 0x0EB5E4: drafted by Strata (scripts/strata_game.py), bit-exact on its capture. */
-/* ROM 0xEB5E4: draw sprite/text slot 9: A0 = ROM 0x0EB770, D6 = 0x14, D7 = 9
+/* ROM 0x0EB5E4: draw sprite/text slot 9: A0 = ROM 0x0EB770, D6 = 0x14, D7 = 9
  *
  * The callee 0x0EB87E is inlined (see the note in the file header): its
  * 0x0EB898 operand is the 68020 memory-indirect form ([$a,a0,d0.l*4]), so the
@@ -7,34 +7,95 @@
  * address -- bublbob2/src/bb_0EB87E.c pushes the address instead.
  *
  *   0EB5E4  lea.l $eb770(pc),a0 ; moveq #$14,d6 ; moveq #$9,d7 ; 0EB5EC bsr.w $eb87e ; 0EB5F0 rts */
+/* Fixed stack: the 0x0EA2BC Line-A frame now records the trap SR (0x2700 |
+ * CCR of the lsr.l/and.l before 0xA008), A0 = opcode PC + 4 and the
+ * opcode-advanced PC; the 0x0EE97E handler is inlined with its movem.l
+ * d1/a1,-(a7) saves and bsr 0x0EE996 return slot. */
 #include "bb_auto.h"
 
 
-/* 0x0EA2BC Line-A frame (see bb_0004F6.c): SR, PC, 0x0028, then link A6 on it;
- * the pushed arguments start at A6+0xC. */
-static void line_a_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_t *frame)
+/* 0x0EA2BC Line-A dispatcher frame: SR, PC, 0x0028, link A6, movem.l d0/a0,
+ * jsr 0x0EA2DA; the pushed arguments start at A6+0xC.  The dispatcher sets
+ * A0 = stacked PC + 4 before the handler and restores D0/A0 with the rte. */
+static void line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
+                   uint16_t sr, void (*handler)(const f3mem_t *, f3regs_t *, uint32_t))
 {
     uint32_t sv_a6 = r->a[6];
+    uint32_t frame;
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, ret_pc);
+    wr16(m, r->a[7] + 0u, sr);
+    wr32(m, r->a[7] + 2u, opc_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* link a6,#0 */
-    *frame = r->a[7];
-    r->a[6] = *frame;
+    frame = r->a[7];
+    r->a[6] = frame;
     r->a[7] -= 8u;                              /* movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = opc_pc + 4u;                      /* the dispatcher's PC pointer */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(opc & 0x007Fu);
     push_long(m, r, 0x000EA2DAu);               /* jsr ([$ea2e4,pc,d0.w*4]) */
-}
-
-static void line_a_done(const f3mem_t *m, f3regs_t *r, uint32_t frame)
-{
+    handler(m, r, frame);
+    wr32(m, frame + 6u, opc_pc + 4u);           /* stacked PC = opcode + 4 */
     r->d[0] = rd32(m, frame - 8u);              /* movem.l (a7)+,d0/a0 */
     r->a[0] = rd32(m, frame - 4u);
     r->a[6] = rd32(m, frame);                   /* unlk a6 ; rte */
     r->a[7] = frame + 12u;
+}
+
+/* ROM 0x0EE97E: Line-A 0xA008 handler (draw one character-RAM row).  Full
+ * frame: movem.l d1/a1,-(a7) then bsr 0x0EE84E (return 0x0EE996); the
+ * epilogue pops the two registers and rts. */
+static void h_a008(const f3mem_t *m, f3regs_t *r, uint32_t frame)
+{
+    uint32_t sv_d1 = r->d[1], sv_a1 = r->a[1];
+    uint32_t a0, a1, d0, d1;
+    uint32_t sa = r->a[5];
+
+    r->a[7] -= 8u;                              /* 0x0EE97E movem.l d1/a1,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d1);
+    wr32(m, r->a[7] + 4u, sv_a1);
+
+    d0 = set_word(r->d[0], (uint16_t)rd16(m, frame + 0x14u)); /* 0x0EE982 */
+    d1 = set_word(r->d[1], (uint16_t)rd16(m, frame + 0x12u)); /* 0x0EE986 */
+    d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, sa - 0x78A4u))); /* 0x0EE98A */
+    d1 = set_word(d1, (uint16_t)((uint16_t)d1 + rd16(m, sa - 0x78A2u))); /* 0x0EE98E */
+
+    r->d[0] = d0; r->d[1] = d1;                 /* the bsr reads D0/D1 */
+    push_long(m, r, 0x0EE996u);                 /* 0x0EE992 bsr $ee84e */
+    Bb_0EE84E(m, r);
+    d0 = r->d[0]; d1 = r->d[1];
+
+    a1 = rd32(m, sa - 0x78A8u);                 /* 0x0EE996 movea.l -$78a8(a5),a1 */
+    d0 = set_word(d0, (uint16_t)rd16(m, frame + 0x10u)); /* 0x0EE99A move.w $10(a6),d0 */
+    {                                           /* 0x0EE99E rol.b #1,d0 */
+        uint8_t b = (uint8_t)((((uint8_t)d0) << 1) | (((uint8_t)d0) >> 7));
+        d0 = (d0 & 0xFFFFFF00u) | b;
+    }
+    d0 = set_word(d0, (uint16_t)((uint16_t)d0 << 8)); /* 0x0EE9A0 lsl.w #$8 */
+    d1 = set_word(r->d[1], (uint16_t)rd16(m, sa - 0x78A0u)); /* 0x0EE9A2 */
+    d1 = set_word(d1, (uint16_t)((uint16_t)d1 - 1u)); /* 0x0EE9A6 subq.w #1 */
+    a0 = rd32(m, frame + 0x0Cu);                /* 0x0EE9A8 movea.l $c(a6),a0 */
+
+    for (;;) {                                  /* 0x0EE9AC bra $ee9b0 */
+        d0 = (d0 & 0xFFFFFF00u) | (uint32_t)(uint8_t)rd8(m, a0); /* 0x0EE9B0 */
+        a0 += 1u;
+        if ((d0 & 0xFFu) == 0u)                 /* 0x0EE9B2 dbeq: EQ, no decrement */
+            break;
+        d1 = set_word(d1, (uint16_t)((uint16_t)d1 - 1u));
+        if ((uint16_t)d1 == 0xFFFFu)
+            break;
+        wr16(m, a1, (uint16_t)d0);              /* 0x0EE9AE move.w d0,(a1)+ */
+        a1 += 2u;
+    }
+    wr32(m, sa - 0x78A8u, a1);                  /* 0x0EE9B6 */
+
+    r->d[0] = d0;
+    r->d[1] = sv_d1; r->a[1] = sv_a1;           /* 0x0EE9BA movem.l (a7)+ */
+    r->a[0] = a0;
+    r->a[7] += 8u;
+    r->a[7] += 4u;                              /* 0x0EE9BE rts */
 }
 
 static int h_spr87e(const f3mem_t *m, f3regs_t *r)
@@ -42,26 +103,33 @@ static int h_spr87e(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5], a0 = r->a[0];
     uint32_t d0, d1, d2, d3;
     uint16_t cnt;
-    uint32_t frame;
+    uint16_t sr;
 
     d0 = ((uint32_t)rd16(m, a5 - 0x7E4Cu) << 16)   /* 0x0EB87E move.w -$7e4c(a5),d0 */
          | rd16(m, a5 - 0x7E56u);               /* 0x0EB882 swap ; 0x0EB884 move.w -$7e56(a5),d0 */
     r->d[0] = d0;
     cnt = rd16(m, a0);                          /* 0x0EB888 move.w (a0),d1 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | cnt;
-    d0 >>= (cnt & 0x3Fu);                       /* 0x0EB88A lsr.l d1,d0 */
-    d0 &= rd32(m, a0 + 6u);                     /* 0x0EB88C and.l 6(a0),d0 */
-    r->d[0] = d0;
+    {
+        uint32_t n = cnt & 0x3Fu;
+        uint32_t xf = 0u;
+
+        if (n != 0u && n <= 32u)                /* 0x0EB88A lsr.l d1,d0: X = last bit out */
+            xf = (d0 >> (n - 1u)) & 1u;
+        d0 = (n >= 32u) ? 0u : (n ? (d0 >> n) : d0);
+        d0 &= rd32(m, a0 + 6u);                 /* 0x0EB88C and.l 6(a0),d0 */
+        r->d[0] = d0;
+        /* trap SR: supervisor/IPL 7; X survives the lsr.l; the last move.w
+         * #$0,-(a7) before the trap sets Z=1, N=0, V=C=0. */
+        sr = (uint16_t)(0x2700u | (xf << 4) | 0x04u);
+    }
 
     push_word(m, r, (uint16_t)r->d[6]);         /* 0x0EB890 move.w d6,-(a7) */
     push_word(m, r, (uint16_t)r->d[7]);         /* 0x0EB892 move.w d7,-(a7) */
     push_word(m, r, 0x0000u);                   /* 0x0EB894 move.w #$0,-(a7) */
     push_long(m, r, rd32(m, a0 + 0x0Au + d0 * 4u)); /* 0x0EB898 pea (0xa,a0,d0.l*4) */
 
-    line_a_frame(m, r, 0x0EB8A0u, &frame);      /* 0x0EB89E dc.w $a008 */
-    if (Bb_0EE97E(m, r) < 0)
-        return -1;
-    line_a_done(m, r, frame);
+    line_a(m, r, 0x0EB89Eu, 0xA008u, sr, h_a008); /* 0x0EB89E dc.w $a008 */
     d0 = r->d[0];                               /* the dispatcher restores d0/a0 */
     a0 = r->a[0];
     /* 0x0EB8A0 nop */
@@ -114,7 +182,7 @@ int Bb_0EB5E4(const f3mem_t *m, f3regs_t *r)
 {
     r->a[0] = 0x000EB770u;                  /* lea.l $+..(pc),a0 */
     r->d[6] = 0x14u;                       /* moveq #$14,d6 */
-    r->d[7] = 0x9u;                     /* moveq #$9,d7 */
+    r->d[7] = 0x9u;                     /* moveq d7 */
     push_long(m, r, 0x000EB5F0u);          /* bsr.w $eb87e */
     if (h_spr87e(m, r) < 0)
         return -1;

@@ -1,6 +1,7 @@
 /* ROM 0x001DFC: draw columns of block-map tiles from the 40-byte-wide padded
  * map at SP+10 starting at column SP+8, screen column SP+6, column count SP+4
- * (0 -> 0x28) into tile RAM (0x630040) and playfield RAM (0x61C100). */
+ * (0 -> 0x28) into tile RAM (0x630040) and playfield RAM (0x61C100).
+ * Fixed: the movem.l d0-d7/a0-a4/a6 prologue frame is written below SP. */
 #include "bb_auto.h"
 
 int Bb_001DFC(const f3mem_t *m, f3regs_t *r)
@@ -16,6 +17,9 @@ int Bb_001DFC(const f3mem_t *m, f3regs_t *r)
         sv[i] = r->d[i];
     sv[8] = r->a[0]; sv[9] = r->a[1]; sv[10] = r->a[2];
     sv[11] = r->a[3]; sv[12] = r->a[4]; sv[13] = r->a[6];
+    r->a[7] = sp - 56u;                        /* 0x001DFC movem.l d0-d7/a0-a4/a6,-(a7) */
+    for (i = 0; i < 14; i++)
+        wr32(m, r->a[7] + 4u * (uint32_t)i, sv[i]);
 
     a0 = rd32(m, sp + 0x0Au);                  /* 0x001E00 movea.l $42(a7),a0 */
     d0 = rd16(m, sp + 0x08u);                  /* 0x001E04 move.w $40(a7),d0 */
@@ -34,6 +38,10 @@ int Bb_001DFC(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         uint32_t col_a0 = a0, col_a1 = a1, col_a4 = a4; /* 0x001E3E movem.l a0-a1/a4,-(a7) */
+
+        wr32(m, sp - 68u, a0);                 /* 0x001E3E movem.l a0-a1/a4,-(a7) */
+        wr32(m, sp - 64u, a1);
+        wr32(m, sp - 60u, a4);
 
         d1 = 0u;                               /* 0x001E42 moveq #0,d1 */
         do {
@@ -90,6 +98,9 @@ int Bb_001DFC(const f3mem_t *m, f3regs_t *r)
         a4 = col_a4 + 2u;                      /* 0x001F0C-0x001F10 */
         a1 = col_a1 + 0x400u;                  /* 0x001F14 */
         a0 = col_a0 + 1u;                      /* 0x001F18 */
+        wr32(m, sp - 68u, a0);                 /* 0x001F1C movem.l a0-a1/a4,-(a7) */
+        wr32(m, sp - 64u, a1);
+        wr32(m, sp - 60u, a4);
         if (d0-- == 0u)                        /* 0x001F20 dbra d0 */
             break;
     }

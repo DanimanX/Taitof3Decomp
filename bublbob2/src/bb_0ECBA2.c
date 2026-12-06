@@ -1,5 +1,8 @@
 /* ROM 0x0ECBA2: read the 64 words of the serial EEPROM into the table at
  * A5-0x7E60 (0x0ECD6A per word, address 0..0x3F in D0). */
+/* Fixed stack: every bsr now pushes its return address at the ROM depth and
+ * the helpers write their movem saves (d1 at 0x0ECEB8, d1/d7 at 0x0ECD6A, d0
+ * at 0x0ECF14); moveq #$f/$5 sets the whole D1, so the saved D1 is 0xFFFF. */
 #include "bb_auto.h"
 
 /* ROM 0x0ECF14: drive D0.w onto the output port 0x4A0000, spin 14 cycles and
@@ -12,6 +15,7 @@ static void sECF14(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0xFFFFu; /* 0x0ECF1E dbra d0,$ecf1e */
     r->d[0] = rd32(m, r->a[7]);                /* 0x0ECF22 move.l (a7)+,d0 */
     r->a[7] += 4u;
+    r->a[7] += 4u;                             /* 0x0ECF24 rts */
 }
 
 /* ROM 0x0ECEB8: send one bit: bit 2 of A5-0x7E64 follows D0, port 0x4A0013
@@ -29,13 +33,15 @@ static void sECEB8(const f3mem_t *m, f3regs_t *r)
     wr8(m, 0x4A0013u, rd8(m, a5 - 0x7E64u));   /* 0x0ECEC6 / 0x0ECED6 move.b */
     wr8(m, a5 - 0x7E64u, (uint8_t)(rd8(m, a5 - 0x7E64u) | 0x08u)); /* 0x0ECEE0 bset.b #3 */
     wr8(m, 0x4A0013u, rd8(m, a5 - 0x7E64u));   /* 0x0ECEE6 */
-    sECF14(m, r);                              /* 0x0ECEEE bsr $ecf14 */
+    push_long(m, r, 0x0ECEF0u);                /* 0x0ECEEE bsr.b $ecf14 */
+    sECF14(m, r);                              /* rts pops the return */
     r->d[0] = 0u;                              /* 0x0ECEF0 moveq #$0,d0 */
     if ((rd8(m, 0x4A0001u) & 0x01u) != 0u)     /* 0x0ECEF2 btst.b #0 ; beq 0x0ECEFE */
         r->d[0] = 1u;                          /* 0x0ECEFC moveq #$1,d0 */
     wr8(m, a5 - 0x7E64u, (uint8_t)(rd8(m, a5 - 0x7E64u) & ~0x08u)); /* 0x0ECEFE bclr.b #3 */
     wr8(m, 0x4A0013u, rd8(m, a5 - 0x7E64u));   /* 0x0ECF04 */
-    sECF14(m, r);                              /* 0x0ECF0C bsr $ecf14 */
+    push_long(m, r, 0x0ECF0Eu);                /* 0x0ECF0C bsr.b $ecf14 */
+    sECF14(m, r);                              /* rts pops the return */
     r->d[1] = rd32(m, r->a[7]);                /* 0x0ECF0E movem.l (a7)+,d1 */
     r->a[7] += 4u;
 }
@@ -58,42 +64,58 @@ static void sECD6A(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 - 0x7E64u, (uint8_t)(rd8(m, a5 - 0x7E64u) | 0x10u)); /* 0x0ECD76 bset.b #4 */
     wr8(m, 0x4A0013u, rd8(m, a5 - 0x7E64u));   /* 0x0ECD7C move.b */
     r->d[0] = 0u;                              /* 0x0ECD84 moveq #$0,d0 */
+    push_long(m, r, 0x0ECD8Au);                /* bsr.w $eceb8 */
     sECEB8(m, r);                              /* 0x0ECD86 jsr $eceb8(pc) */
+    r->a[7] += 4u;                             /* its rts */
     r->d[0] = 1u;                              /* 0x0ECD8A moveq #$1,d0 */
+    push_long(m, r, 0x0ECD90u);                /* bsr.w $eceb8 */
     sECEB8(m, r);                              /* 0x0ECD8C */
+    r->a[7] += 4u;                             /* its rts */
     r->d[0] = 1u;                              /* 0x0ECD90 */
+    push_long(m, r, 0x0ECD96u);                /* bsr.w $eceb8 */
     sECEB8(m, r);                              /* 0x0ECD92 */
+    r->a[7] += 4u;                             /* its rts */
     r->d[0] = 0u;                              /* 0x0ECD96 */
+    push_long(m, r, 0x0ECD9Cu);                /* bsr.w $eceb8 */
     sECEB8(m, r);                              /* 0x0ECD98 */
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | 0x0005u; /* 0x0ECD9C moveq #$5,d1 */
+    r->a[7] += 4u;                             /* its rts */
+    r->d[1] = 0x00000005u;                    /* 0x0ECD9C moveq #$5,d1 */
     do {
         w = (uint16_t)(((uint16_t)r->d[7] << 1) | ((uint16_t)r->d[7] >> 15)); /* 0x0ECD9E rol.w #1,d7 */
         r->d[7] = (r->d[7] & 0xFFFF0000u) | w;
         r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(w & 1u);  /* 0x0ECDA0 / 0x0ECDA2 */
+    push_long(m, r, 0x0ECDAAu);                /* bsr.w $eceb8 */
         sECEB8(m, r);                          /* 0x0ECDA6 jsr $eceb8(pc) */
+    r->a[7] += 4u;                             /* its rts */
         r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[1] - 1u); /* 0x0ECDAA dbra */
     } while ((uint16_t)r->d[1] != 0xFFFFu);
 
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | 0x000Fu; /* 0x0ECDAE moveq #$f,d1 */
+    r->d[1] = 0x0000000Fu;                    /* 0x0ECDAE moveq #$f,d1 */
     r->d[7] = 0u;                              /* 0x0ECDB0 moveq #$0,d7 */
     for (i = 0; i < 16; i++) {
         w = (uint16_t)(((uint16_t)r->d[7] << 1) | ((uint16_t)r->d[7] >> 15)); /* 0x0ECDB2 rol.w #1,d7 */
         r->d[7] = (r->d[7] & 0xFFFF0000u) | w;
         r->d[0] = 0u;                          /* 0x0ECDB4 moveq #$0,d0 */
+    push_long(m, r, 0x0ECDBAu);                /* bsr.w $eceb8 */
         sECEB8(m, r);                          /* 0x0ECDB6 jsr $eceb8(pc) */
+    r->a[7] += 4u;                             /* its rts */
         w = (uint16_t)(r->d[0] & 1u);          /* 0x0ECDBA andi.w #$1,d0 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
         r->d[7] = (r->d[7] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[7] | w); /* 0x0ECDBE or.w d0,d7 */
         r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[1] - 1u); /* 0x0ECDC0 dbra */
     }
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | 0xFFFFu;
+    r->d[1] = 0x0000FFFFu;                    /* dbra ends at $ffff */
 
     r->d[0] = 0u;                              /* 0x0ECDC4 moveq #$0,d0 */
+    push_long(m, r, 0x0ECDCAu);                /* bsr.w $eceb8 */
     sECEB8(m, r);                              /* 0x0ECDC6 jsr $eceb8(pc) */
+    r->a[7] += 4u;                             /* its rts */
     wr8(m, a5 - 0x7E64u, (uint8_t)(rd8(m, a5 - 0x7E64u) & ~0x10u)); /* 0x0ECDCA bclr.b #4 */
     wr8(m, 0x4A0013u, rd8(m, a5 - 0x7E64u));   /* 0x0ECDD0 move.b */
     r->d[0] = 0u;                              /* 0x0ECDD8 moveq #$0,d0 */
+    push_long(m, r, 0x0ECDDEu);                /* bsr.w $eceb8 */
     sECEB8(m, r);                              /* 0x0ECDDA jsr $eceb8(pc) */
+    r->a[7] += 4u;                             /* its rts */
 
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)r->d[7]; /* 0x0ECDDE move.w d7,d0 */
     r->d[1] = rd32(m, r->a[7]);                /* 0x0ECDE0 movem.l (a7)+,d1/d7 */
@@ -109,7 +131,9 @@ int Bb_0ECBA2(const f3mem_t *m, f3regs_t *r)
     r->d[7] = 0u;                              /* 0x0ECBA2 moveq #$0,d7 */
     do {
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d7; /* 0x0ECBA8 move.w d7,d0 */
-        sECD6A(m, r);                          /* 0x0ECBAA jsr $ecd6a(pc) */
+        push_long(m, r, 0x0ECBAEu);            /* 0x0ECBAA bsr.w $ecd6a */
+        sECD6A(m, r);                          /* rts pops the return */
+        r->a[7] += 4u;
         wr16(m, a0, (uint16_t)r->d[0]);        /* 0x0ECBAE move.w d0,(a0)+ */
         a0 += 2u;
         r->a[0] = a0;

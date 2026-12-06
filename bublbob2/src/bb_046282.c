@@ -1,4 +1,5 @@
 /* ROM 0x046282: check the 16 secret button-code slots at A5+0x2203 (stride 8)
+ * Fixed (stack pass 2): 0x0462A4-0x0462BA write d2 back to the register (0x0F42E6 frame saves it).
  * against the current joypad byte A5-0x791C (& 0xBF); advance matching codes,
  * clear mismatched slots, and on 0xFFFF sentinel call the handler *(a3) and
  * reset all slots via 0x046266. */
@@ -101,7 +102,14 @@ int Bb_046282(const f3mem_t *m, f3regs_t *r)
                 break;                         /* 0x0462E6 bra 0x0462F0 */
             }
             {
-                uint32_t d2 = set_word(r->d[2], (uint16_t)(rd8(m, a5 - 0x791Cu) & 0xBFu)); /* 0x0462A4-0x0462A8 */
+                /* Whalefix: 0x0462A4-0x0462A8 leave d2 in the register, the
+                 * 0x0F42E6 frame in the FFFF branch saves it. */
+                uint16_t dw = (uint16_t)((r->d[2] & 0xFFFFFF00u) | rd8(m, a5 - 0x791Cu));
+                uint32_t d2;
+
+                dw = (uint16_t)(dw & 0x00BFu);      /* 0x0462A8 andi.w #$bf,d2 */
+                r->d[2] = (r->d[2] & 0xFFFF0000u) | dw;
+                d2 = r->d[2];
                 uint8_t b = (uint8_t)d2;
 
                 if (b != 0u) {                 /* 0x0462AC bfffo d2{24:8},d3 ; beq */
@@ -109,6 +117,7 @@ int Bb_046282(const f3mem_t *m, f3regs_t *r)
                     while ((b & (1u << bit)) == 0u)
                         bit--;
                     d2 &= ~(1u << bit);        /* 0x0462BA bclr d3,d2 */
+                    r->d[2] = (r->d[2] & 0xFFFFFF00u) | (uint8_t)d2; /* bclr writes back */
                     if ((d2 & 0xFFu) == 0u) {  /* 0x0462BC bfffo d2{24:8},d4 ; bne */
                         uint16_t d3 = (uint16_t)bit;
 

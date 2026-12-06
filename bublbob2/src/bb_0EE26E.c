@@ -5,7 +5,8 @@
  * (service 0x3A -> 0x0EE0DC: resolve each entry with $A038 and fill 0xE0
  * cells of line and text RAM) and finally pokes 0x626000 or 0x6261C2 (the
  * screen-flip latch selected by the word at A5-0x5556).  Captured with
- * F3_EXIT=0EE28C, so the region ends at that rts (SP = entry SP + 8). */
+ * F3_EXIT=0EE28C, so the region ends at that rts (SP = entry SP + 8).
+ * Fixed: Line-A frame SR is supervisor + interrupt mask 7 (0x2700). */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: Line-A dispatcher frame for one service (see bb_0004BA.c):
@@ -20,7 +21,9 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     int rc;
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    /* The CPU pushes its supervisor SR: S plus the interrupt mask 7 the game
+     * runs with here (no CCR bit survives the preceding addq/dbra). */
+    wr16(m, r->a[7] + 0u, 0x2700u);             /* CCR is clear at the trap */
     wr32(m, r->a[7] + 2u, opc_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */

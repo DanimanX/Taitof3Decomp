@@ -5,6 +5,9 @@
  * 0x00E9DA / 0x00D486 / 0x00D294, the 0x01C78C page clear, the 0x630000
  * wipe (0x00385A), 0x01B3E0 / 0x006480 and the object-table clear
  * 0x017578(0x00BD88); finally set the "level loaded" byte A5+0x1FA.
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4); movem.l save at entry.
+ * Fixed (stack compare): 0xA042 resume PCs 0xCDBE/0xCDC8 per call; A0 = a5-0x7FE4
+ * in 0x0E975E; D0 high word kept by andi.w; D1 = task<<4 saved in 0x0E9784's movem.
  * 0x00CDC8 is the mid-body entry after the Line-A 0xA042 of task 6. */
 #include "bb_auto.h"
 
@@ -27,7 +30,7 @@ static int h_a038(const f3mem_t *m, f3regs_t *r, uint16_t w1, uint16_t w2, uint3
     push_word(m, r, w2);                               /* 0x01C94C move.w d0,-(a7) */
     y = r->a[7];
     r->a[7] -= 8u;                                     /* dc.w $a038 (0x0EA2BC) */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, 0x0000C950u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                            /* 0x0EA2BC link.w a6,#0 */
@@ -37,6 +40,8 @@ static int h_a038(const f3mem_t *m, f3regs_t *r, uint16_t w1, uint16_t w2, uint3
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, sv_a0);
     r->d[0] = 0x00000038u;                             /* 0x0EA2D0 andi.w #$7f */
+    r->a[0] = 0x0000C950u;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x0000C950u - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);                     /* 0x0EA2D4 jsr 0x0EE180 */
     if (Bb_0EE180(m, r) < 0)
         return -1;
@@ -99,14 +104,16 @@ static int h_0E975E(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, sv_d1);                            /* 0x0E975E move.l d1,-(a7) */
     d0 = rd16(m, a6 + 0x0Cu);                          /* 0x0E9760 move.w $c(a6),d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
-    d1 = (uint16_t)(d0 << 4);                          /* 0x0E9768-0x0E976A */
+    r->a[0] = a5 - 0x7FE4u;                            /* 0x0E9764 lea -$7fe4(a5),a0 */
+    d1 = (uint16_t)(d0 << 4);                          /* 0x0E9768-0x0E976A move.w d0,d1 ; lsl.w #$4,d1 */
+    r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
     if ((rd8(m, a5 - 0x7FE4u + (uint32_t)d1) & 0x80u) != 0u) { /* 0x0E976C btst.b #$7 */
         push_word(m, r, d0);                           /* 0x0E9774 */
         {
             uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6], y, frame;
             y = r->a[7];
             r->a[7] -= 8u;                             /* 0x0E9776 dc.w $a013 (0x0EA330 -> 0x0E96A2) */
-            wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+            wr16(m, r->a[7] + 0u, 0x2700u);
             wr32(m, r->a[7] + 2u, 0x0000E977Au);
             wr16(m, r->a[7] + 6u, 0x0028u);
             push_long(m, r, sv_a6);
@@ -116,6 +123,8 @@ static int h_0E975E(const f3mem_t *m, f3regs_t *r)
             wr32(m, r->a[7] + 0u, r->d[0]);
             wr32(m, r->a[7] + 4u, sv_a0);
             r->d[0] = 0x00000013u;                     /* 0x0EA2D0 andi.w #$7f */
+            r->a[0] = 0x0000E977Au;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+            r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x0000E977Au - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
             push_long(m, r, 0x0000EA2DAu);             /* 0x0EA2D4 jsr 0x0E96A2 */
             if (Bb_0E96A2(m, r) < 0)
                 return -1;
@@ -139,7 +148,8 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r, uint32_t a0)
     uint16_t d0 = (uint16_t)r->d[0], d1 = 0x000Fu;
     uint16_t d2 = 0u;
 
-    r->a[7] = sp0 - 8u;                                /* 0x0E9784 movem.l d1-d2,-(a7) */
+    r->a[7] = sp0;                          /* 0x movem.l d1-d2,-(a7) */
+    push_movem(m, r, 0x0006u);
     wr32(m, r->a[7], sv_d1);
     wr32(m, r->a[7] + 4u, sv_d2);
     for (;;) {
@@ -149,7 +159,7 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r, uint32_t a0)
                 uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6], y, frame;
                 y = r->a[7];
                 r->a[7] -= 8u;                         /* 0x0E9794 dc.w $a042 (0x0EA3EC -> 0x0E975E) */
-                wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+                wr16(m, r->a[7] + 0u, 0x2700u);
                 wr32(m, r->a[7] + 2u, 0x0000E9798u);
                 wr16(m, r->a[7] + 6u, 0x0028u);
                 push_long(m, r, sv_a6);
@@ -159,6 +169,8 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r, uint32_t a0)
                 wr32(m, r->a[7] + 0u, r->d[0]);
                 wr32(m, r->a[7] + 4u, sv_a0);
                 r->d[0] = 0x00000042u;                 /* 0x0EA2D0 andi.w #$7f */
+                r->a[0] = 0x0000E9798u;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+                r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x0000E9798u - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
                 push_long(m, r, 0x0000EA2DAu);         /* 0x0EA2D4 jsr 0x0E975E */
                 if (h_0E975E(m, r) < 0)
                     return -1;
@@ -181,15 +193,15 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r, uint32_t a0)
 }
 
 /* Line-A 0xA042 (0x0EA2BC -> 0x0E975E) with the task index argument. */
-static int h_a042(const f3mem_t *m, f3regs_t *r, uint16_t task)
+static int h_a042(const f3mem_t *m, f3regs_t *r, uint16_t task, uint32_t retpc)
 {
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6], y, frame;
 
     push_word(m, r, task);                             /* 0x00CDB6 move.w #id,-(a7) */
     y = r->a[7];
     r->a[7] -= 8u;                                     /* dc.w $a042 (0x0EA2BC) */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, 0x0000CDC8u);
+    wr16(m, r->a[7] + 0u, 0x2700u);
+    wr32(m, r->a[7] + 2u, retpc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                            /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -197,7 +209,9 @@ static int h_a042(const f3mem_t *m, f3regs_t *r, uint16_t task)
     r->a[7] -= 8u;                                     /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, sv_a0);
-    r->d[0] = 0x00000042u;                             /* 0x0EA2D0 andi.w #$7f */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0042u;      /* 0x0EA2D0 andi.w #$7f (high word kept) */
+    r->a[0] = retpc;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, retpc - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);                     /* 0x0EA2D4 jsr 0x0E975E */
     if (h_0E975E(m, r) < 0)
         return -1;
@@ -226,10 +240,10 @@ skip_cmd:
     if (h_001C93C(m, r) < 0)
         return -1;
     wr8(m, a5 + 0x1FAu, 0u);                           /* 0x00CDB0 move.b #$0,$1fa(a5) */
-    if (h_a042(m, r, 5u) < 0)                          /* 0x00CDB6-0x00CDBA Line-A 0xA042 */
+    if (h_a042(m, r, 5u, 0x0000CDBEu) < 0)             /* 0x00CDB6-0x00CDBA Line-A 0xA042 */
         return -1;
     r->a[7] += 2u;                                     /* 0x00CDBE addq.l #$2,a7 */
-    if (h_a042(m, r, 6u) < 0)                          /* 0x00CDC0-0x00CDC4 */
+    if (h_a042(m, r, 6u, 0x0000CDC8u) < 0)             /* 0x00CDC0-0x00CDC4 */
         return -1;
     r->a[7] += 2u;                                     /* 0x00CDC8 addq.l #$2,a7 */
 

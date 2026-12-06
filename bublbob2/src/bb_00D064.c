@@ -2,7 +2,10 @@
  * entry, no caller of its own): fill the four 10-byte slots at A5+0x106 with
  * the record pointers at A0 (a null pointer zeroes the rest of the array and
  * ends the walk), hand the following text block list to 0x01B4A0 and pop the
- * saved d0-d7/a0-a4/a6 frame of 0x00CFE6. */
+ * saved d0-d7/a0-a4/a6 frame of 0x00CFE6.
+ * Fixed (r6 stack check): the record pointer and the slot cursor stay in A1/A2
+ * as in the ROM (0x00D070 movea.l (a0)+,a1 / 0x00D068 lea $106(a5),a2) instead
+ * of C locals, so 0x01B4A0/0x01B434's movem frames save the ROM's values. */
 #include "bb_auto.h"
 
 int Bb_00D064(const f3mem_t *m, f3regs_t *r)
@@ -13,15 +16,18 @@ int Bb_00D064(const f3mem_t *m, f3regs_t *r)
 
     r->a[7] += 0x10u;                                  /* 0x00D064 adda.w #$10,a7 */
     a2 = a5 + 0x106u;                                  /* 0x00D068 lea $106(a5),a2 */
+    r->a[2] = a2;
     d7 = 3u;                                           /* 0x00D06C move.w #$3,d7 */
     r->d[7] = (r->d[7] & 0xFFFF0000u) | d7;
     for (;;) {
         a1 = rd32(m, a0);                              /* 0x00D070 movea.l (a0)+,a1 */
         a0 += 4u;
+        r->a[1] = a1;
         if (a1 == 0u) {                                /* 0x00D072 cmpa.l #0,a1 ; 0x00D078 beq */
             for (;;) {
                 wr32(m, a2, 0u);                       /* 0x00D09C move.l #$0,(a2) */
                 a2 += 0x0Au;                           /* 0x00D0A2 adda.w #$a,a2 */
+                r->a[2] = a2;
                 d7 = (uint16_t)(d7 - 1u);              /* 0x00D0A6 dbra d7,$d09c */
                 r->d[7] = (r->d[7] & 0xFFFF0000u) | d7;
                 if (d7 == 0xFFFFu)
@@ -36,6 +42,7 @@ int Bb_00D064(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x04u, 0u);                       /* 0x00D086 */
         wr16(m, a2 + 0x08u, 0xFFFFu);                  /* 0x00D08C */
         a2 += 0x0Au;                                   /* 0x00D092 adda.w #$a,a2 */
+        r->a[2] = a2;
         d7 = (uint16_t)(d7 - 1u);                      /* 0x00D096 dbra d7,$d070 */
         r->d[7] = (r->d[7] & 0xFFFF0000u) | d7;
         if (d7 == 0xFFFFu)

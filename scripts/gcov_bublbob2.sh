@@ -16,7 +16,7 @@ grep -E '\([1-9][0-9]* undecompiled' $B/plain.log | sed -E 's/^fn: (.*[^ ]) +[0-
 grep -vFf $B/skip.txt bublbob2/tests/fn_auto.inc > $B/fn_auto.inc || true
 echo "gcov: $(wc -l < $B/skip.txt) entries with undecompiled pairs left out"
 gcc -std=c11 -O1 --coverage -w -iquote src/auto \
-  -DGAME_INC="\"$ROOT/$B/fn_auto.inc\"" -DGAME_HDR='"../bublbob2/src/bb_auto.h"' \
+  -DCMP_STACK -DGAME_INC="\"$ROOT/$B/fn_auto.inc\"" -DGAME_HDR='"../bublbob2/src/bb_auto.h"' \
   -DGAME_ROM='"bublbob2/work/maincpu.bin"' -o $B/test_bublbob2.cov \
   tests/test_fn.c bublbob2/src/*.c build/libf3.a
 timeout 3600 ./$B/test_bublbob2.cov 2>&1 | grep -v '^f3mem' | tail -1 | grep -q PASS || { echo "test_bublbob2.cov failed"; exit 1; }

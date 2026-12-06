@@ -1,4 +1,5 @@
 /* ROM 0x00DA92: enter the player HUD "insert coin / press start" state
+ * Fixed (stack pass 2): h_019852 rebuilt as the real 0x019852 (movem + Line-A 0xA01F frame); 0x00DBF2 movem frame written.
  * (state 2, substate 0): initialize 4 HUD sprite slots at A6, clear bit 2 of
  * the remaining 4 slots, queue palette via 0x019852, set substate 1, and
  * tail-call 0x00DBDA. */
@@ -11,32 +12,44 @@
 static int h_019852(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
-    uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a0 = r->a[0], sv_a6 = r->a[6];
+    uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a6 = r->a[6];
     uint16_t w0 = (uint16_t)(rd16(m, sp + 6u) << 8); /* 0x019856-0x01985A */
     uint16_t w1 = (uint16_t)(rd16(m, sp + 4u) << 7); /* 0x01985C-0x019860 */
-    uint32_t frame_a6;
+    uint32_t frame, trap_sp;
 
-    r->a[7] = sp - 36u;
-    frame_a6 = r->a[7];
-    wr32(m, frame_a6 + 0x18u, 0x0001988Cu + SX(w1)); /* 0x019862 */
-    wr32(m, frame_a6 + 0x14u, 0x00445000u + SX(w0)); /* 0x019866 */
-    wr16(m, frame_a6 + 0x12u, 0x0020u);                /* 0x01986E */
-    wr16(m, frame_a6 + 0x10u, 0x0004u);                /* 0x019872 */
-    wr16(m, frame_a6 + 0x0Eu, 0x0004u);                /* 0x019876 */
-    wr16(m, frame_a6 + 0x0Cu, 0x0004u);                /* 0x01987A */
-    wr16(m, frame_a6 + 0x0Au, 0x0080u);                /* 0x01987E Line-A 0xA01F */
-    wr32(m, frame_a6 + 0x06u, 0x00019880u);
-    wr16(m, frame_a6 + 0x04u, (uint16_t)r->sr);
-    wr32(m, frame_a6 + 0x00u, sv_a6);
-    r->a[6] = frame_a6;
+    r->a[7] = sp - 8u;                                 /* 0x019852 movem.l d0-d1,-(a7) */
+    wr32(m, sp - 8u, sv_d0);
+    wr32(m, sp - 4u, sv_d1);
+    push_long(m, r, 0x0001988Cu + SX(w1));             /* 0x019862 pea.l */
+    push_long(m, r, 0x00445000u + SX(w0));             /* 0x019866 pea.l */
+    push_word(m, r, 0x0020u);                          /* 0x01986E */
+    push_word(m, r, 0x0004u);                          /* 0x019872 */
+    push_word(m, r, 0x0004u);                          /* 0x019876 */
+    push_word(m, r, 0x0004u);                          /* 0x01987A */
+    /* 0x01987E dc.w $a01f: Line-A exception frame (SR, PC, vector 0x28).
+     * CCR at the trap is set by 0x019860 lsl.w #$7,d1 (X unchanged). */
+    r->a[7] -= 8u;
+    trap_sp = r->a[7];
+    wr16(m, trap_sp + 0u, 0x2700u);   /* supervisor SR pushed by the A-line trap */
+    wr32(m, trap_sp + 2u, 0x00019882u);
+    wr16(m, trap_sp + 6u, 0x0028u);
+    push_long(m, r, sv_a6);                            /* link a6,#0 */
+    frame = r->a[7];
+    r->a[6] = frame;
+    r->a[7] -= 8u;                                     /* movem.l d0/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->a[0]);
     push_long(m, r, 0x000EA2DAu);                      /* 0x0EA2D4 jsr 0x0ED85C */
     if (Bb_0ED85C(m, r) < 0)
         return -1;
-    r->d[0] = sv_d0;
-    r->d[1] = sv_d1;
-    r->a[0] = sv_a0;
-    r->a[6] = sv_a6;
-    r->a[7] = sp + 4u;                                 /* 0x01988A rts */
+    r->d[0] = rd32(m, frame - 8u);                      /* movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, frame - 4u);
+    r->a[6] = rd32(m, frame);                           /* unlk a6 ; rte */
+    r->a[7] = trap_sp + 8u;
+    r->a[7] += 16u;                                    /* 0x019882 adda.w #$10,a7 */
+    r->d[0] = rd32(m, sp - 8u);                         /* 0x019886 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, sp - 4u);
+    r->a[7] = sp + 4u;                                  /* 0x01988A rts */
     return 0;
 }
 
@@ -207,6 +220,9 @@ static int h_00DBDA(const f3mem_t *m, f3regs_t *r)
         for (int i = 0; i < 8; i++) sv[i] = r->d[i];             /* 0x00DBF2 */
         for (int i = 0; i < 7; i++) sv[8 + i] = r->a[i];
         r->a[7] -= 60u;
+        /* Whalefix: write the movem.l d0-d7/a0-a6 frame (ascending). */
+        for (int i = 0; i < 15; i++)
+            wr32(m, r->a[7] + 4u * (uint32_t)i, sv[i]);
 
         push_word(m, r, rd16(m, a5 + 0xF4u));                    /* 0x00DBF6 */
         r->a[7] -= 2u;

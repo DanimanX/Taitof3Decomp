@@ -1,5 +1,6 @@
 /* ROM 0x00D5BC: initialize the 8 sprite slots of a player's continue overlay
  * (A6/A0, A4 = player, D7 = player index), queue palette DMA via 0x019852,
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4).
  * set state A5+0x185+D7*2 = 1, and tail-branch into 0x00D69A. */
 #include "bb_auto.h"
 
@@ -26,7 +27,7 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 4u);                               /* 0x01987A */
 
     r->a[7] -= 8u;                                     /* 0x01987E dc.w $a01f -> 0x0EA2BC */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2000u);
     wr32(m, r->a[7] + 2u, 0x00019882u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                            /* 0x0EA2BC link.w a6,#0 */
@@ -36,6 +37,8 @@ static int h_019852(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 0u, set_word(sv_d0, d0));
     wr32(m, r->a[7] + 4u, sv_a0);
     r->d[0] = 0x0000001Fu;
+    r->a[0] = 0x00019882u;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0x00019882u - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x000EA2DAu);                      /* 0x0EA2D4 jsr 0x0ED85C */
     if (Bb_0ED85C(m, r) < 0)
         return -1;

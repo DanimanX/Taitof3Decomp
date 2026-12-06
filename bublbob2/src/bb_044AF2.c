@@ -10,12 +10,35 @@
  * handler saves D0/A0 in its own frame and 0x0E9B1E stores the new seed at
  * A6-8, which is that save slot, so the restored D0 is the new seed and D1 the
  * old one. */
-static void line_a_14(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
+static uint16_t ccr_cmp16(uint16_t old_sr, uint16_t dst, uint16_t src)
+{
+    uint16_t res = (uint16_t)(dst - src);
+    uint16_t ccr = old_sr & 0x0010u; /* preserve X */
+    if (res & 0x8000u) ccr |= 0x0008u;
+    if (res == 0u) ccr |= 0x0004u;
+    if (((dst ^ src) & (dst ^ res)) & 0x8000u) ccr |= 0x0002u;
+    if (dst < src) ccr |= 0x0001u;
+    return ccr;
+}
+
+static uint16_t ccr_cmp32(uint16_t old_sr, uint32_t dst, uint32_t src)
+{
+    uint32_t res = dst - src;
+    uint16_t ccr = old_sr & 0x0010u; /* preserve X */
+    if (res & 0x80000000u) ccr |= 0x0008u;
+    if (res == 0u) ccr |= 0x0004u;
+    if (((dst ^ src) & (dst ^ res)) & 0x80000000u) ccr |= 0x0002u;
+    if (dst < src) ccr |= 0x0001u;
+    return ccr;
+}
+
+static void line_a_14(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint16_t ccr)
 {
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, sp0 = r->a[7];
+    uint16_t sr_trap = (uint16_t)((r->sr & 0xFF00u) | (ccr & 0x001Fu));
 
     r->a[7] -= 8u;                             /* the Line-A exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, sr_trap);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* 0x0EA2BC link.w a6,#0 */
@@ -24,7 +47,8 @@ static void line_a_14(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     r->a[7] -= 8u;                             /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, sv_d0);
     wr32(m, r->a[7] + 4u, sv_a0);
-    r->d[0] = 0x00000014u;                     /* 0x0EA2D0 andi.w #$7f,d0 */
+    r->a[0] = ret_pc;                          /* 0x0EA2C4-CA */
+    r->d[0] = (sv_d0 & 0xFFFF0000u) | 0x0014u; /* 0x0EA2C8/D0 andi.w #$7f,d0 */
     push_long(m, r, 0x000EA2DAu);              /* 0x0EA2D4 jsr 0x0E9B1E */
     if (Bb_0E9B1E(m, r) < 0) {
         r->a[6] = rd32(m, frame);
@@ -34,6 +58,7 @@ static void line_a_14(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     r->d[0] = rd32(m, frame - 8u);             /* 0x0EA2DC movem.l (a7)+,d0/a0 */
     r->a[0] = rd32(m, frame - 4u);
     r->a[6] = rd32(m, frame);                  /* 0x0EA2E0 unlk a6 ; rte */
+    r->sr = sr_trap;
     r->a[7] = sp0;
 }
 
@@ -54,7 +79,7 @@ int Bb_044AF2(const f3mem_t *m, f3regs_t *r)
     if (rd8(m, a5 + 0x1F7u) != 0u)             /* 0x044AFA tst.b $1f7(a5) */
         goto done;                             /* 0x044AFE bne.w $44d42 */
 
-    line_a_14(m, r, 0x00044B04u);              /* 0x044B02 dc.w $a014 ; 0x044B04 nop */
+    line_a_14(m, r, 0x00044B06u, (uint16_t)((r->sr & 0x0010u) | 0x0004u)); /* 0x044B02 dc.w $a014 ; 0x044B04 nop */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)((r->d[0] & 0x3FFFu));
                                                /* 0x044B06 andi.w #$3fff,d0 */
     r->d[3] = (r->d[3] & 0xFFFFFF00u) |
@@ -128,15 +153,23 @@ int Bb_044AF2(const f3mem_t *m, f3regs_t *r)
             goto lbl_c2e;                      /* 0x044BCA beq.b $44c2e */
         if ((int8_t)rd8(m, a5 + 0x490u) >= 6)
             goto lbl_c2e;                      /* 0x044BCC cmpi.b #$6 ; 0x044BD2 bpl.b */
+        uint8_t old490 = rd8(m, a5 + 0x490u);
+        uint8_t new490 = (uint8_t)(old490 + 1u);
+        uint16_t loop_ccr = 0u;
         wr8(m, a5 + 0x48Fu, (uint8_t)(rd8(m, a5 + 0x48Fu) - 1u));   /* 0x044BD4 */
-        wr8(m, a5 + 0x490u, (uint8_t)(rd8(m, a5 + 0x490u) + 1u));   /* 0x044BD8 */
+        wr8(m, a5 + 0x490u, new490);                                 /* 0x044BD8 */
+        if (new490 < old490) loop_ccr |= 0x0011u;
+        if (old490 == 0x7Fu) loop_ccr |= 0x0002u;
+        if (new490 == 0u) loop_ccr |= 0x0004u;
+        if (new490 & 0x80u) loop_ccr |= 0x0008u;
         for (;;) {
-            line_a_14(m, r, 0x00044BDEu);      /* 0x044BDC dc.w $a014 ; 0x044BDE nop */
+            line_a_14(m, r, 0x00044BE0u, loop_ccr); /* 0x044BDC dc.w $a014 ; 0x044BDE nop */
             r->d[0] &= 0x0000FFFFu;            /* 0x044BE0 andi.l #$ffff,d0 */
             r->d[0] = divu_w(r->d[0], 6u);     /* 0x044BE6 divu.w #$6,d0 */
             r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);   /* 0x044BEA swap d0 */
             if ((uint8_t)r->d[0] != rd8(m, a5 + 0x491u))
                 break;                         /* 0x044BEC cmp.b $491(a5),d0 ; 0x044BF0 beq.b */
+            loop_ccr = (uint16_t)((r->sr & 0x0010u) | 0x0004u);
         }
         wr8(m, a5 + 0x491u, (uint8_t)r->d[0]); /* 0x044BF2 move.b d0,$491(a5) */
         push_word(m, r, (uint16_t)r->d[0]);                         /* 0x044BF6 */
@@ -178,8 +211,14 @@ int Bb_044AF2(const f3mem_t *m, f3regs_t *r)
                 goto lbl_ccc;                  /* 0x044C5A beq.b $44ccc */
             r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)(int16_t)(int8_t)(r->d[1] & 0xFFu);
                                                /* 0x044C5C ext.w d1 */
-            r->d[1] = (r->d[1] & 0xFFFFu) * 0x3Cu;                   /* 0x044C5E mulu.w #$3c,d1 */
-            line_a_14(m, r, 0x00044C64u);      /* 0x044C62 dc.w $a014 ; 0x044C64 nop */
+            uint32_t mul_res = (r->d[1] & 0xFFFFu) * 0x3Cu;
+            uint16_t mul_ccr = (uint16_t)((r->sr & 0x0010u)
+                                          | ((mul_res & 0x80000000u) ? 0x0008u : 0u)
+                                          | ((mul_res == 0u) ? 0x0004u : 0u));
+            uint32_t cmp_rhs;
+            uint16_t cmp_ccr;
+            r->d[1] = mul_res;                                       /* 0x044C5E mulu.w #$3c,d1 */
+            line_a_14(m, r, 0x00044C66u, mul_ccr); /* 0x044C62 dc.w $a014 ; 0x044C64 nop */
             r->d[0] = (uint32_t)((int32_t)(int16_t)(r->d[0] & 0xFFFFu) *
                                  (int32_t)(int16_t)(r->d[1] & 0xFFFFu));
                                                /* 0x044C66 muls.w d1,d0 */
@@ -187,9 +226,11 @@ int Bb_044AF2(const f3mem_t *m, f3regs_t *r)
             r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);             /* 0x044C6A swap d0 */
             r->d[1] = (r->d[1] & 0xFFFF0000u) |
                       (uint16_t)((r->d[1] & 0xFFFFu) + (r->d[0] & 0xFFFFu)); /* 0x044C6C */
-            if ((int32_t)(r->d[1] - rd32(m, a5 + 0x472u + 4u * (uint32_t)d4w)) >= 0)
+            cmp_rhs = rd32(m, a5 + 0x472u + 4u * (uint32_t)d4w);
+            if ((int32_t)(r->d[1] - cmp_rhs) >= 0)
                 goto lbl_ccc;                  /* 0x044C6E cmp.l ; 0x044C74 bpl.b */
-            line_a_14(m, r, 0x00044C78u);      /* 0x044C76 dc.w $a014 ; 0x044C78 */
+            cmp_ccr = ccr_cmp32((uint16_t)r->sr, r->d[1], cmp_rhs);
+            line_a_14(m, r, 0x00044C7Au, cmp_ccr); /* 0x044C76 dc.w $a014 ; 0x044C78 */
             if ((int16_t)(r->d[0] & 0xFFFFu) < 0)
                 goto lbl_ccc;                  /* 0x044C7A tst.w d0 ; 0x044C7C bmi.b */
             push_word(m, r, d4w);                                       /* 0x044C7E */
@@ -228,11 +269,12 @@ int Bb_044AF2(const f3mem_t *m, f3regs_t *r)
     }
 
     lbl_ce0: {                                 /* 0x044CE0 */
-        if ((int16_t)rd16(m, a5 + 0x35Au) < 0x10)
+        uint16_t w35a = rd16(m, a5 + 0x35Au);
+        if ((int16_t)w35a < 0x10)
             goto lbl_ce8;                      /* 0x044CE0 cmpi.w #$10 ; 0x044CE6 bpl.b */
         goto lbl_d22;
     lbl_ce8:
-        line_a_14(m, r, 0x00044CEAu);          /* 0x044CE8 dc.w $a014 ; 0x044CEA */
+        line_a_14(m, r, 0x00044CECu, ccr_cmp16((uint16_t)r->sr, w35a, 0x0010u)); /* 0x044CE8 dc.w $a014 ; 0x044CEA */
         r->d[0] &= 0x0000FFFFu;                /* 0x044CEC andi.l #$ffff,d0 */
         if ((int32_t)(r->d[0] - 0x3333u) >= 0)
             goto lbl_d22;                      /* 0x044CF2 cmpi.l #$3333 ; 0x044CF8 bpl.b */

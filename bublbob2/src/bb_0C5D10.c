@@ -1,4 +1,5 @@
-/* ROM 0x0C5D10: spawn three projectiles aimed toward the tracked enemy target. */
+/* ROM 0x0C5D10: spawn three projectiles aimed toward the tracked enemy target.
+ * Fixed: reproduce Bb_0BDC16's movem.l d0-d4/a0-a2,-(a7) stack save locally. */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: find a free slot: the first of count+1 records (word SP+8,
@@ -96,6 +97,16 @@ initialize_effect:
     push_word(m, r, 0x0u); /* 0x0C5DFC */
     push_long(m, r, 0x0u); /* 0x0C5E00 */
     push_long(m, r, 0x0C5E0Cu); /* 0x0C5E06 */
+    /* Bb_0BDC16 (elsewhere) starts with movem.l d0-d4/a0-a2,-(a7) but its C
+     * omits the save: write the same 32-byte frame at SP-32..SP-4. */
+    wr32(m, r->a[7] - 32u, r->d[0]);
+    wr32(m, r->a[7] - 28u, r->d[1]);
+    wr32(m, r->a[7] - 24u, r->d[2]);
+    wr32(m, r->a[7] - 20u, r->d[3]);
+    wr32(m, r->a[7] - 16u, r->d[4]);
+    wr32(m, r->a[7] - 12u, r->a[0]);
+    wr32(m, r->a[7] - 8u, r->a[1]);
+    wr32(m, r->a[7] - 4u, r->a[2]);
     if (Bb_0BDC16(m, r) < 0)
         return -1;
     r->d[0] = set_word(r->d[0], rd16(m, r->a[7] + 0x4u)); /* 0x0C5E0C */

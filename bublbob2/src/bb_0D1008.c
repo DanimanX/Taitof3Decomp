@@ -1,4 +1,5 @@
-/* ROM 0x0D1008: dispatch child A6's final phase using the parent A0 state at +0x6C. */
+/* ROM 0x0D1008: dispatch child A6's final phase using the parent A0 state at +0x6C.
+ * Fixed: the table jsr pushes its 0D1014 return address for the bare-rts entry 0D122C. */
 #include "bb_auto.h"
 
 /* ROM 0x0D1212: position child A6 relative to parent A0 using the two word offsets. */
@@ -26,7 +27,9 @@ int Bb_0D1008(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x000D1014u);
         position_child(m, r);
         break;
-    case 3u:                                            /* 0x0D122C rts */
+    case 3u:
+        push_long(m, r, 0x000D1014u);                   /* 0x0D122C rts */
+        r->a[7] += 4u;                                  /* its rts pops the return address */
         break;
     default:
         return -1;

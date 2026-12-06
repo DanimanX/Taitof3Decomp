@@ -5,7 +5,8 @@
  * top two bits of A6+0x10 (table 0x0EEAD4) on the pixel words that follow:
  * 0x0EEAE4 forward, 0x0EEB22 rows walked down, 0x0EEAFC reversed pairs,
  * 0x0EEB46 reversed with a 5-word stride.  D0 = (A6+0x10 & 0xFFF) | the
- * writer's 0x4000/0x8000/0xC000 tag. */
+ * writer's 0x4000/0x8000/0xC000 tag.
+ * Fixed: the jsr (a1) at 0x0EEABC pushes its return address 0x0EEABE at SP-24. */
 #include "bb_auto.h"
 
 /* ROM 0x0EEAE4: D3+1 rows of D2+1 (D0, packed) word pairs forward, the row
@@ -202,10 +203,26 @@ int Bb_0EEA78(const f3mem_t *m, f3regs_t *r)
     r->d[1] = d1;
     r->d[4] = d4;
     switch (rd32(m, 0x000EEAD4u + (uint32_t)idx)) {    /* 0x0EEAB8 movea.l / 0x0EEABC jsr (a1) */
-    case 0x000EEAE4u: blit_fwd(m, r); break;
-    case 0x000EEB22u: blit_fwd_down(m, r); break;
-    case 0x000EEAFCu: blit_rev_pairs(m, r); break;
-    case 0x000EEB46u: blit_rev_wide(m, r); break;
+    case 0x000EEAE4u:
+        push_long(m, r, 0x000EEABEu);                  /* 0x0EEABC jsr (a1) */
+        blit_fwd(m, r);
+        r->a[7] += 4u;                                 /* the blit's rts */
+        break;
+    case 0x000EEB22u:
+        push_long(m, r, 0x000EEABEu);
+        blit_fwd_down(m, r);
+        r->a[7] += 4u;
+        break;
+    case 0x000EEAFCu:
+        push_long(m, r, 0x000EEABEu);
+        blit_rev_pairs(m, r);
+        r->a[7] += 4u;
+        break;
+    case 0x000EEB46u:
+        push_long(m, r, 0x000EEABEu);
+        blit_rev_wide(m, r);
+        r->a[7] += 4u;
+        break;
     default: return -1;
     }
 

@@ -1,4 +1,5 @@
-/* ROM 0x0CEC3A: if +3(A6) bit 1 set, play sound 0x47, enter defeat state 0x0CE590, spawn effect 0x29, clear boss sub-sprites/hazards, and award bonus item via 0x0A9F54. */
+/* ROM 0x0CEC3A: if +3(A6) bit 1 set, play sound 0x47, enter defeat state 0x0CE590, spawn effect 0x29, clear boss sub-sprites/hazards, and award bonus item via 0x0A9F54.
+ * Fixed (stack check): write movem saves in h_0C97C8 (d0/a0) and h_0A9F54 (d0-d3/a1-a3), plus 0x0CEC58/0x0A9FC2 stack word check. */
 #include "bb_auto.h"
 
 /* ROM 0x042694: dispatch effect spawner by ROM descriptor table 0x0426DE[d0]. */
@@ -67,6 +68,7 @@ static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = r->a[5] - 0x43B8u;           /* 0x0C97CC */
     int i;
 
+    push_movem(m, r, 0x0101u);                 /* 0x0C97C8 movem.l d0/a0,-(a7) */
     for (i = 3; i >= 0; i--) {                 /* 0x0C97D0-0x0C97EE */
         if (rd8(m, a0) & 0x80u) {
             wr8(m, a0 + 0x36u, 0u);            /* 0x0C97DA */
@@ -75,7 +77,8 @@ static void h_0C97C8(const f3mem_t *m, f3regs_t *r)
         }
         a0 += 0x40u;                           /* 0x0C97EA */
     }
-    r->a[7] += 4u;                             /* 0x0C97F2-0x0C97F6 */
+    r->a[7] += 8u;                             /* 0x0C97F2 movem.l (a7)+,d0/a0 */
+    r->a[7] += 4u;                             /* 0x0C97F6 rts */
 }
 
 /* ROM 0x005FE6: add points at SP+4 (long) to player SP+8 (word) and update high score. */
@@ -127,7 +130,7 @@ static int h_0A9F54(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = 0u, a1, a3;
     uint32_t score;
 
-    r->a[7] = sp - 28u;                        /* 0x0A9F54 movem.l d0-d3/a1-a3,-(a7) */
+    push_movem(m, r, 0x0E0Fu);                 /* 0x0A9F54 movem.l d0-d3/a1-a3,-(a7) */
     r->d[1] = set_word(r->d[1], d1);
     r->d[0] = set_word(r->d[0], d0);
     r->d[2] = set_word(r->d[2], d2);
@@ -149,7 +152,14 @@ static int h_0A9F54(const f3mem_t *m, f3regs_t *r)
         d2 = 0x000Fu;                          /* 0x0A9F94 */
     if ((int16_t)d2 > 0x000F) {                /* 0x0A9F98-0x0A9F9C */
         uint16_t s = rd16(m, (uint32_t)(0x000AA024u + (int32_t)(int16_t)d3 * 2)); /* 0x0A9FA8 */
-        if (rd8(m, a5 - 0x7E62u) != 0u || rd8(m, a5 + 0x021Cu) == 0u || rd8(m, a5 - 0x326Bu) == 2u || s == 0x008Bu) {
+        int play = 1;
+        r->d[0] = set_word(r->d[0], s);
+        if (rd8(m, a5 - 0x7E62u) == 0u && rd8(m, a5 + 0x021Cu) != 0u && rd8(m, a5 - 0x326Bu) != 2u) {
+            push_word(m, r, s);                /* 0x0A9FC2 */
+            r->a[7] += 2u;                     /* 0x0A9FC8 */
+            play = (s == 0x008Bu);
+        }
+        if (play) {
             wr16(m, a5 - 0x32B4u, s);          /* 0x0A9FCE */
             push_word(m, r, s);                /* 0x0A9FD2 */
             push_long(m, r, 0x000A9FDAu);      /* 0x0A9FD4 jsr 0x0F42E6 */
@@ -167,6 +177,7 @@ give_score:
     score = rd16(m, (uint32_t)(a2 + (int32_t)(int16_t)d2 * 4 + 2)); /* 0x0A9FFE-0x0AA000 */
     if (score == 0xFFFFu)                      /* 0x0AA004 */
         score = 0x000186A0u;                   /* 0x0AA00A */
+    r->d[0] = (score == 0x000186A0u) ? score : set_word(r->d[0], (uint16_t)score);
     push_word(m, r, d3);                       /* 0x0AA010 */
     push_long(m, r, score);                    /* 0x0AA012 */
     push_long(m, r, 0x000AA01Au);              /* 0x0AA014 jsr 0x005FE6 */
@@ -199,6 +210,9 @@ int Bb_0CEC3A(const f3mem_t *m, f3regs_t *r)
         if (Bb_0F42E6(m, r) < 0)
             return -1;
         r->a[7] += 2u;                         /* 0x0CEC76 */
+    } else {
+        push_word(m, r, 0x0047u);              /* 0x0CEC58 */
+        r->a[7] += 2u;                         /* 0x0CEC60 */
     }
 
     wr8(m, a6 + 1u, (uint8_t)(rd8(m, a6 + 1u) | 0x80u)); /* 0x0CEC78 */

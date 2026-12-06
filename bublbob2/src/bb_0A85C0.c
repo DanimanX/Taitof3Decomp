@@ -39,7 +39,7 @@ static int h_0A686A(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7], a5 = r->a[5];
     uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a0 = r->a[0], sv_a6 = r->a[6];
 
-    push_movem(m, r, 0xC082u);                         /* 0x0A686A movem.l d0-d1/a0/a6,-(a7) */
+    push_movem(m, r, 0x4103u);                         /* 0x0A686A movem.l d0-d1/a0/a6,-(a7) */
     uint32_t parent = rd32(m, sp + 18u);               /* 0x0A686E movea.l $22(a7),a0 */
     r->a[0] = parent;
 

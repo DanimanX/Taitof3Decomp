@@ -1,4 +1,5 @@
 /* ROM 0x0C0212: run the enemy movement state and select the next tick handler. */
+/* Fixed: 0x0C06D2 pushes movem.l d0-d5/a0-a1 on every call, not only in its branch. */
 #include "bb_auto.h"
 
 #include <stdbool.h>
@@ -60,9 +61,9 @@ static void probe_along_floor(const f3mem_t *m, f3regs_t *r,
 static void check_width(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6], sp = r->a[7];
+    /* 0x0C06D2 movem.l d0-d5/a0-a1,-(a7): unconditional entry frame */
+    push_movem(m, r, 0x033Fu);
     if (rd8(m, a6 + 0x6Cu) & 8u) {                                 /* 0x0C06D6–0x0C06DC */
-        uint32_t saved_d0 = r->d[0];
-        push_movem(m, r, 0x033Fu);                                 /* 0x0C06D2 */
         clear_bits(m, a6 + 0x6Cu, 8u);                              /* 0x0C06E0 */
         unsigned width = 0;                                        /* 0x0C06E6 */
         int16_t col = (int16_t)((rd16(m, a6 + 6u) >> 3) - 2u);      /* 0x0C06E8–0x0C06EE */
@@ -82,9 +83,16 @@ static void check_width(const f3mem_t *m, f3regs_t *r)
         } while (--col >= 0);                                       /* 0x0C0750, 0x0C0754–0x0C0758 */
         if (width < 5u)                                             /* 0x0C075A–0x0C075E */
             wr8(m, a6 + 0x63u, 2u);                                 /* 0x0C0760 */
-        r->d[0] = saved_d0;                                         /* 0x0C0766 */
     }
-    r->a[7] = sp + 4u;                                              /* 0x0C076A */
+    r->d[0] = rd32(m, r->a[7]);                                     /* 0x0C0766 movem.l (a7)+,d0-d5/a0-a1 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->d[3] = rd32(m, r->a[7] + 12u);
+    r->d[4] = rd32(m, r->a[7] + 16u);
+    r->d[5] = rd32(m, r->a[7] + 20u);
+    r->a[0] = rd32(m, r->a[7] + 24u);
+    r->a[1] = rd32(m, r->a[7] + 28u);
+    r->a[7] = sp + 4u;                                              /* 0x0C076A rts */
 }
 
 static bool turn_at_wall(const f3mem_t *m, uint32_t a6)

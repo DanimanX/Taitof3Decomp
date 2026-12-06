@@ -1,5 +1,6 @@
 /* ROM 0x0AEFFA: spawn shot/effect 0x40 from the A4 object's position through the
- * generic shot dispatcher 0x042694 (descriptor 0x0B380A / handler 0x0B35AE). */
+ * generic shot dispatcher 0x042694 (descriptor 0x0B380A / handler 0x0B35AE).
+ * Fixed (stack check): s0B35AE now writes its movem d0-d1/a0/a3 frame and runs with the reduced SP; the jsr $b035c return address is pushed; the Line-A A01F frame uses SR 0x2700, the frame PC and dispatcher A0. */
 #include "bb_auto.h"
 
 /* Line-A 0xA01F (handler 0x0ED85C, palette copy job queue): the 68020 Line-A
@@ -10,7 +11,7 @@ static int sLineA_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     uint32_t sv_a6 = r->a[6], frame;
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);      /* 0x0EA2BC frame: SR */
+    wr16(m, r->a[7] + 0u, 0x2700u);               /* 0x0EA2BC frame: SR (as the ROM runs it) */
     wr32(m, r->a[7] + 2u, ret_pc);               /* PC */
     wr16(m, r->a[7] + 6u, 0x0028u);              /* vector */
     push_long(m, r, sv_a6);                      /* link a6,#0 */
@@ -19,6 +20,7 @@ static int sLineA_a01f(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     r->a[7] -= 8u;                               /* movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = ret_pc;                            /* dispatcher: a0 = frame PC */
     push_long(m, r, 0x000EA2DAu);                /* jsr ([$ea2e4,pc,d0.w*4]) */
     if (Bb_0ED85C(m, r) < 0)
         return -1;
@@ -74,7 +76,16 @@ static int s0B35AE(const f3mem_t *m, f3regs_t *r)
     uint32_t a3;
     uint16_t d0;
 
-    if (s0B035C(m, r) < 0)                       /* 0x0B35B6 jsr $b035c ; 0x0B35BC bcs */
+    /* 0x0B35AE movem.l d0-d1/a0/a3,-(a7) */
+    r->a[7] = sp0 - 16u;
+    wr32(m, r->a[7] + 0x0u, sv_d0);
+    wr32(m, r->a[7] + 0x4u, sv_d1);
+    wr32(m, r->a[7] + 0x8u, sv_a0);
+    wr32(m, r->a[7] + 0xCu, sv_a3);
+    r->a[0] = rd32(m, sp0 + 0x12u);              /* 0x0B35B2 movea.l $22(a7),a0 */
+
+    push_long(m, r, 0x000B35BCu);                /* 0x0B35B6 jsr $b035c (return address) */
+    if (s0B035C(m, r) < 0)                       /* 0x0B35BC bcs */
         return -1;
     if (r->sr & 1u) {
         r->d[0] = sv_d0; r->d[1] = sv_d1; r->a[0] = sv_a0; r->a[3] = sv_a3;
@@ -120,8 +131,8 @@ static int s0B35AE(const f3mem_t *m, f3regs_t *r)
     if (Bb_0431AE(m, r) < 0)
         return -1;
     r->a[7] += 4u;                               /* 0x0B3674 lea $4(a7),a7 */
-    wr32(m, a3 + 6u, rd32(m, sp0 + 6u));         /* 0x0B3678 move.l $1a(a7),$6(a3) */
-    wr32(m, a3 + 0x0Au, rd32(m, sp0 + 0x0Au));   /* 0x0B367E move.l $16(a7),$a(a3) */
+    wr32(m, a3 + 6u, rd32(m, sp0 + 0x0Au));      /* 0x0B3678 move.l $1a(a7),$6(a3) */
+    wr32(m, a3 + 0x0Au, rd32(m, sp0 + 6u));      /* 0x0B367E move.l $16(a7),$a(a3) */
     r->d[0] = sv_d0; r->d[1] = sv_d1; r->a[0] = sv_a0; r->a[3] = sv_a3;
     r->a[7] = sp0 + 4u;                          /* 0x0B3684 movem ; 0x0B3688 rts */
     return 0;

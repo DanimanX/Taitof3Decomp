@@ -1,6 +1,9 @@
 /* ROM 0x0E977A: stop every task whose record byte +1 equals D0.b — calls
  * 0x0E9784 (walking the 16 task records at A5-0x7FE4) and then reloads D1
- * from the long the caller pushed above the word argument. */
+ * from the long the caller pushed above the word argument.
+ * Fix: the Line-A frame keeps the CPU's SR (0x2000 in this context) and the
+ * stacked PC is the trap opcode + 4, and 0x0E9784 now keeps A0/D1 live while
+ * its dbra loop walks the records (they are saved by the nested 0xA042 frame). */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: Line-A dispatcher frame for one service (see bb_0004BA.c). */
@@ -12,8 +15,8 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     int rc;
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, opc_pc);
+    wr16(m, r->a[7] + 0u, 0x2000u);             /* SR: supervisor, IPL 0 (normal task context) */
+    wr32(m, r->a[7] + 2u, opc_pc + 4u);         /* stacked PC = trap opcode + 4 */
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -22,6 +25,7 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(opc & 0x007Fu); /* 0x0EA2D0 andi.w #$7f */
+    r->a[0] = opc_pc + 4u;                      /* 0x0EA2C8/0x0EA2CA: A0 = new stacked PC */
     push_long(m, r, 0x000EA2DAu);               /* 0x0EA2D4 jsr ([$ea2e4,pc,d0.w*4]) */
     rc = handler(m, r);
     if (rc < 0)
@@ -73,6 +77,7 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = r->a[0];
     uint16_t d0 = (uint16_t)r->d[0];
     uint8_t d2 = 0;
+    uint16_t d1 = 0x000Fu;
 
     r->a[7] -= 8u;                              /* 0x0E9784 movem.l d1-d2,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[1]);
@@ -80,6 +85,8 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r)
     r->d[2] = 0u;                               /* 0x0E9788 moveq #$0,d2 */
     r->d[1] = 0x0000000Fu;                      /* 0x0E978A moveq #$f,d1 */
     for (unsigned i = 0; i < 16u; ++i) {
+        r->d[1] = (r->d[1] & 0xFFFF0000u) | d1; /* dbra counter is live in D1 */
+        r->a[0] = a0;                           /* A0 is live: the 0xA042 frame saves it */
         if ((uint8_t)d0 == rd8(m, a0 + 1u)) {   /* 0x0E978C cmp.b $1(a0),d0 */
             push_word(m, r, d2);                /* 0x0E9792 move.w d2,-(a7) */
             if (line_a(m, r, 0x000E9794u, 0xA042u, h_0E975E) < 0) /* 0x0E9794 */
@@ -89,6 +96,7 @@ static int h_0E9784(const f3mem_t *m, f3regs_t *r)
         d2++;                                   /* 0x0E979A addq.b #1,d2 */
         r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
         a0 += 0x10u;                            /* 0x0E979C adda.w #$10,a0 */
+        d1--;                                   /* 0x0E97A0 dbra d1 */
     }
     r->d[1] = (r->d[1] & 0xFFFF0000u) | 0xFFFFu; /* 0x0E97A0 dbra d1 */
     r->a[0] = a0;

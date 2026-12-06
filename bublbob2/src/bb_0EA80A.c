@@ -17,7 +17,10 @@
  *
  * Channel D7 = 5 -> the two d16(A5,D7.w*2) operands are assembled as 0x8180 but a d16 index
  * displacement is SIGNED, so they address A5-0x7E80+2*D7 (the eight channel
- * levels at 0x400182..0x400190), not A5+0x8180. */
+ * levels at 0x400182..0x400190), not A5+0x8180.
+ * Stack fix: h_0EC888 now performs the 0x0EC888 movem.l d0-d1 save and
+ * restore, and the 0x0EA8AE body is inlined (h_0EA8AE) with its
+ * 0xA00D/0xA00E Line-A frames, dispatcher frame and handler movem saves. */
 #include "bb_auto.h"
 /* ROM 0x0EC888: Z flag = (bit 4 and bit 7 of byte A5-0x791A are both set).
  * btst #4 / sne d0, btst #7 / sne d1, or.b d0,d1, tst.b d1; the movem.l keeps
@@ -25,9 +28,96 @@
 static int h_0EC888(const f3mem_t *m, f3regs_t *r)
 {
     const uint8_t v = rd8(m, r->a[5] - 0x791Au);
+    uint32_t z;
 
-    /* 0x0EC888 movem.l d0-d1,-(a7) ; 0x0EC8A0 movem.l (a7)+ : D0/D1 restored */
-    return ((v & 0x10u) == 0u) || ((v & 0x80u) == 0u); /* 0x0EC88C..0x0EC89E */
+    r->a[7] -= 8u;                              /* 0x0EC888 movem.l d0-d1,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    z = ((v & 0x10u) == 0u) || ((v & 0x80u) == 0u); /* 0x0EC88C..0x0EC89E */
+    r->d[0] = rd32(m, r->a[7] + 0u);            /* 0x0EC8A0 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+    return z;
+}
+
+/* 0x0EA2BC Line-A dispatcher for one 0x0EA8AE service: CPU frame (SR 0x2700,
+ * stacked PC = trap opcode + 4, vector 0x28), link A6, movem.l d0/a0, then
+ * A0 = new PC and D0 = opcode & 0x7F for the handler, and the jsr return
+ * 0x0EA2DA.  The rte leaves SP at frame+12. */
+static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
+                  int (*handler)(const f3mem_t *, f3regs_t *), uint32_t *jslot)
+{
+    const uint32_t sv_a6 = r->a[6];
+    uint32_t frame;
+    int rc;
+
+    r->a[7] -= 8u;                              /* exception frame */
+    wr16(m, r->a[7] + 0u, 0x2700u);
+    wr32(m, r->a[7] + 2u, opc_pc + 4u);
+    wr16(m, r->a[7] + 6u, 0x0028u);
+    push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
+    frame = r->a[7];
+    r->a[6] = frame;
+    r->a[7] -= 8u;                              /* 0x0EA2C0 movem.l d0/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->a[0]);
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(opc & 0x007Fu); /* 0x0EA2D0 */
+    r->a[0] = opc_pc + 4u;                      /* 0x0EA2C8/0x0EA2CA: A0 = new PC */
+    push_long(m, r, 0x000EA2DAu);               /* 0x0EA2D4 jsr table[opc&0x7f] */
+    *jslot = r->a[7];
+    rc = handler(m, r);
+    if (rc < 0)
+        return -1;
+    r->d[0] = rd32(m, frame - 8u);              /* 0x0EA2DC movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, frame - 4u);
+    r->a[6] = rd32(m, frame);                   /* 0x0EA2E0 unlk a6 ; 0x0EA2E2 rte */
+    r->a[7] = frame + 12u;
+    return 0;
+}
+
+/* ROM 0x0EA8AE: redraw the "sound level" debug field of one sound channel.
+ * Push D7, measure the current object pair (0x0EC830), hand (D0.w+0xD) and
+ * D1.w to Line-A 0xA00D (0x0EE83C), pop D7, then draw "--" (0xA00E, 0x0EE478)
+ * when the selected sound's command type is >= 2, else the channel level. */
+static int h_0EA8AE(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t a5 = r->a[5];
+    uint32_t j;
+
+    push_long(m, r, r->d[7]);                   /* 0x0EA8AE move.l d7,-(a7) */
+    push_long(m, r, 0x000EA8B4u);               /* 0x0EA8B0 bsr.w $ec830 */
+    (void)Bb_0EC830(m, r);
+    r->d[0] = (r->d[0] & 0xFFFF0000u)
+        | (uint16_t)((r->d[0] & 0xFFFFu) + 0x0Du); /* 0x0EA8B4 addi.w #$d,d0 */
+    push_word(m, r, (uint16_t)r->d[0]);        /* 0x0EA8B8 move.w d0,-(a7) */
+    push_word(m, r, (uint16_t)r->d[1]);        /* 0x0EA8BA move.w d1,-(a7) */
+    if (line_a(m, r, 0x000EA8BCu, 0xA00Du, Bb_0EE83C, &j) < 0) /* 0x0EA8BC */
+        return -1;
+    r->a[7] += 4u;                              /* 0x0EA8C0 addq.l #$4,a7 */
+    r->d[7] = rd32(m, r->a[7]);                 /* 0x0EA8C2 move.l (a7)+,d7 */
+    r->a[7] += 4u;
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x7E82u); /* 0x0EA8C4 */
+    r->a[0] = rd32(m, a5 - 0x7348u);            /* 0x0EA8C8 movea.l -$7348(a5),a0 */
+    r->a[0] = rd32(m, r->a[0]
+                   + (uint32_t)((int32_t)(int16_t)(r->d[0] & 0xFFFFu) * 4)); /* 0x0EA8CC */
+    if ((int8_t)rd8(m, r->a[0]) >= 2) {         /* 0x0EA8D0 cmpi.b #$2,(a0) ; blt */
+        push_long(m, r, 0x000EA988u);           /* 0x0EA8D6 pea.l $ea988(pc) ("--") */
+        if (line_a(m, r, 0x000EA8DAu, 0xA00Eu, Bb_0EE478, &j) < 0) /* 0x0EA8DA */
+            return -1;
+        wr32(m, j - 0x40u, 0x000EE498u);        /* 0x0EE494 bsr.w $ee4a4 return */
+        r->a[7] += 4u;                          /* 0x0EA8DE addq.l #$4,a7 */
+    } else {
+        r->d[6] = (r->d[6] & 0xFFFF0000u)
+            | rd16(m, a5 - 0x7E80u + (uint32_t)(uint16_t)r->d[7] * 2u); /* 0x0EA8E2 */
+        push_long(m, r, r->d[6]);               /* 0x0EA8E8 move.l d6,-(a7) */
+        push_long(m, r, 0x000EA982u);           /* 0x0EA8EA pea.l $ea982(pc) */
+        if (line_a(m, r, 0x000EA8EEu, 0xA00Eu, Bb_0EE478, &j) < 0) /* 0x0EA8EE */
+            return -1;
+        wr32(m, j - 0x40u, 0x000EE498u);        /* 0x0EE494 bsr.w $ee4a4 return */
+        r->a[7] += 8u;                          /* 0x0EA8F2 addq.l #$8,a7 */
+    }
+    r->a[7] += 4u;                              /* 0x0EA8E0 / 0x0EA8F4 rts */
+    return 0;
 }
 
 int Bb_0EA80A(const f3mem_t *m, f3regs_t *r)
@@ -54,7 +144,7 @@ int Bb_0EA80A(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x7E80u + (uint32_t)(uint16_t)r->d[7] * 2u, d6); /* 0x0EA84A move.w d6,$8180(a5,d7.w*2) */
     r->d[6] = (r->d[6] & 0xFFFF0000u) | d6;
     push_long(m, r, 0x0EA854u);                 /* 0x0EA850 bsr.w $ea8ae */
-    if (Bb_0EA8AE(m, r) < 0)                /* 0x0EA8B0 bsr.w $ea8ae (accepted) */
+    if (h_0EA8AE(m, r) < 0)                     /* ROM 0x0EA8AE inlined with its Line-A frames */
         return -1;
     push_long(m, r, 0x0EA858u);                 /* 0x0EA854 bsr.w $ec888 */
     const int z888 = h_0EC888(m, r);

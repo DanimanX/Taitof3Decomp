@@ -6,13 +6,15 @@
  * *(A5+0x154)+0xC: A5+0x1C8 = clamp(byte A5+0x6D46 + byte +0xE, 7),
  * A5+0x1CC = byte +0xD * 0x3C, and clears A5+0x1FE/0x1FF/0x1E0/0x1E4/
  * 0x28A/0x28E. The body ends at the $A010 task yield at 0x00B888 (the
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4).
  * capture's post state is taken at that instruction). */
 #include "bb_auto.h"
 
 /* One `move.w #code,-(a7) ; move.w d0,-(a7) ; dc.w $a038` text-RAM service
  * (Line-A 0x0EA2BC -> 0x0EE180): returns the line-RAM cell in D0 and leaves
  * the two pushed words for the caller's `adda.w #4,a7`. */
-static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t row)
+static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
+                          uint32_t code, uint32_t row)
 {
     uint32_t sv_a6 = r->a[6], frame, y, cell;
 
@@ -20,8 +22,8 @@ static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t
     push_word(m, r, (uint16_t)row);
     y = r->a[7];
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, 0u);
+    wr16(m, r->a[7] + 0u, 0x2704u);
+    wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -30,6 +32,8 @@ static uint32_t text_cell(const f3mem_t *m, f3regs_t *r, uint32_t code, uint32_t
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
     r->d[0] = 0x00000038u;                      /* 0x0EA2D0 andi.w #$7f,d0 */
+    r->a[0] = 0u;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, 0u - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);              /* 0x0EA2D4 jsr 0x0EE180 */
     Bb_0EE180(m, r);
     cell = rd32(m, frame - 8u);                 /* 0x0EA2DC the cell 0x0EE180 stored at A6-8 */
@@ -50,12 +54,12 @@ static int h_01C98A(const f3mem_t *m, f3regs_t *r)
 
     row = rd16(m, 0x000064D4u + (uint32_t)rd16(m, a5 - 0x8000u) * 2u); /* 0x01C98A */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)row;
-    a0 = text_cell(m, r, 0x0201u, row);          /* 0x01C996 */
+    a0 = text_cell(m, r, 0x01C9A0u, 0x0201u, row);          /* 0x01C996 */
     r->a[7] += 4u;                               /* 0x01C9A0 adda.w #$4,a7 */
     r->a[0] = a0;
     row = rd16(m, 0x000064D4u + (uint32_t)rd16(m, a5 - 0x8000u) * 2u); /* 0x01C9A6 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)row;
-    a1 = text_cell(m, r, 0x0202u, row);          /* 0x01C9B2 */
+    a1 = text_cell(m, r, 0x01C9BCu, 0x0202u, row);          /* 0x01C9B2 */
     r->a[7] += 4u;                               /* 0x01C9BC adda.w #$4,a7 */
     r->a[1] = a1;
     d1 = 0x00DFu;                                /* 0x01C9C2 */

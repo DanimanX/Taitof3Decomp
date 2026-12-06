@@ -1,7 +1,8 @@
 /* ROM 0x018F66: player death/hit transition: decrement hurry/timer via
  * 0x0B2B20, latch frame/timers (A5+0x1B4 and 0x017868), update player-active
  * flags via 0x0C932A, set action 6 via 0x01B308, and branch on bit 1 of +2(A6)
- * to state 0x018FAC (returning) or 0x018FBE (fall). */
+ * to state 0x018FAC (returning) or 0x018FBE (fall).
+ * Fixed: 0x0C932A's movem.l d0-d5/a0-a3 prologue/epilogue frame is written. */
 #include "bb_auto.h"
 
 /* ROM 0x0B2B20: if mode A5-0x326B == 2, decrement A5+0x6D3C clamped at A5+0x6D40 */
@@ -36,7 +37,13 @@ static int h_017868(const f3mem_t *m, f3regs_t *r)
 static int h_0C932A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], a6 = r->a[6];
-    int i;
+    uint32_t sp = r->a[7] - 40u;                /* 0x0C932A movem.l d0-d5/a0-a3,-(a7) */
+    uint32_t sv[10] = { r->d[0], r->d[1], r->d[2], r->d[3], r->d[4], r->d[5],
+                        r->a[0], r->a[1], r->a[2], r->a[3] };
+    int i, k;
+
+    for (k = 0; k < 10; k++)
+        wr32(m, sp + 4u * (uint32_t)k, sv[k]);
 
     for (i = 0; i < 4; i++) {                   /* 0x0C932E..0x0C934A */
         if (rd32(m, 0x000C9B78u + (uint32_t)i * 4u) == a6) { /* 0x0C9332..0x0C933A */
@@ -50,7 +57,12 @@ static int h_0C932A(const f3mem_t *m, f3regs_t *r)
     }
     if (rd8(m, a5 + 0x6EC5u) & 0x01u)           /* 0x0C936C btst #0,$6ec5(a5) */
         wr8(m, a5 + 0x6ED5u, 1u);               /* 0x0C9374 move.b #1,$6ed5(a5) */
-    r->a[7] += 4u;                              /* 0x0C937A movem.l (a7)+; 0x0C937E rts */
+    for (k = 0; k < 10; k++)                    /* 0x0C937A movem.l (a7)+,d0-d5/a0-a3 */
+        wr32(m, sp + 4u * (uint32_t)k, sv[k]);
+    r->d[0] = sv[0]; r->d[1] = sv[1]; r->d[2] = sv[2]; r->d[3] = sv[3];
+    r->d[4] = sv[4]; r->d[5] = sv[5];
+    r->a[0] = sv[6]; r->a[1] = sv[7]; r->a[2] = sv[8]; r->a[3] = sv[9];
+    r->a[7] = sp + 40u + 4u;                    /* 0x0C937E rts */
     return 0;
 }
 

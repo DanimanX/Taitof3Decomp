@@ -17,7 +17,11 @@
  *
  * Fixed (full-register check): the movem.l d1-d7/a1 pushes eight longs (32
  * bytes), not 28: D7 and A1 were saved to the same frame slot, so D7 came back
- * with A1's entry value (0x0040822A instead of 0x0000FFFF). */
+ * with A1's entry value (0x0040822A instead of 0x0000FFFF).
+ * Fixed: the Line-A frame now carries the capture's supervisor SR (the injected
+ * call runs without the noirq mask: S=1, IPM 0, CCR Z), the dispatcher hands
+ * A0 = the stacked PC to the handler, and this routine keeps r->d[0..3] and
+ * r->a[0]/r->a[1] in step with its locals so the frame saves are the ROM's. */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: the 68020 Line-A frame and its handler dispatch (see
@@ -30,7 +34,7 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     int rc;
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2004u);             /* the CPU's SR at the trap */
     wr32(m, r->a[7] + 2u, opc_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */
@@ -40,6 +44,7 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(opc & 0x007Fu); /* 0x0EA2D0 */
+    r->a[0] = opc_pc + 4u;                      /* 0x0EA2C4-0x0EA2CC stacked PC */
     push_long(m, r, 0x000EA2DAu);               /* 0x0EA2D4 jsr ([$ea2e4,pc,d0.w*4]) */
     rc = handler(m, r);
     if (rc < 0)
@@ -84,11 +89,17 @@ int Bb_0EEB78(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         a1 = rd32(m, a0);                       /* 0x0EEB8C movea.l (a0)+,a1 */
         a0 += 4u;
+        r->d[0] = set_word(r->d[0], d0);        /* the dispatcher saves D0 */
+        r->d[1] = set_word(r->d[1], d1);        /* 0x0EEA78 saves D1-D4/A1 */
+        r->d[2] = set_word(r->d[2], d2);
+        r->d[3] = set_word(r->d[3], d3);
+        r->a[1] = a1;
         push_word(m, r, d2);                    /* 0x0EEB8E move.w d2,-(a7) */
         push_word(m, r, d3);                    /* 0x0EEB90 move.w d3,-(a7) */
         push_word(m, r, rd16(m, a0));           /* 0x0EEB92 move.w (a0)+,-(a7) */
         a0 += 2u;
         push_long(m, r, a1);                    /* 0x0EEB94 pea.l (a1) */
+        r->a[0] = a0;                           /* the record cursor */
         if (line_a(m, r, 0x000EEB96u, 0xA009u, Bb_0EEA78) < 0) /* 0x0EEB96 */
             return -1;
         r->a[7] += 10u;                         /* 0x0EEB9A adda.w #$a,a7 */

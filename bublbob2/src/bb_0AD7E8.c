@@ -1,15 +1,23 @@
 /* ROM 0x0AD7E8: raise the display levels together. On overflow, cap them,
- * play the completion sound when enabled, and replace enemies with sparkles. */
+ * play the completion sound when enabled, and replace enemies with sparkles.
+ *
+ * Fixed (stack check): 0x0B0402 movem.l d6-d7/a2,-(a7) (A2 at SP-12, D7 at
+ * SP-8, D6 at SP-4) and its restore are now written; $10(a7) is therefore the
+ * sparkle kind at entry SP+4. */
 #include "bb_auto.h"
 
 /* ROM 0x0B0402: remove every active enemy and place a sparkle at its position. */
 static int replace_enemies(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
-    uint16_t kind = rd16(m, sp + 4u);                  /* 0x0B0406 */
+    uint16_t kind = rd16(m, sp + 4u);                  /* 0x0B0406 move.w $10(a7),d6 */
     uint32_t enemy = 0x404148u;                         /* 0x0B040A */
+    uint32_t sv_d6 = r->d[6], sv_d7 = r->d[7], sv_a2 = r->a[2];
 
-    r->a[7] -= 12u;                                     /* 0x0B0402 saves D6-D7/A2 */
+    r->a[7] = sp - 12u;                                 /* 0x0B0402 saves D6-D7/A2 */
+    wr32(m, r->a[7] + 0u, sv_d6);
+    wr32(m, r->a[7] + 4u, sv_d7);
+    wr32(m, r->a[7] + 8u, sv_a2);
     for (unsigned i = 0; i < 16u; ++i) {                /* 0x0B0410, 0x0B0434 */
         if (rd8(m, enemy) & 0x80u) {                   /* 0x0B0414-0x0B0418 */
             wr32(m, enemy, 0u);                        /* 0x0B041A */
@@ -24,6 +32,9 @@ static int replace_enemies(const f3mem_t *m, f3regs_t *r)
         enemy += 0x80u;                                 /* 0x0B042E */
     }
     r->a[7] = sp + 4u;                                  /* 0x0B0438-0x0B043C */
+    r->d[6] = sv_d6;                                    /* 0x0B0438 movem.l (a7)+ */
+    r->d[7] = sv_d7;
+    r->a[2] = sv_a2;
     return 0;
 }
 

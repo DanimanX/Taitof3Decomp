@@ -1,4 +1,5 @@
-/* ROM 0x0DCC6C: update the boss defeat sequence and dispatch its current step. */
+/* ROM 0x0DCC6C: update the boss defeat sequence and dispatch its current step.
+ * Fixed: the folded 0x0DDE8C check still pushes/releases the 0x0077 word on the stack. */
 #include "bb_auto.h"
 
 /* ROM 0x0DDCE8: start the defeat motion, heading away from the target. */
@@ -105,6 +106,10 @@ static int defeat_tilemap(const f3mem_t *m, f3regs_t *r)
             if (Bb_0F42E6(m, r) < 0)
                 return -1;
             r->a[7] += 2u;                      /* 0x0DDEAA */
+        } else {
+            /* 0x0DDE8C-0x0DDE98: the folded cmpi still writes the 0x77 word at SP-2. */
+            push_word(m, r, 0x77u);
+            r->a[7] += 2u;
         }
         uint16_t index = rd16(m, a6 + 0x64u);
         r->d[0] = set_word(r->d[0], index);      /* 0x0DDEAC */

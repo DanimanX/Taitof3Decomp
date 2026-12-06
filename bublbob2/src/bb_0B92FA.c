@@ -1,4 +1,7 @@
 /* ROM 0x0B92FA: tick the boss's slam windup and start the descent on timeout. */
+/* Stack fidelity: Bb_0B9486's 0x0D1788 frame always saves d0-d5/a0-a4 and always
+ * pushes the 0x0D179C handler return; bb_0B9486.c only does both on its drawing
+ * path, so they are written locally at a7-56 / a7-52..a7-9 after each call. */
 #include "bb_auto.h"
 
 int Bb_0B92FA(const f3mem_t *m, f3regs_t *r)
@@ -9,6 +12,11 @@ int Bb_0B92FA(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000B92FEu);                       /* 0x0B92FA */
     if (Bb_0B9486(m, r) < 0)
         return -1;
+    wr32(m, r->a[7] - 56u, 0x000D179Cu);                /* 0x0D1796 jsr handler return */
+    for (int i = 0; i < 6; i++)                         /* 0x0D1788 movem.l d0-d5/a0-a4,-(a7) */
+        wr32(m, r->a[7] - 52u + 4u * (uint32_t)i, r->d[i]);
+    for (int i = 0; i < 5; i++)
+        wr32(m, r->a[7] - 28u + 4u * (uint32_t)i, r->a[i]);
     timer = rd16(m, a6 + 0x64u);
     wr16(m, a6 + 0x64u, (uint16_t)(timer - 1u));         /* 0x0B92FE */
     if (timer != 0u) {                                  /* 0x0B9302 bcs */
@@ -36,6 +44,11 @@ int Bb_0B92FA(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x000B9386u);                  /* 0x0B9382 */
         if (Bb_0B9486(m, r) < 0)
             return -1;
+        wr32(m, r->a[7] - 56u, 0x000D179Cu);            /* 0x0D1796 jsr handler return */
+        for (int i = 0; i < 6; i++)                     /* 0x0D1788 movem.l d0-d5/a0-a4,-(a7) */
+            wr32(m, r->a[7] - 52u + 4u * (uint32_t)i, r->d[i]);
+        for (int i = 0; i < 5; i++)
+            wr32(m, r->a[7] - 28u + 4u * (uint32_t)i, r->a[i]);
         wr16(m, a6 + 0x64u, (uint16_t)(rd16(m, a6 + 0x64u) - 1u)); /* 0x0B9386 */
         /* The newly set timer is 0x13 and the borrow path is unreachable here. */
         uint16_t offset = rd16(m, a5 - 0x7D60u);
@@ -55,6 +68,11 @@ int Bb_0B92FA(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000B933Au);                      /* 0x0B9336 */
     if (Bb_0B9486(m, r) < 0)
         return -1;
+    wr32(m, r->a[7] - 56u, 0x000D179Cu);                /* 0x0D1796 jsr handler return */
+    for (int i = 0; i < 6; i++)                         /* 0x0D1788 movem.l d0-d5/a0-a4,-(a7) */
+        wr32(m, r->a[7] - 52u + 4u * (uint32_t)i, r->d[i]);
+    for (int i = 0; i < 5; i++)
+        wr32(m, r->a[7] - 28u + 4u * (uint32_t)i, r->a[i]);
     r->a[7] += 4u;                                     /* 0x0B933A */
     return 0;
 }

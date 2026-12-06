@@ -8,7 +8,8 @@
  *
  * The capture (F3_INJECT_ABORT, exit 0x00EF98) takes its post state at the
  * rts, so the draft stops with the SP the ROM has there (entry + 2) and does
- * not model the rts pop. */
+ * not model the rts pop.
+ * Fixed (stack check): Line-A frame uses SR 0x2700 and the resume PC (retpc+2), and the dispatcher A0 is the frame PC; the remaining bytes are in 0x0E96A2's frame. */
 #include "bb_auto.h"
 
 /* One Line-A trap through the 0x0EA2BC dispatcher: the caller's argument word
@@ -19,8 +20,8 @@ static int h_trap(const f3mem_t *m, f3regs_t *r, uint8_t code, uint32_t retpc)
     uint32_t sv_a0 = r->a[0], sv_a6 = r->a[6], y = r->a[7], frame;
 
     r->a[7] -= 8u;                                 /* exception frame (SR, PC, SR) */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, retpc);
+    wr16(m, r->a[7] + 0u, 0x2700u);   /* SR at the trap as the ROM runs it */
+    wr32(m, r->a[7] + 2u, retpc + 2u);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                        /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -28,6 +29,7 @@ static int h_trap(const f3mem_t *m, f3regs_t *r, uint8_t code, uint32_t retpc)
     r->a[7] -= 8u;                                 /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, sv_a0);
+    r->a[0] = retpc + 2u;                          /* dispatcher a0 = frame PC */
     r->d[0] = code;                                /* 0x0EA2D0 andi.w #$7f */
     push_long(m, r, 0x0000EA2DAu);                 /* 0x0EA2D4 jsr ([$ea2e4,pc,d0.w*4]) */
     switch (code) {

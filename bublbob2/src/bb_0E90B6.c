@@ -11,7 +11,11 @@
  *
  * The 0xA01B frame reads width 2 (A6+0xC), destination step 2 (A6+0xE = the
  * high word of the 0x00020000 long), source step 0 (A6+0x10), count 0x10
- * (A6+0x12), source 0x0E926E (A6+0x18) and destination 0x660000 (A6+0x14). */
+ * (A6+0x12), source 0x0E926E (A6+0x18) and destination 0x660000 (A6+0x14).
+ *
+ * Fixed (stack check): the Line-A frame's SR word is the CPU state the trap
+ * stacks (supervisor, IPL mask 7, CCR from the caller), not whatever CCR a
+ * previous translated handler left in r->sr, so write 0x2700. */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: the 68020 Line-A frame and its handler dispatch (see
@@ -24,7 +28,7 @@ static int line_a(const f3mem_t *m, f3regs_t *r, uint32_t opc_pc, uint16_t opc,
     int rc;
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);             /* 0x0EA2B8 SR: S=1, IPL=7, CCR 0 */
     wr32(m, r->a[7] + 2u, opc_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* 0x0EA2BC link.w a6,#0 */

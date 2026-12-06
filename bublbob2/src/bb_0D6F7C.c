@@ -1,4 +1,7 @@
-/* ROM 0x0D6F7C: update the enemy's pursuit, steering and fall state. */
+/* ROM 0x0D6F7C: update the enemy's pursuit, steering and fall state.
+ * Fixed (stack compare): read_tile now pushes 0x002160's three args + base + return pc (left/right variants) + movem.l d0/a0 frame
+ */
+/* Stack fix: read_tile now pushes the 0x002160 args, return address and movem.l d0/a0 frame. */
 #include "bb_auto.h"
 
 static int set_mode(const f3mem_t *m, f3regs_t *r, uint16_t mode, uint32_t ret)
@@ -169,11 +172,26 @@ static void react_to_wall(const f3mem_t *m, f3regs_t *r, int left)
 }
 
 /* ROM 0x002160: look up a tile in the 36-column collision map. */
-static uint8_t read_tile(const f3mem_t *m, f3regs_t *r, uint16_t col, uint16_t row)
+static uint8_t read_tile(const f3mem_t *m, f3regs_t *r, uint16_t col, uint16_t row, uint32_t ret)
 {
-    uint16_t index = (uint16_t)(row * 0x24u + col); /* 0x002160–0x002170 */
+    push_word(m, r, col);                        /* 0x0D70AA / 0x0D711A / 0x0D719E / 0x0D71EE */
+    r->d[0] = set_word(r->d[0], row);            /* 0x0D70B2 / 0x0D7112 / 0x0D71A6 / 0x0D71F6 */
+    push_word(m, r, row);                        /* 0x0D70B4 / 0x0D711A / 0x0D71AA / 0x0D71FA */
+    push_word(m, r, 0u);                         /* 0x0D70B6 / 0x0D7116 / 0x0D71AC / 0x0D71FC */
+    push_long(m, r, r->a[5] - 0xAD8u);           /* 0x0D70BA / 0x0D711A / 0x0D71B0 / 0x0D7200 */
+    push_long(m, r, ret);                        /* 0x0D70BE / 0x0D711E / 0x0D71B4 / 0x0D7210 */
+    push_movem(m, r, 0x0101u);                   /* 0x002160 movem.l d0/a0,-(a7) */
+    uint32_t sp = r->a[7];
+    uint16_t index = (uint16_t)(row * 0x24u + col); /* 0x002164–0x002170 */
+    uint8_t tile = rd8(m, rd32(m, sp + 0xCu) + (uint32_t)(int32_t)(int16_t)index); /* 0x002174–0x002178 */
 
-    return rd8(m, r->a[5] - 0xAD8u + (uint32_t)(int32_t)(int16_t)index); /* 0x002174–0x002184 */
+    wr16(m, sp + 0x10u, tile);                   /* 0x00217C */
+    r->d[0] = rd32(m, sp);                       /* 0x002180 movem.l (a7)+,d0/a0 */
+    r->a[0] = rd32(m, sp + 4u);
+    r->a[7] = sp + 12u;                          /* 0x002184 rts */
+    r->a[7] += 10u;                              /* lea $a(a7),a7 */
+    r->d[0] = set_word(r->d[0], tile);           /* move.w $4(a7),d0 */
+    return tile;
 }
 
 /* ROM 0x0D7076: steer by wall flags and the tiles above the enemy. */
@@ -204,7 +222,7 @@ static void steer(const f3mem_t *m, f3regs_t *r, int use_high_scan)
             r->d[1] = (r->d[1] & 0xFFFF0000u) | col; /* 0x0D7192–0x0D7198 / 0x0D71EE–0x0D71F4 */
             do {
                 uint16_t row = (uint16_t)((y >> 3) - count - 2u); /* 0x0D719A–0x0D71B0 / 0x0D71F6–0x0D720C */
-                uint8_t tile = read_tile(m, r, col, row); /* 0x0D71B4–0x0D71BE / 0x0D7210–0x0D721A */
+                uint8_t tile = read_tile(m, r, col, row, left ? 0x0D7216u : 0x0D71BAu); /* 0x0D71B4–0x0D71BE / 0x0D7210–0x0D721A */
 
                 r->d[0] = (r->d[0] & 0xFFFF0000u) | tile;
                 if (tile == 0u) {               /* 0x0D71C2–0x0D71C4 / 0x0D721E–0x0D7220 */
@@ -225,7 +243,7 @@ static void steer(const f3mem_t *m, f3regs_t *r, int use_high_scan)
         } else {
             uint16_t col = (uint16_t)((rd16(m, object + 6u) >> 3) - 2u);
             uint16_t row = (uint16_t)((y >> 3) - 1u); /* 0x0D70A2–0x0D70BE / 0x0D7102–0x0D711E */
-            uint8_t tile = read_tile(m, r, col, row);
+            uint8_t tile = read_tile(m, r, col, row, left ? 0x0D7124u : 0x0D70C4u);
 
             r->d[0] = (r->d[0] & 0xFFFF0000u) | tile; /* 0x0D70C4–0x0D70C8 / 0x0D7124–0x0D7128 */
             if (tile != 0u || !(rd8(m, object + 2u) & 2u)) { /* 0x0D70CC–0x0D70D6 / 0x0D712C–0x0D7136 */

@@ -11,6 +11,9 @@
  * Fix (full-register check): the abort capture closes ON 0x0B65EC, so its post
  * SP is still the entry SP; the A010 yield word is not pushed.
  *
+ * Fix (stack): d0 (the dbra counter) is mirrored into r->d[0] each pass so the
+ * 0x0174B2 save inside 0x0AFC24 stores the right counter word.
+ *
  * Each 0x0AFC24 call returns its spawn in A3 and sets carry when the pool is
  * full. */
 #include "bb_auto.h"
@@ -44,6 +47,7 @@ int Bb_0B6588(const f3mem_t *m, f3regs_t *r)
         r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
         r->d[2] = (r->d[2] & 0xFFFF0000u) | d2;
         r->d[3] = d3;                          /* 0x0B65BE move.l ... ,d3 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | d0; /* 0x0B65B2 dbra counter is live in d0 */
 
         push_word(m, r, 0x0132u);              /* 0x0B65C4 */
         push_word(m, r, d1);                   /* 0x0B65C8 */

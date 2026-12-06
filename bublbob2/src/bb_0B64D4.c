@@ -1,4 +1,6 @@
-/* ROM 0x0B64D4: finalize a player's high-score name and redraw its sprites. */
+/* ROM 0x0B64D4: finalize a player's high-score name and redraw its sprites.
+ * Fix: drop the duplicate 0x0B6050 movem.l d0-d7 save (the callee writes its
+ * own frame now), so the dispatch return address lands at the ROM's SP. */
 #include "bb_auto.h"
 
 int Bb_0B64D4(const f3mem_t *m, f3regs_t *r)
@@ -10,7 +12,7 @@ int Bb_0B64D4(const f3mem_t *m, f3regs_t *r)
     if (Bb_0B6034(m, r) < 0)
         return -1;
     push_long(m, r, 0x000B64DCu);                /* 0x0B64D8 */
-    if (Bb_0B6050(m, r) < 0)
+    if (Bb_0B6050(m, r) < 0)                     /* 0x0B64D8 bsr.w 0x0B6050 */
         return -1;
     player = (uint32_t)(int32_t)(int16_t)r->d[7];
     wr8(m, a5 + 0x6DC8u + player, 0u);          /* 0x0B64DC */

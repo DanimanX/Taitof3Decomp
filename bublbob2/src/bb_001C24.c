@@ -1,21 +1,24 @@
 /* ROM 0x001C24: draw rows of block-map tiles from the map pointer SP+10
  * starting at row SP+8, text row SP+6, row count SP+4 (0 -> 0x1A) into
- * tile RAM (0x630000) and line/playfield attribute RAM (0x61C000). */
+ * tile RAM (0x630000) and line/playfield attribute RAM (0x61C000).
+ *
+ * Fixed the stack: the entry movem.l d0-d7/a0-a4/a6,-(a7) save and the
+ * per-row movem.l a1/a4,-(a7) save are now written where the ROM writes them,
+ * and the exit movem.l (a7)+ restores read them back (SP stays balanced).
+ *
+ * Stack fix: movem.l save at entry. */
 #include "bb_auto.h"
 
 int Bb_001C24(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a5 = r->a[5], sp = r->a[7];
-    uint32_t sv[14];
+    uint32_t a5 = r->a[5], sp = r->a[7], base;
     uint32_t a0, a1, a3, a4, a6;
     uint16_t d0, d2, d4, d5;
     uint32_t d1, d6;
     int i;
 
-    for (i = 0; i < 8; i++)
-        sv[i] = r->d[i];
-    sv[8] = r->a[0]; sv[9] = r->a[1]; sv[10] = r->a[2];
-    sv[11] = r->a[3]; sv[12] = r->a[4]; sv[13] = r->a[6];
+    push_movem(m, r, 0x5FFFu);                 /* 0x001C24 movem.l d0-d7/a0-a4/a6,-(a7) */
+    base = r->a[7];                            /* D0 at base, A6 at base+0x34 */
 
     a0 = rd32(m, sp + 0x0Au);                  /* 0x001C28 movea.l $42(a7),a0 */
     d0 = rd16(m, sp + 0x08u);                  /* 0x001C2C move.w $40(a7),d0 */
@@ -36,8 +39,11 @@ int Bb_001C24(const f3mem_t *m, f3regs_t *r)
     }
     d0 = (uint16_t)(d0 - 1u);                  /* 0x001C6A subq.w #1,d0 */
 
+    /* 0x001C6C movem.l a1/a4,-(a7): A4 lands at the higher address */
+    push_long(m, r, a4);
+    push_long(m, r, a1);
     for (;;) {
-        uint32_t row_a1 = a1, row_a4 = a4;     /* 0x001C6C movem.l a1/a4,-(a7) */
+        uint32_t sv_sp = r->a[7];
 
         d1 = 0u;                               /* 0x001C70 moveq #0,d1 */
         do {
@@ -90,16 +96,28 @@ int Bb_001C24(const f3mem_t *m, f3regs_t *r)
         } while ((int16_t)(uint16_t)d1 < 0x28); /* 0x001D26-0x001D2A */
 
         d6 += 1u;                              /* 0x001D2E addq.l #1,d6 */
-        a1 = row_a1 + 0x20u;                   /* 0x001D30-0x001D38 */
-        a4 = row_a4 + 0x80u;
+        a1 = rd32(m, sv_sp + 0u);              /* 0x001D30 movem.l (a7)+,a1/a4 */
+        a4 = rd32(m, sv_sp + 4u);
+        r->a[7] += 8u;
+        a4 += 0x80u;                           /* 0x001D34 adda.w #$80,a4 */
+        a1 += 0x20u;                           /* 0x001D38 adda.w #$20,a1 */
+        push_long(m, r, a4);                   /* 0x001D3C movem.l a1/a4,-(a7) */
+        push_long(m, r, a1);
         if (d0-- == 0u)                        /* 0x001D40 dbra d0 */
             break;
     }
 
-    for (i = 0; i < 8; i++)                    /* 0x001D48 movem.l (a7)+ */
-        r->d[i] = sv[i];
-    r->a[0] = sv[8]; r->a[1] = sv[9]; r->a[2] = sv[10];
-    r->a[3] = sv[11]; r->a[4] = sv[12]; r->a[6] = sv[13];
+    a1 = rd32(m, r->a[7] + 0u);                /* 0x001D44 movem.l (a7)+,a1/a4 */
+    a4 = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+    for (i = 0; i < 8; i++)                    /* 0x001D48 movem.l (a7)+,d0-d7/a0-a4/a6 */
+        r->d[i] = rd32(m, base + (uint32_t)i * 4u);
+    r->a[0] = rd32(m, base + 0x20u);
+    r->a[1] = rd32(m, base + 0x24u);
+    r->a[2] = rd32(m, base + 0x28u);
+    r->a[3] = rd32(m, base + 0x2Cu);
+    r->a[4] = rd32(m, base + 0x30u);
+    r->a[6] = rd32(m, base + 0x34u);
     r->a[7] = sp + 4u;                         /* 0x001D4C rts */
     return 0;
 }

@@ -1,4 +1,7 @@
 /* ROM 0x0B922C: boss post-attack wait state: run 0x0B9486, then once bit 7 of +2 clears, restore color A5+0x6E3B, spawn 8 sparkles via 0x0B9E0E, and switch handler (A4) to A5+0x6E24. */
+/* Stack fidelity: 0x0D1788 helper pushed 0x0D179E instead of the jsr return 0x0D179C, and
+ * omitted the handler's D0/A0/A1 setup (movem save bytes at 41E78E..41E7A5) and the
+ * per-iteration D0 load of 0x0B9E0E (saved by 0x0AFC24's 0x0174B2 movem). */
 #include "bb_auto.h"
 
 /* ROM 0x0B090E: request player reselection if current target is inactive. */
@@ -103,7 +106,7 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] + (uint32_t)i * 4u, sv[i]);
     d4 = rd8(m, a5 + 0x6F1Au);                           /* 0x0D17B0-0x0D17B6 */
     state = rd8(m, a5 + 0x6F0Eu);                        /* 0x0D1792 */
-    push_long(m, r, 0x000D179Eu);                        /* 0x0D1796 */
+    push_long(m, r, 0x000D179Cu);                        /* 0x0D1796 */
     if (state == 0u) {                                   /* 0x0D17D4 */
         uint8_t cnt = rd8(m, a5 + 0x6F0Fu);
         wr8(m, a5 + 0x6F0Fu, (uint8_t)(cnt - 1u));       /* 0x0D17D4 */
@@ -111,7 +114,8 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             wr8(m, a5 + 0x6F0Fu, 8u);                    /* 0x0D17DC */
             d0 = rd8(m, a5 + 0x6F16u);                   /* 0x0D17E4 */
             if (d4 != 0u)                                /* 0x0D17E8 */
-                d0 = (uint16_t)(d0 << d4);               /* 0x0D17EC */
+                d0 = (d4 >= 16u) ? 0u : (uint16_t)(d0 << d4); /* 0x0D17EC */
+            r->d[0] = d0;                                /* moveq #0,d0 ; move.b */
             if ((int16_t)d0 >= (int16_t)rd16(m, a5 + 0x6F0Cu)) { /* 0x0D17EE-0x0D17F2 */
                 if (rd8(m, a5 + 0x6F14u) == 0u)          /* 0x0D17F4 */
                     wr32(m, a5 + 0x6F10u, rd32(m, a5 + 0x6F10u) - 4u); /* 0x0D17FA */
@@ -119,6 +123,8 @@ static int h_0D1788(const f3mem_t *m, f3regs_t *r)
             } else {
                 uint32_t dest = rd32(m, a5 + 0x6F10u);
                 uint32_t src = (rd8(m, a5 + 0x6F14u) == 0u) ? 0x00084C22u : 0x00084C1Eu; /* 0x0D1808-0x0D183A */
+                r->a[0] = dest;                          /* 0x0D180E/0x0D1836 movea.l (a5),a0 */
+                r->a[1] = src;                           /* 0x0D1812/0x0D183A movea.l #src,a1 */
                 push_long(m, r, src);
                 push_word(m, r, 0x0056u);
                 push_long(m, r, dest);
@@ -178,6 +184,7 @@ static int h_0B9E0E(const f3mem_t *m, f3regs_t *r)
         uint16_t y = (uint16_t)(rd16(m, a6 + 0x0Au) - rd16(m, 0x000B9E62u + (uint32_t)i * 2u)); /* 0x0B9E18, 0x0B9E22-0x0B9E26 */
 
         r->d[7] = set_word(r->d[7], (uint16_t)i);
+        r->d[0] = set_word(r->d[0], rd16(m, 0x000B9E62u + (uint32_t)i * 2u)); /* 0x0B9E18 */
         r->d[5] = set_word(r->d[5], x);
         r->d[1] = set_word(r->d[1], y);
         push_word(m, r, 0x0134u);                        /* 0x0B9E28 */

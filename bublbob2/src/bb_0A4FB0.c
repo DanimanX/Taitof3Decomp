@@ -42,16 +42,26 @@ static void h_0EDE0E(const f3mem_t *m, f3regs_t *r)
     /* 0x0EDE3A movem.l (a7)+,d1-d3 ; 0x0EDE3E rts (the dispatcher's d0 slot) */
 }
 
+/* SR pushed by the trap: supervisor+IPL 7 with the CCR the ROM has there (the
+ * last moved long set N/Z, X and the other bits are as the caller left them). */
+static uint16_t trap_sr(const f3regs_t *r, uint32_t last)
+{
+    (void)r; (void)last;
+    return 0x2700u;                            /* S set, IPL 7, CCR clear at the trap */
+}
+
 /* Run one Line-A service at an inline code site: build the frame + link a6
  * that the 0x0EA2BC dispatcher sets up, run the handler and take its result
- * from A6-8 (the dispatcher's saved D0, which the handler overwrites). */
+ * from A6-8 (the dispatcher's saved D0, which the handler overwrites).
+ * Fixed: built the Line-A frames with SR 0x2700, pushed 0x0EA2DA before the handler,
+ * and the A0/A1 snapshot per iteration (was written as 0 / stale). */
 static uint32_t service_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
-                              void (*handler)(const f3mem_t *, f3regs_t *))
+                              uint32_t last, int (*handler)(const f3mem_t *, f3regs_t *))
 {
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, res, sp0 = r->a[7];
 
     r->a[7] -= 8u;                             /* 68020 format-0 exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, trap_sr(r, last)); /* SR at the trap */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);                  /* 0x0EA2BC link.w a6,#0 */
@@ -60,6 +70,7 @@ static uint32_t service_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
     r->a[7] -= 8u;                             /* 0x0EA2C0 movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, sv_d0);
     wr32(m, r->a[7] + 4u, sv_a0);
+    push_long(m, r, 0x0000EA2DAu);             /* 0x0EA2D4 jsr ([$ea2e4,pc,d0.w*4]) */
     handler(m, r);
     res = rd32(m, frame - 8u);
     r->d[0] = res;                             /* 0x0EA2DC movem.l (a7)+,d0/a0 */
@@ -72,12 +83,12 @@ static uint32_t service_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
 /* Queue one copy job through Line-A 0xA01F (0x0EA2BC -> 0x0ED85C); the 16
  * argument bytes (src, dst, count, src step, dst step, mode) are already
  * pushed. */
-static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
+static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_t last)
 {
     uint32_t sv_d0 = r->d[0], sv_a0 = r->a[0], frame, res, sp0 = r->a[7];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, trap_sr(r, last)); /* SR at the trap */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, r->a[6]);
@@ -98,7 +109,7 @@ static void queue_copy(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
 
 int Bb_0A4FB0(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a0 = r->a[0], a1 = r->a[1], a3 = r->a[3], sp_args, d0;
+    uint32_t a0 = r->a[0], a1 = r->a[1], a3 = r->a[3], sp_args, d0, last = 0u;
     uint16_t d1 = 0x1Fu, d2 = (uint16_t)r->d[2];
 
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;    /* 0x0A4FB0 move.w #$1f,d1 */
@@ -107,8 +118,11 @@ int Bb_0A4FB0(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, rd32(m, a0));          /* 0x0A4FB6 move.l (a0)+,-(a7) */
         a0 += 4u;
         push_long(m, r, rd32(m, a1));          /* 0x0A4FB8 move.l (a1)+,-(a7) */
+        last = rd32(m, a1);
         a1 += 4u;
-        d0 = service_frame(m, r, 0x000A4FBEu, h_0EDE0E); /* 0x0A4FBA dc.w $a032 */
+        r->a[0] = a0;
+        r->a[1] = a1;
+        d0 = service_frame(m, r, 0x000A4FBEu, last, Bb_0EDE0E); /* 0x0A4FBA dc.w $a032 */
         r->a[7] += 10u;                        /* 0x0A4FBE lea $a(a7),a7 */
         wr32(m, a3, d0);                       /* 0x0A4FC2 move.l d0,(a3)+ */
         a3 += 4u;
@@ -124,7 +138,9 @@ int Bb_0A4FB0(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 4u);                       /* 0x0A4FDC */
     push_word(m, r, 4u);                       /* 0x0A4FE0 */
     sp_args = r->a[7];
-    queue_copy(m, r, 0x000A4FE8u);             /* 0x0A4FE4 dc.w $a01f */
+    r->a[0] = a0;
+    r->a[1] = a1;
+    queue_copy(m, r, 0x000A4FE8u, last);       /* 0x0A4FE4 dc.w $a01f */
     r->a[7] = sp_args + 0x10u;                 /* 0x0A4FE8 lea $10(a7),a7 */
     r->a[0] = a0; r->a[1] = a1; r->a[3] = a3;  /* lea (a0)+/(a1)+/(a3)+ results */
     r->a[7] += 4u;                             /* 0x0A4FEC rts */

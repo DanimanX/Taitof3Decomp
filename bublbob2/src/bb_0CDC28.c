@@ -1,4 +1,5 @@
-/* ROM 0x0CDC28: if +0x66 is non-zero, latch Y into +0x64 and switch callback *A4 to 0x0CDC7A; otherwise tail-call 0x0CD96E. */
+/* ROM 0x0CDC28: if +0x66 is non-zero, latch Y into +0x64 and switch callback *A4 to 0x0CDC7A; otherwise tail-call 0x0CD96E.
+ * Fixed (stack compare): D0 = dir / D1 = vy in the 0x01C16C helper (the callee saved the stale D0). */
 #include "bb_auto.h"
 
 /* ROM 0x01C1A6: install vertical speed, set airborne mode and initialize takeoff height/direction. */
@@ -44,8 +45,10 @@ static int h_01C16C(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp - 8u, sv1);
     wr32(m, sp - 4u, sva6);
     r->a[6] = enemy;                           /* 0x01C170 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | dir;   /* 0x01C174 move.w $10(a7),d0 */
     int16_t sc = (int16_t)rd16(m, enemy + 0x4Cu); /* 0x01C178 */
     uint32_t vy = rd32(m, 0x0001BDACu + (uint32_t)(int32_t)sc * 4u); /* 0x01C17C */
+    r->d[1] = vy;                              /* 0x01C17C move.l ...,d1 */
     r->a[7] -= 10u;                            /* 0x01C184-0x01C188 */
     wr32(m, r->a[7] + 6u, enemy);
     wr16(m, r->a[7] + 4u, dir);

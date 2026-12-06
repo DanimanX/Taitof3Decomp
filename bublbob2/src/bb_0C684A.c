@@ -99,11 +99,13 @@ int Bb_0C684A(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u; /* 0x0C68EE */
 
     uint32_t velocity = parent_speed(m, parent) + 0x18000u; /* 0x0C68F8–0x0C6904 */
+    r->d[0] = velocity;
     uint32_t dx = 0xC0000u; /* 0x0C690E */
     if (rd8(m, parent + 3u) & 1u) { /* 0x0C6914–0x0C6920 */
         velocity = 0u - velocity;
         dx = 0u - dx;
     }
+    r->d[1] = dx;
     wr32(m, effect + 0x2Cu, velocity); /* 0x0C690A, 0x0C691C */
     wr32(m, effect + 6u, rd32(m, sp + 0xAu) + dx); /* 0x0C6922–0x0C6928 */
     wr32(m, effect + 0xAu, rd32(m, sp + 6u)); /* 0x0C692C */
@@ -117,7 +119,10 @@ int Bb_0C684A(const f3mem_t *m, f3regs_t *r)
         if (Bb_0F42E6(m, r) < 0)
             return -1;
         r->a[7] += 2u; /* 0x0C696A */
-    } /* 0x0C694C–0x0C6958: 0x41 never passes the 0x8B sound check. */
+    } else { /* 0x0C694C–0x0C6958: 0x41 never passes the 0x8B sound check. */
+        push_word(m, r, 0x41u);
+        r->a[7] += 2u;
+    }
 out:
     r->d[0] = rd32(m, saved + 0u); /* 0x0C696C */
     r->d[1] = rd32(m, saved + 4u);

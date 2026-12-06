@@ -9,7 +9,9 @@
  * the routine leaves A7 at entry SP+2. Both the short path and the
  * "muted/pending" path are captured (two runs merged: byte A5-0x7E62 set, and
  * the three tests passing); the cmpi.w #$8B branch is dead code on the short
- * path: the pushed word is always 0 and 0 != 0x8B. */
+ * path: the pushed word is always 0 and 0 != 0x8B.
+ * Fix: jsr return addresses are the next instruction (0x0F4AF8, 0x0F4ADE), not
+ * 0x0F4AFA / 0x0F4ADC. */
 #include "bb_auto.h"
 
 int Bb_0F4AA6(const f3mem_t *m, f3regs_t *r)
@@ -31,7 +33,7 @@ int Bb_0F4AA6(const f3mem_t *m, f3regs_t *r)
 mute:
     wr16(m, a5 - 0x32B4u, 0x0000u);             /* 0x0F4AD0 move.w #$0,-$32b4(a5) */
     push_word(m, r, 0x0000u);                   /* 0x0F4AD6 move.w #$0,-(a7) */
-    push_long(m, r, 0x000F4ADCu);               /* 0x0F4ADA jsr $f42e6(pc) */
+    push_long(m, r, 0x000F4ADEu);               /* 0x0F4ADA jsr $f42e6(pc) */
     Bb_0F42E6(m, r);
     r->a[7] += 2u;                              /* 0x0F4ADE addq.l #$2,a7 */
 after:
@@ -43,7 +45,7 @@ after:
     push_word(m, r, (uint16_t)d0);              /* 0x0F4AEE */
     push_word(m, r, (uint16_t)d0);              /* 0x0F4AF0 */
     push_word(m, r, (uint16_t)d0);              /* 0x0F4AF2 */
-    push_long(m, r, 0x000F4AFAu);               /* 0x0F4AF4 jsr $f4624(pc) */
+    push_long(m, r, 0x000F4AF8u);               /* 0x0F4AF4 jsr $f4624(pc) */
     Bb_0F4624(m, r);
     r->a[7] = entry_sp + 2u;                    /* 0x0F4AF8 addq.l #$8,a7 ; 0x0F4AFA rts */
     return 0;

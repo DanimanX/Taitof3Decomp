@@ -1,6 +1,9 @@
 /* ROM 0x0ADE82: increment timer A4+0x26, toggle visibility bit 2 of (A4) while
  * < 0x3C and bit 0 of A4+0x27 is set; if A5+0x6CE8 is nonzero advance state
- * A4+0x24 = 0x43, otherwise run the shared orbit step at 0x0ADEC2. */
+ * A4+0x24 = 0x43, otherwise run the shared orbit step at 0x0ADEC2.
+ *
+ * Fixed (stack check): 0x0ADECE-0x0ADED2 move.w $28(a4),d0 ; andi.w #$ff,d0 leaves
+ * D0 = the angle, which the 0x0BDD3E movem frame saves at SP-16. */
 #include "bb_auto.h"
 
 int Bb_0ADE82(const f3mem_t *m, f3regs_t *r)
@@ -28,7 +31,8 @@ int Bb_0ADE82(const f3mem_t *m, f3regs_t *r)
         uint16_t ang = rd16(m, a4 + 0x28u) & 0xFFu; /* 0x0ADECE-0x0ADED2 */
         uint32_t d0, d1, a1;
 
-        push_word(m, r, ang);                   /* 0x0ADED6 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | ang; /* 0x0ADECE move.w $28(a4),d0 */
+        push_word(m, r, ang);                   /* 0x0ADED6 move.w d0,-(a7) */
         push_word(m, r, rd16(m, a4 + 0x2Au));   /* 0x0ADED8 */
         push_long(m, r, 0u);                    /* 0x0ADEDC */
         push_long(m, r, 0u);                    /* 0x0ADEE2 */

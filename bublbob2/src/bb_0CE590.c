@@ -1,6 +1,8 @@
 /* ROM 0x0CE590: switch boss phase byte A5+0x6EFC to 2, clear bit 2 of (A6),
  * set bit 7 of A6+1, and when A5+0x6EFF >= 6 run the defeat/sparkle helper
- * 0x0CED14. */
+ * 0x0CED14.
+ * Fixed: 0x0CED14 pushes the sound-probe word 0x79 on the path that skips 0x0CED4C.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0CED14: spawn a sparkle (0x0AFC24), play sound 0x79 (0x0F42E6) unless
@@ -24,6 +26,9 @@ static void h_0CED14(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x000CED5Cu);           /* 0x0CED56 jsr $f42e6.l */
         Bb_0F42E6(m, r);
         r->a[7] += 2u;                          /* 0x0CED5C addq.l #$2,a7 */
+    } else {
+        r->a[7] -= 2u; wr16(m, r->a[7], 0x0079u); /* 0x0CED3E move.w #$79,-(a7) */
+        r->a[7] += 2u;                          /* 0x0CED42-0x0CED4A cmpi.w #$8b,(a7) ; adda.w #$2,a7 ; bne 0x0CED5E */
     }
     wr32(m, a6, 0u);                            /* 0x0CED5E clr.l (a6) */
     r->a[7] += 4u;                              /* 0x0CED60 rts */

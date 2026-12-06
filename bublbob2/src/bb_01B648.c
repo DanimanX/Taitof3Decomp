@@ -17,7 +17,8 @@
  *
  * Fixed (full-register check): 0x01B6C2 is movea.l (a3)+,a2 -- an address
  * register move that leaves D2 alone; the draft also stored D2 and so returned
- * 0x000BD5A8 (the handler pointer) in D2 instead of the entry value. */
+ * 0x000BD5A8 (the handler pointer) in D2 instead of the entry value.
+ * Stack fix: update r->a[0] = a0 after the three (a0)+ reads before 0x01B6C8 jsr (a2). */
 #include "bb_auto.h"
 
 /* ROM 0x0174B2: allocate one slot of 0x40-byte records. Arguments: word
@@ -119,6 +120,7 @@ int Bb_01B648(const f3mem_t *m, f3regs_t *r)
         wr32(m, a6 + 0x0Au, r->d[1]);          /* 0x01B6B0 move.l d1,$a(a6) */
         r->d[1] = 0u;                          /* 0x01B6B4 moveq #$0,d1 */
         d1w = rd8(m, a0); a0 += 1u;            /* 0x01B6B6 move.b (a0)+,d1 */
+        r->a[0] = a0;
         r->d[1] = (uint32_t)d1w;
         wr32(m, a6 + 0x22u, rd32(m, a1 + (uint32_t)(int32_t)(int16_t)d1w * 8u + 4u)); /* 0x01B6B8 */
         a3 = rd32(m, a1 + (uint32_t)(int32_t)(int16_t)d1w * 8u); /* 0x01B6BE movea.l (a1,d1.w*8),a3 */

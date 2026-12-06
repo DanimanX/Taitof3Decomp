@@ -2,7 +2,11 @@
  * at position (x SP+0xA, y SP+6) with +0x14 = byte SP+5 and +0x34 = SP+0xE,
  * stepping angle by 0x0B83D8[A5+0x6D3C & 0x1F] up to 0x80 via 0x0B035C and
  * 0x0BDD3E, animating each via 0x0431AE, then playing sound 0x53 via 0x0F42E6
- * unless muted. */
+ * unless muted.
+ * Fix (stack): 0x0174FE writes its own movem now; the entry movem mask was
+ * passed in ROM (reversed) bit order to push_movem - corrected 0xDB90 -> 0x09DB.
+ * Round 3: d0 = $6d3c(a5) & 0x1f was never written back, so 0x0F42E6 saved
+ * the stale d0 (3) in its frame. */
 #include "bb_auto.h"
 
 /* ROM 0x0B035C: allocate and initialize an effect slot from A5-0x60B8 via
@@ -16,6 +20,7 @@ static int h_0B035C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x2Bu);                                /* 0x0B0364 */
     push_long(m, r, 0u);                                   /* 0x0B0368 */
     push_long(m, r, 0x000B0374u);                          /* 0x0B036E jsr 0x0174FE */
+    /* 0x0174FE movem.l d0-d2/a0,-(a7): Bb_0174FE writes its own frame now. */
     if (Bb_0174FE(m, r) < 0)
         return -1;
     a3 = rd32(m, r->a[7]);                                 /* 0x0B0374 */
@@ -54,7 +59,8 @@ int Bb_0B82BC(const f3mem_t *m, f3regs_t *r)
     uint16_t d7 = rd16(m, 0x000B83D8u + (uint32_t)idx * 2u); /* 0x0B82CC */
     uint16_t d1 = 0u, d6 = 1u;                             /* 0x0B82D2-0x0B82D4 */
 
-    push_movem(m, r, 0xDB90u);                             /* 0x0B82BC movem.l d0-d1/d3-d4/d6-d7/a0/a3,-(a7) */
+    push_movem(m, r, 0x09DBu);             /* 0x0B82BC movem.l d0-d1/d3-d4/d6-d7/a0/a3,-(a7) (mask 0xDB90 reversed) */
+    r->d[0] = set_word(r->d[0], idx);      /* 0x0B82C4-0x0B82C8 move.w $6d3c(a5),d0 ; andi.w #$1f,d0 */
     r->a[0] = a0;
     r->d[1] = set_word(r->d[1], d1);
     r->d[6] = set_word(r->d[6], d6);

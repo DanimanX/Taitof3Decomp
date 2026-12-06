@@ -1,4 +1,6 @@
-/* ROM 0x0A5D16: reset the ending scroll position and load the fourth scene's sprites and text. */
+/* ROM 0x0A5D16: reset the ending scroll position and load the fourth scene's sprites and text.
+ * Fixed (round 3): 0x0A5E14 movem.l (a7)+,d0-d7/a0-a6 now reads the saved
+ * block at the current SP before popping it (was read after the pop). */
 #include "bb_auto.h"
 
 /* ROM 0x0A5ED0: load 8-byte sprite records from A1 into entries at A2
@@ -35,14 +37,20 @@ static void load_sprites(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x0A5E02: draw the text overlay and load the scene's sprites. */
 static int draw_scene(const f3mem_t *m, f3regs_t *r)
 {
-    /* Bb_005F16 preserves the registers saved by this MOVEM. */
-    r->a[7] -= 60u;                                /* 0x0A5E02 */
+    /* 0x0A5E02 movem.l d0-d7/a0-a6,-(a7): D0 at SP-60 ... A6 at SP-4. */
+    push_movem(m, r, 0x7FFFu);
     push_long(m, r, 0x0A6012u);                  /* 0x0A5E06 */
     push_long(m, r, 0x0A5E10u);                     /* 0x0A5E0A */
     if (Bb_005F16(m, r) < 0)
         return -1;
-    r->a[7] += 4u;                                 /* 0x0A5E10 */
-    r->a[7] += 60u;                                /* 0x0A5E14 */
+    r->a[7] += 4u;                                 /* 0x0A5E10 adda.w #4,a7 */
+    /* 0x0A5E14 movem.l (a7)+,d0-d7/a0-a6: read the saved block from the
+     * current SP (D0 at the lowest address), then pop it. */
+    for (unsigned i = 0; i < 8; ++i)
+        r->d[i] = rd32(m, r->a[7] + 4u * i);
+    for (unsigned i = 0; i < 7; ++i)
+        r->a[i] = rd32(m, r->a[7] + 32u + 4u * i);
+    r->a[7] += 60u;
 
     r->a[2] = r->a[5] - 0x6B78u;                   /* 0x0A5E18 */
     r->a[1] = 0x0A65D4u;                         /* 0x0A5E1C */

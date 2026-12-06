@@ -4,7 +4,9 @@
  * byte A5+0x8DE7) is cleared and queued as 0x58F. The queue is the length
  * prefixed buffer at A5-0x72C0, drained by 0x0F4238 into the 1 KiB ring at
  * 0xC00000 with ring index D1.w. Finally D1.w*2 is stored in the DPRAM word
- * 0xC00480. d0-d4/a0-a3 are saved and restored. */
+ * 0xC00480. d0-d4/a0-a3 are saved and restored.
+ * Fix: write the missing movem.l d0-d4/a0-a3,-(a7) save (9 longs), pop it at the
+ * rts, and push 0x0F45C4 (not 0x0F45C0) as the second bsr's return address. */
 #include "bb_auto.h"
 
 int Bb_0F4580(const f3mem_t *m, f3regs_t *r)
@@ -16,6 +18,15 @@ int Bb_0F4580(const f3mem_t *m, f3regs_t *r)
     uint16_t d1, d2, d3, d4;
 
     /* 0x0F4580 movem.l d0-d4/a0-a3,-(a7) */
+    push_long(m, r, sa3);                       /* A3 at SP-4 */
+    push_long(m, r, sa2);                       /* A2 at SP-8 */
+    push_long(m, r, sa1);                       /* A1 at SP-12 */
+    push_long(m, r, sa0);                       /* A0 at SP-16 */
+    push_long(m, r, sv4);                       /* D4 at SP-20 */
+    push_long(m, r, sv3);                       /* D3 at SP-24 */
+    push_long(m, r, sv2);                       /* D2 at SP-28 */
+    push_long(m, r, sv1);                       /* D1 at SP-32 */
+    push_long(m, r, sv0);                       /* D0 at SP-36 */
     d1 = (uint16_t)(rd16(m, a1 + 0x480u) >> 1); /* 0x0F4584-0x0F458E */
 
     for (d3 = 0u; d3 <= 0x7Fu; d3++) {          /* 0x0F4590-0x0F45C6 (dbra d2) */
@@ -40,7 +51,7 @@ int Bb_0F4580(const f3mem_t *m, f3regs_t *r)
         r->a[1] = a1;
         r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
         r->a[5] = a5;
-        push_long(m, r, 0x000F45C0u);           /* 0x0F45C0 bsr.w 0x0F4238 */
+        push_long(m, r, 0x000F45C4u);           /* 0x0F45C0 bsr.w 0x0F4238 */
         if (Bb_0F4238(m, r) < 0)
             return -1;
         d1 = (uint16_t)r->d[1];
@@ -79,6 +90,6 @@ int Bb_0F4580(const f3mem_t *m, f3regs_t *r)
     wr16(m, a1 + 0x480u, d1);                   /* 0x0F461A move.w d1,$480(a1) */
     r->d[0] = sv0; r->d[1] = sv1; r->d[2] = sv2; r->d[3] = sv3; r->d[4] = sv4; /* 0x0F461E */
     r->a[0] = sa0; r->a[1] = sa1; r->a[2] = sa2; r->a[3] = sa3;
-    r->a[7] += 4u;                              /* 0x0F4622 rts */
+    r->a[7] += 40u;                             /* 0x0F461E movem.l (a7)+ ; 0x0F4622 rts */
     return 0;
 }

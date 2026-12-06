@@ -1,4 +1,6 @@
-/* ROM 0x0CEBDE: count down +0x62 while orbiting with angle +0x64 at speed 0x18; on expiry re-init via 0x0CE402 and transition *(A4) to 0x0CE4FC. */
+/* ROM 0x0CEBDE: count down +0x62 while orbiting with angle +0x64 at speed 0x18; on expiry re-init via 0x0CE402 and transition *(A4) to 0x0CE4FC.
+ * Fixed: the 0x0CE402 movem.l d0-d5/a0-a3 frame (40 bytes) is now written.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0D1768: reset boss sub-sprite table state at A5+0x6F0E..0x6F1A. */
@@ -25,6 +27,8 @@ static int h_0CE402(const f3mem_t *m, f3regs_t *r)
     int i;
 
     r->a[7] = sp - 40u;                        /* 0x0CE402 movem.l d0-d5/a0-a3,-(a7) */
+    for (i = 0; i < 10; i++)
+        wr32(m, r->a[7] + (uint32_t)i * 4u, i < 6 ? saved.d[i] : saved.a[i - 6]);
     push_long(m, r, 0x000CE40Cu);              /* 0x0CE406 jsr 0x0D1768 */
     h_0D1768(m, r);
 

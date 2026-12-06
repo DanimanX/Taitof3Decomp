@@ -1,4 +1,6 @@
-/* ROM 0x0CF4C8: update boss right-side sub-part across phases 0..3 of A5+0x6EFD and sub-steps 0..3 of +0x6C(A0), sync script, and set facing/sprite +0x0E. */
+/* ROM 0x0CF4C8: update boss right-side sub-part across phases 0..3 of A5+0x6EFD and sub-steps 0..3 of +0x6C(A0), sync script, and set facing/sprite +0x0E.
+ * Fixed: the 0x0CF4CE dispatch and each phase-handler dispatch return address are now pushed/popped.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0D15D2: step sub-part toward (A0)+(+0x62,+0x64) at speed 0x60 via 0x0BDC16/0x0BDD3E. */
@@ -83,8 +85,10 @@ int Bb_0CF4C8(const f3mem_t *m, f3regs_t *r)
     uint16_t d0;
 
     r->d[0] = (uint32_t)sub;
+    push_long(m, r, 0x000CF4D4u);              /* 0x0CF4CE jsr ([$cf522,pc,d0.w*4]) resumes at the nop 0x0CF4D4 */
     switch (phase) {                           /* 0x0CF4C8-0x0CF4CE */
     case 0:                                    /* 0x0CF532 */
+        push_long(m, r, 0x000CF53Eu);          /* 0x0CF538 jsr (table 0x0CF542) */
         switch (sub) {
         case 0:                                /* 0x0CF5AA */
             break;
@@ -130,8 +134,10 @@ int Bb_0CF4C8(const f3mem_t *m, f3regs_t *r)
         default:
             return -1;
         }
+        r->a[7] += 8u;                         /* sub-handler rts + 0x0CF540 rts */
         break;
     case 1:                                    /* 0x0CF54E */
+        push_long(m, r, 0x000CF55Au);          /* 0x0CF554 jsr (table 0x0CF55E) */
         switch (sub) {
         case 0:                                /* 0x0CF634 */
             snap_to_parent(m, r);
@@ -150,8 +156,10 @@ int Bb_0CF4C8(const f3mem_t *m, f3regs_t *r)
         default:
             return -1;
         }
+        r->a[7] += 8u;                         /* sub-handler rts + 0x0CF55C rts */
         break;
     case 2:                                    /* 0x0CF56E */
+        push_long(m, r, 0x000CF57Au);          /* 0x0CF574 jsr (table 0x0CF57E) */
         switch (sub) {
         case 0:                                /* 0x0CF6BE */
             push_long(m, r, 0x000CF6C2u);
@@ -176,8 +184,10 @@ int Bb_0CF4C8(const f3mem_t *m, f3regs_t *r)
         default:
             return -1;
         }
+        r->a[7] += 8u;                         /* sub-handler rts + 0x0CF57C rts */
         break;
     case 3:                                    /* 0x0CF58A */
+        push_long(m, r, 0x000CF596u);          /* 0x0CF590 jsr (table 0x0CF59A) */
         switch (sub) {
         case 0:                                /* 0x0CF75C */
         case 1:
@@ -189,6 +199,7 @@ int Bb_0CF4C8(const f3mem_t *m, f3regs_t *r)
         default:
             return -1;
         }
+        r->a[7] += 8u;                         /* sub-handler rts + 0x0CF598 rts */
         break;
     default:
         return -1;

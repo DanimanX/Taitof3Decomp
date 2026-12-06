@@ -4,7 +4,10 @@
  * Scans row old_row across hitbox X columns [2..0x25]: counts tiles with
  * map[old_row+1][c] == 0, aborting if map[old_row][c] == 0 too. If at least one
  * landing tile was found, snaps A6+0xA to row d7 (preserving D7 entry high word
- * as fraction) and sets bit 1 of +2 and bit 0 of +1. */
+ * as fraction) and sets bit 1 of +2 and bit 0 of +1.
+ * Fixed (Codewhale, stack check): added the missing movem.l prologue save below SP (and the matching rts/stack accounting).
+ */
+
 #include "bb_auto.h"
 
 #define MI(a, b) (((uint16_t)((uint16_t)(a) - (uint16_t)(b))) & 0x8000u)
@@ -20,7 +23,7 @@ static uint16_t clamp_row(uint16_t v)
     return v;
 }
 
-int Bb_015312(const f3mem_t *m, f3regs_t *r)
+static int s_015312(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5], a6 = r->a[6];
     uint16_t y1 = rd16(m, a4 + 6u);
@@ -65,4 +68,23 @@ int Bb_015312(const f3mem_t *m, f3regs_t *r)
 out:
     r->a[7] += 4u;                              /* 0x0153D8-0x0153DC */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d4-d7/a0-a1 at entry (movem.l d4-d7/a0-a1,-(a7))
+ * and pops it before the rts; the body is s_015312 (unchanged translation). */
+int Bb_015312(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x18u;                    /* movem.l d4-d7/a0-a1,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[4]);
+    wr32(m, r->a[7] + 0x04u, r->d[5]);
+    wr32(m, r->a[7] + 0x08u, r->d[6]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[7]);
+    wr32(m, r->a[7] + 0x10u, r->a[0]);
+    wr32(m, r->a[7] + 0x14u, r->a[1]);
+    rc = s_015312(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

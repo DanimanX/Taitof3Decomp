@@ -1,17 +1,25 @@
-/* ROM 0x045C7C: send a sound fade immediately or defer it while audio delays run. */
+/* ROM 0x045C7C: send a sound fade immediately or defer it while audio delays run.
+ * Round 2: 0x0F464A writes its movem.l d0-d1/a0-a2 frame; the duplicate
+ * push of d0 in the body was removed. */
 #include "bb_auto.h"
 /* ROM 0x0F464A: enqueue sound command 0x89 for an active sound channel. */
 static int enqueue_fade(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];
     uint32_t d0 = r->d[0], d1 = r->d[1], a0 = r->a[0], a1 = r->a[1], a2 = r->a[2];
+    (void)a5;
     uint16_t sound = rd16(m, sp + 4u);                         /* 0x0F464E */
     uint32_t table = rd32(m, a5 - 0x7348u);                     /* 0x0F4652 */
     uint32_t entry = rd32(m, table + 4u * (int16_t)sound) + 1u; /* 0x0F4656-0x0F465A */
     uint8_t channel = rd8(m, entry);                           /* 0x0F465E-0x0F4662 */
 
+    r->a[7] = sp - 20u;                                       /* 0x0F464A movem.l d0-d1/a0-a2,-(a7) */
+    wr32(m, sp - 20u, r->d[0]);
+    wr32(m, sp - 16u, r->d[1]);
+    wr32(m, sp - 12u, r->a[0]);
+    wr32(m, sp - 8u, r->a[1]);
+    wr32(m, sp - 4u, r->a[2]);
     if (rd8(m, a5 - 0x7340u + (channel & 0x7Fu))) {           /* 0x0F4666-0x0F466E */
-        r->a[7] -= 20u;                                       /* 0x0F464A */
         r->a[0] = entry;                                      /* 0x0F465A */
         r->a[1] = 0xC00000u;                                 /* 0x0F4670 */
         r->d[0] = channel & 0x7Fu;                           /* 0x0F465E-0x0F4662 */
@@ -64,14 +72,27 @@ static int sound_fade_tail(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-int Bb_045C7C(const f3mem_t *m, f3regs_t *r)
+static int s_045C7C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    push_long(m, r, r->d[0]);                               /* 0x045C7C */
     if (!rd16(m, a5 + 0x20CCu) && !rd8(m, a5 + 0x21DCu))  /* 0x045C80-0x045C8A */
         return sound_fade_tail(m, r);                       /* fall through to 0x045C8C */
     wr8(m, a5 + 0x21DEu, 1u);                               /* 0x045CD2 */
     r->d[0] = rd32(m, r->a[7]);                             /* 0x045CD8 */
     r->a[7] += 8u;                                          /* 0x045CD8, 0x045CDC */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d0 at entry (movem.l d0,-(a7))
+ * and pops it before the rts; the body is s_045C7C (unchanged translation). */
+int Bb_045C7C(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x4u;                    /* movem.l d0,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[0]);
+    rc = s_045C7C(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

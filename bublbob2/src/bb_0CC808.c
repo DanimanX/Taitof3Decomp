@@ -1,7 +1,8 @@
 /* ROM 0x0CC808: boss phase-2 state 0 dispatcher: run substate +0x73 (0x0CC8C6,
  * 0x0CC9FA, 0x0CCAA8, 0x0CCBBE, 0x0CCC52); when HP +0x60 drops below A5+0x6EF2
  * inside X=[0x60..0xE0], advance +0x70, play sound 0x5A, spawn shot 0x31, and
- * reset +0x73 = 0. */
+ * reset +0x73 = 0.
+ * Fixed (stack compare): the 0x0CC80E jsr pushes return 0x0CC814, not 0x0CC816. */
 #include "bb_auto.h"
 
 /* ROM 0x042694: dispatch a shot by its ROM descriptor and marshal its extra words. */
@@ -213,7 +214,7 @@ int Bb_0CC808(const f3mem_t *m, f3regs_t *r)
     uint16_t thresh;
 
     r->d[0] = d0;
-    push_long(m, r, 0x000CC816u);                      /* 0x0CC80E jsr ([$cc8b2,pc,d0.w*4]) */
+    push_long(m, r, 0x000CC814u);                      /* 0x0CC80E jsr ([$cc8b2,pc,d0.w*4]) */
     switch (d0) {
     case 0:
         if (h_0CC8C6(m, r) < 0) return -1;

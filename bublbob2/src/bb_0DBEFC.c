@@ -1,4 +1,5 @@
-/* ROM 0x0DBEFC: initialize the projectile and select its starting angle and mode. */
+/* ROM 0x0DBEFC: initialize the projectile and select its starting angle and mode.
+ * Fixed: the prologue's movem.l {D0,A0} save and 0x0C95AA's movem.l {D0,D1,D2} save. */
 #include "bb_auto.h"
 
 /* ROM 0x0C95AA: take two timing values from the round-robin tables. */
@@ -6,6 +7,7 @@ static void next_timings(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], enemy = r->a[6];
 
+    push_movem(m, r, 0x0007u);                  /* 0x0C95AA movem.l {D0,D1,D2},-(a7) */
     /* 0x0C95AA saves d0-d2. The computation below leaves them intact. */
     for (unsigned i = 0; i < 2; ++i) {
         uint32_t cursor = a5 + 0x6EC8u + i;
@@ -23,7 +25,11 @@ static void next_timings(const f3mem_t *m, f3regs_t *r)
         wr16(m, enemy + 0x7Au - 2u * i, value); /* 0x0C95E0, 0x0C95FA */
         wr8(m, cursor, index + 1u);              /* 0x0C95FE–0x0C9602 */
     }
-    r->a[7] += 4u;                              /* 0x0C9606–0x0C960A */
+    r->d[0] = rd32(m, r->a[7]);                 /* 0x0C9606 movem.l (a7)+,{D0,D1,D2} */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[7] += 12u;
+    r->a[7] += 4u;                              /* 0x0C960A rts */
 }
 
 int Bb_0DBEFC(const f3mem_t *m, f3regs_t *r)
@@ -33,7 +39,7 @@ int Bb_0DBEFC(const f3mem_t *m, f3regs_t *r)
     uint16_t sequence;
     uint8_t variant;
 
-    r->a[7] = sp - 8u;                          /* 0x0DBEFC */
+    push_movem(m, r, 0x0101u);                  /* 0x0DBEFC movem.l {D0,A0},-(a7) */
     wr16(m, enemy + 4u, 0x14u);                 /* 0x0DBF00 */
     wr16(m, enemy + 0x10u, 0);                  /* 0x0DBF06 */
     wr16(m, enemy + 0x12u, 0x80u);              /* 0x0DBF0C */

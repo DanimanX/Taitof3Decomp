@@ -1,13 +1,21 @@
-/* ROM 0x0DE15C: initialize the enemy if its palette slot is available. */
+/* ROM 0x0DE15C: initialize the enemy if its palette slot is available. 
+ * Fixed: added the 0x01BC70 d0-d2/a0 and 0x0C95AA d0-d2 movem saves.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: return a cached palette slot or report a full cache. */
 static int cached_palette(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t E = r->a[7];
     uint32_t result = r->a[7] + 4u;                    /* 0x01BC70-0x01BC74 */
     uint32_t cache = r->a[5] + 0x32Bu;
     int16_t group = (int16_t)rd16(m, result);
     uint8_t slot = rd8(m, cache + (uint32_t)(int32_t)group); /* 0x01BC78 */
+
+    wr32(m, E - 16u, r->d[0]);                         /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    wr32(m, E - 12u, r->d[1]);
+    wr32(m, E - 8u, r->d[2]);
+    wr32(m, E - 4u, r->a[0]);
 
     if (slot != 0u) {                                  /* 0x01BC7E */
         wr16(m, result, (uint16_t)((r->d[2] & 0xFF00u) | slot)); /* 0x01BCCA */
@@ -23,6 +31,11 @@ static int cached_palette(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x0C95AA: cycle the two timer tables into enemy offsets 0x7A and 0x78. */
 static void select_timers(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t E = r->a[7];
+
+    wr32(m, E - 12u, r->d[0]);                        /* 0x0C95AA movem.l d0-d2,-(a7) */
+    wr32(m, E - 8u, r->d[1]);
+    wr32(m, E - 4u, r->d[2]);
     for (unsigned i = 0; i < 2u; ++i) {
         uint32_t counter = r->a[5] + 0x6EC8u + i;
         uint32_t table = 0x0C94F4u + 0x2Au * i;
@@ -37,7 +50,7 @@ static void select_timers(const f3mem_t *m, f3regs_t *r)
         wr16(m, r->a[6] + 0x7Au - 2u * i, timer);   /* 0x0C95E0, 0x0C95FA */
         wr8(m, counter, index + 1u);                 /* 0x0C95FE, 0x0C9602 */
     }
-    r->a[7] += 4u;                                    /* 0x0C95AA, 0x0C9606: balanced movem; 0x0C960A: rts */
+    r->a[7] = E + 4u;                                 /* 0x0C9606 movem.l (a7)+ ; 0x0C960A rts */
 }
 
 int Bb_0DE15C(const f3mem_t *m, f3regs_t *r)

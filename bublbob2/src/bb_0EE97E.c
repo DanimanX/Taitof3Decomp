@@ -2,7 +2,9 @@
  * from (A6+0x14)+A5[-0x78A4] / (A6+0x12)+A5[-0x78A2]; then the bytes at A6+0xC
  * are read until one is 0 or the A5[-0x78A0] counter runs out, each converted
  * to a tile word (byte rotated left 1, shifted into the high byte) and stored
- * into the cursor. The advanced cursor goes back to A5[-0x78A8]. */
+ * into the cursor. The advanced cursor goes back to A5[-0x78A8].
+ * Fixed: the movem.l d1/a1,-(a7) frame was saved at SP-4/SP-8 without moving
+ * SP, so the bsr return address overwrote D1 (D1 at SP-8, A1 at SP-4). */
 #include "bb_auto.h"
 
 #define LO(x) ((uint16_t)(x))
@@ -13,8 +15,9 @@ int Bb_0EE97E(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a1, d0, d1;
     uint32_t sa = r->a[5];
 
-    wr32(m, r->a[7] - 4u, sv_d1);
-    wr32(m, r->a[7] - 8u, sv_a1);
+    wr32(m, r->a[7] - 8u, sv_d1);                         /* 0x0EE97E movem.l d1/a1,-(a7) */
+    wr32(m, r->a[7] - 4u, sv_a1);
+    r->a[7] -= 8u;
 
     d0 = r->d[0]; d1 = r->d[1]; a0 = r->a[0]; a1 = r->a[1];
     d0 = set_word(d0, (uint16_t)rd16(m, r->a[6] + 0x14u)); /* 0x0EE982 move.w $14(a6),d0 */
@@ -54,7 +57,9 @@ int Bb_0EE97E(const f3mem_t *m, f3regs_t *r)
     wr32(m, sa - 0x78A8u, a1);                             /* 0x0EE9B6 move.l a1,-$78a8(a5) */
 
     r->d[0] = d0;
-    r->d[1] = sv_d1; r->a[1] = sv_a1;                      /* 0x0EE9BA movem.l (a7)+ */
+    r->d[1] = rd32(m, r->a[7] + 0u);                      /* 0x0EE9BA movem.l (a7)+,d1/a1 */
+    r->a[1] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
     r->a[0] = a0;
     r->a[7] += 4u;                                         /* 0x0EE9BE rts */
     return 0;

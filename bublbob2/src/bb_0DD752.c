@@ -1,4 +1,6 @@
-/* ROM 0x0DD752: dispatch the nine states of the boss's aerial attack. */
+/* ROM 0x0DD752: dispatch the nine states of the boss's aerial attack. 
+ * Fixed: the 0x0DD892/0x0DD95E sound-id word push that the ROM leaves on the stack.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x042694: dispatch an effect descriptor with zero extra argument words. */
@@ -83,8 +85,13 @@ static int attack_sound(const f3mem_t *m, f3regs_t *r, uint16_t sound, uint32_t 
     uint32_t globals = r->a[5];
     if (rd8(m, globals - 0x7E62u) == 0u &&
         rd8(m, globals + 0x21Cu) != 0u &&
-        rd8(m, globals - 0x326Bu) != 2u)
+        rd8(m, globals - 0x326Bu) != 2u) {
+        /* 0x0DD892/0x0DD95E: the ROM pushes the id, compares it and drops it
+         * again, so the word stays on the stack. */
+        push_word(m, r, sound);
+        r->a[7] += 2u;                              /* 0x0DD89A / 0x0DD966 */
         return 0;
+    }
     wr16(m, globals - 0x32B4u, sound);
     push_word(m, r, sound);
     push_long(m, r, ret);

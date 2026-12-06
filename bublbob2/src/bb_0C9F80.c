@@ -2,7 +2,8 @@
  * when +0x67 == 0, turn at walls (+1 bit 2/3) or probe block under feet via
  * 0x002160 to trigger jump (+0x72 = 1, +0x6C = 0xA); when +0x67 != 0, handle
  * landing check (+0x64 == 1 vs +0x62) or scan 5 rows above via 0x002160 to
- * initiate jump (+0x64 = 1). */
+ * initiate jump (+0x64 = 1).
+ * Stack fix: 0x002160 saves d0/a0, so d0 is set to row before the jsr. */
 #include "bb_auto.h"
 
 /* ROM 0x002160: return map[row * 36 + col] in the caller's stack word. */
@@ -12,6 +13,7 @@ static uint16_t h_002160(const f3mem_t *m, f3regs_t *r, uint16_t col,
     uint32_t sp = r->a[7];
     uint16_t off, cell;
 
+    r->d[0] = set_word(r->d[0], row);               /* 0x0C9FB6 / 0x0CA0B0: d0 = row at the jsr, saved by movem */
     push_word(m, r, col);
     push_word(m, r, row);
     push_word(m, r, 0u);

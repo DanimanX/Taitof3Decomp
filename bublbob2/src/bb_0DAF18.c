@@ -1,12 +1,14 @@
 /* ROM 0x0DAF18: initialize the enemy in mode 4 with a cached palette,
- * a cycling animation offset and the shared enemy timers. */
+ * a cycling animation offset and the shared enemy timers.
+ * Fixed: 0x01BC70's 16-byte and 0x0C95AA's 12-byte movem.l saves. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: return the cached palette slot or zero when the pool is full. */
 static int cached_palette(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];
-    int32_t group = (int16_t)rd16(m, sp + 4u); /* 0x01BC70-0x01BC74 */
+    push_movem(m, r, 0x0107u);                 /* 0x01BC70 movem.l {D0,D1,D2,A0},-(a7) */
+    int32_t group = (int16_t)rd16(m, sp + 4u); /* 0x01BC74 */
     uint8_t slot = rd8(m, a5 + 0x32Bu + (uint32_t)group); /* 0x01BC78 */
 
     if (slot != 0u) {                         /* 0x01BC7E */
@@ -17,7 +19,12 @@ static int cached_palette(const f3mem_t *m, f3regs_t *r)
     } else {
         wr16(m, sp + 4u, 0u);                 /* 0x01BCD0 */
     }
-    r->a[7] += 4u;                             /* 0x01BCD6-0x01BCDA */
+    r->d[0] = rd32(m, r->a[7]);                /* 0x01BCD6 movem.l (a7)+,{D0,D1,D2,A0} */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[0] = rd32(m, r->a[7] + 12u);
+    r->a[7] += 16u;
+    r->a[7] += 4u;                             /* 0x01BCDA rts */
     return 0;
 }
 
@@ -25,6 +32,7 @@ static int cached_palette(const f3mem_t *m, f3regs_t *r)
 static void load_parameters(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t counters = r->a[5] + 0x6EC8u;
+    push_movem(m, r, 0x0007u);                 /* 0x0C95AA movem.l {D0,D1,D2},-(a7) */
     uint8_t timing = rd8(m, counters);
     uint8_t speed = rd8(m, counters + 1u);
 
@@ -45,7 +53,11 @@ static void load_parameters(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[6] + 0x78u, value);          /* 0x0C95FA */
     wr8(m, counters, (uint8_t)(timing + 1u));  /* 0x0C95FE */
     wr8(m, counters + 1u, (uint8_t)(speed + 1u)); /* 0x0C9602 */
-    r->a[7] += 4u;                             /* 0x0C9606-0x0C960A */
+    r->d[0] = rd32(m, r->a[7]);                /* 0x0C9606 movem.l (a7)+,{D0,D1,D2} */
+    r->d[1] = rd32(m, r->a[7] + 4u);
+    r->d[2] = rd32(m, r->a[7] + 8u);
+    r->a[7] += 12u;
+    r->a[7] += 4u;                             /* 0x0C960A rts */
 }
 
 

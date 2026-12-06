@@ -3,7 +3,8 @@
  * object pools (0x0A999E) and the score/HUD counters, arm the 30-frame
  * countdown (A5+0x6F22) and flush the pending sound commands through 0x0F456E.
  * Ends by pushing the yield argument; the Line-A 0xA010 at 0x0D1BA0 is outside
- * the captured function. */
+ * the captured function.
+ * Fixed: model the 0F456E movem.l d0-d4/a0-a3 frame and pop it (was saved only in locals). */
 #include "bb_auto.h"
 
 /* ROM 0x0F456E: drain the pending sound-command ring at A5-0x72C0: for the
@@ -20,6 +21,7 @@ static int s_0F456E(const f3mem_t *m, f3regs_t *r)
 
     for (i = 0; i < 5; i++) sv_d[i] = r->d[i];           /* 0x0F456E movem.l d0-d4/a0-a3 */
     for (i = 0; i < 4; i++) sv_a[i] = r->a[i];
+    push_movem(m, r, 0x0F1Fu);                           /* 0x0F456E movem.l d0-d4/a0-a3,-(a7) */
     a1 = 0x00C00000u;                                    /* 0x0F4572 lea $c00000,a1 */
     r->a[1] = a1;                                        /* A1 is the ring base for 0x0F4238 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | rd16(m, a1 + 0x480u); /* 0x0F4578 */
@@ -71,6 +73,7 @@ static int s_0F456E(const f3mem_t *m, f3regs_t *r)
     wr16(m, a1 + 0x480u, (uint16_t)(r->d[1] & 0xFFFFu)); /* 0x0F461A move.w d1,$480(a1) */
     for (i = 0; i < 5; i++) r->d[i] = sv_d[i];          /* 0x0F461E movem.l (a7)+ */
     for (i = 0; i < 4; i++) r->a[i] = sv_a[i];
+    r->a[7] += 0x24u;                                    /* 0x0F461E movem.l (a7)+,d0-d4/a0-a3 */
     r->a[7] += 4u;                                       /* 0x0F4622 rts */
     return 0;
 }

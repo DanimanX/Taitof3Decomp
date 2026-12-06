@@ -1,22 +1,37 @@
-/* ROM 0x0D612C: initialize the enemy's palette, animation, timers and mode. */
+/* ROM 0x0D612C: initialize the enemy's palette, animation, timers and mode.
+ * Fixed (stack compare): palette helper (ROM 0x01BC70) movem.l d0-d2/a0 frame added (own copy, palette_slot)
+ */
+/* Stack fix: palette_slot (ROM 0x01BC70) now pushes its movem.l d0-d2/a0 frame. */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: return the cached palette slot to the caller. */
 static int palette_slot(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp = r->a[7];
-    int16_t index = (int16_t)rd16(m, sp + 4u); /* 0x01BC70-0x01BC74 */
-    uint8_t slot = rd8(m, r->a[5] + 0x32Bu + (uint32_t)(int32_t)index); /* 0x01BC78 */
+    uint32_t sp;
+    int16_t index;
+    uint8_t slot;
     uint16_t result = 0;
+
+    push_movem(m, r, 0x0107u); /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    sp = r->a[7];
+    r->d[1] = set_word(r->d[1], rd16(m, sp + 0x14u)); /* 0x01BC74 */
+    index = (int16_t)rd16(m, sp + 0x14u);
+    slot = rd8(m, r->a[5] + 0x32Bu + (uint32_t)(int32_t)index); /* 0x01BC78 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | slot;
     if (slot != 0u) { /* 0x01BC7E */
-        result = (uint16_t)((r->d[2] & 0xFF00u) | slot); /* 0x01BCCA */
+        result = (uint16_t)(r->d[2] & 0xFFFFu); /* 0x01BCCA */
     } else if (!((uint8_t)(rd8(m, r->a[5] + 0x32Au) - 8u) & 0x80u)) {
         result = 0; /* 0x01BC80-0x01BC8A / 0x01BCD0: palette pool full */
     } else {
         return -1; /* 0x01BC8C-0x01BCC8: uncaptured palette upload via Line-A */
     }
-    wr16(m, sp + 4u, result);
-    r->a[7] = sp + 4u; /* 0x01BCD6-0x01BCDA */
+    wr16(m, sp + 0x14u, result);
+    r->d[0] = rd32(m, sp); /* 0x01BCD6 movem.l (a7)+,d0-d2/a0 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->d[2] = rd32(m, sp + 8u);
+    r->a[0] = rd32(m, sp + 12u);
+    r->a[7] = sp + 16u;
+    r->a[7] += 4u; /* 0x01BCDA rts */
     return 0;
 }
 

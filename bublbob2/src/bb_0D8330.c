@@ -1,23 +1,37 @@
 /* ROM 0x0D8330: initialize the enemy with palette group 14, mode 4
- * and timers from the shared enemy tables. */
+ * and timers from the shared enemy tables.
+ * Fixed (stack compare): 0x01BC70 and 0x0C95AA movem frames added (palette d0-d2/a0, timers d0-d2)
+ */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: retrieve a cached palette slot, or zero when full. */
 static int cached_palette(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t result = r->a[7] + 4u;                   /* 0x01BC70-0x01BC74 */
     uint32_t cache = r->a[5] + 0x32Bu;
-    int16_t group = (int16_t)rd16(m, result);
-    uint8_t slot = rd8(m, cache + (uint32_t)(int32_t)group); /* 0x01BC78 */
+    uint32_t result;
+    int16_t group;
+    uint8_t slot;
 
+    push_movem(m, r, 0x0107u);                        /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    uint32_t sp = r->a[7];
+    result = sp + 0x14u;                             /* 0x01BC74 */
+    r->d[1] = set_word(r->d[1], rd16(m, result));
+    group = (int16_t)rd16(m, result);
+    slot = rd8(m, cache + (uint32_t)(int32_t)group);  /* 0x01BC78 */
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | slot;
     if (slot != 0u) {                                 /* 0x01BC7E */
-        wr16(m, result, (uint16_t)((r->d[2] & 0xFF00u) | slot)); /* 0x01BCCA-0x01BCCE */
+        wr16(m, result, (uint16_t)(r->d[2] & 0xFFFFu)); /* 0x01BCCA-0x01BCCE */
     } else {
         if ((uint8_t)(rd8(m, cache - 1u) - 8u) & 0x80u) /* 0x01BC80-0x01BC8A */
             return -1;                               /* 0x01BCC0: uncaptured Line-A upload */
         wr16(m, result, 0u);                          /* 0x01BCD0 */
     }
-    r->a[7] += 4u;                                    /* 0x01BCD6-0x01BCDA */
+    r->d[0] = rd32(m, sp);                            /* 0x01BCD6 movem.l (a7)+,d0-d2/a0 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->d[2] = rd32(m, sp + 8u);
+    r->a[0] = rd32(m, sp + 12u);
+    r->a[7] = sp + 16u;
+    r->a[7] += 4u;                                    /* 0x01BCDA rts */
     return 0;
 }
 
@@ -28,6 +42,9 @@ static void select_timers(const f3mem_t *m, f3regs_t *r)
     uint8_t first = rd8(m, a5 + 0x6EC8u);
     uint8_t second = rd8(m, a5 + 0x6EC9u);
     uint16_t timer;
+
+    push_movem(m, r, 0x0007u);                        /* 0x0C95AA movem.l d0-d2,-(a7) */
+    uint32_t sp = r->a[7];
 
     if ((int8_t)first > 0x14)                         /* 0x0C95B2-0x0C95BA */
         first = 0u;
@@ -47,7 +64,11 @@ static void select_timers(const f3mem_t *m, f3regs_t *r)
     wr16(m, enemy + 0x78u, timer);                    /* 0x0C95FA */
     wr8(m, a5 + 0x6EC8u, first + 1u);                /* 0x0C95FE */
     wr8(m, a5 + 0x6EC9u, second + 1u);               /* 0x0C9602 */
-    r->a[7] += 4u;                                    /* 0x0C9606-0x0C960A */
+    r->d[0] = rd32(m, sp);                            /* 0x0C9606 movem.l (a7)+,d0-d2 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->d[2] = rd32(m, sp + 8u);
+    r->a[7] = sp + 12u;
+    r->a[7] += 4u;                                    /* 0x0C960A rts */
 }
 
 int Bb_0D8330(const f3mem_t *m, f3regs_t *r)

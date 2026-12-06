@@ -72,10 +72,12 @@ static uint32_t speed_magnitude(uint32_t speed)
 
 
 static int set_velocity(const f3mem_t *m, f3regs_t *r, uint32_t effect,
-                        uint8_t angle, uint16_t speed)
+                        uint8_t angle, uint32_t speed)
 {
+    r->d[0] = angle; /* 0x0C6E36–0x0C6E38 */
+    r->d[1] = speed; /* 0x0C6E14–0x0C6E2A */
     push_word(m, r, angle); /* 0x0C6E3C–0x0C6E4C */
-    push_word(m, r, speed);
+    push_word(m, r, (uint16_t)speed);
     push_long(m, r, 0u);
     push_long(m, r, 0u);
     push_long(m, r, 0x0C6E52u);
@@ -137,7 +139,7 @@ int Bb_0C6D50(const f3mem_t *m, f3regs_t *r)
         uint32_t angle_addr = r->a[5] + 0x6E96u;
         uint8_t angle = (uint8_t)((rd8(m, angle_addr) + 5u) & 0x1Fu); /* 0x0C6E2C–0x0C6E30 */
         wr8(m, angle_addr, angle);
-        if (set_velocity(m, r, effect, angle, (uint16_t)(speed >> 11)) < 0) /* 0x0C6E28–0x0C6E2A, 0x0C6E36–0x0C6E5C */
+        if (set_velocity(m, r, effect, angle, speed >> 11) < 0) /* 0x0C6E28–0x0C6E2A, 0x0C6E36–0x0C6E5C */
             return -1;
     } while (decrement_counter(r)); /* 0x0C6E60 */
     r->d[0] = rd32(m, saved + 0u); /* 0x0C6E64 */

@@ -1,6 +1,8 @@
 /* ROM 0x0AC752: item state 8: if A5+0x6CE4 is clear, step animation via
  * 0x0431AE while bit 7 of +2 is clear (clearing +0x25 bit 0), otherwise check
- * active players for pickup (|dx|<3, |dy|<2) and dispatch via 0x0AC830. */
+ * active players for pickup (|dx|<3, |dy|<2) and dispatch via 0x0AC830.
+ * fixed: 0x005FE6 d0-d1 frame, the 0x0AC892 jsr-table handler return addresses (its rts), and the 0x0A9E44 / 0x0AE770 / 0x0AE7D8 / 0x0AE84C bsr frames.
+ */
 #include "bb_auto.h"
 
 /* ROM 0x005FE6: add long SP+4 to player SP+8 score A5+0x230+4p during play. */
@@ -9,6 +11,10 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5], sp = r->a[7];
     uint32_t p, d1;
     uint16_t d2;
+
+    r->a[7] = sp - 8u;                         /* 0x005FE6 movem.l d0-d1,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
 
     if (rd8(m, a5 - 0x326Bu) != 2u)            /* 0x005FEA */
         goto out;
@@ -28,7 +34,9 @@ static void h_005FE6(const f3mem_t *m, f3regs_t *r)
     wr32(m, a5 + 0x220u, d1);                  /* 0x006028 */
     wr16(m, a5 + 0x240u, rd16(m, a5 + 0x242u + p * 2u)); /* 0x00602C */
 out:
-    r->a[7] += 4u;                             /* 0x006034 movem.l (a7)+,d0-d1 ; rts */
+    r->d[0] = rd32(m, sp - 8u);                /* 0x006034 movem.l (a7)+,d0-d1 */
+    r->d[1] = rd32(m, sp - 4u);
+    r->a[7] = sp + 4u;                         /* 0x006034 rts */
 }
 
 /* ROM 0x0B05E2: increment counter byte (A0) saturating at 0xFF during play. */
@@ -93,7 +101,9 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
 
     r->a[2] = a2;                              /* 0x0A9E82 */
     if ((uint16_t)d3 != 4u) {                  /* 0x0A9E86 */
-        uint16_t spk = rd16(m, 0x000A9EB4u + (uint32_t)(int32_t)d3 * 2u); /* 0x0A9E44 */
+        uint16_t spk;
+        push_long(m, r, 0x000A9E8Eu);          /* 0x0A9E8C bsr.w 0x0A9E44 */
+        spk = rd16(m, 0x000A9EB4u + (uint32_t)(int32_t)d3 * 2u); /* 0x0A9E44 */
         r->d[5] = (r->d[5] & 0xFFFF0000u) | spk;
         push_word(m, r, spk);                  /* 0x0A9E4A */
         push_word(m, r, rd16(m, a4 + 6u));     /* 0x0A9E4C */
@@ -111,6 +121,7 @@ static int h_0A9E82(const f3mem_t *m, f3regs_t *r)
             r->d[5] = idx;
             wr8(m, r->a[3] + 0x0Eu, rd8(m, 0x000A9EA4u + (uint32_t)(int32_t)(int16_t)idx)); /* 0x0A9E7A */
         }
+        r->a[7] += 4u;                         /* 0x0A9E80 rts of the 0x0A9E44 subroutine */
     }
     d5 = rd16(m, a2 + (uint32_t)(int32_t)d2 * 4u + 2u); /* 0x0A9E8E-0x0A9E90 */
     r->d[5] = d5;
@@ -171,6 +182,7 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         wr16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)d1 * 2u,
              (uint16_t)(rd16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)d1 * 2u) + 1u));
         wr16(m, a5 + 0x6A5Au, (uint16_t)(rd16(m, a5 + 0x6A5Au) - 1u));
+        push_long(m, r, 0x000AE76Cu);          /* 0x0AE768 bsr.w 0x0AE770 */
         push_word(m, r, rd16(m, a5 + 0x6A52u)); /* 0x0AE770 */
         idx0 = (uint16_t)(rd16(m, a1 + 0x6Eu) + rd16(m, a1 + 0x66u));
         d0 = (uint16_t)rd8(m, 0x000AE7B6u + (uint32_t)(int32_t)(int16_t)idx0);
@@ -187,6 +199,7 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         if (Bb_00606A(m, r) < 0)
             return -1;
         r->a[7] += 10u;
+        r->a[7] += 4u;                         /* 0x0AE7B4 rts of the 0x0AE770 subroutine */
         wr32(m, a4, 0u);                       /* 0x0AE76C */
         r->a[7] += 4u;
         break;
@@ -196,8 +209,13 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
         uint8_t cap = 0u, cur;
         r->d[3] = (r->d[3] & 0xFFFF0000u) | sub;
         if (sub == 0u) {
-            r->a[0] = a5 + 0x6A7Au; push_long(m, r, 0x000AE7FAu); h_0B05E2(m, r);
-            r->a[3] = a5 + 0x025Au; cap = 3u;
+            push_long(m, r, 0x000AE7D4u);      /* 0x0AE7D0 bsr.w 0x0AE7D8 */
+            push_long(m, r, 0x000AE7DEu);      /* 0x0AE7D8 jsr ([$ae82c,pc,d3*4]) */
+            r->a[0] = a5 + 0x6A7Au;            /* 0x0AE7F0 lea $6a7a(a5),a0 */
+            push_long(m, r, 0x000AE7FAu);      /* 0x0AE7F4 jsr 0x0B05E2 */
+            h_0B05E2(m, r);
+            r->a[7] += 4u;                     /* 0x0AE7FA */
+            r->a[3] = a5 + 0x025Au; cap = 3u;  /* 0x0AE7FA-0x0AE7FE */
         } else if (sub == 1u) {
             /* 0x0AE804 (no capture reaches it yet, not counted) */
             return -1;
@@ -211,6 +229,7 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
             cur = cap;
         r->d[4] = (r->d[4] & 0xFFFFFF00u) | cur;
         wr8(m, r->a[3] + (uint32_t)(int32_t)(int16_t)d1, cur);
+        r->a[7] += 4u;                         /* 0x0AE7EE rts of the jsr-table handler */
         wr32(m, a4, 0u);
         r->a[7] += 4u;
         break;
@@ -218,11 +237,13 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
     case 9u: {                                 /* 0x0AE83C */
         uint16_t amt = (uint16_t)(rd16(m, a4 + 0x22u) - 0xCBu + 1u);
         uint8_t val = (uint8_t)(rd8(m, a5 + 0x262u + (uint32_t)(int32_t)(int16_t)d1) + (uint8_t)amt);
+        push_long(m, r, 0x000AE848u);          /* 0x0AE844 bsr.w 0x0AE84C */
         r->d[5] = (r->d[5] & 0xFFFF0000u) | amt;
         if ((int8_t)val > 3)
             val = 3u;
         r->d[4] = (r->d[4] & 0xFFFFFF00u) | val;
         wr8(m, a5 + 0x262u + (uint32_t)(int32_t)(int16_t)d1, val);
+        r->a[7] += 4u;                         /* 0x0AE866 rts of the 0x0AE84C subroutine */
         wr32(m, a4, 0u);
         r->a[7] += 4u;
         break;
@@ -260,9 +281,16 @@ static int h_0AE492(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x0AC830: run pickup reward 0x0AE492 and bump category stat counter. */
 static int h_0AC830(const f3mem_t *m, f3regs_t *r)
 {
-    static const uint16_t stat_off[12] = {
+    static const uint16_t stat_off[16] = {
         0x6A85u, 0x6A89u, 0x6A88u, 0x6A86u, 0x0000u, 0x6A87u,
-        0x6A86u, 0x6A87u, 0x6A84u, 0x6A84u, 0x6A84u, 0x6A84u
+        0x6A86u, 0x6A87u, 0x6A84u, 0x6A84u, 0x6A84u, 0x6A84u,
+        0x6A84u, 0x6A84u, 0x6A84u, 0x6A84u
+    };
+    /* return address of the little table handler's jsr 0x0B05E2 (table 0x0AC892) */
+    static const uint32_t stat_ret[16] = {
+        0x000AC876u, 0x000AC882u, 0x000AC846u, 0x000AC86Au, 0u, 0x000AC85Eu,
+        0x000AC86Au, 0x000AC85Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu,
+        0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu, 0x000AC88Eu
     };
     uint32_t a5 = r->a[5];
     uint16_t d3;
@@ -271,11 +299,13 @@ static int h_0AC830(const f3mem_t *m, f3regs_t *r)
     if (h_0AE492(m, r) < 0)
         return -1;
     d3 = (uint16_t)r->d[3];                    /* 0x0AC834 */
-    if (d3 < 12u && stat_off[d3] != 0u) {
+    push_long(m, r, 0x000AC83Au);              /* 0x0AC834 jsr ([$ac892,pc,d3*4]) */
+    if (d3 < 16u && stat_off[d3] != 0u) {
         r->a[0] = a5 + stat_off[d3];
-        push_long(m, r, 0x000AC83Au);
+        push_long(m, r, stat_ret[d3]);         /* handler's jsr 0x0B05E2 return */
         h_0B05E2(m, r);
     }
+    r->a[7] += 4u;                             /* handler (or the bare 0x0AC876) rts */
     r->a[7] += 4u;                             /* 0x0AC83A rts */
     return 0;
 }

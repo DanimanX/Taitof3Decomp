@@ -1,12 +1,23 @@
 /* ROM 0x0DDF0A: test whether an active player is within 120 pixels
- * horizontally ahead of the enemy and within 120 pixels vertically. */
+ * horizontally ahead of the enemy and within 120 pixels vertically. 
+ * Fixed: added the movem.l d1-d5/a0-a1,-(a7) save.
+ */
 #include "bb_auto.h"
 
 int Bb_0DDF0A(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t E = r->a[7];
     uint32_t state = r->a[5] - 0x3280u;       /* 0x0DDF0E */
     uint32_t player = r->a[5] - 0x36B8u;      /* 0x0DDF12 */
     uint32_t enemy = r->a[6];
+
+    wr32(m, E - 28u, r->d[1]);                /* 0x0DDF0A movem.l d1-d5/a0-a1,-(a7) */
+    wr32(m, E - 24u, r->d[2]);
+    wr32(m, E - 20u, r->d[3]);
+    wr32(m, E - 16u, r->d[4]);
+    wr32(m, E - 12u, r->d[5]);
+    wr32(m, E - 8u, r->a[0]);
+    wr32(m, E - 4u, r->a[1]);
 
     r->d[0] = UINT32_MAX;                    /* 0x0DDF62: default miss */
     for (unsigned i = 0; i < 4u; ++i, ++state, player += 0x80u) { /* 0x0DDF16, 0x0DDF56-0x0DDF5E */
@@ -25,6 +36,6 @@ int Bb_0DDF0A(const f3mem_t *m, f3regs_t *r)
             break;
         }
     }
-    r->a[7] += 4u;                           /* 0x0DDF0A, 0x0DDF64: balanced movem; 0x0DDF68: rts */
+    r->a[7] = E + 4u;                        /* 0x0DDF64 movem.l (a7)+ ; 0x0DDF68 rts */
     return 0;
 }

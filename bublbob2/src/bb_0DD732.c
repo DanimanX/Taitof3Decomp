@@ -1,4 +1,6 @@
-/* ROM 0x0DD732: move horizontally until the attack timer expires. */
+/* ROM 0x0DD732: move horizontally until the attack timer expires. 
+ * Fixed: restore the bsr $dd368 return address on the stack (0x0DD736).
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0DD368: move horizontally and turn on contact with the corresponding wall. */
@@ -23,13 +25,14 @@ static void move_horizontal(const f3mem_t *m, f3regs_t *r)
             wr8(m, boss + 3u, facing & ~1u); /* 0x0DD3A4 */
         }
     }
-    /* 0x0DD3AA rts */
+    r->a[7] += 4u; /* 0x0DD3AA rts */
 }
 
 int Bb_0DD732(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t boss = r->a[6];
-    move_horizontal(m, r); /* 0x0DD732 */
+    push_long(m, r, 0x0DD736u); /* 0x0DD732 bsr.w $dd368 */
+    move_horizontal(m, r);
     uint16_t timer = rd16(m, boss + 0x64u) - 1u; /* 0x0DD736 */
     wr16(m, boss + 0x64u, timer);
     if (timer & 0x8000u) { /* 0x0DD73A */

@@ -1,5 +1,8 @@
 /* ROM 0x0AD78E: raise the two display levels in sequence, then clear
- * the text plane, start the transition effect and transform the enemies. */
+ * the text plane, start the transition effect and transform the enemies.
+ *
+ * Fixed (stack check): the 0x042694 movem.l d0-d4/a0-a2/a6,-(a7) save frame
+ * (36 bytes, D0 at SP-36 ... A6 at SP-4) is now written. */
 #include "bb_auto.h"
 
 /* ROM 0x01B416: clear the 0x2000-byte text plane at 0x616000. */
@@ -14,10 +17,17 @@ static void clear_text_plane(const f3mem_t *m, f3regs_t *r)
 static void find_effect_slot(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
+    uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_d2 = r->d[2], sv_a0 = r->a[0];
     uint32_t base = rd32(m, sp + 0xCu);                /* 0x017502 */
     uint16_t count = rd16(m, sp + 8u);                 /* 0x017506 */
     uint16_t stride = rd16(m, sp + 0xAu);              /* 0x01750A */
     uint32_t slot = base + (int16_t)(uint16_t)((uint32_t)stride * count - stride); /* 0x01750E-0x017514 */
+
+    r->a[7] = sp - 16u;                                /* 0x0174FE movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_d2);
+    wr32(m, r->a[7] + 12u, sv_a0);
 
     for (uint32_t remaining = (uint32_t)count + 1u; remaining != 0u; --remaining) {
         if ((rd8(m, slot) & 0x80u) == 0u) {            /* 0x017518-0x01751C */
@@ -28,7 +38,11 @@ static void find_effect_slot(const f3mem_t *m, f3regs_t *r)
         }
         slot -= (int16_t)stride;                        /* 0x017540 */
     }                                                  /* 0x017542 DBRA */
-    r->a[7] += 4u;                                      /* 0x017546-0x01754A */
+    r->d[0] = sv_d0;                                    /* 0x017546 movem.l (a7)+,d0-d2/a0 */
+    r->d[1] = sv_d1;
+    r->d[2] = sv_d2;
+    r->a[0] = sv_a0;
+    r->a[7] = sp + 4u;                                  /* 0x01754A rts */
 }
 
 /* ROM 0x0B035C: allocate and initialize an effect from the pool. */
@@ -65,10 +79,16 @@ static void init_effect(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
     uint32_t handler = rd32(m, sp + 0xEu);
+    uint32_t sv_d0 = r->d[0], sv_d1 = r->d[1], sv_a0 = r->a[0], sv_a3 = r->a[3];
     uint32_t slot;
 
-    r->a[7] -= 16u;                                     /* 0x0B162C-0x0B1630 */
-    push_long(m, r, 0x0B163Au);                         /* 0x0B1634 */
+    r->a[7] = sp - 16u;                                 /* 0x0B162C movem.l d0-d1/a0/a3,-(a7) */
+    wr32(m, r->a[7] + 0u, sv_d0);
+    wr32(m, r->a[7] + 4u, sv_d1);
+    wr32(m, r->a[7] + 8u, sv_a0);
+    wr32(m, r->a[7] + 12u, sv_a3);
+    r->a[0] = rd32(m, r->a[7] + 0x22u);                 /* 0x0B1630 movea.l $22(a7),a0 */
+    push_long(m, r, 0x0B163Au);                         /* 0x0B1634 jsr 0x0B035C */
     slot = allocate_effect(m, r);
     if (slot != 0u) {                                   /* 0x0B163A */
         wr8(m, slot + 2u, (uint8_t)(rd8(m, slot + 2u) | 0x40u)); /* 0x0B163C */
@@ -80,18 +100,37 @@ static void init_effect(const f3mem_t *m, f3regs_t *r)
         wr8(m, slot, (uint8_t)(rd8(m, slot) & ~4u));    /* 0x0B165C */
         wr8(m, slot + 0x2Cu, 0x1Du);                  /* 0x0B1660 */
     }
-    r->a[7] = sp + 4u;                                  /* 0x0B1666-0x0B166A */
+    r->d[0] = sv_d0;                                   /* 0x0B1666 movem.l (a7)+,d0-d1/a0/a3 */
+    r->d[1] = sv_d1;
+    r->a[0] = sv_a0;
+    r->a[3] = sv_a3;
+    r->a[7] = sp + 4u;                                  /* 0x0B166A rts */
 }
 
 /* ROM 0x042694: dispatch effect ID 0x0B with zero extra arguments. */
 static int dispatch_transition(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp = r->a[7], entry;
+    uint32_t sp = r->a[7], entry, frame;
 
     if (rd16(m, sp + 4u) != 0xBu || rd16(m, sp + 0x12u) != 0u)
         return -1;
     entry = 0x0426DEu + 0xBu * 8u;                     /* 0x04269C-0x0426A4 */
-    r->a[7] -= 36u;                                     /* 0x042694 MOVEM */
+    r->a[7] -= 36u;                                     /* 0x042694 MOVEM d0-d4/a0-a2/a6 */
+    frame = r->a[7];
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 12u, r->d[3]);
+    wr32(m, r->a[7] + 16u, r->d[4]);
+    wr32(m, r->a[7] + 20u, r->a[0]);
+    wr32(m, r->a[7] + 24u, r->a[1]);
+    wr32(m, r->a[7] + 28u, r->a[2]);
+    wr32(m, r->a[7] + 32u, r->a[6]);
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[7] + 0x28u); /* 0x04269C $28(a7) */
+    r->d[1] = rd32(m, r->a[7] + 0x32u);                /* 0x0426A6 $32(a7) */
+    r->d[2] = rd32(m, r->a[7] + 0x2Eu);                /* 0x0426AA $2e(a7) */
+    r->a[0] = entry + 4u;                              /* 0x0426A0 lea ; 0x0426A4 movea.l (a0)+ */
+    r->a[1] = rd32(m, entry);                          /* 0x0426A4 movea.l (a0)+,a1 */
     push_long(m, r, rd32(m, sp + 6u));                 /* 0x0426C8 */
     push_long(m, r, rd32(m, entry));                   /* 0x0426CA */
     push_long(m, r, rd32(m, sp + 0xEu));               /* 0x0426CC */
@@ -99,7 +138,16 @@ static int dispatch_transition(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0xBu);                              /* 0x0426D0 */
     push_long(m, r, 0x0426D6u);                         /* 0x0426D2 */
     init_effect(m, r);
-    r->a[7] = sp + 4u;                                  /* 0x0426D6-0x0426DC */
+    r->d[0] = rd32(m, frame + 0u);                     /* 0x0426DC movem.l (a7)+,d0-d4/a0-a2/a6 */
+    r->d[1] = rd32(m, frame + 4u);
+    r->d[2] = rd32(m, frame + 8u);
+    r->d[3] = rd32(m, frame + 12u);
+    r->d[4] = rd32(m, frame + 16u);
+    r->a[0] = rd32(m, frame + 20u);
+    r->a[1] = rd32(m, frame + 24u);
+    r->a[2] = rd32(m, frame + 28u);
+    r->a[6] = rd32(m, frame + 32u);
+    r->a[7] = sp + 4u;                                  /* 0x0426DC rts */
     return 0;
 }
 
@@ -125,7 +173,7 @@ int Bb_0AD78E(const f3mem_t *m, f3regs_t *r)
             push_long(m, r, 0x0AD7D2u);                 /* 0x0AD7CC */
             if (dispatch_transition(m, r) < 0)
                 return -1;
-            r->a[7] += 16u;                            /* 0x0AD7D2 */
+            r->a[7] += 16u;                            /* 0x0AD7D2 lea $10(a7),a7 */
             push_word(m, r, 0x4Cu);                     /* 0x0AD7D6 */
             push_long(m, r, 0x0AD7E0u);                 /* 0x0AD7DA */
             if (Bb_01B984(m, r) < 0)

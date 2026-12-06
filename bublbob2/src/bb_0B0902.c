@@ -1,5 +1,8 @@
 /* ROM 0x0B0902: player-select handler 3: clear the reselection request
- * (A5+0x6D08 bit 3) and rotate the selected player immediately. */
+ * (A5+0x6D08 bit 3) and rotate the selected player immediately.
+ *
+ * Fixed (stack check): the bsr at 0x0B0908 pushes 0x0B090C (the rts after the
+ * 4-byte bsr.w), not 0x0B090A. */
 #include "bb_auto.h"
 
 static uint8_t player_state(const f3mem_t *m, uint32_t base, uint8_t player)
@@ -40,7 +43,7 @@ int Bb_0B0902(const f3mem_t *m, f3regs_t *r)
     uint32_t base = r->a[5];
 
     wr8(m, base + 0x6D08u, (uint8_t)(rd8(m, base + 0x6D08u) & 0xF7u)); /* 0x0B0902 bclr #3,$6d08(a5) */
-    push_long(m, r, 0x000B090Au);               /* 0x0B0908 bsr.w 0x0B0926 */
+    push_long(m, r, 0x000B090Cu);               /* 0x0B0908 bsr.w 0x0B0926 */
     rotate_player(m, r);
     r->a[7] += 4u;                              /* 0x0B090C rts */
     return 0;

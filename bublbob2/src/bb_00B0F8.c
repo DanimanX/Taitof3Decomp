@@ -4,6 +4,7 @@
  * (A5-0x7FE4 + 5*0x10 = 0x40006C) into the dispatcher's saved D0, so the resume
  * point 0x00B108 continues with D0 = that long (0x80040000 here) in the real
  * game.  The D0 >= 0 branch (bpl.w 0x00B138, the shared tail) is not reached by
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4).
  * the capture.  The capture's post state is taken at the resume point 0x00B108. */
 #include "bb_auto.h"
 
@@ -15,7 +16,7 @@ static void line_a_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_
     uint32_t sv_a6 = r->a[6];
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);                     /* link a6,#0 */
@@ -24,6 +25,8 @@ static void line_a_frame(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, uint32_
     r->a[7] -= 8u;                              /* movem.l d0/a0,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, r->a[0]);
+    r->a[0] = ret_pc;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, ret_pc - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x000EA2DAu);               /* jsr ([$ea2e4,pc,d0.w*4]) */
 }
 

@@ -1,7 +1,9 @@
 /* ROM 0x0F4DC6: debug-console command 0xD0: send the byte at SP+4 with the
  * 0xD0 bits set, then up to ten bytes of the string at *(SP+6) (each byte as
  * the 2-digit decimal of its value, 0x0F4F30 width 1), or ten 0x20 bytes when
- * the string ends early, then the 0xFF terminator. */
+ * the string ends early, then the 0xFF terminator.
+ * Fix: track A0 across the calls (movea.l $a(a6), the (a0)+ loop step, the
+ * movem.l (a7)+,d1/a0 restore and 0F4F30's digit-loop pointer) so 0F4FB4 saves it. */
 #include "bb_auto.h"
 
 static int s0F4F30(const f3mem_t *m, f3regs_t *r);
@@ -23,9 +25,11 @@ int Bb_0F4DC6(const f3mem_t *m, f3regs_t *r)
 
     r->d[1] = 9u;                              /* 0x0F4DDA moveq #9,d1 */
     a0 = rd32(m, a6 + 0xAu);                   /* 0x0F4DDC movea.l $a(a6),a0 */
+    r->a[0] = a0;
     for (;;) {
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a0); /* 0x0F4DE0 move.b (a0)+,d0 */
         a0 += 1u;
+        r->a[0] = a0;
         if ((r->d[0] & 0xFFu) == 0u) {          /* 0x0F4DE2 beq.w $f4e04 */
             /* 0x0F4E04: the rest of the 10-byte field is blanks */
             for (;;) {
@@ -36,6 +40,7 @@ int Bb_0F4DC6(const f3mem_t *m, f3regs_t *r)
                 push_long(m, r, r->d[0]);       /* 0x0F4E12 move.l d0,-(a7) */
                 push_long(m, r, 0x000F4E18u);   /* 0x0F4E14 bsr.w 0x0F4F30 */
                 s0F4F30(m, r);
+                a0 = r->a[0];                   /* s0F4F30 leaves a0 = 0x400DDA+2 */
                 r->a[7] += 6u;                  /* 0x0F4E18 addq.l #6,a7 */
                 r->d[1] = rd32(m, r->a[7]);     /* 0x0F4E1A movem.l (a7)+,d1 */
                 r->a[7] += 4u;
@@ -57,6 +62,7 @@ int Bb_0F4DC6(const f3mem_t *m, f3regs_t *r)
         r->d[1] = rd32(m, r->a[7]);            /* 0x0F4DF8 movem.l (a7)+,d1/a0 */
         r->a[7] += 4u;
         a0 = rd32(m, r->a[7]);
+        r->a[0] = a0;
         r->a[7] += 4u;
         d1 = (r->d[1] & 0xFFFF0000u) | (uint16_t)((r->d[1] & 0xFFFFu) - 1u); /* 0x0F4DFC dbra d1 */
         r->d[1] = d1;
@@ -122,6 +128,7 @@ static int s0F4F30(const f3mem_t *m, f3regs_t *r)
     }
     r->d[2] = rd32(m, r->a[7]);                /* 0x0F4F82 movem.l (a7)+,d2 */
     r->a[7] += 4u;
+    r->a[0] = a0;                              /* a0 = -$7226(a5) advanced by the digit loop */
     a0 = r->a[6];                              /* 0x0F4F86 unlk a6 */
     r->a[6] = rd32(m, a0);
     r->a[7] = a0 + 4u;

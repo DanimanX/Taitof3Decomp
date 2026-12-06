@@ -4,7 +4,10 @@
  *
  *   0E9170  pea.l $e926e(pc) ; pea.l $400000.l ; move.w #$c000,-(a7)
  *   0E917E  move.l #$20000,-(a7) ; move.w #$2,-(a7) ; dc.w $a01b
- *   0E918C  adda.w #$10,a7 ; jsr $e93e8.l ; 0E9196 rts */
+ *   0E918C  adda.w #$10,a7 ; jsr $e93e8.l ; 0E9196 rts
+ *
+ * Fixed (stack check): the 0xA01B frame holds the resumption PC (trap
+ * 0x0E9188 + 4 = 0x0E918C) and stacks SR 0x2700 (S=1, IPL=7, CCR 0). */
 #include "bb_auto.h"
 
 /* ROM 0x0EA2BC: Line-A dispatcher (frame with the caller's arguments at
@@ -16,7 +19,7 @@ static int h_linea(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
     uint32_t frame;
 
     r->a[7] -= 8u;
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
+    wr16(m, r->a[7] + 0u, 0x2700u);        /* SR: S=1, IPL=7, CCR 0 */
     wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);
     push_long(m, r, sv_a6);
@@ -28,6 +31,7 @@ static int h_linea(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
     push_long(m, r, 0x000EA2DAu);
     if (handler(m, r) < 0)
         return -1;
+    wr32(m, frame + 6u, ret_pc + 4u);      /* 0x0EA2CC move.l a0,$6(a6) */
     r->d[0] = rd32(m, frame - 8u);
     r->a[0] = rd32(m, frame - 4u);
     r->a[6] = rd32(m, frame);
@@ -42,7 +46,7 @@ int Bb_0E9170(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0xC000u);              /* 0x0E917A move.w #$c000,-(a7) */
     push_long(m, r, 0x00020000u);          /* 0x0E917E move.l #$20000,-(a7) */
     push_word(m, r, 0x0002u);              /* 0x0E9184 move.w #$2,-(a7) */
-    if (h_linea(m, r, 0x000E918Au, Bb_0ED962) < 0)  /* 0x0E9188 dc.w $a01b */
+    if (h_linea(m, r, 0x000E9188u, Bb_0ED962) < 0)  /* 0x0E9188 dc.w $a01b */
         return -1;
     r->a[7] += 0x10u;                      /* 0x0E918C adda.w #$10,a7 */
     push_long(m, r, 0x000E9196u);          /* 0x0E9190 jsr $e93e8.l */

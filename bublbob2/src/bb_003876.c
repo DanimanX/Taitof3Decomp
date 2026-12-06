@@ -1,6 +1,8 @@
 /* ROM 0x003876: copy all counted record blocks listed in the ROM table at
  * 0x003896 (src, dst pairs ending with src == 0) via 0x0039EA. d0-d1/a0 are
- * saved and restored. */
+ * saved and restored.
+ * Fixed: publish the table pointer into A0 before the bsr so the callee's
+ * movem frame saves the real (post-increment) A0. */
 #include "bb_auto.h"
 
 /* ROM 0x0039EA: copy a counted record table from src (SP+8) to dst (SP+4). */
@@ -56,6 +58,7 @@ int Bb_003876(const f3mem_t *m, f3regs_t *r)
         a0 += 4u;
         r->a[7] -= 4u; wr32(m, r->a[7], src);  /* 0x003882 move.l d1,-(a7) */
         r->a[7] -= 4u; wr32(m, r->a[7], dst);  /* 0x003884 */
+        r->a[0] = a0;                          /* A0 is live across the bsr */
         push_long(m, r, 0x0000388Au);          /* 0x003886 bsr.w $39ea */
         h_0039EA(m, r);
         r->a[7] += 8u;                         /* 0x00388A adda.w #8,a7 */

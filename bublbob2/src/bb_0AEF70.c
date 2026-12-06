@@ -1,13 +1,16 @@
-/* ROM 0x0AEF70: claim the colored pickup and set its departure velocity. */
+/* ROM 0x0AEF70: claim the colored pickup and set its departure velocity.
+ * Fixed (stack check): write missing move.l d0,-(a7) save in clear_pending (0x0AA27C). */
 #include "bb_auto.h"
 
 /* ROM 0x0AA27C: clear the pending pickup bit for the selected side. */
 static void clear_pending(const f3mem_t *m, f3regs_t *r)
 {
+    push_long(m, r, r->d[0]);                        /* 0x0AA27C move.l d0,-(a7) */
     uint32_t flags = r->a[5] + 0x6A61u;
-    uint32_t bit = 4u + (rd16(m, r->a[7] + 4u) & 1u); /* 0x0AA27C–0x0AA286 */
+    uint32_t bit = 4u + (rd16(m, r->a[7] + 8u) & 1u); /* 0x0AA27E–0x0AA286 */
     wr8(m, flags, (uint8_t)(rd8(m, flags) & ~(1u << bit))); /* 0x0AA288 */
-    r->a[7] += 4u;                                    /* 0x0AA28C–0x0AA28E */
+    r->a[7] += 4u;                                    /* 0x0AA28C move.l (a7)+,d0 */
+    r->a[7] += 4u;                                    /* 0x0AA28E rts */
 }
 
 /* ROM 0x0B05E2: count this pickup in play, saturating at 255. */

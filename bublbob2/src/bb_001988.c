@@ -1,6 +1,7 @@
 /* ROM 0x001988: unpack a stage block-map record at SP+8 into the 36x26
  * tile-type buffer at SP+4: save the two header bytes to A5-0xAE0/-0xADF,
  * fill row 25 and row 0 from the 9-word border patterns at 0x001A10, then
+ * Stack fix: movem.l save at entry.
  * unpack the 24 inner rows (0xD8 words) from record+8 via 0x0019E8. */
 #include "bb_auto.h"
 
@@ -43,7 +44,8 @@ int Bb_001988(const f3mem_t *m, f3regs_t *r)
     uint16_t d0, d1;
     uint8_t b0, b1;
 
-    r->a[7] = sp - 28u;                         /* 0x001988 movem.l d0-d3/a0-a2,-(a7) */
+    r->a[7] = sp;                           /* 0x movem.l d0-d3/a0-a2,-(a7) */
+    push_movem(m, r, 0x070Fu);
     a0 = rd32(m, sp + 0x08u);                   /* 0x00198C movea.l $24(a7),a0 */
     a1 = rd32(m, sp + 0x04u);                   /* 0x001990 movea.l $20(a7),a1 */
     b0 = rd8(m, a0++);                          /* 0x001994 move.b (a0)+,-$ae0(a5) */

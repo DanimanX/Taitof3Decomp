@@ -1,21 +1,31 @@
 /* ROM 0x0BC53C: initialize projectile/hazard object with palette group 0x18, mode 4 (0x01BE54), and sound 0xAE. */
+/* Fixed: h_01BC70 now writes its movem.l d0-d2/a0 frame (0x01BC70) and the
+ * missing 0x0BC54C move.w (a7),d0 is done (D0 holds the slot at 0x0F42E6). */
 #include "bb_auto.h"
 
 /* ROM 0x01BC70: return cached palette slot for group SP+4, or 0 if cache is full. */
 static int h_01BC70(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7], a5 = r->a[5];
-    uint16_t group = rd16(m, sp + 4u);
-    uint8_t slot = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)group);
+    uint16_t group;
+    uint8_t slot;
+
+    r->a[7] = sp - 16u;                        /* 0x01BC70 movem.l d0-d2/a0,-(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 12u, r->a[0]);
+    group = rd16(m, r->a[7] + 0x14u);          /* 0x01BC74 move.w $14(a7),d1 */
+    slot = rd8(m, a5 + 0x32Bu + (uint32_t)(int32_t)(int16_t)group);
 
     if (slot == 0u) {
         if (((uint8_t)(rd8(m, a5 + 0x32Au) - 8u) & 0x80u) != 0u)
             return -1;                         /* 0x01BCC0 Line-A 0xA01F */
-        wr16(m, sp + 4u, 0u);
+        wr16(m, r->a[7] + 0x14u, 0u);          /* 0x01BCD0 move.w #0,$14(a7) */
     } else {
-        wr16(m, sp + 4u, slot);
+        wr16(m, r->a[7] + 0x14u, slot);        /* 0x01BCCA move.w d2,$14(a7) */
     }
-    r->a[7] += 4u;
+    r->a[7] = sp + 4u;                         /* 0x01BCD6 movem.l (a7)+,d0-d2/a0 ; rts */
     return 0;
 }
 
@@ -30,7 +40,8 @@ int Bb_0BC53C(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000BC54Cu);              /* 0x0BC546 jsr $1bc70 */
     if (h_01BC70(m, r) < 0)
         return -1;
-    slot = rd16(m, r->a[7]);                   /* 0x0BC54C */
+    slot = rd16(m, r->a[7]);                   /* 0x0BC54C move.w (a7),d0 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | slot;
     r->a[7] += 6u;                             /* 0x0BC54E */
     if (slot == 0u) {                          /* 0x0BC552-0x0BC554 */
         wr32(m, a6, 0u);                       /* 0x0BC556 clr.l (a6) */

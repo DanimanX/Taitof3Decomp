@@ -1,7 +1,10 @@
-/* ROM 0x015EC2: check the block map after crossing a horizontal tile boundary. */
+/* ROM 0x015EC2: check the block map after crossing a horizontal tile boundary.
+ * Fixed (Codewhale, stack check): added the missing movem.l prologue save below SP (and the matching rts/stack accounting).
+ */
+
 #include "bb_auto.h"
 
-int Bb_015EC2(const f3mem_t *m, f3regs_t *r)
+static int s_015EC2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t object = r->a[6], box = r->a[4], a5 = r->a[5]; /* 0x015EC2 movem */
     uint32_t x = rd32(m, object + 6u), previous = rd32(m, object + 0x1Au);
@@ -69,4 +72,23 @@ left_wall:
 done:
     r->a[7] += 4u; /* 0x015FCE-0x015FD2 */
     return 0;
+}
+
+/* prologue/epilogue restore: the ROM saves d4-d7/a0-a1 at entry (movem.l d4-d7/a0-a1,-(a7))
+ * and pops it before the rts; the body is s_015EC2 (unchanged translation). */
+int Bb_015EC2(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp0 = r->a[7];
+    int rc;
+
+    r->a[7] = sp0 - 0x18u;                    /* movem.l d4-d7/a0-a1,-(a7) */
+    wr32(m, r->a[7] + 0x00u, r->d[4]);
+    wr32(m, r->a[7] + 0x04u, r->d[5]);
+    wr32(m, r->a[7] + 0x08u, r->d[6]);
+    wr32(m, r->a[7] + 0x0Cu, r->d[7]);
+    wr32(m, r->a[7] + 0x10u, r->a[0]);
+    wr32(m, r->a[7] + 0x14u, r->a[1]);
+    rc = s_015EC2(m, r);
+    r->a[7] = sp0 + 4u;                     /* movem.l (a7)+ ; rts */
+    return rc;
 }

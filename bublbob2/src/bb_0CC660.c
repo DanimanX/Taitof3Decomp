@@ -1,7 +1,8 @@
 /* ROM 0x0CC660: initialize boss phase-2 / phase-1 state: reset GFX HP bar
  * state (0x0D1768), compute phase HP thresholds from round A5+0x00F6 (0x0CD5FE),
  * clear boss timers/flags, set initial facing/angle from bit 1 of (A6), and
- * snapshot player life bytes A5+0x0272 into A5+0x6EEA. */
+ * snapshot player life bytes A5+0x0272 into A5+0x6EEA.
+ * Stack fix: 0x0CD5FE writes its movem.l d0-d1 save below a7. */
 #include "bb_auto.h"
 
 /* ROM 0x0D1768: reset boss HP bar GFX state. */
@@ -22,6 +23,10 @@ static void h_0D1768(const f3mem_t *m, f3regs_t *r)
 static void h_0CD5FE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
+    uint32_t sp = r->a[7];
+
+    wr32(m, sp - 8u, r->d[0]);                         /* 0x0CD5FE movem.l d0-d1,-(a7) */
+    wr32(m, sp - 4u, r->d[1]);
     uint16_t d0 = rd16(m, a5 + 0x00F6u);               /* 0x0CD604 */
     uint16_t d1 = rd16(m, 0x000CD626u + (uint32_t)((int32_t)(int16_t)d0 * 2)); /* 0x0CD608 */
 
@@ -30,7 +35,7 @@ static void h_0CD5FE(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 + 0x6EF2u, d1);                         /* 0x0CD616 */
     d1 >>= 1;                                          /* 0x0CD61A */
     wr16(m, a5 + 0x6EF0u, d1);                         /* 0x0CD61C */
-    r->a[7] += 4u;                                     /* 0x0CD624 rts */
+    r->a[7] = sp + 4u;                                 /* 0x0CD624 movem.l (a7)+ ; rts */
 }
 
 int Bb_0CC660(const f3mem_t *m, f3regs_t *r)

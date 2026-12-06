@@ -1,4 +1,5 @@
 /* ROM 0x00EBA0: update the 4 animated tilemap slots at A5+0x106 (0x00D0BC)
+ * Fixed (stack pass 2): h_00D11E now writes its movem.l d0-d7/a0-a4/a6 frame.
  * and run the per-frame callback A5+0x150 if non-null (0x00D11E). */
 #include "bb_auto.h"
 
@@ -117,6 +118,9 @@ static int h_00D11E(const f3mem_t *m, f3regs_t *r)
     sv[8] = r->a[0]; sv[9] = r->a[1]; sv[10] = r->a[2];
     sv[11] = r->a[3]; sv[12] = r->a[4]; sv[13] = r->a[6];
     r->a[7] = sp - 56u;                        /* 0x00D11E movem.l */
+    /* Whalefix: actually write the movem.l d0-d7/a0-a4/a6 frame (ascending). */
+    for (i = 0; i < 14; i++)
+        wr32(m, r->a[7] + 4u * (uint32_t)i, sv[i]);
 
     if (a4 != 0u) {                            /* 0x00D126-0x00D12C */
         if (a4 == 0x0004AB12u) {

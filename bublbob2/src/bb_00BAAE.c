@@ -3,6 +3,7 @@
  * clears both message lines through 0x01C93C, clears the "object list" long at
  * A5-0x3280 and the 12-slot active mask at A5+0x27E, copies that mask into the
  * sprite slots (0x00E93C), clears the sprite enable bits (0x00D294) and the
+ * Stack fix: Line-A frame SR word; trap resume PC (= opcode+4).
  * round-display flags (0x00D486), then yields again with argument 1. */
 #include "bb_auto.h"
 
@@ -10,7 +11,8 @@
  * (Line-A 0x0EA2BC -> 0x0EE180): returns the line-RAM cell of the (row,col)
  * pair in D0 and leaves the two pushed words on the stack for the caller's
  * `adda.w #4,a7`. */
-static uint32_t text_cell_off(const f3mem_t *m, f3regs_t *r, uint32_t col, uint32_t row)
+static uint32_t text_cell_off(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
+                              uint32_t col, uint32_t row)
 {
     uint32_t a6 = r->a[6], sv_a0 = r->a[0], frame, y;
     uint32_t cell;
@@ -20,8 +22,8 @@ static uint32_t text_cell_off(const f3mem_t *m, f3regs_t *r, uint32_t col, uint3
     y = r->a[7];
 
     r->a[7] -= 8u;                              /* 0x0EA2BC exception frame */
-    wr16(m, r->a[7] + 0u, (uint16_t)r->sr);
-    wr32(m, r->a[7] + 2u, 0u);
+    wr16(m, r->a[7] + 0u, 0x2708u);
+    wr32(m, r->a[7] + 2u, ret_pc);
     wr16(m, r->a[7] + 6u, 0x0028u);             /* Line-A vector */
     push_long(m, r, a6);                        /* 0x0EA2BC link.w a6,#0 */
     frame = r->a[7];
@@ -30,6 +32,8 @@ static uint32_t text_cell_off(const f3mem_t *m, f3regs_t *r, uint32_t col, uint3
     wr32(m, r->a[7] + 0u, r->d[0]);
     wr32(m, r->a[7] + 4u, sv_a0);
     r->d[0] = 0x00000038u;                      /* 0x0EA2D0 andi.w #$7f,d0 */
+    r->a[0] = ret_pc;   /* 0x0EA2C4-0x0EA2CC movea/move.w/addq: a0 = opcode+4 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, ret_pc - 4u) & 0x007Fu); /* 0x0EA2D0 andi.w #$7f,d0 */
     push_long(m, r, 0x0000EA2DAu);              /* 0x0EA2D4 jsr 0x0EE180 */
     Bb_0EE180(m, r);
     cell = rd32(m, frame - 8u);                 /* 0x0EA2DC: the cell 0x0EE180 stored at A6-8 */
@@ -54,7 +58,7 @@ static int h_01C93C(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)d0;
     d0 = rd16(m, 0x000064D4u + (uint32_t)(uint16_t)d0 * 2u); /* 0x01C940 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)d0;
-    a0 = text_cell_off(m, r, 0x0201u, d0);              /* 0x01C948-0x01C94E */
+    a0 = text_cell_off(m, r, 0x01C952u, 0x0201u, d0);   /* 0x01C948-0x01C94E */
     r->a[7] += 4u;                                      /* 0x01C952 adda.w #4,a7 */
     r->a[0] = a0;                                       /* 0x01C956 movea.l d0,a0 */
 
@@ -62,7 +66,7 @@ static int h_01C93C(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)d0;
     d0 = rd16(m, 0x000064D4u + (uint32_t)(uint16_t)d0 * 2u); /* 0x01C95C */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)d0;
-    a1 = text_cell_off(m, r, 0x0202u, d0);              /* 0x01C964-0x01C96A */
+    a1 = text_cell_off(m, r, 0x01C96Eu, 0x0202u, d0);   /* 0x01C964-0x01C96A */
     r->a[7] += 4u;                                      /* 0x01C96E adda.w #4,a7 */
     r->a[1] = a1;                                       /* 0x01C972 movea.l d0,a1 */
 

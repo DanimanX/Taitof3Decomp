@@ -2,7 +2,9 @@
  * 0x61E000 + (row << 5). Each 4-bit nibble of the source (A6+0xC) is a pixel
  * index; a nibble of 0 is replaced by the next nibble of the mask block
  * (A6+0x14), consumed LSB-first, one per source nibble. A6+0x10 = number of
- * rows, A6+0x12 = line RAM row. A0 (source cursor) and D0 survive. */
+ * rows, A6+0x12 = line RAM row. A0 (source cursor) and D0 survive.
+ * Fixed: the movem.l d1-d5/d7/a1-a2 save was written in reverse order at
+ * SP-32..SP-4 without moving SP; D1 now lands at SP-32 and A2 at SP-4. */
 #include "bb_auto.h"
 
 #define LO(x)      ((uint16_t)(x))
@@ -16,8 +18,9 @@ int Bb_0EE8EC(const f3mem_t *m, f3regs_t *r)
 
     sv[0] = r->d[1]; sv[1] = r->d[2]; sv[2] = r->d[3]; sv[3] = r->d[4];
     sv[4] = r->d[5]; sv[5] = r->d[7]; sv[6] = r->a[1]; sv[7] = r->a[2]; /* 0x0EE8EC movem.l */
+    r->a[7] -= 32u;
     for (i = 0; i < 8; i++)
-        wr32(m, r->a[7] - 4u * (uint32_t)(i + 1), sv[i]);
+        wr32(m, r->a[7] + 4u * (uint32_t)i, sv[i]);
 
     a0 = rd32(m, r->a[6] + 0x0Cu);                        /* 0x0EE8F0 movea.l $c(a6),a0 */
     d0 = r->d[0]; d1 = r->d[1]; d2 = r->d[2]; d3 = r->d[3];
@@ -61,10 +64,13 @@ int Bb_0EE8EC(const f3mem_t *m, f3regs_t *r)
         if (LO(d1) == 0xFFFFu) break;                      /* 0x0EE936 dbra d1 */
     }
 
-    r->d[1] = sv[0]; r->d[2] = sv[1]; r->d[3] = sv[2]; r->d[4] = sv[3];
-    r->d[5] = sv[4]; r->d[7] = sv[5]; r->a[1] = sv[6]; r->a[2] = sv[7]; /* 0x0EE93A movem.l */
+    r->d[1] = rd32(m, r->a[7] + 0u); r->d[2] = rd32(m, r->a[7] + 4u);
+    r->d[3] = rd32(m, r->a[7] + 8u); r->d[4] = rd32(m, r->a[7] + 12u);
+    r->d[5] = rd32(m, r->a[7] + 16u); r->d[7] = rd32(m, r->a[7] + 20u);
+    r->a[1] = rd32(m, r->a[7] + 24u); r->a[2] = rd32(m, r->a[7] + 28u); /* 0x0EE93A movem.l */
     r->d[0] = d0;
     r->a[0] = a0;
+    r->a[7] += 32u;
     r->a[7] += 4u;                                         /* 0x0EE93E rts */
     return 0;
 }

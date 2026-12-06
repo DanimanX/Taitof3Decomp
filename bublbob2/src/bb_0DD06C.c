@@ -3,7 +3,9 @@
  * seed the position/script fields (+6/+A/+22/+26/+2A/+2E), clear bit 5 of +2,
  * dispatch kernel command 0x5B (handler 0x0C8014, which allocates the 0x8C
  * effect slot and points it at this object), drop the 16 argument bytes and
- * bump the state byte +0x73. */
+ * bump the state byte +0x73. 
+ * Fixed: wrote the 0x0174B2 movem.l d0-d2/a0 save and let 0x0C8014 publish a0/a6 (its movem/frame bytes).
+ */
 #include "bb_auto.h"
 
 /* ROM 0x0D1768: reset boss sub-sprite table state at A5+0x6F0E..0x6F1A. */
@@ -154,6 +156,11 @@ static void h_0174B2(const f3mem_t *m, f3regs_t *r)
     uint16_t d1 = rd16(m, E + 10u);                  /* 0x0174BE move.w $1a(a7), d1 */
     uint32_t d2 = 0u;                                /* 0x0174C2 moveq #$0, d2 */
 
+    wr32(m, E - 16u, r->d[0]);                       /* 0x0174B2 movem.l d0-d2/a0,-(a7) */
+    wr32(m, E - 12u, r->d[1]);
+    wr32(m, E - 8u, r->d[2]);
+    wr32(m, E - 4u, r->a[0]);
+    r->a[7] = E - 16u;
     for (;;) {
         if ((rd8(m, a0) & 0x80u) == 0u) {            /* 0x0174C4 btst.b #$7, (a0) */
             wr8(m, a0 + 0u, 0u);                     /* 0x0174CA */
@@ -191,6 +198,7 @@ static int h_0C8014(const f3mem_t *m, f3regs_t *r)
     wr32(m, E - 4u, sv_a6);
     r->a[7] = E - 16u;
     a0 = rd32(m, r->a[7] + 0x22u);                   /* 0x0C8018 movea.l $22(a7), a0 */
+    r->a[0] = a0;
     push_long(m, r, r->a[5] - 0x60B8u);              /* 0x0C801C pea.l -$60b8(a5) */
     push_word(m, r, 0x0040u);                        /* 0x0C8020 move.w #$40, -(a7) */
     push_word(m, r, 0x002Bu);                        /* 0x0C8024 move.w #$2b, -(a7) */
@@ -198,6 +206,7 @@ static int h_0C8014(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000C8034u);                    /* 0x0C802E jsr $174b2.l */
     h_0174B2(m, r);
     a6 = rd32(m, r->a[7]);                           /* 0x0C8034 movea.l (a7), a6 */
+    r->a[6] = a6;
     r->a[7] += 0x0Cu;                                /* 0x0C8036 lea $c(a7), a7 */
     if (a6 == 0u) {                                  /* 0x0C803A cmpa.l #$0, a6 ; bne */
         wr8(m, a0 + 2u, (uint8_t)(rd8(m, a0 + 2u) | 0x20u)); /* 0x0C8042 bset.b #$5, $2(a0) */

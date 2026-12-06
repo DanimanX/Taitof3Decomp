@@ -43,7 +43,12 @@ int Ea_0C29D8(const f3mem_t *m, f3regs_t *r)
         bit = (uint8_t)(d2 & 7u);                          /* 0x0C29F8 btst.l d2,$e(a4,d0.w) */
         if ((rd8(m, addr) & (uint8_t)(1u << bit)) != 0u) {
             r->d[0] = 0xFFFFFFFFu;                         /* 0x0C28E8 moveq #$ff,d0 */
-            r->sr = (uint16_t)((r->sr & ~0x000Fu) | 0x0008u);
+            r->d[1] = d1;                                  /* as left by the scan */
+            r->d[2] = d2;
+            /* X: carry of 0x0C29F2 add.w on the first pass, else clear (0x0C2A02) */
+            r->sr = (uint16_t)((r->sr & ~0x001Fu) | 0x0008u |
+                               (d1 == 0xFFFFFFE8u && rd16(m, a4 + 0x000Cu) >= 0x0018u
+                                    ? 0x0010u : 0u));
             r->a[7] += 4u;                                 /* 0x0C28EA rts */
             return 0;
         }

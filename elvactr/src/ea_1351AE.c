@@ -10,14 +10,16 @@ int Ea_1351AE(const f3mem_t *m, f3regs_t *r)
     /* 0x1351AE move.w $36e0(a5), d0
      * 0x1351B2 cmp.w $36f0(a5), d0
      * 0x1351B6 bne.w $1351e0 */
-    if (rd16(m, a5 + 0x36E0) != rd16(m, a5 + 0x36F0)) {
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 + 0x36E0);
+    if ((uint16_t)r->d[0] != rd16(m, a5 + 0x36F0)) {
         goto skip;
     }
 
     /* 0x1351BA move.w $36e4(a5), d0
      * 0x1351BE cmp.w $36f4(a5), d0
      * 0x1351C2 bne.w $1351e0 */
-    if (rd16(m, a5 + 0x36E4) != rd16(m, a5 + 0x36F4)) {
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 + 0x36E4);
+    if ((uint16_t)r->d[0] != rd16(m, a5 + 0x36F4)) {
         goto skip;
     }
 
@@ -44,6 +46,7 @@ skip:
     r->d[1] = rd32(m, a5 + 0x36EC);
     wr32(m, a5 + 0x36E0, rd32(m, a5 + 0x36E0) + r->d[0]);
     wr32(m, a5 + 0x36E4, rd32(m, a5 + 0x36E4) + r->d[1]);
+    push_long(m, r, 0x1351F4u);
     Ea_134F66(m, r);
     r->a[7] = sp + 4;
     return 0;

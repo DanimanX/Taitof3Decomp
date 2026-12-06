@@ -129,7 +129,7 @@ int Ea_1366E8(const f3mem_t *m, f3regs_t *r)
     d2 = set_word(d2, right);
     d3 = set_word(d3, wide);
     for (;;) {                                     /* 0x1367F6 */
-        d4 = set_word(d4, 0x10u);
+        d4 = 0x10u;                                /* moveq #$10,d4 */
         if ((uint16_t)d3 < (uint16_t)d4)           /* 0x1367F8 cmp/bcc */
             d4 = set_word(d4, (uint16_t)d3);
         d5 = set_word(d5, rd16(m, a0 + (uint16_t)d4 * 2u));   /* 0x136800 */
@@ -149,7 +149,7 @@ int Ea_1366E8(const f3mem_t *m, f3regs_t *r)
     d2 = set_word(d2, left);
     d3 = set_word(d3, high);
     for (;;) {                                     /* 0x136864 */
-        d4 = set_word(d4, 0x10u);
+        d4 = 0x10u;                                /* moveq #$10,d4 */
         if ((uint16_t)d3 < (uint16_t)d4)
             d4 = set_word(d4, (uint16_t)d3);
         d5 = set_word(d5, rd16(m, a0 + (uint16_t)d4 * 2u));   /* 0x13686E */

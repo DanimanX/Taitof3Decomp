@@ -21,7 +21,7 @@ static uint32_t bfext(const f3mem_t *m, uint32_t addr, unsigned offset,
 
 /* 0x0BD516: probe the floor grid at D0.w/D1.w. Each coordinate is biased and
  * shifted, range checked, then used as a word offset into the pointer at
- * A5+0x994; the MSB of the grid byte found there lands in D0 (0x00FF when
+ * A5+0x994; bit x of the grid row found there lands in D0 (0xFFFF when
  * set, 0x0000 when clear) and A0 = that byte. Returns the Z flag the ROM
  * leaves for the caller's 0x0BD550 bne (1 = Z set). */
 static int Sub_BD516(const f3mem_t *m, f3regs_t *r, uint32_t a5,
@@ -51,8 +51,10 @@ static int Sub_BD516(const f3mem_t *m, f3regs_t *r, uint32_t a5,
             /* 0x0BD534 adda.w (a0, d1.w * 2), a0 */
             a0 += (uint32_t)(int32_t)(int16_t)
                   rd16(m, a0 + 2u * (uint32_t)(int32_t)(int16_t)y);
-            /* 0x0BD538 bftst (a0){0:1} ; 0x0BD53C sne.b ; 0x0BD53E ext.w */
-            d0 = set_word(d0, (rd8(m, a0) & 0x80u) != 0u ? 0x00FFu : 0x0000u);
+            /* 0x0BD538 bftst (a0){d0:1} (ext word 0x0801: offset in D0, signed
+             * bit offset) ; 0x0BD53C sne.b ; 0x0BD53E ext.w */
+            d0 = set_word(d0, bfext(m, a0 + (uint32_t)((int32_t)d0 >> 3),
+                                    d0 & 7u, 1u) != 0u ? 0xFFFFu : 0x0000u);
             *pa0 = a0;
             z = (d0 & 0xFFFFu) == 0u;
         }
@@ -89,15 +91,16 @@ static int Sub_BD546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     wr16(m, r->a[7] + 2u, (uint16_t)d1);
     push_long(m, r, 0x0BD54Cu);                      /* 0x0BD54A bsr 0x0BD516 */
     z = Sub_BD516(m, r, a5, &d0, &d1, &a0);
-    d0 = set_word(d0, rd16(m, r->a[7] + 0u));        /* 0x0BD54C movem.w (a7)+ */
-    d1 = set_word(d1, rd16(m, r->a[7] + 2u));
+    /* 0x0BD54C movem.w (a7)+: sign-extends into the whole register */
+    d0 = (uint32_t)(int32_t)(int16_t)rd16(m, r->a[7] + 0u);
+    d1 = (uint32_t)(int32_t)(int16_t)rd16(m, r->a[7] + 2u);
     r->a[7] += 4u;
     *pd0 = d0;
     *pd1 = d1;
     *pa0 = a0;
     if (!z) {                                        /* 0x0BD550 bne 0x0BD59C */
         r->a[7] += 4u;                               /* rts */
-        return 0;
+        return 1;                                    /* N set by ext.w: ble */
     }
     if ((int16_t)rd16(m, 0x41B818u) < 0) {           /* 0x0BD552 bmi 0x0BD59A */
         *pd0 = 0u;                                   /* moveq #0,d0 */
@@ -133,6 +136,7 @@ static int Sub_BD546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     r->a[7] += 8u;
     r->d[2] = d2;
     r->a[1] = a1;
+    *pa0 = a0;                                       /* last record loaded */
     if (res == 0) {
         *pd0 = 0u;                                   /* 0x0BD59A moveq #0,d0 */
         r->a[7] += 4u;
@@ -146,8 +150,9 @@ static int Sub_BD546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
 /* 0x0BF670 / 0x0BF690 / 0x0BF6B0 (and the 0x0BF746 / 0x0BF766 / 0x0BF786
  * mirror): one region lookup for the object word at `off`+0xA0(A4) plus the
  * player floor word, then the two cmp.w checks against the record found.
- * Returns 1 = the +0x3C compare matched (D3 kept), 2 = any other hit (D3
- * becomes 0x72/0xAA), 0 = no record. */
+ * Returns 1 = the +0x3C compare matched (D3 kept), 2 = the +0x2C compare
+ * matched (D3 becomes 0x72/0xAA), 3 = hit but neither matched (next probe,
+ * or after the last one falls into the D3 load), 0 = no record. */
 static int region_probe(const f3mem_t *m, f3regs_t *r, uint32_t a5, uint32_t a4,
                         uint16_t off, uint16_t d4, uint32_t ret, uint32_t *pd0,
                         uint32_t *pd1, uint32_t *pa0)
@@ -168,7 +173,7 @@ static int region_probe(const f3mem_t *m, f3regs_t *r, uint32_t a5, uint32_t a4,
         return 2;
     if (d4 == rd16(m, a0 + 0x003Cu))                 /* 0x0BF68A beq 0x0BF6D2 */
         return 1;
-    return 2;                                        /* falls into 0x0BF6D0 */
+    return 3;                                        /* falls through */
 }
 
 /* 0x0BF320: sign the distance at A5+0x1BB0 with the direction bit at A5+0x1BD4
@@ -222,12 +227,13 @@ int Ea_0BF622(const f3mem_t *m, f3regs_t *r)
     d4 = set_word(d4, (uint16_t)d2);                 /* 0x0BF668 */
     d2 = set_word(d2, (uint16_t)((uint16_t)d2 - rd16(m, a5 + 0x1BCAu)));
     d3 = 0x70u;                                      /* 0x0BF66E moveq #$70,d3 */
+    r->d[2] = d2;                                    /* saved by 0x0BD55A */
     res = region_probe(m, r, a5, a4, 0x00E2u, (uint16_t)d4, 0x0BF682u,
                        &d0, &d1, &a0);
-    if (res == 0) {
+    if (res == 0 || res == 3) {                      /* next probe */
         res = region_probe(m, r, a5, a4, 0x00DAu, (uint16_t)d4, 0x0BF6A2u,
                            &d0, &d1, &a0);
-        if (res == 0)
+        if (res == 0 || res == 3)
             res = region_probe(m, r, a5, a4, 0x00DEu, (uint16_t)d4, 0x0BF6C2u,
                                &d0, &d1, &a0);
     }
@@ -260,12 +266,13 @@ dir_b:
     d4 = set_word(d4, (uint16_t)d2);                 /* 0x0BF73C */
     d2 = set_word(d2, (uint16_t)((uint16_t)d2 - rd16(m, a5 + 0x1BCAu)));
     d3 = set_word(d3, 0x00A8u);                      /* 0x0BF742 move.w #$a8,d3 */
+    r->d[2] = d2;                                    /* saved by 0x0BD55A */
     res = region_probe(m, r, a5, a4, 0x00E2u, (uint16_t)d4, 0x0BF758u,
                        &d0, &d1, &a0);
-    if (res == 0) {
+    if (res == 0 || res == 3) {                      /* next probe */
         res = region_probe(m, r, a5, a4, 0x00DAu, (uint16_t)d4, 0x0BF778u,
                            &d0, &d1, &a0);
-        if (res == 0)
+        if (res == 0 || res == 3)
             res = region_probe(m, r, a5, a4, 0x00DEu, (uint16_t)d4, 0x0BF798u,
                                &d0, &d1, &a0);
     }

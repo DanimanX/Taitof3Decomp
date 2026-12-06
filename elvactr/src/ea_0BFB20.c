@@ -6,7 +6,7 @@
 
 static uint32_t Sub_C2A0C(const f3mem_t *m, uint32_t a4);
 static uint32_t Sub_C2A16(const f3mem_t *m, uint32_t a4);
-static uint32_t Sub_C2A68(const f3mem_t *m, uint32_t a4);
+static uint32_t Sub_C2A68(const f3mem_t *m, f3regs_t *r, uint32_t a4);
 
 /* bftst (addr){off:1}: bit off counted from the MSB of the byte at addr. */
 static uint32_t BitTest(const f3mem_t *m, uint32_t addr, unsigned off)
@@ -85,13 +85,13 @@ static void Sub_BFA96(const f3mem_t *m, f3regs_t *r, uint32_t a4)
 }
 
 /* 0x0C0068: the "on a lift" hook -- 0x0C2A68 when A4+0x106 is positive. */
-static uint32_t Sub_C0068(const f3mem_t *m, uint32_t a4)
+static uint32_t Sub_C0068(const f3mem_t *m, f3regs_t *r, uint32_t a4)
 {
-    return (int16_t)rd16(m, a4 + 0x0106u) > 0 ? Sub_C2A68(m, a4) : 0u;
+    return (int16_t)rd16(m, a4 + 0x0106u) > 0 ? Sub_C2A68(m, r, a4) : 0u;
 }
 
 /* 0x0C0074: the same 0x0C2A68 body behind two extra bit tests at A4+0x9C+0x20. */
-static uint32_t Sub_C0074(const f3mem_t *m, uint32_t a4)
+static uint32_t Sub_C0074(const f3mem_t *m, f3regs_t *r, uint32_t a4)
 {
     if ((int16_t)rd16(m, a4 + 0x0106u) <= 0)         /* 0x0C0074 bgt 0x0C2A48 */
         return 0u;                                   /* 0x0C007C moveq #0,d0 */
@@ -100,7 +100,7 @@ static uint32_t Sub_C0074(const f3mem_t *m, uint32_t a4)
         if (BitTest(m, rd32(m, a4 + 0x009Cu) + 0x20u, 12u) != 0u) /* 0x0C2A5A */
             return 0u;                               /* 0x0C2A64 bne 0x0C28E4 */
     }
-    return Sub_C2A68(m, a4);                         /* 0x0C2A68 */
+    return Sub_C2A68(m, r, a4);                      /* 0x0C2A68 */
 }
 
 /* 0x0BFED0: A4+0x846 armed -> "A4+0x38 is zero", else 0. */
@@ -117,27 +117,29 @@ static uint32_t Sub_C0080(const f3mem_t *m, uint32_t a4)
 
 /* 0x0C76EA: take a slot in the A5+0x1B1C ring (index at A5+0x1CAC) and store
  * the pointer in the A5+0x1ADC list. D0 = the new count, 0 when full. */
-static uint32_t Sub_C76EA(const f3mem_t *m, uint32_t a5)
+static int Sub_C76EA(const f3mem_t *m, f3regs_t *r, uint32_t a5)
 {
     const uint32_t base = a5 + 0x1B1Cu;              /* 0x0C76F0 */
     uint16_t d0 = 0x0Fu;
-    uint16_t d1;
+    uint16_t d1 = rd16(m, a5 + 0x1CACu);             /* 0x0C76F4 */
 
+    r->a[0] = base;                                  /* A0 is not restored */
     for (;;) {
-        d1 = (uint16_t)((uint16_t)(rd16(m, a5 + 0x1CACu) + 4u) & 0x003Cu); /* 0x0C76F4 */
+        d1 = (uint16_t)((uint16_t)(d1 + 4u) & 0x003Cu); /* 0x0C76F8 */
         if (rd16(m, base + (uint32_t)d1) == 0u)      /* 0x0C76FE beq 0x0C7710 */
             break;
         d0 = (uint16_t)(d0 - 1u);                    /* 0x0C7704 dbra d0 */
         if (d0 == 0xFFFFu)
-            return 0u;                               /* 0x0C770C moveq #0,d0 */
+            return 0;                                /* 0x0C770C moveq #0,d0 */
     }
     wr16(m, a5 + 0x1CACu, d1);                       /* 0x0C7710 */
+    r->a[0] = base + (uint32_t)d1;                   /* 0x0C7714 lea (a0,d1.w) */
     wr16(m, a5 + 0x1CAEu,                            /* 0x0C7718 */
          (uint16_t)(rd16(m, a5 + 0x1CAEu) + 1u));
     d0 = rd16(m, a5 + 0x1CAEu);                      /* 0x0C771C */
-    wr32(m, a5 + 0x1ADCu + 4u * (uint32_t)d0,        /* 0x0C7724 */
-         base + (uint32_t)d1);                       /* 0x0C7714 lea (a0,d1.w) */
-    return d0;
+    wr32(m, a5 + 0x1ADCu + 4u * (uint32_t)(int32_t)(int16_t)d0, /* 0x0C7724 */
+         r->a[0]);
+    return 1;
 }
 
 /* 0x0C2904: 0xFFFF when the A4+0x30 word is positive, 0 otherwise. */
@@ -147,7 +149,7 @@ static uint32_t Sub_C2904(const f3mem_t *m, uint32_t a4)
 }
 
 /* 0x0C1D48: publish the hit offset (D0) into the A5 scroll shadow words. */
-static void Sub_C1D48(const f3mem_t *m, uint32_t a5, uint32_t *pd0)
+static void Sub_C1D48(const f3mem_t *m, uint32_t a5, uint32_t *pd0, uint32_t *pd1)
 {
     uint32_t d0 = *pd0, d1;
 
@@ -158,11 +160,12 @@ static void Sub_C1D48(const f3mem_t *m, uint32_t a5, uint32_t *pd0)
     wr32(m, a5 + 0x1BDCu, d0);                       /* 0x0C1D5E */
     wr32(m, a5 + 0x1BE0u, 0x00020000u);              /* 0x0C1D62 */
     *pd0 = d0;
+    *pd1 = d1;
 }
 
 /* 0x0C2A68: the shared "on a lift" body -- scan the A4+0xE tile flags around
  * the player cell. D0 = 0xFF when the cell is a lift tile, 0 otherwise. */
-static uint32_t Sub_C2A68(const f3mem_t *m, uint32_t a4)
+static uint32_t Sub_C2A68(const f3mem_t *m, f3regs_t *r, uint32_t a4)
 {
     uint32_t d0, d1;
 
@@ -176,11 +179,14 @@ static uint32_t Sub_C2A68(const f3mem_t *m, uint32_t a4)
 
             x = (uint16_t)(x + (uint16_t)d1);        /* 0x0C2AA4 */
             x = (uint16_t)(x & 0x001Eu);             /* 0x0C2AA6 */
+            r->d[1] = 0xFFFF0000u | d1;
             if ((rd8(m, a4 + 0x000Eu + x) & 0x10u) != 0u) /* 0x0C2AAA btst #4 */
                 return 0xFFu;                        /* 0x0C2AAE bne 0x0C28E8 */
             d1 = (uint16_t)(d1 + 2u);                /* 0x0C2AB4 */
-            if ((int16_t)d1 > 0)                     /* 0x0C2AB8 ble 0x0C2AA6 */
-                return 0u;                           /* 0x0C2ABA moveq #0,d0 */
+            if ((int16_t)d1 > 0) {  /* 0x0C2AB8 ble */
+                r->d[1] = 0xFFFF0000u | d1;
+                return 0u;          /* moveq #0,d0 */
+            }
         }
     }
     d0 = (d0 << 16) | (d0 >> 16);                    /* 0x0C2A76 swap d0 */
@@ -192,11 +198,14 @@ static uint32_t Sub_C2A68(const f3mem_t *m, uint32_t a4)
 
         x = (uint16_t)(x + (uint16_t)d1);            /* 0x0C2A84 */
         x = (uint16_t)(x & 0x001Eu);                 /* 0x0C2A86 */
+        r->d[1] = 0xFFFF0000u | d1;
         if ((rd8(m, a4 + 0x000Eu + x) & 0x20u) != 0u) /* 0x0C2A8A btst #5 */
             return 0xFFu;                            /* 0x0C2A90 bne 0x0C28E8 */
         d1 = (uint16_t)(d1 + 2u);                    /* 0x0C2A94 */
-        if ((int16_t)d1 > 0)                         /* 0x0C2A98 ble 0x0C2A86 */
-            return 0u;                               /* 0x0C2A9A moveq #0,d0 */
+        if ((int16_t)d1 > 0) {  /* 0x0C2A98 ble */
+            r->d[1] = 0xFFFF0000u | d1;
+            return 0u;          /* moveq #0,d0 */
+        }
     }
 }
 
@@ -229,28 +238,31 @@ static int Sub_C29D8_z;
  * so the exit is always at D1 == 0) even though D0 is then a non-zero cell
  * index. Testing D0 == 0 instead (the old model) stopped the 0x0BFB20 hook scan
  * one frame entry too early. */
-static uint32_t Sub_C29D8(const f3mem_t *m, uint32_t a4)
+static uint32_t Sub_C29D8(const f3mem_t *m, f3regs_t *r, uint32_t a4)
 {
     uint32_t d0, d1 = 0xFFFFFFE8u, d2;
 
-    d0 = rd16(m, a4 + 0x006Au) != 0u ? 0x00FFu : 0u; /* 0x0C29D8 sne.b ; ext.w */
-    if (rd16(m, a4 + 0x0036u + 2u * d0) != 0u) {    /* 0x0C29E0 bne 0x0C28E4 */
+    d0 = rd16(m, a4 + 0x006Au) != 0u ? 0xFFFFu : 0u; /* 0x0C29D8 sne.b ; ext.w */
+    if (rd16(m, a4 + (d0 != 0u ? 0x0034u : 0x0036u)) != 0u) {    /* 0x0C29E0 bne 0x0C28E4 */
         Sub_C29D8_z = 1;                             /* 0x0C28E4 moveq #0,d0: Z */
         return 0u;
     }
-    d2 = 3u + d0;                                    /* 0x0C29E8/0x0C29EA */
+    d2 = (uint16_t)(3u + d0);                        /* 0x0C29E8/0x0C29EA */
+    r->d[2] = d2;
     for (;;) {
         uint32_t cell = ((uint32_t)(uint16_t)rd16(m, a4 + 0x000Cu) +
                          (uint32_t)(uint16_t)d1) & 0x001Eu; /* 0x0C29F2/0x0C29F4 */
 
         if (((rd8(m, a4 + 0x000Eu + cell) >> (d2 & 7u)) & 1u) != 0u) { /* 0x0C29F8 */
+            r->d[1] = d1;
             Sub_C29D8_z = 0;                         /* 0x0C28E8 moveq #-1,d0: NZ */
             return 0xFFu;                            /* 0x0C29FC bne 0x0C28E8 */
         }
         cell = (uint16_t)(cell + 2u);                /* 0x0C2A00 addq.w #2,d0 */
         d0 = set_word(0u, (uint16_t)cell);
-        d1 = (uint32_t)((uint16_t)d1 + 2u);          /* 0x0C2A02 */
+        d1 = set_word(d1, (uint16_t)(d1 + 2u));      /* 0x0C2A02 */
         if ((int16_t)(uint16_t)d1 >= 0) {            /* 0x0C2A04 bmi 0x0C29F4 */
+            r->d[1] = d1;
             Sub_C29D8_z = 1;                         /* D1 just became 0: Z set */
             return d0;                               /* 0x0C2A06 rts */
         }
@@ -317,7 +329,10 @@ static uint32_t Sub_C1BDC(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t a
         wr8(m, a5 + 0x1BC2u, 0xFFu);                 /* 0x0C1C6C st.b */
     {
         uint16_t idx = rd16(m, a5 - 0x6104u);        /* 0x0C1C70 move.w -$6104(a5) */
-        uint32_t p = rd32(m, 0x0C1CF0u + 4u * (uint32_t)idx); /* 0x0C1C78 */
+        uint32_t p = rd32(m, 0x0C1CF0u + 4u * (uint32_t)(int32_t)(int16_t)idx); /* 0x0C1C78 */
+
+        r->d[0] = set_word(r->d[0], idx);
+        r->a[1] = 0x0C1CF0u;                         /* 0x0C1C74 lea */
 
         if (p == 0u)                                 /* 0x0C1C7C beq 0x0C1C9C */
             goto engage;
@@ -332,7 +347,7 @@ static uint32_t Sub_C1BDC(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t a
             r->d[0] = set_word(r->d[0], 0u);         /* 0x0C1C8A clr.w d0 */
             if ((int32_t)r->d[0] < (int32_t)rd32(m, a5 + 0x1BACu)) /* 0x0C1C8C */
                 continue;
-            Sub_C1D48(m, a5, &r->d[0]);              /* 0x0C1C92 bsr 0x0C1D48 */
+            Sub_C1D48(m, a5, &r->d[0], &r->d[1]);              /* 0x0C1C92 bsr 0x0C1D48 */
             break;
         }
     }
@@ -347,11 +362,11 @@ engage:                                              /* 0x0C1C9C */
     wr32(m, a4 + 0x00C2u, 0u);                       /* 0x0C1CB8 */
     wr32(m, a4 + 0x00C6u, 0u);                       /* 0x0C1CBC */
     if (rd16(m, a4 + 0x0004u) != 0u) {               /* 0x0C1CC0 bne 0x0C1CDA */
-        if (Sub_C76EA(m, a5) != 0u) {                /* 0x0C1CDA beq 0x0C1CEC */
+        if (Sub_C76EA(m, r, a5) != 0) {                /* 0x0C1CDA beq 0x0C1CEC */
             wr16(m, r->a[0] + 0x0002u, 0x00C8u);     /* 0x0C1CE2 */
             wr16(m, r->a[0], 0x0001u);               /* 0x0C1CE8 */
         }
-    } else if (Sub_C76EA(m, a5) != 0u) {             /* 0x0C1CC6 beq 0x0C1CD8 */
+    } else if (Sub_C76EA(m, r, a5) != 0) {             /* 0x0C1CC6 beq 0x0C1CD8 */
         wr16(m, r->a[0] + 0x0002u, 0x0072u);         /* 0x0C1CCE */
         wr16(m, r->a[0], 0x0001u);                   /* 0x0C1CD4 */
     }
@@ -373,8 +388,9 @@ static uint32_t Sub_C2A16(const f3mem_t *m, uint32_t a4)
  * when it holds. */
 static uint32_t Sub_C29xA(const f3mem_t *m, uint32_t a4, uint32_t tgt)
 {
-    uint32_t d0 = rd16(m, a4 + 0x006Au) != 0u ? 0x00FFu : 0u; /* sne.b ; ext.w */
-    uint16_t w = rd16(m, a4 + 0x0036u + 2u * d0);
+    /* 0x0C29AE uses sne.b, 0x0C2936/48/5A seq.b; ext.w gives 0 or -1 */
+    int flag = (rd16(m, a4 + 0x006Au) != 0u) == (tgt == 0x0C29AEu);
+    uint16_t w = rd16(m, a4 + (flag ? 0x0034u : 0x0036u)); /* $36(a4,d0.w*2) */
     int test;
 
     if (tgt == 0x0C2936u)
@@ -466,8 +482,8 @@ static int Sub_BD546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     wr16(m, r->a[7] + 2u, (uint16_t)d1);
     push_long(m, r, 0x0BD54Cu);                      /* 0x0BD54A bsr 0x0BD516 */
     z = Sub_BD516(m, r, a5, &d0, &d1, &a0);
-    d0 = set_word(d0, rd16(m, r->a[7] + 0u));        /* 0x0BD54C movem.w (a7)+ */
-    d1 = set_word(d1, rd16(m, r->a[7] + 2u));
+    d0 = (uint32_t)(int32_t)(int16_t)rd16(m, r->a[7] + 0u);        /* 0x0BD54C movem.w (a7)+ */
+    d1 = (uint32_t)(int32_t)(int16_t)rd16(m, r->a[7] + 2u);
     r->a[7] += 4u;
     *pd0 = d0;
     *pd1 = d1;
@@ -526,10 +542,11 @@ static int Sub_BD546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
  * D0 = 0xFF when any of them reports a record. */
 static uint32_t Sub_C2776(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t a5)
 {
-    uint32_t d0, d1, d2, d3, a0 = r->a[0];
+    uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2], d3 = r->d[3];
+    uint32_t a0 = r->a[0], res = 0xFFu;
 
-    d2 = set_word(0u, rd16(m, a4 + 0x00E2u));        /* 0x0C2776 */
-    d3 = set_word(0u, rd16(m, a4 + 0x004Eu));        /* 0x0C277A */
+    d2 = set_word(d2, rd16(m, a4 + 0x00E2u));        /* 0x0C2776 */
+    d3 = set_word(d3, rd16(m, a4 + 0x004Eu));        /* 0x0C277A */
     /* 0x0C277E move.w $c2770(pc,d3.w),d3 */
     d3 = set_word(d3, rd16(m, 0x0C2770u +
                               2u * (uint32_t)(int32_t)(int16_t)(uint16_t)d3));
@@ -538,30 +555,36 @@ static uint32_t Sub_C2776(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t a
         d2 = set_word(d2, (uint16_t)((uint16_t)d2 - (uint16_t)d3)); /* 0x0C278A */
         d2 = set_word(d2, (uint16_t)((uint16_t)d2 - (uint16_t)d3)); /* 0x0C278C */
     }
-    d3 = set_word(0u, rd16(m, a4 + 0x00DCu));        /* 0x0C278E */
+    d3 = set_word(d3, rd16(m, a4 + 0x00DCu));        /* 0x0C278E */
     if ((int16_t)(uint16_t)d3 < (int16_t)rd16(m, a4 + 0x00E0u)) /* 0x0C2792 bge */
         d3 = set_word(d3, rd16(m, a4 + 0x00E0u));    /* 0x0C2798 */
     d2 = set_word(d2, (uint16_t)((uint16_t)d2 + rd16(m, a4 + 0x00A0u))); /* 0x0C279C */
     d3 = set_word(d3, (uint16_t)((uint16_t)d3 + rd16(m, a4 + 0x00A4u))); /* 0x0C27A0 */
     d3 = set_word(d3, (uint16_t)((uint16_t)d3 - 1u)); /* 0x0C27A4 */
-    d1 = set_word(0u, (uint16_t)d3);                 /* 0x0C27A6 */
-    d0 = set_word(0u, (uint16_t)d2);                 /* 0x0C27A8 */
+    d1 = set_word(d1, (uint16_t)d3);                 /* 0x0C27A6 */
+    d0 = set_word(d0, (uint16_t)d2);                 /* 0x0C27A8 */
     d1 = set_word(d1, (uint16_t)((uint16_t)d1 - 1u)); /* 0x0C27AA */
+    r->d[2] = d2;
+    r->d[3] = d3;
     push_long(m, r, 0x0C27B2u);                      /* 0x0C27AC jsr 0x0BD546 */
     if (Sub_BD546(m, r, a5, &d0, &d1, &a0) != 0)
-        return 0xFFu;                                /* 0x0C27B2 bne 0x0C27C4 */
-    d1 = set_word(0u, (uint16_t)d3);                 /* 0x0C27B4 */
-    d0 = set_word(0u, (uint16_t)d2);                 /* 0x0C27B6 */
+        goto done;                                 /* 0x0C27B2 bne 0x0C27C4 */
+    d1 = set_word(d1, (uint16_t)d3);                 /* 0x0C27B4 */
+    d0 = set_word(d0, (uint16_t)d2);                 /* 0x0C27B6 */
     push_long(m, r, 0x0C27BEu);                      /* 0x0C27B8 jsr 0x0BD546 */
     if (Sub_BD546(m, r, a5, &d0, &d1, &a0) != 0)
-        return 0xFFu;                                /* 0x0C27C0 moveq #$ff,d0 */
-    d1 = set_word(0u, (uint16_t)d3);                 /* 0x0C27C8 */
-    d0 = set_word(0u, (uint16_t)d2);                 /* 0x0C27CA */
+        goto done;                                 /* 0x0C27C0 moveq #$ff,d0 */
+    d1 = set_word(d1, (uint16_t)d3);                 /* 0x0C27C8 */
+    d0 = set_word(d0, (uint16_t)d2);                 /* 0x0C27CA */
     d1 = set_word(d1, (uint16_t)((uint16_t)d1 + 2u)); /* 0x0C27CC addq.w #2,d1 */
     push_long(m, r, 0x0C27D4u);                      /* 0x0C27CE jsr 0x0BD546 */
     if (Sub_BD546(m, r, a5, &d0, &d1, &a0) != 0)
-        return 0xFFu;                                /* 0x0C27D8 moveq #$ff,d0 */
-    return 0u;                                       /* 0x0C27DC moveq #0,d0 */
+        goto done;                                 /* 0x0C27D8 moveq #$ff,d0 */
+    res = 0u;                                        /* 0x0C27DC moveq #0,d0 */
+done:
+    r->d[1] = d1;
+    r->a[0] = a0;
+    return res;
 }
 
 /* 0x0C273C: the "can step here" hook -- 0xFF when 0x0C2776 reports a record
@@ -642,100 +665,6 @@ static uint32_t Sub_BFF(const f3mem_t *m, uint32_t a4, uint32_t a3, uint32_t tgt
     }
 }
 
-/* 0x0C04A2: publish the hit box of the frame in A4+0x9C (a different path when
- * the A4+0x72 frame entry's +0xC word is set). */
-static void Sub_C04A2(const f3mem_t *m, f3regs_t *r, uint32_t a4)
-{
-    uint32_t a0, d0, d1, d2, d3, d4;
-
-    if (rd16(m, rd32(m, a4 + 0x0072u) + 0x000Cu) != 0u) { /* 0x0C04A2 beq */
-        a0 = rd32(m, a4 + 0x009Cu) + 0x1Cu;          /* 0x0C04AC */
-        d0 = set_word(0u, (uint16_t)(int16_t)(int8_t)rd8(m, a0)); /* 0x0C04B4 */
-        d1 = set_word(0u, (uint16_t)(int16_t)(int8_t)rd8(m, a0 + 1u)); /* 0x0C04B6 */
-        d2 = set_word(0u, rd16(m, a0 + 2u));         /* 0x0C04B8 */
-        d2 = set_word(d2, (uint16_t)(int16_t)(int8_t)(uint8_t)d2); /* 0x0C04BE ext.w */
-        d0 = set_word(d0, (uint16_t)((uint16_t)d0 + (uint16_t)d1)); /* 0x0C04C0 */
-        d0 = set_word(d0, (uint16_t)((int16_t)(uint16_t)d0 >> 1));  /* 0x0C04C2 */
-        if (rd16(m, a4 + 0x006Au) != 0u) {           /* 0x0C04C4 beq 0x0C04DE */
-            uint32_t p = rd32(m, rd32(m, a4 + 0x009Cu)); /* 0x0C04CA */
-            uint16_t h = rd16(m, p + 0x0002u);       /* 0x0C04D0 */
-
-            h = (uint16_t)(h + 1u);                  /* 0x0C04D4 */
-            h = (uint16_t)(h << 4);                  /* 0x0C04D6 */
-            h = (uint16_t)(h - 1u);                  /* 0x0C04D8 */
-            d0 = set_word(d0, (uint16_t)(0u - (uint16_t)d0)); /* 0x0C04DA neg.w */
-            d0 = set_word(d0, (uint16_t)((uint16_t)d0 + h));  /* 0x0C04DC */
-        }
-        wr16(m, a4 + 0x008Eu, (uint16_t)d0);         /* 0x0C04DE */
-        wr16(m, a4 + 0x0090u, (uint16_t)d2);         /* 0x0C04E2 */
-        wr16(m, a4 + 0x0092u, (uint16_t)d0);         /* 0x0C04E6 */
-        wr16(m, a4 + 0x0094u, (uint16_t)d2);         /* 0x0C04EA */
-        /* 0x0C04EE rts: D0/D1/D2 are not saved by this helper */
-        r->d[0] = set_word(r->d[0], (uint16_t)d0);
-        r->d[1] = set_word(r->d[1], (uint16_t)d1);
-        r->d[2] = set_word(r->d[2], (uint16_t)d2);
-        return;
-    }
-
-    /* 0x0C04F0: clamp the frame offset pair against the A4+0xE6..0xF0 limits */
-    d3 = set_word(0u, rd16(m, rd32(m, a4 + 0x009Cu) + 0x0008u)); /* 0x0C04F0 */
-    if ((uint16_t)d3 <= 3u && rd16(m, a4 + 0x006Au) != 0u) /* 0x0C04F8..0x0C0502 */
-        d3 = set_word(d3, (uint16_t)((uint16_t)d3 ^ 1u)); /* 0x0C0504 */
-    push_word(m, r, rd16(m, a4 + 0x006Au));          /* 0x0C0508 */
-    push_word(m, r, (uint16_t)d3);                   /* 0x0C050C */
-    push_long(m, r, rd32(m, a4 + 0x009Cu));          /* 0x0C050E */
-    Sub_BFA46(m, rd32(m, a4 + 0x009Cu), (uint16_t)d3, rd16(m, a4 + 0x006Au),
-              &r->d[0], &r->d[1]);                   /* 0x0C0512 */
-    d0 = set_word(0u, (uint16_t)r->d[0]);            /* 0x0C0518 move.w (a7)+,d0 */
-    d1 = set_word(0u, (uint16_t)r->d[1]);            /* 0x0C051A */
-    r->a[7] += 8u;                                   /* 0x0C051C (a7)+ twice + addq */
-    d2 = set_word(0u, rd16(m, a4 + 0x00E6u));        /* 0x0C051E */
-    if ((int16_t)(uint16_t)d2 > (int16_t)rd16(m, a4 + 0x00EEu)) /* 0x0C0522 ble */
-        d2 = set_word(d2, rd16(m, a4 + 0x00EEu));    /* 0x0C0528 */
-    if ((int16_t)(uint16_t)d0 < (int16_t)(uint16_t)d2) /* 0x0C052C bge */
-        d0 = set_word(d0, (uint16_t)d2);             /* 0x0C0530 */
-    d2 = set_word(0u, rd16(m, a4 + 0x00E8u));        /* 0x0C0532 */
-    if ((int16_t)(uint16_t)d2 < (int16_t)rd16(m, a4 + 0x00F0u)) /* 0x0C0536 bge */
-        d2 = set_word(d2, rd16(m, a4 + 0x00F0u));    /* 0x0C053C */
-    if ((int16_t)(uint16_t)d0 > (int16_t)(uint16_t)d2) /* 0x0C0540 ble */
-        d0 = set_word(d0, (uint16_t)d2);             /* 0x0C0544 */
-    wr16(m, a4 + 0x008Eu, (uint16_t)d0);             /* 0x0C0546 */
-    wr16(m, a4 + 0x0090u, (uint16_t)d1);             /* 0x0C054A */
-    /* 0x0C054E cmpi.w #3,d4 tests the live D4. Between 0x0BFBEA and here the
-     * only writer is 0x0BFA96 (0x0BFAA2 `move.w $6a(a4),d4`), so D4 is the
-     * A4+0x6A flip word; reading A4+0x84 (the frame timer) picked the wrong
-     * tile side whenever the two differed. */
-    d4 = set_word(0u, (uint16_t)r->d[4]);
-    if ((uint16_t)d4 <= 3u) {                        /* 0x0C054E bhi 0x0C0598 */
-        d4 = set_word(d4, (uint16_t)((uint16_t)d4 ^ 1u)); /* 0x0C0556 */
-        push_word(m, r, rd16(m, a4 + 0x006Au));      /* 0x0C055A */
-        push_word(m, r, (uint16_t)d4);               /* 0x0C055E */
-        push_long(m, r, rd32(m, a4 + 0x009Cu));      /* 0x0C0560 */
-        Sub_BFA46(m, rd32(m, a4 + 0x009Cu), (uint16_t)d4, rd16(m, a4 + 0x006Au),
-                  &d0, &d1);                         /* 0x0C0564 */
-        d0 = set_word(0u, (uint16_t)d0);             /* 0x0C056A move.w (a7)+,d0 */
-        d1 = set_word(0u, (uint16_t)d1);             /* 0x0C056C */
-        r->a[7] += 8u;                               /* 0x0C056E (a7)+ twice + addq */
-        d2 = set_word(0u, rd16(m, a4 + 0x00E6u));    /* 0x0C0570 */
-        if ((int16_t)(uint16_t)d2 > (int16_t)rd16(m, a4 + 0x00EEu))
-            d2 = set_word(d2, rd16(m, a4 + 0x00EEu)); /* 0x0C057A */
-        if ((int16_t)(uint16_t)d0 < (int16_t)(uint16_t)d2)
-            d0 = set_word(d0, (uint16_t)d2);         /* 0x0C0582 */
-        d2 = set_word(0u, rd16(m, a4 + 0x00E8u));    /* 0x0C0584 */
-        if ((int16_t)(uint16_t)d2 < (int16_t)rd16(m, a4 + 0x00F0u))
-            d2 = set_word(d2, rd16(m, a4 + 0x00F0u)); /* 0x0C058E */
-        if ((int16_t)(uint16_t)d0 > (int16_t)(uint16_t)d2)
-            d0 = set_word(d0, (uint16_t)d2);         /* 0x0C0596 */
-    }
-    wr16(m, a4 + 0x0092u, (uint16_t)d0);             /* 0x0C0598 */
-    wr16(m, a4 + 0x0094u, (uint16_t)d1);             /* 0x0C059C */
-    /* 0x0C05A0 rts: D0/D1/D2/D3 are left behind by this helper */
-    r->d[0] = set_word(r->d[0], (uint16_t)d0);
-    r->d[1] = set_word(r->d[1], (uint16_t)d1);
-    r->d[2] = set_word(r->d[2], (uint16_t)d2);
-    r->d[3] = set_word(r->d[3], (uint16_t)d3);
-}
-
 int Ea_0BFB20(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4];
@@ -744,6 +673,7 @@ int Ea_0BFB20(const f3mem_t *m, f3regs_t *r)
     uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2], d3 = r->d[3];
     uint32_t d4 = r->d[4];
     uint32_t a0 = r->a[0], a3 = r->a[3];
+    uint32_t o0, o1;
 
     push_movem(m, r, 0x0901u);   /* mask 0x8090 reversed (predecrement): D0, A0, A3 */                       /* 0x0BFB20 movem.l d0/a0/a3,-(a7) */
 
@@ -766,16 +696,17 @@ int Ea_0BFB20(const f3mem_t *m, f3regs_t *r)
         r->d[0] = d0;
         r->d[1] = d1;
         r->d[2] = d2;
+        r->d[3] = d3;
         r->a[0] = a0;
         r->a[3] = a3;
         if (tgt == 0x000C1BDCu)
             d0 = Sub_C1BDC(m, r, a4, a5);
         else if (tgt == 0x000C0068u)
-            d0 = Sub_C0068(m, a4);
+            d0 = Sub_C0068(m, r, a4);
         else if (tgt == 0x000C273Cu) {
             d0 = Sub_C273C(m, r, a4, a5);
         } else if (tgt == 0x000C0074u) {
-            d0 = Sub_C0074(m, a4);
+            d0 = Sub_C0074(m, r, a4);
         } else if (tgt == 0x000BFED0u) {
             d0 = Sub_BFED0(m, a4);
         } else if (tgt == 0x000C0080u) {
@@ -784,7 +715,7 @@ int Ea_0BFB20(const f3mem_t *m, f3regs_t *r)
                    tgt == 0x000C295Au) {
             d0 = Sub_C29xA(m, a4, tgt);
         } else if (tgt == 0x000C29D8u) {
-            d0 = Sub_C29D8(m, a4);
+            d0 = Sub_C29D8(m, r, a4);
         } else if (tgt >= 0x000C2904u && tgt <= 0x000C292Cu) {
             d0 = Sub_C29xx(m, a4, tgt);
             if (d0 == 0xFFFFFFFFu)
@@ -796,6 +727,7 @@ int Ea_0BFB20(const f3mem_t *m, f3regs_t *r)
         }
         d1 = r->d[1];
         d2 = r->d[2];
+        d3 = r->d[3];
         a0 = r->a[0];
         /* 0x0BFB54 beq 0x0BFB46 branches on the condition codes the hook left.
          * Every hook in these chains ends in `moveq #0,d0` / `moveq #-1,d0`,
@@ -850,17 +782,17 @@ handoff:                                             /* 0x0BFB7A */
     push_word(m, r, (uint16_t)d4);                   /* 0x0BFC06 */
     push_long(m, r, rd32(m, a4 + 0x00AAu));          /* 0x0BFC08 */
     Sub_BFA46(m, rd32(m, a4 + 0x00AAu), (uint16_t)d4, rd16(m, a4 + 0x00A8u),
-              &d0, &d1);                             /* 0x0BFC0C jsr 0x0BFA46 */
-    d0 = set_word(0u, (uint16_t)d0);                 /* 0x0BFC12 move.w (a7)+,d0 */
-    d1 = set_word(0u, (uint16_t)d1);                 /* 0x0BFC14 */
+              &o0, &o1);                             /* 0x0BFC0C jsr 0x0BFA46 */
+    d0 = set_word(d0, (uint16_t)o0);                 /* 0x0BFC12 move.w (a7)+,d0 */
+    d1 = set_word(d1, (uint16_t)o1);                 /* 0x0BFC14 */
     r->a[7] += 8u;                                   /* 0x0BFC16 (a7)+ twice + addq */
     push_word(m, r, rd16(m, a4 + 0x006Au));          /* 0x0BFC18 */
     push_word(m, r, (uint16_t)d4);                   /* 0x0BFC1C */
     push_long(m, r, rd32(m, a4 + 0x009Cu));          /* 0x0BFC1E */
     Sub_BFA46(m, rd32(m, a4 + 0x009Cu), (uint16_t)d4, rd16(m, a4 + 0x006Au),
-              &d2, &d3);                             /* 0x0BFC22 jsr 0x0BFA46 */
-    d2 = set_word(0u, (uint16_t)d2);                 /* 0x0BFC28 move.w (a7)+,d2 */
-    d3 = set_word(d3, (uint16_t)d3);                 /* 0x0BFC2A move.w (a7)+,d3 */
+              &o0, &o1);                             /* 0x0BFC22 jsr 0x0BFA46 */
+    d2 = set_word(d2, (uint16_t)o0);                 /* 0x0BFC28 move.w (a7)+,d2 */
+    d3 = set_word(d3, (uint16_t)o1);                 /* 0x0BFC2A move.w (a7)+,d3 */
     r->a[7] += 8u;                                   /* 0x0BFC2C (a7)+ twice + addq */
     d0 = set_word(d0, (uint16_t)((uint16_t)d0 - (uint16_t)d2)); /* 0x0BFC2E */
     d1 = set_word(d1, (uint16_t)((uint16_t)d1 - (uint16_t)d3)); /* 0x0BFC30 */
@@ -870,6 +802,8 @@ handoff:                                             /* 0x0BFB7A */
          (uint16_t)(rd16(m, a4 + 0x00A4u) + (uint16_t)d1));
     push_long(m, r, 0x0BFC3Eu);                      /* 0x0BFC3A bsr 0x0BFA96 */
     r->d[0] = d0;
+    r->d[1] = d1;
+    r->d[2] = d2;
     r->d[3] = d3;
     r->d[4] = d4;
     r->a[0] = a0;
@@ -878,8 +812,7 @@ handoff:                                             /* 0x0BFB7A */
     push_long(m, r, 0x0BFC42u);                      /* 0x0BFC3E bsr 0x0C019E */
     Ea_0C019E(m, r);
     push_long(m, r, 0x0BFC46u);                      /* 0x0BFC42 bsr 0x0C04A2 */
-    Sub_C04A2(m, r, a4);
-    r->a[7] += 4u;
+    Ea_0C04A2(m, r);
 
     d0 = 0xFFu;                                      /* 0x0BFC46 moveq #$ff,d0 */
     goto restore;

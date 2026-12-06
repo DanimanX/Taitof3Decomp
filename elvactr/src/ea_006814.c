@@ -20,8 +20,8 @@ static void s_68ca(f3regs_t *r)
 {
     r->d[2] = (r->d[2] & 0xFFFF0000u) | 0xFFFCu;            /* 0x68CA move.w #$fffc,d2 */
     r->d[3] = (r->d[3] & 0xFFFF0000u) | 0x0100u;            /* 0x68CE move.w #$100,d3 */
-    /* 0x68D2 lea.l -$4(a1,d1.w),a1 */
-    r->a[1] += (uint32_t)(int32_t)(int16_t)r->d[1] - 4u;
+    /* 0x68D2 lea.l -$4(a1,d1.w*4),a1 */
+    r->a[1] += (uint32_t)((int32_t)(int16_t)r->d[1] * 4) - 4u;
 }
 
 static void s_68d8(f3regs_t *r)
@@ -41,7 +41,7 @@ static void s_68ea(f3regs_t *r)
     uint32_t d4;
     r->d[2] = (r->d[2] & 0xFFFF0000u) | 0xFFFCu;            /* 0x68EA move.w #$fffc,d2 */
     r->d[3] = (r->d[3] & 0xFFFF0000u) | 0xFF00u;            /* 0x68EE move.w #$ff00,d3 */
-    r->a[1] += (uint32_t)(int32_t)(int16_t)r->d[1] - 4u;    /* 0x68F2 lea.l -$4(a1,d1.w),a1 */
+    r->a[1] += (uint32_t)((int32_t)(int16_t)r->d[1] * 4) - 4u;    /* 0x68F2 lea.l -$4(a1,d1.w*4),a1 */
     /* 0x68F6 move.w d0,d4 ; 0x68F8 subq.w #$1,d4 ; 0x68FA lsl.w #$7,d4 ; 0x68FC adda.w d4,a1 */
     d4 = (uint16_t)((uint16_t)r->d[0] - 1u);
     d4 = (uint16_t)(d4 << 7);

@@ -17,7 +17,7 @@ static int cmp2_out(const f3mem_t *m, uint32_t ea, uint16_t v)
 
 /* ROM 0x0BD516: solid-tile probe. D0.w = x, D1.w = y; the cell indices are
  * (x - A5+0x998) >> 2 and (y - A5+0x99A) >> 1, the row offset comes from the
- * A5+0x994 pointer table, and the probed bit is D0 mod 32 of that row (bftst
+ * A5+0x994 pointer table, and the probed bit is bit D0 of that row (bftst
  * (a0){D0:1}). D0.w becomes 0xFFFF when the bit is set, else 0; outside the
  * grid it is 0. Clobbers D1 and A0, pops its return address. */
 static uint16_t s_bd516(const f3mem_t *m, f3regs_t *r)
@@ -48,7 +48,7 @@ static uint16_t s_bd516(const f3mem_t *m, f3regs_t *r)
     a0 += (uint32_t)(int32_t)(int16_t)
           rd16(m, a0 + (uint32_t)((int32_t)(int16_t)(uint16_t)d1 * 2));
     /* 0x0BD538 bftst (a0){D0:1} ; 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
-    bit = (uint32_t)(uint16_t)d0 & 31u;
+    bit = d0;                                       /* memory: full offset */
     set = (rd8(m, a0 + (bit >> 3)) & (uint8_t)(0x80u >> (bit & 7u))) != 0u;
     d0 = set_word(d0, set ? 0xFFFFu : 0x0000u);
     r->a[0] = a0;
@@ -128,6 +128,7 @@ static int s_cebd8(const f3mem_t *m, f3regs_t *r)
 
     a0 = a5 - 0x0842u;                              /* 0x0CEBDE lea -$842(a5),a0 */
     a1 = a5 + 0x009Au;                              /* 0x0CEBE2 lea $9a(a5),a1 */
+    r->a[1] = a1;                                   /* kept on the 0x0CEBF2 path */
     if (rd32(m, a0 + 0x0042u) != a4 &&              /* 0x0CEBE6 cmpa.l ; beq $cec04 */
         rd32(m, a1 + 0x0042u) != a4) {              /* 0x0CEBEC cmpa.l ; beq $cec04 */
         /* 0x0CEBF2 move.w $a(a4),-(a7) ; 0x0CEBF6 move.w #$ffff,-(a7) ;
@@ -203,7 +204,7 @@ static int s_cebd8(const f3mem_t *m, f3regs_t *r)
  * arrival test, a negative one probes at +7 and sets +1. Unless A4+0x10
  * already equals the target A4+0x16 the delta is added to A4+0x10 and the
  * routine returns; on arrival A4+0x1E/+0x1A/+4 are cleared, A4+6 reloads 0x80
- * and A4+0xA is re-armed to 1 / -1 from the cmp2 window at 0x0CEB12. */
+ * and A4+0xA is re-armed to 1 / -1 from the cmp2 window at 0x0CEB14. */
 static void s_cea7a(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4], a5 = r->a[5];
@@ -268,10 +269,10 @@ L_CEADC:
     wr16(m, a4 + 0x0004u, 0u);
     wr16(m, a4 + 0x0006u, 0x0080u);
     /* 0x0CEAEE move.w $10(a4),d0 ; 0x0CEAF2 sub.w $1bca(a5),d0 ;
-     * 0x0CEAF6 cmp2.w $ceb12(pc),d0 ; 0x0CEAFC bcc.b $ceb10 */
+     * 0x0CEAF6 cmp2.w $ceb14(pc),d0 ; 0x0CEAFC bcc.b $ceb10 */
     d0 = (uint16_t)(rd16(m, a4 + 0x0010u) - rd16(m, a5 + 0x1BCAu));
     r->d[0] = set_word(r->d[0], d0);
-    if (!cmp2_out(m, 0x000CEB12u, d0))
+    if (!cmp2_out(m, 0x000CEB14u, d0))
         goto L_CEB10;
     wr16(m, a4 + 0x000Au, 0x0001u);                 /* 0x0CEAFE */
     /* 0x0CEB04 cmp.w $ceb14(pc),d0 ; 0x0CEB08 blt.b $ceb10 */

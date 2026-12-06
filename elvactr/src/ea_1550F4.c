@@ -101,6 +101,7 @@ static void s_a6746(const f3mem_t *m, f3regs_t *r)
                 /* 0x0A675A bsr.w $a67cc */
                 push_long(m, r, 0x0A675Eu);
                 s_a67cc(m, r);
+                r->a[7] += 4u;                          /* 0x0A680E/0x0A6852 rts */
                 /* 0x0A675E tst.w d2 ; 0x0A6760 blt.b $a676c */
                 if ((int16_t)word_of(r->d[2]) < 0) {
                     /* 0x0A676C move.w d0,$14(a0) ; 0x0A6770 move.w d1,$16(a0) ;
@@ -638,11 +639,11 @@ int Ea_1550F4(const f3mem_t *m, f3regs_t *r)
         }
         /* 0x155180 tst.w #$8 — flags only, nothing reads them */
     }
+L_155184:
     /* 0x155184 movem.l (a7)+,d0-d1/a0 */
     r->d[0] = rd32(m, r->a[7]); r->a[7] += 4u;
     r->d[1] = rd32(m, r->a[7]); r->a[7] += 4u;
     r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;
-L_155184:
     /* 0x155188 move.w $46(a4),d4 ; 0x15518C move.w $4a(a4),d1 */
     r->d[4] = set_word(r->d[4], rd16(m, a4 + 0x46u));
     r->d[1] = set_word(r->d[1], rd16(m, a4 + 0x4Au));

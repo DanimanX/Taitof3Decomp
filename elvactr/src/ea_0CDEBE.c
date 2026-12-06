@@ -46,8 +46,7 @@ static void s_bd642(const f3mem_t *m, f3regs_t *r, uint32_t a5)
     a0 += 2u;
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0);
     r->a[0] = a0;
-    r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)d2;  /* 0x0BD678 */
-    return;
+    return;                       /* 0x0BD678 move.w (a7)+,d2: D2 restored */
 
 out_of_range:
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x7FFFu;   /* 0x0BD67C */
@@ -198,17 +197,19 @@ static void s_cd892(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
 
     /* 0x0CD8BE..0x0CD8C8: (word (a1+2) + 1) << 4 + d0, give up when <= 0 */
-    d2 = (uint16_t)rd16(m, a1 + 2u);
-    d2 = (uint16_t)(d2 + 1u);
-    d2 = (uint16_t)(d2 << 4);
-    d2 = (uint16_t)(d2 + (uint16_t)r->d[0]);
+    d2 = set_word(r->d[2], rd16(m, a1 + 2u));
+    d2 = set_word(d2, (uint16_t)(d2 + 1u));
+    d2 = set_word(d2, (uint16_t)(d2 << 4));
+    d2 = set_word(d2, (uint16_t)(d2 + (uint16_t)r->d[0]));
+    r->d[2] = d2;
     if ((int16_t)d2 <= 0)                           /* 0x0CD8C8 ble */
         goto L_CD952;
     /* 0x0CD8CC..0x0CD8D4: (word (a1) + 1) << 4 + d1, give up when <= 0 */
-    d2 = (uint16_t)rd16(m, a1);
-    d2 = (uint16_t)(d2 + 1u);
-    d2 = (uint16_t)(d2 << 4);
-    d2 = (uint16_t)(d2 + (uint16_t)r->d[1]);
+    d2 = set_word(d2, rd16(m, a1));
+    d2 = set_word(d2, (uint16_t)(d2 + 1u));
+    d2 = set_word(d2, (uint16_t)(d2 << 4));
+    d2 = set_word(d2, (uint16_t)(d2 + (uint16_t)r->d[1]));
+    r->d[2] = d2;
     if ((int16_t)d2 <= 0)                           /* 0x0CD8D4 ble */
         goto L_CD952;
 
@@ -231,6 +232,7 @@ static void s_cd892(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0CD902 move.l ([$44,a4],$fffc),d2 = mem32[mem32[a4+0x44] - 4] */
     d2 = rd32(m, rd32(m, a4 + 0x0044u) - 4u);
+    r->d[2] = d2;
     if ((int32_t)d2 <= 0)                           /* 0x0CD90A ble */
         goto L_CD952;
 

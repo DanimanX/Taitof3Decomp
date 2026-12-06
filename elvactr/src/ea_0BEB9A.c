@@ -34,7 +34,8 @@ static uint32_t divu16(uint32_t d, uint16_t div)
 
 /* 18-byte display entry pushed backwards: long tag, 0, 0, w8, w10, w12, w14, 0 */
 static void emit_entry(const f3mem_t *m, uint32_t a5, uint32_t tag,
-                       uint16_t w8, uint16_t w10, uint16_t w12)
+                       uint16_t w8, uint16_t w10, uint16_t w12,
+                       uint32_t *a0p)
 {
     uint32_t a0;
 
@@ -51,6 +52,7 @@ static void emit_entry(const f3mem_t *m, uint32_t a5, uint32_t tag,
     a0 -= 4u; wr32(m, a0, tag);
     wr16(m, a5 + 0x1CF0u, (uint16_t)(rd16(m, a5 + 0x1CF0u) - 1u));
     wr32(m, a5 + 0x1D00u, a0);
+    *a0p = a0;
 }
 
 /* 0x006AA8: write `count` decimal digits of `value` right to left in word steps
@@ -132,8 +134,9 @@ static void h_BD516(const f3mem_t *m, uint32_t a5, uint32_t *d0p, uint32_t *d1p,
     d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)d0;         /* 0x0BD52E ext.l */
     a0 = rd32(m, a5 + 0x0994u);                            /* 0x0BD530 */
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d1 * 2u);
-    /* 0x0BD538 bftst (a0){0:1} ; sne.b d0 ; ext.w d0 */
-    d0 = set_word(d0, (rd8(m, a0) & 0x80u) ? 0xFFFFu : 0x0000u);
+    /* 0x0BD538 bftst (a0){d0:1} (ext 0x0801: offset in D0) ; sne.b ; ext.w */
+    d0 = set_word(d0, (rd8(m, a0 + (d0 >> 3)) & (0x80u >> (d0 & 7u)))
+                          ? 0xFFFFu : 0x0000u);
 
     *d0p = d0; *d1p = d1; *a0p = a0;
 }
@@ -148,13 +151,13 @@ static uint16_t h_BD546(const f3mem_t *m, uint32_t a5, uint32_t *d0p, uint32_t *
 
     h_BD516(m, a5, &d0, &d1, &a0);
     if ((uint16_t)d0 != 0u) {                              /* 0x0BD550 bne */
-        d0 = (d0 & 0xFFFF0000u) | sd0;
-        d1 = (d1 & 0xFFFF0000u) | sd1;
+        d0 = (uint32_t)(int32_t)(int16_t)sd0;              /* 0x0BD54C movem.w */
+        d1 = (uint32_t)(int32_t)(int16_t)sd1;
         *d0p = d0; *d1p = d1; *a0p = a0;
         return (uint16_t)d0;
     }
-    d0 = (d0 & 0xFFFF0000u) | sd0;                         /* 0x0BD54C movem.w */
-    d1 = (d1 & 0xFFFF0000u) | sd1;
+    d0 = (uint32_t)(int32_t)(int16_t)sd0;                  /* 0x0BD54C movem.w */
+    d1 = (uint32_t)(int32_t)(int16_t)sd1;
     if ((int16_t)rd16(m, 0x41B818u) < 0) {                 /* 0x0BD558 bmi */
         d0 = 0u;
         *d0p = d0; *d1p = d1; *a0p = a0;
@@ -323,7 +326,7 @@ static uint16_t h_C5572(const f3mem_t *m, uint32_t a4, uint32_t a5, uint32_t *d0
                         uint32_t *d1p, uint32_t *d2p, uint32_t *d3p, uint32_t *d4p,
                         uint32_t *d5p, uint32_t *d6p, uint32_t *d7p, uint32_t *a0p)
 {
-    uint32_t d0 = *d0p, d1 = *d1p, d2 = 0u, d3 = 0u, d4 = 0u, d5 = 0u,
+    uint32_t d0 = *d0p, d1 = *d1p, d2 = *d2p, d3 = *d3p, d4 = *d4p, d5 = *d5p,
              d6 = *d6p, d7 = *d7p,
              a0 = *a0p;
     uint16_t out_w;
@@ -398,7 +401,7 @@ static uint16_t h_C5622(const f3mem_t *m, uint32_t a4, uint32_t a5, uint32_t *d0
                         uint32_t *d1p, uint32_t *d2p, uint32_t *d3p, uint32_t *d4p,
                         uint32_t *d5p, uint32_t *d6p, uint32_t *d7p, uint32_t *a0p)
 {
-    uint32_t d0 = *d0p, d1 = *d1p, d2 = 0u, d3 = 0u, d4 = 0u, d5 = 0u,
+    uint32_t d0 = *d0p, d1 = *d1p, d2 = *d2p, d3 = *d3p, d4 = *d4p, d5 = *d5p,
              d6 = *d6p, d7 = *d7p,
              a0 = *a0p;
     uint16_t out_w;
@@ -406,9 +409,9 @@ static uint16_t h_C5622(const f3mem_t *m, uint32_t a4, uint32_t a5, uint32_t *d0
 
     d2 = set_word(4u, (uint16_t)(4u + rd16(m, a4 + 0x0A0u)));
     d3 = set_word(0u, rd16(m, a4 + 0x0A4u));
-    d4 = set_word(0u, (uint16_t)d6);
+    d4 = set_word(d4, (uint16_t)d6);
     d3 = set_word(d3, (uint16_t)((uint16_t)d3 + (uint16_t)d7));
-    d5 = set_word(0u, (uint16_t)d3);
+    d5 = set_word(d5, (uint16_t)d3);
     d4 = set_word(d4, asr16((uint16_t)d4, 1));
     d1 = set_word(d1, (uint16_t)d3);
     d0 = set_word(d0, (uint16_t)d2);
@@ -518,7 +521,7 @@ static void h_C54D8(const f3mem_t *m, uint32_t a4, uint32_t a5, uint32_t *d0p,
     if (rd16(m, a5 + 0x1CFAu) != 0) {
         a0 = rd32(m, a5 + 0x1D14u);
         a0 -= 2u; wr16(m, a0, 0u);
-        a0 -= 2u; wr16(m, a0, 0u);
+        a0 -= 2u; wr16(m, a0, (uint16_t)d1);               /* 0x0C5538 */
         a0 -= 2u; wr16(m, a0, 0x0048u);
         a0 -= 2u; wr16(m, a0, (uint16_t)d3);
         a0 -= 2u; wr16(m, a0, (uint16_t)d2);
@@ -668,9 +671,11 @@ store:
             }
             wr16(m, 0x61C142u, 0u);
             call_6AA8(m, r, d1, 0x61C144u, 2u, 8u);
+            d0 = r->d[0];
             goto out;
         }
         call_6AA8(m, r, d1, 0x61C142u, 3u, 8u);
+        d0 = r->d[0];
         goto out;
     }
     if ((int16_t)(uint16_t)d1 < 0x64) {             /* 0x0BF094 blt */
@@ -684,9 +689,11 @@ store:
         }
         wr16(m, 0x61C10Au, 0u);
         call_6AA8(m, r, d1, 0x61C10Cu, 2u, 8u);
+        d0 = r->d[0];
         goto out;
     }
     call_6AA8(m, r, d1, 0x61C10Au, 3u, 8u);
+    d0 = r->d[0];
     goto out;
 zero:
     wr16(m, a4 + 0x0854u, 0u);
@@ -731,10 +738,13 @@ static void h_BEE60(const f3mem_t *m, uint32_t a4, f3regs_t *r,
         wr16(m, a1, rd16(m, a0));
         a0 += 2u;
         a1 += 2u;
-        if (d2 == 0u)
+        if ((uint16_t)d2 == 0u)
             break;
         d2--;
     }
+    d2 = set_word(d2, 0xFFFFu);                             /* 0x0BEEAA dbra */
+    r->a[0] = a0;
+    r->a[1] = a1;
 after:
     h_BEF1A(m, a4, r, &d0, &d1);
     h_BF03A(m, a4, r, &d0, &d1, &d2);
@@ -805,6 +815,7 @@ blink_on:
         }
         D[5] = d5;
         D[6] = d6;
+        A[2] = a2;                                         /* not restored */
     }
     /* 0x0BEBE8 tst.b $8db(a4) ; beq.w $bec84 */
     if (rd8(m, a4 + 0x08DBu) == 0u) {
@@ -837,8 +848,9 @@ blink_on:
             d2 = set_word(D[2], rd16(m, a0));
             a0 += 2u;
             d3 = set_word(D[3], rd16(m, a0));
+            a0 += 2u;                                      /* 0x0BEC2C (a0)+ */
             d2 = set_word(d2, (uint16_t)((uint16_t)d2 + (uint16_t)D[5]));
-            emit_entry(m, a5, d0, (uint16_t)d2, (uint16_t)d3, (uint16_t)d1);
+            emit_entry(m, a5, d0, (uint16_t)d2, (uint16_t)d3, (uint16_t)d1, &a0);
         }
         D[0] = d0; D[1] = d1; D[2] = d2; D[3] = d3;
         /* 0x0BEC7E: the a2 list, 8-byte entries, positive tag keeps it going */
@@ -852,9 +864,11 @@ blink_on:
             d3 = set_word(D[3], rd16(m, a2));
             a2 += 2u;
             d2 = set_word(d2, (uint16_t)((uint16_t)d2 + (uint16_t)D[5]));
-            emit_entry(m, a5, d0, (uint16_t)d2, (uint16_t)d3, (uint16_t)d1);
+            emit_entry(m, a5, d0, (uint16_t)d2, (uint16_t)d3, (uint16_t)d1, &a0);
             D[0] = d0; D[2] = d2; D[3] = d3;
         }
+        A[0] = a0;
+        A[2] = a2;
     }
     A[7] = sp0 + 4u;
     return 0;
@@ -890,6 +904,7 @@ cont:
 
         A[1] = rd32(m, a4 + 0x009Cu);                      /* 0x0BED9A movea.l */
         a1 = A[1];
+        D[0] = a1;                                         /* 0x0BED92 move.l */
         d1 = set_word(D[1], rd16(m, a1 + 6u));
         D[0] = set_word(D[0], rd16(m, a4 + 0x006Au));
         d1 = set_word(d1, (uint16_t)((uint16_t)d1 ^ (uint16_t)D[0]));
@@ -900,12 +915,12 @@ cont:
         d3 = set_word(d3, (uint16_t)((uint16_t)d3 - rd16(m, a5 + 0x1BC6u)));
         d4 = set_word(D[4], (uint16_t)(rd16(m, a4 + 0x0098u) & 7u));
         D[2] = d2; D[3] = d3; D[4] = d4;
-        a0 = a5 + 0x1CF0u + (uint32_t)d4 * 2u;             /* 0x0BEDBE */
+        a0 = a5 + 0x1CF0u + (uint32_t)(uint16_t)d4 * 2u;             /* 0x0BEDBE */
         if (rd16(m, a0) == 0u) {                           /* 0x0BEDC8 beq $bedf4 */
             A[0] = a0;                                     /* A0 = the counter cell */
         } else {
             wr16(m, a0, (uint16_t)(rd16(m, a0) - 1u));
-            a0 = a5 + 0x1D00u + (uint32_t)d4 * 4u;
+            a0 = a5 + 0x1D00u + (uint32_t)(uint16_t)d4 * 4u;
             D[4] = a0;                                     /* 0x0BEDD4 move.l a0,d4 */
             a0 = rd32(m, a0);
             a0 -= 2u; wr16(m, a0, 0u);

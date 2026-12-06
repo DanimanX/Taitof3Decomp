@@ -50,6 +50,7 @@ static void h_C408A(const f3mem_t *m, f3regs_t *r, uint32_t a2, uint32_t a3,
         goto L_C40AA;
     wr16(m, a2 + 0x0002u, (uint16_t)(rd16(m, a2 + 0x0002u) + 1u)); /* 0x0C4090 */
     d0 = set_word(r->d[0], rd16(m, a2 + 0x0002u));         /* 0x0C4094 */
+    a0 = 0x000C41ACu;                                      /* 0x0C4098 lea (pc),a0 */
     if ((int32_t)rd32(m, 0x000C41ACu + (uint32_t)(int32_t)(int16_t)d0 * 8u) < 0)
         goto L_C3EDA;                                      /* 0x0C40A0 bmi */
     wr16(m, a2 + 0x0014u,                                 /* 0x0C40A4 */
@@ -97,6 +98,7 @@ L_C40AA:
 L_C3EDA:
     /* 0x0C4126 bra.w $c3eda */
     r->d[0] = d0;
+    r->a[0] = a0;
     h_C3EDA(m, a2, a3);
 }
 
@@ -176,7 +178,7 @@ int Ea_0C393C(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0C3980: compact the A4+0x10C list */
     d1 = set_word(d1, 0xFFFFu);                            /* 0x0C3980 moveq #-1,d1 */
-    d2 = set_word(r->d[2], 0xFFFFu);                       /* 0x0C3982 moveq #-1,d2 */
+    d2 = 0xFFFFFFFFu;                                      /* 0x0C3982 moveq #-1,d2 */
     d7 = set_word(r->d[7], rd16(m, a4 + 0x0108u));         /* 0x0C3984 */
     if ((int16_t)d7 < 0)                                   /* 0x0C3988 bmi */
         goto L_C39A2;
@@ -199,6 +201,7 @@ int Ea_0C393C(const f3mem_t *m, f3regs_t *r)
 
 L_C39A2:
     d2 = set_word(d2, (uint16_t)(int16_t)(int8_t)(uint8_t)d2); /* 0x0C39A2 ext.w d2 */
+    r->d[2] = d2;                                          /* not in the movem list */
     wr16(m, a4 + 0x0108u, (uint16_t)d1);                   /* 0x0C39A4 */
     wr16(m, a4 + 0x010Au, (uint16_t)d2);                   /* 0x0C39A8 */
     goto L_restore;

@@ -147,7 +147,7 @@ static uint16_t h_C5572(const f3mem_t *m, uint32_t a4, uint32_t a5, uint32_t *d0
                         uint32_t *d1p, uint32_t *d2p, uint32_t *d3p, uint32_t *d4p,
                         uint32_t *d5p, uint32_t *d6p, uint32_t *d7p, uint32_t *a0p)
 {
-    uint32_t d0 = *d0p, d1 = *d1p, d2 = 0u, d3 = 0u, d4 = 0u, d5 = 0u,
+    uint32_t d0 = *d0p, d1 = *d1p, d2 = 0u, d3 = 0u, d4 = *d4p, d5 = *d5p,
              d6 = *d6p, d7 = *d7p,
              a0 = *a0p;
     uint16_t out_w;

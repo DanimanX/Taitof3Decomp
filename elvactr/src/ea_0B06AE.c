@@ -4,7 +4,7 @@
  * 0 when the roll is above it (i.e. 0xFFFF means "fire").
  *
  *   0B06AE  jsr $1338 ; andi.w #$7f,d0
- *   0B06B8  d1.w = A5-0x60CA ; d1.w = w[$b06d2(pc,d1.w)] ; nop ; nop
+ *   0B06B8  d1.w = A5-0x60CA ; d1.w = w[$b06d2(pc,d1.w*2)] ; nop ; nop
  *   0B06C4  cmp.w d0,d1 ; blt $b06ce
  *   0B06C8  move.w #$ffff,d0 ; rts
  *   0B06CE  clr.w d0 ; rts
@@ -21,8 +21,8 @@ int Ea_0B06AE(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0x7Fu)); /* 0x0B06B4 andi.w */
 
     idx = rd16(m, a5 - 0x60CAu);                   /* 0x0B06B8 move.w -$60ca(a5),d1 */
-    thr = rd16(m, 0x000B06D2u + (uint32_t)(int32_t)(int16_t)idx);
-                                                   /* 0x0B06BC move.w $b06d2(pc,d1.w),d1 */
+    thr = rd16(m, 0x000B06D2u + (uint32_t)((int32_t)(int16_t)idx * 2));
+                                                   /* 0x0B06BC move.w $b06d2(pc,d1.w*2),d1 */
     r->d[1] = set_word(r->d[1], thr);
 
     if ((int16_t)thr >= (int16_t)(uint16_t)r->d[0]) /* 0x0B06C4 cmp.w d0,d1 ; blt */

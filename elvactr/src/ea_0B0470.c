@@ -13,13 +13,6 @@ static uint32_t wset(uint32_t reg, uint16_t word)
     return (reg & 0xFFFF0000u) | word;
 }
 
-/* cmp2.w bounds pair {lo, hi} at addr: 1 when v is outside the signed range. */
-static int cmp2_out_w(const f3mem_t *m, uint32_t addr, uint16_t v)
-{
-    return (int16_t)v < (int16_t)rd16(m, addr)
-        || (int16_t)v > (int16_t)rd16(m, addr + 2u);
-}
-
 /* 0x00456E: hand (x, y-0x28..y-2) to the 0x0BDB38 range lookup, then pop the
  * answer key into D0.w and the answer record pointer into A0. Pops its own
  * return address. */
@@ -109,96 +102,16 @@ static void h_4466(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 8u;
 }
 
-/* 0x0BD516: solid-tile bit of the map grid at (D0.w,D1.w). The grid origin is
- * A5+0x998/0x99A (one step = 4 columns / 2 rows), the row list base is the
- * long at A5+0x994 and each row's bitmap hangs off its leading word. Returns
- * 1 when the bit under D0.w mod 32 is set, 0 when clear or out of range. */
-static int solid_tile(const f3mem_t *m, uint32_t a5, uint16_t x, uint16_t y,
-                      uint32_t *a0p)
-{
-    uint16_t col = (uint16_t)((int16_t)(uint16_t)(x - rd16(m, a5 + 0x998u)) >> 2);
-    uint16_t row;
-    uint32_t table, a0;
-    uint16_t bit;
-
-    if (col >= rd16(m, a5 + 0x99Cu))               /* 0x0BD51C cmp.w / 0x0BD520 bcc */
-        return 0;                                  /* 0x0BD542 moveq #$0,d0 */
-    row = (uint16_t)((int16_t)(uint16_t)(y - rd16(m, a5 + 0x99Au)) >> 1);
-    if (row >= rd16(m, a5 + 0x99Eu))               /* 0x0BD528 cmp.w / 0x0BD52C bcc */
-        return 0;
-    table = rd32(m, a5 + 0x994u);                  /* 0x0BD530 movea.l $994(a5),a0 */
-    a0 = table + (uint32_t)(int32_t)(int16_t)rd16(m, table + 2u * (uint32_t)row);
-    *a0p = a0;
-    bit = (uint16_t)(col & 0x1Fu);                 /* 0x0BD538 bftst (a0){d0:1} */
-    return (rd8(m, a0 + (uint32_t)(bit >> 3)) & (uint8_t)(0x80u >> (bit & 7u))) != 0;
-}
-
-/* 0x0BD546: solid bitmap first, then the live object boxes at 0x41B81C (count
- * 0x41B818, bit 15 = no list). Returns 1 = map tile solid, 2 = inside the
- * +0x34/+0x3C box, 3 = inside the +0x24/+0x2C box, 0 = no hit. D2/A1 are
- * saved; A0 leaks out as the tile bitmap / the last record examined. */
-static uint16_t box_probe(const f3mem_t *m, uint32_t a5, uint16_t x, uint16_t y,
-                          uint32_t *a0p)
-{
-    uint32_t a0 = *a0p;
-    uint16_t n;
-
-    if (solid_tile(m, a5, x, y, &a0)) {            /* 0x0BD54C bne.b $bd59c */
-        *a0p = a0;
-        return 1u;
-    }
-    if ((int16_t)rd16(m, 0x41B818u) < 0) {         /* 0x0BD552 tst.w / bmi */
-        *a0p = a0;
-        return 0u;                                 /* 0x0BD59A moveq #$0,d0 */
-    }
-    n = rd16(m, 0x41B818u);
-    for (;;) {                                     /* 0x0BD56A movea.l (a1)+,a0 */
-        a0 = rd32(m, 0x41B81Cu + 4u * (uint32_t)(uint16_t)(rd16(m, 0x41B818u) - n));
-        if (!cmp2_out_w(m, a0 + 0x34u, x)) {       /* 0x0BD56C cmp2 / bcs */
-            if (!cmp2_out_w(m, a0 + 0x3Cu, y)) {   /* 0x0BD574 / bcc $bd5a6 */
-                *a0p = a0;
-                return 2u;
-            }
-        }
-        /* 0x0BD57C tst.l $24(a0) ; beq $bd592 */
-        if (rd32(m, a0 + 0x24u) != 0u
-            && !cmp2_out_w(m, a0 + 0x24u, x)       /* 0x0BD582 / bcs $bd592 */
-            && !cmp2_out_w(m, a0 + 0x2Cu, y)) {    /* 0x0BD58A / bcc $bd59e */
-            *a0p = a0;
-            return 3u;
-        }
-        if (n == 0u)                               /* 0x0BD592 dbra d2 */
-            break;
-        n = (uint16_t)(n - 1u);
-    }
-    *a0p = a0;
-    return 0u;
-}
-
 /* 0x0045B2: is the actor's footing blocked? Probes (x, y+1); the answer lands
  * in D0.w as -1 (solid map tile), 0 (nothing), 1 or 2 (live box). D0's upper
  * word keeps the actor x it was loaded from, D1 keeps y+1, A0 leaks. */
 static void h_45B2(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a4 = r->a[4];
-    uint32_t a0 = r->a[0];
-    uint16_t x = rd16(m, a4 + 0x46u);              /* 0x0045B2 move.w $46(a4),d0 */
-    uint16_t y = (uint16_t)(rd16(m, a4 + 0x4Au) + 1u); /* 0x0045B6 / 0x0045BA addq.w */
-    uint16_t hit = box_probe(m, r->a[5], x, y, &a0);
+    /* The verified 0x0045B2 (map bit, both cmp2 bounds, sign-extending movem.w, A0 on the record). */
+    uint32_t sp = r->a[7];
 
-    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(x);                    /* D0/D1 restored by 0x0BD54C */
-    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(y);
-    r->a[0] = a0;
-    /* 0x0045C2 blt.w $45d6 / 0x0045C6 beq.w $45dc / 0x0045CA cmpi.w #$2,d0:
-     * every arm converges on 0x0045E0 rts. */
-    if (hit == 1u)                                 /* tile bit set -> N, blt */
-        r->d[0] = wset(r->d[0], 0xFFFFu);
-    else if (hit == 0u)                            /* Z set -> beq */
-        r->d[0] = 0u;                              /* 0x0045DC moveq #$0,d0 */
-    else if (hit == 2u)                            /* 0x0045CA cmpi.w #$2,d0 */
-        r->d[0] = 2u;
-    else
-        r->d[0] = 1u;
+    (void)Ea_0045B2(m, r);
+    r->a[7] = sp;                                    /* the caller pops the return address */
 }
 
 /* 0x0B025A: drop the A4+0x5E bits {7:1} and {6:1}, then return to 0x0B04B0. */

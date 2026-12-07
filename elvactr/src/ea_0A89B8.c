@@ -96,96 +96,17 @@ static void h_4466(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 8u;
 }
 
-/* cmp2.w bounds at addr: carry (bcs) means "outside". */
-static int cmp2_out_w(const f3mem_t *m, uint32_t addr, uint16_t v)
-{
-    return (int16_t)v < (int16_t)rd16(m, addr)
-        || (int16_t)v > (int16_t)rd16(m, addr + 2u);
-}
-
-/* 0x0BD516: the solid-tile bit of the map grid at (D0.w,D1.w). The grid origin
- * is A5+0x998/0x99A (one step = 4 columns and 2 rows), the row list base is the
- * long at A5+0x994 and each row's bitmap is reached through its leading word
- * offset. Z is clear (1 here) when the bit under D0.w mod 32 is set. */
-static int solid_tile(const f3mem_t *m, uint32_t a5, uint16_t x, uint16_t y,
-                      uint32_t *a0p)
-{
-    uint16_t col = (uint16_t)((int16_t)(uint16_t)(x - rd16(m, a5 + 0x998u)) >> 2);
-    uint16_t row;
-    uint32_t table, a0;
-    uint16_t bit;
-
-    if (col >= rd16(m, a5 + 0x99Cu))               /* 0x0BD51C cmp.w / 0x0BD520 bcc */
-        return 0;                                  /* 0x0BD542 moveq #$0,d0 */
-    row = (uint16_t)((int16_t)(uint16_t)(y - rd16(m, a5 + 0x99Au)) >> 1);
-    if (row >= rd16(m, a5 + 0x99Eu))               /* 0x0BD528 cmp.w / 0x0BD52C bcc */
-        return 0;
-    table = rd32(m, a5 + 0x994u);                  /* 0x0BD530 movea.l $994(a5),a0 */
-    a0 = table + (uint32_t)(int32_t)(int16_t)rd16(m, table + 2u * (uint32_t)row);
-    *a0p = a0;
-    bit = (uint16_t)(col & 0x1Fu);                 /* 0x0BD538 bftst (a0){d0:1} */
-    return (rd8(m, a0 + (uint32_t)(bit >> 3)) & (uint8_t)(0x80u >> (bit & 7u))) != 0;
-}
-
-/* 0x0BD546: the solid bitmap first, then the live object boxes at 0x41B81C
- * (count 0x41B818, bit 15 = no list): 1 = inside the +0x34/+0x3C box, 2 =
- * inside the +0x24/+0x2C box, 0 = no hit, and the untouched probe X when the
- * map tile is solid. D2/A1 are saved; A0 leaks out as the last record. */
-static uint16_t box_probe(const f3mem_t *m, uint32_t a5, uint16_t x, uint16_t y,
-                          uint32_t *a0p)
-{
-    uint32_t a0 = *a0p;
-    uint16_t n;
-
-    if (solid_tile(m, a5, x, y, &a0)) {            /* 0x0BD54C bne.b $bd59c */
-        *a0p = a0;
-        return x;                                  /* rts with D0 = the probe */
-    }
-    if ((int16_t)rd16(m, 0x41B818u) < 0) {         /* 0x0BD552 tst.w / bmi */
-        *a0p = a0;
-        return 0;                                  /* 0x0BD59A moveq #$0,d0 */
-    }
-    n = rd16(m, 0x41B818u);
-    for (;;) {                                     /* 0x0BD56A movea.l (a1)+,a0 */
-        a0 = rd32(m, 0x41B81Cu + 4u * (uint32_t)(uint16_t)(rd16(m, 0x41B818u) - n));
-        if (!cmp2_out_w(m, a0 + 0x34u, x)) {       /* 0x0BD56C cmp2 / bcs */
-            if (!cmp2_out_w(m, a0 + 0x3Cu, y)) {   /* 0x0BD574 / bcc $bd5a6 */
-                *a0p = a0;
-                return 1;
-            }
-        }
-        /* 0x0BD57C tst.l $24(a0) ; beq $bd592 */
-        if (rd32(m, a0 + 0x24u) != 0u
-            && !cmp2_out_w(m, a0 + 0x24u, x)       /* 0x0BD582 / bcs $bd592 */
-            && !cmp2_out_w(m, a0 + 0x2Cu, y)) {    /* 0x0BD58A / bcc $bd59e */
-            *a0p = a0;
-            return 2;
-        }
-        if (n == 0u)                               /* 0x0BD592 dbra d2 */
-            break;
-        n = (uint16_t)(n - 1u);
-    }
-    *a0p = a0;
-    return 0;
-}
-
 /* 0x0045B2: is the actor's footing blocked? Probes (x, y+1); a solid map tile
  * comes back as the probe X, a box hit as 1 or 2, nothing as 0. Negative probe
  * results read back as -1. */
 static uint16_t h_45B2(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a4 = r->a[4];
-    uint32_t a0 = r->a[0];
-    uint16_t d0 = box_probe(m, r->a[5], rd16(m, a4 + 0x46u),
-                            (uint16_t)(rd16(m, a4 + 0x4Au) + 1u), &a0);
+    /* The verified 0x0045B2 (map bit, both cmp2 bounds, sign-extending movem.w, A0 on the record). */
+    uint32_t sp = r->a[7];
 
-    r->a[0] = a0;
-    if ((int16_t)d0 < 0)                           /* 0x0045C2 blt.w $45d6 */
-        d0 = 0xFFFFu;                              /* 0x0045D6 move.w #$ffff,d0 */
-    else if (d0 == 0u)                             /* 0x0045C6 beq.w $45dc */
-        d0 = 0u;                                   /* 0x0045DC moveq #$0,d0 */
-    /* 0x0045CA cmpi.w #$2,d0: both arms fall into the rts */
-    return d0;
+    (void)Ea_0045B2(m, r);
+    r->a[7] = sp;                                    /* the caller pops the return address */
+    return (uint16_t)r->d[0];
 }
 
 int Ea_0A89B8(const f3mem_t *m, f3regs_t *r)

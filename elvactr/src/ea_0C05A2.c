@@ -267,6 +267,7 @@ int Ea_0C05A2(const f3mem_t *m, f3regs_t *r)
     if (rd16(m, rd32(m, a4 + 0x72u) + 0xCu) != 0u) {
         ea_c04ac(m, a4);                                        /* 0x0C06CE */
         a0 = rd32(m, a4 + 0x9Cu) + 0x20u;                       /* 0x0C04AC leaves A0 there */
+        d2 = set_word(d2, rd16(m, a4 + 0x90u));                 /* ... and its D2 word (what it stored at +0x90) */
         d0 = set_word(d0, rd16(m, a4 + 0x8Eu));                 /* 0x0C06D2 */
         d1 = set_word(d1, rd16(m, a4 + 0x90u));                 /* 0x0C06D6 */
         d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, a4 + 0xA0u))); /* 0x0C06DA */

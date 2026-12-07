@@ -17,6 +17,7 @@ int Ea_0BF320(const f3mem_t *m, f3regs_t *r)
         d0_val = (uint16_t)(-(int16_t)d0_val); /* 0x0BF32E neg.w d0 */
     }
 
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0_val; /* the negated word stays in D0 */
     wr16(m, a5 + 0x1C12u, d0_val); /* 0x0BF330 move.w d0, $1c12(a5) */
 
     /* 0x0BF334 rts */

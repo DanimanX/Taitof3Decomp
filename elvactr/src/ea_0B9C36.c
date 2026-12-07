@@ -52,7 +52,7 @@ L_7A:
     r->d[0] = d0;                                        /* moveq cleared it */
     r->d[0] = set_word(r->d[0], d0);
     /* 0x0B9C80 bftst -$a7c(a5){D0:1}: bit D0&0x1F of the bitmap, MSB first. */
-    idx = (uint32_t)(d0 & 0x1Fu);
+    idx = (uint32_t)(uint16_t)d0;                         /* the whole D0 is the bit offset */
     if ((rd8(m, (a5 - 0xA7Cu) + (idx >> 3)) &
          (uint8_t)(0x80u >> (idx & 7u))) == 0u)
         goto L_FAIL;                                     /* 0x0B9C86 beq */

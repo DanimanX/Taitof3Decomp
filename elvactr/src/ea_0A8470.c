@@ -80,17 +80,8 @@ static int h_bd546(const f3mem_t *m, f3regs_t *r, uint32_t a5, uint16_t x, uint1
  * solid, else the collision code. D1.w = the probed Y. */
 static void h_45b2(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a4 = r->a[4], a5 = r->a[5];
-    uint16_t x = rd16(m, a4 + 0x46u);                /* 0x0045B2 */
-    uint16_t y = (uint16_t)(rd16(m, a4 + 0x4Au) + 1u); /* 0x0045B6/0x0045BA */
-    int c = h_bd546(m, r, a5, x, y);                 /* 0x0045BC jsr $bd546 */
-
-    r->d[1] = set_word(r->d[1], y);                  /* restored by the callee's movem.w */
-    if (c < 0)                                       /* 0x0045C2 blt */
-        r->d[0] = set_word(r->d[0], 0xFFFFu);        /* 0x0045D6 */
-    else
-        r->d[0] = set_word(r->d[0], (uint16_t)c);    /* 0x0045C6/0x0045CA */
-    r->a[7] += 4u;                                   /* 0x0045E0 rts */
+    /* The verified 0x0045B2 (map bit, both cmp2 bounds, sign-extending movem.w, A0 on the record). */
+    (void)Ea_0045B2(m, r);
 }
 
 /* 0x000045E2: same probe, shifted 8 units in the facing direction. */

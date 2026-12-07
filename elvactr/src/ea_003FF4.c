@@ -128,10 +128,12 @@ static int ea_003ff4_body(const f3mem_t *m, f3regs_t *r)
         wr32(m, d2, a2);                         /* 0x004064 move.l a2,(d2.l) */
     }
 
-    r->d[0] = d0;
-    r->d[1] = d1;
-    r->d[2] = d2;
-    r->d[3] = d3;
+    /* Everything up to here is word-sized (the high words survive), except
+     * 0x004046 move.l a2,d2 on the queueing path, where D2 is a RAM address. */
+    r->d[0] = wset(r->d[0], (uint16_t)d0);
+    r->d[1] = wset(r->d[1], (uint16_t)d1);
+    r->d[2] = (d2 > 0xFFFFu) ? d2 : wset(r->d[2], (uint16_t)d2);
+    r->d[3] = wset(r->d[3], (uint16_t)d3);
     r->a[1] = a1;
     r->a[2] = a2;
 

@@ -8241,7 +8241,7 @@ static void s_c58_queue(const f3mem_t *m, f3regs_t *r)
  * D0 = 0xFF - value, D1 *= D5, D1 >>= 7 (32-bit), D0 += D1.w. */
 static uint16_t s_hud_fade(uint16_t v, uint16_t d5)
 {
-    int32_t t = ((int32_t)0x00FF - (int32_t)v) * (int32_t)(int16_t)d5;
+    int32_t t = (int32_t)(int16_t)(uint16_t)(0x00FFu - v) * (int32_t)(int16_t)d5; /* sub.w ; muls.w */
 
     return (uint16_t)(v + (uint16_t)(t >> 7));
 }

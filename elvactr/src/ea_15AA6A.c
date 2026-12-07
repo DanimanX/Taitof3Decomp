@@ -308,7 +308,7 @@ int Ea_15AA6A(const f3mem_t *m, f3regs_t *r)
     goto L_15AAB2;
 
 L_15AA9A:                                           /* 0x15AA9A */
-    wr32(m, a4 + 0x001Cu, 0x15B3DEu);
+    wr32(m, a4 + 0x001Cu, 0x00159F9Au);
     wr32(m, a4 + 0x0020u, a4 + 0x0034u);
     wr16(m, a4 + 0x0044u, 0u);
     goto L_15ABA0;
@@ -329,7 +329,7 @@ L_15AAB2:                                           /* 0x15AAB2 addq.w #3,d0 */
     goto L_15AAEA;
 
 L_15AAD2:                                           /* 0x15AAD2 */
-    wr32(m, a4 + 0x001Cu, 0x15B3DEu);
+    wr32(m, a4 + 0x001Cu, 0x00159F9Au);
     wr32(m, a4 + 0x0020u, a4 + 0x0034u);
     wr16(m, a4 + 0x0044u, 0u);
     goto L_15ABA0;
@@ -341,7 +341,7 @@ L_15AAEA:                                           /* 0x15AAEA */
     goto L_15AB0E;
 
 L_15AAF6:                                           /* 0x15AAF6 */
-    wr32(m, a4 + 0x001Cu, 0x15B3DEu);
+    wr32(m, a4 + 0x001Cu, 0x00159F9Au);
     wr32(m, a4 + 0x0020u, a4 + 0x0034u);
     wr16(m, a4 + 0x0044u, 0u);
     goto L_15ABA0;
@@ -383,7 +383,7 @@ L_15AB4A:                                           /* 0x15AB4A */
 
 L_15AB86:                                           /* 0x15AB86 */
     wr16(m, a4 + 0x0056u, 0x003Cu);
-    wr32(m, a4 + 0x001Cu, 0x15B3DEu);
+    wr32(m, a4 + 0x001Cu, 0x00159F9Au);
     wr32(m, a4 + 0x0020u, a4 + 0x0034u);
     wr16(m, a4 + 0x0044u, 0u);
 

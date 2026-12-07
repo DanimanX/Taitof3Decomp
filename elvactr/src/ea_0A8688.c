@@ -177,20 +177,8 @@ ret0:
  * in D0.w as -1 (negative x answered by the terrain), 0, 1 or 2. */
 static void S_45B2(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a4 = r->a[4];
-    uint32_t a0 = r->a[0];
-    uint16_t x = rd16(m, a4 + 0x46u);              /* 0x0045B2 */
-    uint16_t y = (uint16_t)(rd16(m, a4 + 0x4Au) + 1u);          /* 0x0045B6..0x0045BA */
-
-    r->d[0] = set_word(r->d[0], x);
-    r->d[1] = set_word(r->d[1], y);
-    r->d[0] = call_BD546(m, r->d[0], y, &a0);      /* 0x0045BC jsr $bd546.l */
-    r->a[0] = a0;
-    if ((int16_t)(uint16_t)r->d[0] < 0)            /* 0x0045C2 blt */
-        r->d[0] = set_word(r->d[0], 0xFFFFu);      /* 0x0045D6 */
-    else if ((uint16_t)r->d[0] == 0u)              /* 0x0045C6 beq */
-        r->d[0] = 0u;                              /* 0x0045DC moveq #$0,d0 */
-    r->a[7] += 4u;                                 /* 0x0045E0 rts */
+    /* The verified 0x0045B2 (map bit, both cmp2 bounds, sign-extending movem.w, A0 on the record). */
+    (void)Ea_0045B2(m, r);
 }
 
 /* ---- 0x00456E / 0x004590: (x, y-0x28..y-2) range lookups, answer key into

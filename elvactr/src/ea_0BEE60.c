@@ -13,168 +13,6 @@
  * its rts at 0xBEEFC / 0xBEF18. */
 #include "ea_auto.h"
 
-/* 32-bit / 16-bit divide as divu.w: quotient in the low word, remainder in the
- * high word; on overflow the dividend register is left unchanged. */
-static uint32_t divu_w(uint32_t d, uint16_t s)
-{
-    uint32_t q = d / s;
-    if (q > 0xFFFFu)
-        return d;
-    return ((d % s) << 16) | q;
-}
-
-/* 0x006AA8: write `count` digits of `value` backwards from dst+2*count, each
- * word carrying attr&0x3F in its high byte and the digit in its low byte.
- * Frame is (8,A6)=value.l, (C,A6)=count.w, (E,A6)=dst.l, (12,A6)=attr.w;
- * D1-D5/A0 are saved, D0 comes back as the one-past-the-start pointer. */
-static void S_6AA8(const f3mem_t *m, f3regs_t *r, uint32_t value, uint16_t count,
-                   uint32_t dst, uint16_t attr)
-{
-    uint32_t sp = r->a[7];
-    uint32_t d2, d3, d4, a0, d0;
-    uint16_t d1;
-
-    d1 = count;                                         /* 0x6AB4 move.w $c(a6),d1 */
-    a0 = dst;                                           /* 0x6AB8 movea.l $e(a6),a0 */
-    d2 = (uint32_t)(attr & 0x003Fu);                    /* 0x6ABC..0x6AC0 */
-    d2 = (uint16_t)(d2 + d2);                           /* 0x6AC4 */
-    d2 = (uint16_t)(d2 << 8);                           /* 0x6AC6 */
-    a0 += (uint32_t)(int32_t)(int16_t)(uint16_t)((uint16_t)d1 << 1); /* 0x6AC8..0x6ACC */
-    d1 = (uint16_t)(d1 - 1u);                           /* 0x6ACE */
-    d0 = a0;                                            /* 0x6AD0 move.l a0,d0 */
-
-    d4 = value & 0x0000FFFFu;                           /* 0x6AD2..0x6AD4 */
-    d3 = (value >> 16) & 0x0000FFFFu;                   /* 0x6AD6..0x6ADC */
-
-    for (;;) {
-        if ((uint16_t)d3 == 0u && (uint16_t)d4 == 0u) {
-            /* 0x6AE0..0x6AF0: both halves zero */
-            if (a0 != d0)
-                d2 = (d2 & 0xFF00u) | 0x0030u;          /* 0x6AEC move.b #$30 */
-            else
-                d2 = (d2 & 0xFF00u) | ((d2 + 0x30u) & 0xFFu); /* 0x6B10 addi.b */
-        } else {
-            d3 = divu_w(d3, 0x000Au);                   /* 0x6AF4 divu.w #$a */
-            d4 += d3 & 0xFFFF0000u;                     /* 0x6AF8..0x6AFC */
-            d3 = (uint16_t)d3;                          /* 0x6AFE..0x6B02: quotient */
-            d4 = divu_w(d4, 0x000Au);                   /* 0x6B04 divu.w #$a */
-            d4 = (d4 << 16) | (d4 >> 16);               /* 0x6B08 swap */
-            d2 = (d2 & 0xFF00u) | (d4 & 0x00FFu);       /* 0x6B0A move.b d4,d2 */
-            d4 = (uint16_t)d4;                          /* 0x6B0C..0x6B0E: quotient */
-            d2 = (d2 & 0xFF00u) | ((d2 + 0x30u) & 0xFFu); /* 0x6B10 addi.b #$30 */
-        }
-        a0 -= 2u;                                       /* 0x6B14 move.w d2,-(a0) */
-        wr16(m, a0, (uint16_t)d2);
-        if ((uint16_t)(d1 - 1u) == 0xFFFFu)             /* 0x6B16 dbra d1 */
-            break;
-        d1 = (uint16_t)(d1 - 1u);
-    }
-
-    r->d[0] = d0;                                       /* D0 is not restored */
-    r->a[7] = sp + 4u;                                  /* 0x6B20 rts */
-}
-
-/* 0x0BEE3C: frame selector = rol4(swap(long at A4+0x52)) clamped to the
- * global 0..0x38 range and then to the $4E(A4)-th record at 0xBEE30. */
-static void S_BEE3C(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t sp = r->a[7];
-    uint32_t a4 = r->a[4];
-    uint32_t t;
-    int16_t idx, lo, hi, v;
-
-    r->d[0] = rd32(m, a4 + 0x52u);                      /* 0xBEE3C */
-    r->d[1] = set_word(r->d[1], rd16(m, a4 + 0x4Eu));   /* 0xBEE40 */
-    r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);        /* 0xBEE44 swap */
-    r->d[0] = (r->d[0] << 4) | (r->d[0] >> 28);         /* 0xBEE46 rol.l #4 */
-    t = r->d[0];
-
-    idx = (int16_t)(uint16_t)r->d[1];
-    lo = (int16_t)rd16(m, 0xBEE30u);                    /* 0xBEE48 cmp2.w (0x14E4,PC) */
-    hi = (int16_t)rd16(m, 0xBEE32u);
-    v = (int16_t)(uint16_t)t;
-    if (v < lo || v > hi) {                             /* 0xBEE4E bcc not taken */
-        int16_t rec = (int16_t)rd16(m, 0xBEE30u + (uint32_t)(int32_t)idx * 4u);
-        if (v > rec)                                    /* 0xBEE50 cmp.w / 0xBEE54 bgt */
-            r->d[0] = set_word(t, (uint16_t)rec);        /* 0xBEE5A move.w rec,d0 */
-        else
-            r->d[0] = 0u;                               /* 0xBEE56 moveq #0,d0 */
-    }
-    r->a[7] = sp + 4u;                                  /* 0xBEE5E rts */
-}
-
-/* 0x0BEF1A: HUD line 1 — vitals/palette pair plus the (0..0xF, +0x1030)
- * digit, redrawn into the P1 (0x61C0xx) or P2 (0x61C1xx) palette block. */
-static void S_BEF1A(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t sp = r->a[7];
-    uint32_t a4 = r->a[4];
-    uint16_t d0, d1;
-
-    d0 = rd16(m, a4 + 0x106u);                          /* 0xBEF1A */
-    if ((int16_t)d0 < 0)                                /* 0xBEF1E bpl */
-        d0 = 0u;                                        /* 0xBEF20 moveq #0 */
-    d1 = rd16(m, a4 + 0x50u);                           /* 0xBEF22 */
-    if ((int16_t)d1 <= 0)                               /* 0xBEF26 bgt */
-        d1 = 0u;                                        /* 0xBEF28 moveq #0 */
-    d1 &= 0x000Fu;                                      /* 0xBEF2A andi.l #$f */
-
-    if ((uint16_t)rd16(m, a4 + 0x04u) != 0u) {          /* 0xBEF30 bne 0xBEF9C */
-        wr32(m, 0x61C04Cu, 0x06320650u);                /* 0xBEF9C */
-        r->d[1] = (uint32_t)d1 + 0x102A1030u;           /* 0xBEFA6 addi.l #$102a1030 */
-        wr32(m, 0x61C0CCu, r->d[1]);                    /* 0xBEFAC */
-        if ((uint16_t)rd16(m, a4 + 0x852u) == d0) {     /* 0xBEFB2 beq 0xBEFEA */
-            r->a[7] = sp + 4u;
-            return;
-        }
-        wr16(m, a4 + 0x852u, d0);                       /* 0xBEFB8 */
-        wr16(m, 0x61C14Au, 0x0442u);                    /* 0xBEFBC */
-        if ((int16_t)d0 < 0x000A) {                     /* 0xBEFC4 blt 0xBEFEC */
-            wr16(m, 0x61C14Cu, 0u);                     /* 0xBEFEC */
-            d0 = (uint16_t)(((uint16_t)d0 & 0x000Fu) + 0x1030u); /* 0xBEFF2..0xBEFF6 */
-            r->d[0] = set_word(r->d[0], d0);
-            wr16(m, 0x61C14Eu, d0);                     /* 0xBEFFA */
-        } else {
-            r->d[0] = set_word(r->d[0], (uint16_t)(d0 & 0x007Fu)); /* 0xBEFCA */
-            push_word(m, r, 0x0008u);                   /* 0xBEFD0..0xBEFDE */
-            push_long(m, r, 0x61C14Cu);
-            push_word(m, r, 0x0002u);
-            push_long(m, r, r->d[0]);
-            push_long(m, r, 0xBEFE6u);
-            (void)Ea_006AA8(m, r);                   /* the verified number printer */
-            r->a[7] += 0x0Cu;                           /* 0xBEFE6 lea 0xc(a7),a7 */
-        }
-        r->a[7] = sp + 4u;                              /* 0xBEFEA rts */
-        return;
-    }
-
-    wr32(m, 0x61C000u, 0x08310850u);                    /* 0xBEF36 */
-    r->d[1] = (uint32_t)d1 + 0x102A1030u;               /* 0xBEF40 addi.l */
-    wr32(m, 0x61C080u, r->d[1]);                        /* 0xBEF46 */
-    if ((uint16_t)rd16(m, a4 + 0x852u) == d0) {         /* 0xBEF4C beq 0xBEF84 */
-        r->a[7] = sp + 4u;
-        return;
-    }
-    wr16(m, a4 + 0x852u, d0);                           /* 0xBEF52 */
-    wr16(m, 0x61C100u, 0x0442u);                        /* 0xBEF56 */
-    if ((int16_t)d0 < 0x000A) {                         /* 0xBEF5E blt 0xBEF86 */
-        wr16(m, 0x61C102u, 0u);                         /* 0xBEF86 */
-        d0 = (uint16_t)(((uint16_t)d0 & 0x000Fu) + 0x1030u); /* 0xBEF8C..0xBEF90 */
-        r->d[0] = set_word(r->d[0], d0);
-        wr16(m, 0x61C104u, d0);                         /* 0xBEF94 */
-    } else {
-        r->d[0] = set_word(r->d[0], (uint16_t)(d0 & 0x007Fu)); /* 0xBEF64 */
-        push_word(m, r, 0x0008u);                       /* 0xBEF6A..0xBEF78 */
-        push_long(m, r, 0x61C102u);
-        push_word(m, r, 0x0002u);
-        push_long(m, r, r->d[0]);
-        push_long(m, r, 0xBEF80u);
-        (void)Ea_006AA8(m, r);                   /* the verified number printer */
-        r->a[7] += 0x0Cu;                               /* 0xBEF80 lea 0xc(a7),a7 */
-    }
-    r->a[7] = sp + 4u;                                  /* 0xBEF84 rts */
-}
-
 /* 0x0BF03A: HUD line 2 — the $B2(A4) state picks the 0x44C/0x44D tile and the
  * $B4(A4)&0x3FF counter is drawn as up to three digits. */
 static void S_BF03A(const f3mem_t *m, f3regs_t *r)
@@ -184,9 +22,10 @@ static void S_BF03A(const f3mem_t *m, f3regs_t *r)
     uint16_t d0, d1, d2;
 
     d0 = rd16(m, a4 + 0xB2u);                           /* 0xBF03A */
+    r->d[0] = set_word(r->d[0], d0);
     if (d0 == 0u)                                       /* 0xBF03E beq 0xBF002 */
         goto clear;
-    d1 = rd16(m, a4 + 0xB4u);
+    d1 = (uint16_t)r->d[1];
     if ((uint16_t)rd16(m, a4 + 0x856u) != d0) {         /* 0xBF040 bne 0xBF056 */
         wr16(m, a4 + 0x856u, d0);                        /* 0xBF056 */
         d2 = 0x044Du;                                    /* 0xBF05A */
@@ -196,10 +35,14 @@ static void S_BF03A(const f3mem_t *m, f3regs_t *r)
             wr16(m, 0x61C140u, d2);                      /* 0xBF076 */
         else
             wr16(m, 0x61C108u, d2);                      /* 0xBF06E */
+        r->d[2] = set_word(r->d[2], d2);
         d1 = rd16(m, a4 + 0xB4u);                        /* 0xBF07C */
+        r->d[1] = set_word(r->d[1], d1);
     } else {
         if (d0 == 0u)                                    /* 0xBF046 tst.w/0xBF048 */
             goto clear;
+        d1 = rd16(m, a4 + 0xB4u);                        /* 0xBF04A move.w $b4(a4),d1 */
+        r->d[1] = set_word(r->d[1], d1);
         if ((uint16_t)rd16(m, a4 + 0x854u) == d1) {      /* 0xBF04E beq 0xBF038 */
             r->a[7] = sp + 4u;
             return;
@@ -208,6 +51,7 @@ static void S_BF03A(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a4 + 0x854u, d1);                           /* 0xBF080 */
     d1 &= 0x03FFu;                                       /* 0xBF084 andi.l #$3ff */
+    r->d[1] = d1;                                        /* a long and: the high word goes too */
 
     if ((uint16_t)rd16(m, a4 + 0x04u) != 0u) {          /* 0xBF08E bne 0xBF0F6 */
         if ((int16_t)d1 < 0x0064) {                      /* 0xBF0F6 blt 0xBF118 */
@@ -224,7 +68,7 @@ static void S_BF03A(const f3mem_t *m, f3regs_t *r)
                 push_word(m, r, 0x0002u);
                 push_long(m, r, (uint32_t)d1);
                 push_long(m, r, 0xBF13Au);
-                S_6AA8(m, r, (uint32_t)d1, 2u, 0x61C144u, 0x0008u);
+                (void)Ea_006AA8(m, r);
                 r->a[7] += 0x0Cu;
                 r->d[1] = set_word(r->d[1], (uint16_t)d1);
             }
@@ -234,7 +78,7 @@ static void S_BF03A(const f3mem_t *m, f3regs_t *r)
             push_word(m, r, 0x0003u);
             push_long(m, r, (uint32_t)d1);
             push_long(m, r, 0xBF112u);
-            S_6AA8(m, r, (uint32_t)d1, 3u, 0x61C142u, 0x0008u);
+            (void)Ea_006AA8(m, r);
             r->a[7] += 0x0Cu;
             r->d[1] = set_word(r->d[1], (uint16_t)d1);
         }
@@ -256,7 +100,7 @@ static void S_BF03A(const f3mem_t *m, f3regs_t *r)
             push_word(m, r, 0x0002u);
             push_long(m, r, (uint32_t)d1);
             push_long(m, r, 0xBF0D4u);
-            S_6AA8(m, r, (uint32_t)d1, 2u, 0x61C10Cu, 0x0008u);
+            (void)Ea_006AA8(m, r);
             r->a[7] += 0x0Cu;
             r->d[1] = set_word(r->d[1], (uint16_t)d1);
         }
@@ -266,7 +110,7 @@ static void S_BF03A(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0x0003u);
         push_long(m, r, (uint32_t)d1);
         push_long(m, r, 0xBF0ACu);
-        S_6AA8(m, r, (uint32_t)d1, 3u, 0x61C10Au, 0x0008u);
+        (void)Ea_006AA8(m, r);
         r->a[7] += 0x0Cu;
         r->d[1] = set_word(r->d[1], (uint16_t)d1);
     }
@@ -294,7 +138,7 @@ int Ea_0BEE60(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
 
     push_long(m, r, 0xBEE62u);                          /* 0xBEE60 bsr 0xBEE3C */
-    S_BEE3C(m, r);
+    (void)Ea_0BEE3C(m, r);
 
     if ((uint16_t)rd16(m, a4 + 0x850u) != (uint16_t)r->d[0]) {  /* 0xBEE62/0xBEE66 */
         uint16_t d0w = (uint16_t)r->d[0];
@@ -330,7 +174,7 @@ int Ea_0BEE60(const f3mem_t *m, f3regs_t *r)
     }
 
     push_long(m, r, 0xBEEB2u);                          /* 0xBEEAE bsr 0xBEF1A */
-    S_BEF1A(m, r);
+    (void)Ea_0BEF1A(m, r);
     push_long(m, r, 0xBEEB6u);                          /* 0xBEEB2 bsr 0xBF03A */
     S_BF03A(m, r);
 

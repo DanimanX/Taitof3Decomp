@@ -365,8 +365,7 @@ int Ea_0BE43C(const f3mem_t *m, f3regs_t *r)
     s_C2892(m, r);                                      /* 0x0BE44E jsr 0x0C2892 */
 
     d0 = (uint16_t)(rd16(m, a4 + 0x0050u) - 1u);        /* 0x0BE454 subq.w #1 */
-    wr16(m, a4 + 0x0050u, (uint16_t)d0);
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
+    wr16(m, a4 + 0x0050u, (uint16_t)d0);                /* on memory: D0 keeps what 0x0C2892 left */
     if ((int16_t)d0 >= 0) {                             /* 0x0BE458 bpl 0x0BE3A8 */
         wr16(m, a4 + 0x0000u, 1u);
         wr16(m, a4 + 0x0002u, 1u);

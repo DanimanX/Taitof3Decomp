@@ -323,7 +323,7 @@ travel:                                              /* 0x0BF2A6 */
     d1 = (uint32_t)(uint16_t)(d1 >> 16) * 4u;        /* 0x0BF2E4..0x0BF2E8 */
     for (;;) {
         d1 = set_word(d1, (uint16_t)((uint16_t)d1 + 4u)); /* 0x0BF2EA addq.w */
-        d3 = bfext(m, a0 + d1, 1u, 4u);              /* 0x0BF2EC bfextu {1:4} */
+        d3 = bfext(m, a0, (unsigned)d1, 4u);         /* 0x0BF2EC bfextu (a0){d1:4}: D1 is a bit offset */
         d0 = set_word(d0, (uint16_t)((uint16_t)d0 + 1u)); /* 0x0BF2F0 */
         if ((uint16_t)d2 != (uint16_t)d3)            /* 0x0BF2F2 beq 0x0BF2EA */
             break;

@@ -24,7 +24,7 @@ static int ea_0C2922(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0C2922 tst.w sets N from bit 15; 0x0C2926 spl.b D0 (0xFF/0x00);
      * 0x0C2928 ext.w D0 sign-extends that byte to the whole low word. */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | ((v & 0x8000u) ? 0xFFFFu : 0x0000u);
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | ((v & 0x8000u) ? 0x0000u : 0xFFFFu) /* spl: 0xFF when plus */;
     r->a[7] = sp + 4u;                             /* 0x0C292A rts */
     return (r->d[0] & 0xFFFFu) != 0u;              /* Z flag of ext.w */
 }
@@ -37,7 +37,7 @@ static void ea_0C2A16(const f3mem_t *m, f3regs_t *r)
     uint16_t v = rd16(m, r->a[4] + 0x0038u);
 
     /* 0x0C2A16..0x0C2A1C */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | ((v & 0x8000u) ? 0xFFFFu : 0x0000u);
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | ((v & 0x8000u) ? 0x0000u : 0xFFFFu) /* spl: 0xFF when plus */;
     r->a[7] = sp + 4u;                             /* 0x0C2A1E rts */
 }
 

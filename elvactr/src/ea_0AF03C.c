@@ -181,8 +181,11 @@ int Ea_0AF03C(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     /* 0x0AF03C blt.b / 0x0AF03E bra.b: D0 = 0 from the 0x0BD546 probe, so the
-     * fall-through is taken; 0x0AF05A add.l d2,$46(a4). */
-    wr32(m, a4 + 0x0046u, rd32(m, a4 + 0x0046u) + r->d[2]);
+     * fall-through is taken; 0x0AF05A add.l d2,$46(a4).
+     * The entry is the blt itself, so it branches on the CCR the caller left
+     * (r->sr; a capture without the SR column leaves it 0 = fall through). */
+    if (r->sr == 0u || (((r->sr >> 3) ^ (r->sr >> 1)) & 1u) == 0u)   /* blt: N ^ V */
+        wr32(m, a4 + 0x0046u, rd32(m, a4 + 0x0046u) + r->d[2]);
 
     rc = tail_dispatch(m, r);                      /* 0x0AF05E jmp $3fd8.w */
 

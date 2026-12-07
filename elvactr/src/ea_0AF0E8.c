@@ -605,7 +605,7 @@ static int ea_0af0e8_body(const f3mem_t *m, f3regs_t *r)
             r->d[0] = 7u;                              /* 0x0AF0FA */
             r->d[1] = 6u;                              /* 0x0AF0FC */
         }
-        bfset_mem(m, a4 + 0x5Eu, 0, 1);                /* 0x0AF0FE bfset {0:1} */
+        bfset_mem(m, a4 + 0x5Eu, (int)r->d[0], 1);       /* 0x0AF0FE bfset {d0:1} */
         wr32(m, a4 + 0x1Cu, 0x000AF5CCu);              /* 0x0AF104 */
         r->a[0] = a4 + 0x34u;                          /* 0x0AF10C lea */
         wr32(m, a4 + 0x20u, r->a[0]);                  /* 0x0AF110 */

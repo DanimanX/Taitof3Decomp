@@ -39,7 +39,7 @@ int Ea_004DB4(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, (uint16_t)r->d[0]);         /* 0x004DD0 */
         push_word(m, r, rd16(m, a4 + 0x0046u));     /* 0x004DD2 */
         push_long(m, r, 0x004DDCu);                 /* 0x004DD6 jsr $15045e */
-        (void)Ea_15045E(m, r);
+        if (Ea_15045E(m, r) != 0) return -1;
 
         r->a[7] += 8u;                              /* 0x004DDC addq.w #$8,a7 */
     }

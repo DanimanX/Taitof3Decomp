@@ -99,7 +99,7 @@ int Ea_153E56(const f3mem_t *m, f3regs_t *r)
      * When the anim block was attached (+4 set) the ROM's initialiser for
      * id 0x15A still has to run: Ea_00393C does not carry that table entry. */
     push_long(m, r, 0x153E6Cu);
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
     if (r->d[0] != 0u && rd32(m, r->d[0] + 0x0004u) != 0u)
         s_15DA7C(m, r, r->d[0]);
 

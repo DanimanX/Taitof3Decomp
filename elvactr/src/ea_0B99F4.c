@@ -138,7 +138,7 @@ static void ea_0B9C36(const f3mem_t *m, uint32_t a5,
         a0 -= 0x10u;
 
     d0 = (uint32_t)(uint16_t)rd16(m, a0 + 0x000Eu); /* 0x0B9C7A/0x0B9C7C */
-    if ((rd8(m, a5 - 0x0A7Cu) & 0x80u) == 0u) {    /* 0x0B9C80 bftst {0:1} */
+    if ((rd8(m, a5 - 0x0A7Cu + (d0 >> 3)) & (0x80u >> (d0 & 7u))) == 0u) { /* 0x0B9C80 bftst {d0:1} */
         wr16(m, a5 - 0x868u, 0u);                  /* 0x0B9CD8 beq */
     } else {
         int32_t dy = (int16_t)(uint16_t)rd16(m, a0 + 4u) -

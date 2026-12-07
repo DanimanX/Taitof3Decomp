@@ -66,7 +66,7 @@ int Ea_0C3D28(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, (uint16_t)r->d[1]);
         push_word(m, r, (uint16_t)r->d[0]);
         push_long(m, r, 0x000C3D76u);
-        Ea_14FD1A(m, r);
+        if (Ea_14FD1A(m, r) != 0) return -1;
 
         /* 0x0C3D76 lea.l $c(a7),a7 */
         r->a[7] += 12u;

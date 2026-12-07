@@ -32,7 +32,7 @@ int Ea_14FCDC(const f3mem_t *m, f3regs_t *r)
     r->d[0] = d0;
     r->d[1] = d1;
     push_long(m, r, 0x14FD14u);                       /* 0x14FD0E jsr $393c.l */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     /* 0x14FD14 movem.l (a7)+,d0-d2/a0 */
     r->d[0] = rd32(m, entry_sp - 16u + 0u);

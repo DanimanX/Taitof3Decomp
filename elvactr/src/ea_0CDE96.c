@@ -20,7 +20,7 @@ int Ea_0CDE96(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, rd16(m, a4 + 0x0004u));         /* 0x0CDE96 move.w $4(a4),-(a7) */
     r->a[7] -= 4u;                                  /* 0x0CDE9A bsr.w $ce028 */
     wr32(m, r->a[7], 0x0CDE9Eu);
-    (void)Ea_0CE028(m, r);
+    if (Ea_0CE028(m, r) != 0) return -1;
     r->a[7] -= 4u;                                  /* 0x0CDE9E bsr.w $cd892 */
     wr32(m, r->a[7], 0x0CDEA2u);
     (void)Ea_0CD892(m, r);

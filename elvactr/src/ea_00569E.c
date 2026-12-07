@@ -173,7 +173,7 @@ int Ea_00569E(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, rd16(m, a4 + 0x4Au));
     wr16(m, a5 - 0x60C2u, 0x0037u);
     push_long(m, r, 0x00570Au);
-    Ea_00393C(m, r);                                     /* 0x005704 */
+    if (Ea_00393C(m, r) != 0) return -1;                                     /* 0x005704 */
 
     /* 0x00570A..0x005728: stage and spawn the 0x38 object */
     wr16(m, a5 - 0x60C0u, rd16(m, a4 + 0x5Cu));
@@ -183,7 +183,7 @@ int Ea_00569E(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, rd16(m, a4 + 0x4Au));
     wr16(m, a5 - 0x60C2u, 0x0038u);
     push_long(m, r, 0x00572Eu);
-    Ea_00393C(m, r);                                     /* 0x005728 */
+    if (Ea_00393C(m, r) != 0) return -1;                                     /* 0x005728 */
 
     /* 0x00572E..0x00573C: re-arm the actor's step block */
     wr32(m, a4 + 0x1Cu, rd32(m, a5 + 0x4E18u));

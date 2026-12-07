@@ -86,7 +86,7 @@ L_1599CC:
     wr32(m, a2 + 0x5AAu, rd32(m, a2 + 0x5AAu) + 0x24u);  /* 0x159A22 addi.l */
     wr16(m, a2 + 0x5AEu, (uint16_t)(rd16(m, a2 + 0x5AEu) + 1u)); /* 0x159A2A */
     push_long(m, r, 0x00159A32u);                        /* 0x159A2E bsr */
-    Ea_159E44(m, r);                                     /* 0x159E44 */
+    if (Ea_159E44(m, r) != 0) return -1;                                     /* 0x159E44 */
     r->a[7] = sp0 + 4u;                                  /* 0x159A32 rts */
     return 0;
 }

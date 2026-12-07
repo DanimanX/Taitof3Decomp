@@ -306,7 +306,7 @@ static void s_15a452(const f3mem_t *m, f3regs_t *r)
     r->a[2] = a5 + 0x3794u;                              /* 0x15A454 lea.l $3794(a5),a2 */
     if ((int16_t)rd16(m, a0 + 0x18u) < 0)                /* 0x15A45A tst.w ; smi.b d0 */
         d0 = 0x00FFu;
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0;
+    r->d[0] = d0;                                        /* 0x15A458 moveq #$0,d0 clears the long */
     wr8(m, a5 + 0x3795u, (uint8_t)d0);                   /* 0x15A460 move.b d0,$1(a2) */
     r->d[0] = set_word(r->d[0], rd16(m, a0 + 0x02u));    /* 0x15A464 move.w $2(a0),d0 */
     r->d[1] = set_word(r->d[1], rd16(m, a0 + 0x06u));    /* 0x15A468 move.w $6(a0),d1 */

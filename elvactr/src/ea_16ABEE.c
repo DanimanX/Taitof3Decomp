@@ -36,7 +36,7 @@ int Ea_16ABEE(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, 0x0000u);                 /* 0x16ABF4 */
     wr16(m, a5 - 0x60C2u, 0x0179u);                 /* 0x16ABFA */
     push_long(m, r, 0x16AC06u);                     /* 0x16AC00 jsr $393c.l */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     d0 = r->d[0];                                   /* 0x16AC06 tst.l d0 */
     if (d0 == 0u)                                   /* 0x16AC08 beq.b 16ac12 */

@@ -8,6 +8,9 @@
  * to 0x1456BE. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* 0x1456BE: draw the two ending lines 0x145AF0 / 0x145AFE, unless the
  * A5+0x34FE gate is set. */
 static int s_1456be(const f3mem_t *m, f3regs_t *r)
@@ -29,7 +32,7 @@ static int s_1456be(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);
     push_long(m, r, 0x00145AF0u);
     push_long(m, r, 0x001456F0u);
-    (void)Ea_12C348(m, r);                           /* 0x1456EA jsr $12c348 */
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;                           /* 0x1456EA jsr $12c348 */
     r->a[7] += 18u;                                  /* 0x1456F0 lea.l $12(a7),a7 */
 
     /* 0x1456F4..0x14571C: second line */
@@ -42,7 +45,7 @@ static int s_1456be(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);
     push_long(m, r, 0x00145AFEu);
     push_long(m, r, 0x0014571Cu);
-    (void)Ea_12C348(m, r);                           /* 0x145716 jsr $12c348 */
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;                           /* 0x145716 jsr $12c348 */
     r->a[7] += 18u;                                  /* 0x14571C */
 
     r->a[7] = e + 4u;                                /* 0x145720 rts */
@@ -140,6 +143,7 @@ static void s_132bda(const f3mem_t *m, f3regs_t *r)
 
 int Ea_14426A(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     const uint32_t sp = r->a[7];
     const uint32_t a4 = r->a[4];
     const uint32_t a5 = r->a[5];
@@ -233,5 +237,5 @@ int Ea_14426A(const f3mem_t *m, f3regs_t *r)
     (void)s_1456be(m, r);                            /* 0x14436C bsr.w $1456be */
 
     r->a[7] = sp + 4u;                               /* 0x144370 rts */
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }

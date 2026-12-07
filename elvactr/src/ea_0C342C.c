@@ -11,6 +11,9 @@
  * 0x0C24D4. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* Low word of a data register: .w operations leave the upper half alone. */
 static uint16_t w_of(uint32_t v)
 {
@@ -1275,7 +1278,7 @@ L_A4AA:
     push_long(m, r, 0x0C34B6u);                      /* 0x0C34B0 jsr $c2706.l */
     h_c2706(m, r);
     push_long(m, r, 0x0C34BAu);                      /* 0x0C34B6 jmp $c24d4.l */
-    Ea_0C24D4(m, r);
+    if (Ea_0C24D4(m, r) != 0) ea_callee_bailed = 1;
     return 0;
 }
 
@@ -1283,10 +1286,11 @@ L_A4AA:
  * plus the return address the rts pops, whatever its inner calls did to it. */
 int Ea_0C342C(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     const uint32_t sp = r->a[7];
     int rc = ea_0c342c_body(m, r);
 
     if (rc == 0)
         r->a[7] = sp + 4u;
-    return rc;
+    { int ea_rc = (rc); return ea_callee_bailed ? -1 : ea_rc; }
 }

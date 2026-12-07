@@ -140,13 +140,13 @@ int Ea_157CE6(const f3mem_t *m, f3regs_t *r)
         wr16(m, a5 - 0x60C4u, rd16(m, a0 + 0x16u)); /* 0x157D36 */
         wr16(m, a5 - 0x60C2u, 0x015Au);            /* 0x157D3C move.w #$15a */
         push_long(m, r, 0x000157D48u);             /* 0x157D42 jsr $393C.l */
-        Ea_00393C(m, r);
+        if (Ea_00393C(m, r) != 0) return -1;
     } else {
         wr16(m, a5 - 0x60C6u, rd16(m, a0 + 0x14u)); /* 0x157D4A */
         wr16(m, a5 - 0x60C4u, rd16(m, a0 + 0x16u)); /* 0x157D50 */
         wr16(m, a5 - 0x60C2u, 0x0159u);            /* 0x157D56 move.w #$159 */
         push_long(m, r, 0x000157D62u);             /* 0x157D5C jsr $393C.l */
-        Ea_00393C(m, r);
+        if (Ea_00393C(m, r) != 0) return -1;
     }
 
     wr16(m, a4 + 0x0096u, 0u);                     /* 0x157D62 move.w #$0,$96(a4) */

@@ -6,6 +6,9 @@
  * and arms the next 0x16C268 / 0x16C28C / 0x16C38A script. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* bftst/bfset/bfclr on a memory bit field: bit 0 is the MSB of the first
  * byte, the offset's high bits select the byte. */
 static int bf_tst(const f3mem_t *m, uint32_t base, uint32_t ofs)
@@ -880,7 +883,7 @@ static void h_569E(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, rd16(m, a4 + 0x004Au));
     wr16(m, a5 - 0x60C2u, 0x0037u);
     push_long(m, r, 0x00570Au);
-    Ea_00393C(m, r);                               /* 0x005704 jsr $393c.l */
+    if (Ea_00393C(m, r) != 0) ea_callee_bailed = 1;                               /* 0x005704 jsr $393c.l */
     /* 0x00570A move.w $5c(a4),-$60c0(a5) ;
      * 0x005710 move.w $46(a4),d0 ; 0x005714 addi.w #$10,d0 ;
      * 0x005718 move.w d0,-$60c6(a5) ; 0x00571C move.w $4a(a4),-$60c4(a5) ;
@@ -890,7 +893,7 @@ static void h_569E(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, rd16(m, a4 + 0x004Au));
     wr16(m, a5 - 0x60C2u, 0x0038u);
     push_long(m, r, 0x00572Eu);
-    Ea_00393C(m, r);                               /* 0x005728 jsr $393c.l */
+    if (Ea_00393C(m, r) != 0) ea_callee_bailed = 1;                               /* 0x005728 jsr $393c.l */
     /* 0x00572E move.l $4e18(a5),$1c(a4) ; 0x005734 lea $34(a4),a0 ;
      * 0x005738 move.l a0,$20(a4) ; 0x00573C clr.w $44(a4) */
     wr32(m, a4 + 0x001Cu, rd32(m, a5 + 0x4E18u));
@@ -1087,10 +1090,11 @@ done:
  * plus the return address the rts pops, whatever its inner calls did to it. */
 int Ea_16B9C2(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     const uint32_t sp = r->a[7];
     int rc = ea_16b9c2_body(m, r);
 
     if (rc == 0)
         r->a[7] = sp + 4u;
-    return rc;
+    { int ea_rc = (rc); return ea_callee_bailed ? -1 : ea_rc; }
 }

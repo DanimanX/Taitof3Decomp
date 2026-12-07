@@ -17,6 +17,9 @@
  * helpers not yet in ea_auto.h are translated here as static helpers. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* ROM 0x137F66: two 0x12C348 text-sprite calls (strings 0x138890 / 0x13889A,
  * arg long first, then seven words; 18 bytes of arguments). A5+0x34FE set
  * turns it into a bare rts. Saves/restores nothing itself. */
@@ -39,7 +42,7 @@ static void s_137F66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);                      /* 0x137F88 */
     push_long(m, r, 0x00138890u);                  /* 0x137F8C move.l #$138890,-(a7) */
     push_long(m, r, 0x00137F98u);                  /* 0x137F92 jsr $12c348.l */
-    (void)Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;
     r->a[7] = base;                                /* 0x137F98 lea.l $12(a7),a7 */
 
     push_word(m, r, 0x0001u);                      /* 0x137F9C move.w #$1,-(a7) */
@@ -51,7 +54,7 @@ static void s_137F66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);                      /* 0x137FB4 */
     push_long(m, r, 0x0013889Au);                  /* 0x137FB8 move.l #$13889a,-(a7) */
     push_long(m, r, 0x00137FC4u);                  /* 0x137FBE jsr $12c348.l */
-    (void)Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;
     r->a[7] = base;                                /* 0x137FC4 lea.l $12(a7),a7 */
     r->a[7] = base + 4u;                           /* 0x137FC8 rts */
 }
@@ -138,6 +141,7 @@ static void s_1381DE(const f3mem_t *m, f3regs_t *r)
 
 int Ea_13735C(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t sp0 = r->a[7];
     uint32_t a4 = r->a[4];
 
@@ -173,5 +177,5 @@ int Ea_13735C(const f3mem_t *m, f3regs_t *r)
     s_1381DE(m, r);
 
     r->a[7] = sp0 + 4u;                            /* 0x13739C rts */
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }

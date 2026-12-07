@@ -6,6 +6,9 @@
  * re-arms at 0x15C2D4 and ticks 0x14F2E0 before 0x003AAC. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* 0x15033C: add the object's tile weight (ROM long table 0x783C indexed by
  * +0x5A - 0x101) to the accumulator at (A5-0x842, or A5+0x9A)+0x62, doubled
  * when the 0x15039A probe is negative and again when bit 7 of *(A4+4)+0x10 is
@@ -72,11 +75,12 @@ static void stage_record(const f3mem_t *m, f3regs_t *r, uint32_t ret, uint16_t i
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, id);
     push_long(m, r, ret);
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) ea_callee_bailed = 1;
 }
 
 int Ea_15C564(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t a4 = r->a[4];
     uint32_t d1, d2, d3;
     /* 0x15C564 is the fall-through of the 0x15C542 driver block (it only got
@@ -141,11 +145,11 @@ int Ea_15C564(const f3mem_t *m, f3regs_t *r)
         stage_record(m, r, 0x15C6AEu, 0x0126u);     /* 0x15C6A2 */
         push_long(m, r, 0x15C6B4u);                 /* 0x15C6AE jsr $15033c */
         s_15033c(m, r);
-        return Ea_003AAC(m, r);                     /* 0x15C6B4 jmp $3aac.l */
+        { int ea_rc = (Ea_003AAC(m, r)); return ea_callee_bailed ? -1 : ea_rc; }                     /* 0x15C6B4 jmp $3aac.l */
     }
 
 txt_14f2e0:
     push_long(m, r, 0x15C61Cu);                     /* 0x15C616 jsr $14f2e0 */
     (void)Ea_14F2E0(m, r);
-    return Ea_003AAC(m, r);                         /* 0x15C61C jmp $3aac.l */
+    { int ea_rc = (Ea_003AAC(m, r)); return ea_callee_bailed ? -1 : ea_rc; }                         /* 0x15C61C jmp $3aac.l */
 }

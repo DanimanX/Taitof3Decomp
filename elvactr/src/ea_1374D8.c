@@ -3,6 +3,9 @@
  * non-zero), then arms the one-shot panel-object helper 0x137F66. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 static void h_137F66(const f3mem_t *m, f3regs_t *r);
 
 /* 0x137F66: unless A5+0x34FE is already set, queue the two hard-coded text
@@ -24,7 +27,7 @@ static void h_137F66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);                      /* 0x137F88 */
     push_long(m, r, 0x00138890u);                  /* 0x137F8C move.l #$138890,-(a7) */
     push_long(m, r, 0x00137F98u);                  /* 0x137F92 jsr $12c348 */
-    Ea_12C348(m, r);                               /* pops the return address */
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;                               /* pops the return address */
     r->a[7] += 0x12u;                              /* 0x137F98 lea $12(a7),a7 */
 
     push_word(m, r, 0x0001u);                      /* 0x137F9C */
@@ -36,13 +39,14 @@ static void h_137F66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);                      /* 0x137FB4 */
     push_long(m, r, 0x0013889Au);                  /* 0x137FB8 move.l #$13889a,-(a7) */
     push_long(m, r, 0x00137FC4u);                  /* 0x137FBE jsr $12c348 */
-    Ea_12C348(m, r);                               /* pops the return address */
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;                               /* pops the return address */
     r->a[7] += 0x12u;                              /* 0x137FC4 lea $12(a7),a7 */
     r->a[7] += 4u;                                 /* 0x137FC8 rts */
 }
 
 int Ea_1374D8(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     const uint32_t a5 = r->a[5];
     uint32_t a4 = r->a[4];
     uint32_t a0 = r->a[0];
@@ -85,5 +89,5 @@ int Ea_1374D8(const f3mem_t *m, f3regs_t *r)
     h_137F66(m, r);                                /* pops the return address */
 
     r->a[7] += 4u;                                 /* 0x137520 rts */
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }

@@ -47,7 +47,7 @@ int Ea_00491C(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x0AC4u, rd16(m, a4 + 0xACu));       /* 0x004998 */
 
     push_long(m, r, 0x0049A4u);                       /* 0x00499E jsr 0x0B948A */
-    Ea_0B948A(m, r);
+    if (Ea_0B948A(m, r) != 0) return -1;
 
     r->a[7] = sp + 4u;                                /* 0x0049A4 rts */
     return 0;

@@ -48,7 +48,7 @@ int Ea_143E84(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);
     push_long(m, r, 0x00143F8Bu);
     push_long(m, r, 0x143EB6u);
-    Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) return -1;
     r->a[7] += 18u;
 
     /* 0x143EBA tst.w $1cf0(a5) ; 0x143EBE beq.b $143ee6 */

@@ -6,6 +6,9 @@
  * 0x14F2E0, and finally tail-jumps into the generic object step 0x3AAC. */
 #include "ea_auto.h"
 
+/* bfextu (a0){d0:4},d0 at 0x0BDEAE: the bit offset is D0 = column * 4, so it reads nibble `col` of the row. */
+#define EA_MAP_NIB(m, a0, col) ((uint32_t)((rd8((m), (a0) + ((uint32_t)(col) >> 1)) >> (((col) & 1u) ? 0u : 4u)) & 0x0Fu))
+
 static int S_002F3A(const f3mem_t *m, f3regs_t *r);
 static int S_00393C(const f3mem_t *m, f3regs_t *r);
 static void S_0039C0(const f3mem_t *m, f3regs_t *r);
@@ -463,7 +466,7 @@ static void S_0BDE8C(const f3mem_t *m, f3regs_t *r)
                               + (uint32_t)(int32_t)(int16_t)word_of(r->d[1]) * 4u);
         r->a[0] = row;
         /* 0x0BDEAE bfextu (a0){0:4},d0 */
-        r->d[0] = (uint32_t)(rd8(m, row) >> 4);
+        r->d[0] = EA_MAP_NIB(m, row, (uint32_t)word_of(r->d[0]));
     }
     r->a[7] += 4u;                                          /* 0x0BDEB2 rts */
 }

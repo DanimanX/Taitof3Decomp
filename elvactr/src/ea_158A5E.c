@@ -169,7 +169,7 @@ int Ea_158A5E(const f3mem_t *m, f3regs_t *r)
     wr32(m, a4 + 0x00DCu, rd32(m, a4 + 0x004Au));   /* 0x158AAC move.l $4A(a4),$DC(a4) */
 
     push_long(m, r, 0x00158AB8u);                   /* 0x158AB2 jsr $14F316 */
-    Ea_14F316(m, r);
+    if (Ea_14F316(m, r) != 0) return -1;
 
     return Ea_003AAC(m, r);                         /* 0x158AB8 jmp $3AAC */
 }

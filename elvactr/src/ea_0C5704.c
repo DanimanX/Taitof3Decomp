@@ -29,6 +29,9 @@
  * The routine never returns, so A7 is left as the caller had it. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 static int s_obj_0CDA18(const f3mem_t *m, f3regs_t *r); /* corrected 0x0CDA18, inlined below */
 
 static uint32_t wset(uint32_t reg, uint16_t word)
@@ -475,6 +478,7 @@ static void s_0C7774(const f3mem_t *m, f3regs_t *r)
 
 int Ea_0C5704(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     const uint32_t a5 = r->a[5];
 
     push_long(m, r, 0x000C5708u);                      /* 0x0C5704 bsr.w $c57f0 */
@@ -567,7 +571,7 @@ int Ea_0C5704(const f3mem_t *m, f3regs_t *r)
     }
 
     /* 0x0C576A trap #5: the capture stops here; the pass never returns. */
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }
 
 /* ------------------------------------------------------------------------
@@ -1068,12 +1072,12 @@ static void h_0CEBD8(const f3mem_t *m, f3regs_t *r)
     case 0x000CEDACu:                               /* 0x0CEDAC */
         r->a[0] = a0;
         push_long(m, r, 0x0CEC5Cu);
-        Ea_0CEDAC(m, r);
+        if (Ea_0CEDAC(m, r) != 0) ea_callee_bailed = 1;
         break;
     case 0x000CEDAAu:                               /* 0x0CEDAA movea.l a1,a0 */
         r->a[0] = a1;
         push_long(m, r, 0x0CEC5Cu);
-        Ea_0CEDAC(m, r);
+        if (Ea_0CEDAC(m, r) != 0) ea_callee_bailed = 1;
         break;
     case 0x000CED60u:                               /* 0x0CED60 */
         r->a[0] = a0;

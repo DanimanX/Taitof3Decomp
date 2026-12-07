@@ -59,7 +59,7 @@ int Ea_0C3880(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0C38CE jmp $c24d4.l: the tail target returns straight to our caller. */
     push_long(m, r, rd32(m, e));
-    Ea_0C24D4(m, r);
+    if (Ea_0C24D4(m, r) != 0) return -1;
     r->a[7] = e + 4u;
     return 0;
 }

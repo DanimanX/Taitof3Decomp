@@ -10,7 +10,7 @@ int Ea_0CDB0E(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[7], rd16(m, a4 + 4));
 
     push_long(m, r, 0x0CDB16);                    /* 0x0CDB12 bsr.w $ce038 */
-    Ea_0CE038(m, r);
+    if (Ea_0CE038(m, r) != 0) return -1;
 
     push_long(m, r, 0x0CDB1A);                    /* 0x0CDB16 bsr.w $cd960 */
     Ea_0CD960(m, r);

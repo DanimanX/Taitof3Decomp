@@ -34,7 +34,7 @@ int Ea_0043B2(const f3mem_t *m, f3regs_t *r)
         wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);   /* 0x0043C2 */
         wr16(m, a5 - 0x60C2u, 0x0040u);             /* 0x0043C6 */
         push_long(m, r, 0x000043D2u);               /* 0x0043CC jsr $393c.l */
-        (void)Ea_00393C(m, r);                      /* pops the return PC itself */
+        if (Ea_00393C(m, r) != 0) return -1;                      /* pops the return PC itself */
     }
 
     r->a[0] = rd32(m, sp - 4u);                     /* 0x0043D2 movem.l (a7)+,a0 */

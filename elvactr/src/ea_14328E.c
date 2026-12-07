@@ -124,7 +124,7 @@ int Ea_14328E(const f3mem_t *m, f3regs_t *r)
     Ea_1432F8(m, r);
 
     push_long(m, r, 0x14329Au);                    /* 0x143296 bsr.w $143382 */
-    Ea_143382(m, r);
+    if (Ea_143382(m, r) != 0) return -1;
 
     push_long(m, r, 0x14329Eu);                    /* 0x14329A bsr.w $1435cc */
     Ea_1435CC(m, r);

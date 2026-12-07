@@ -146,6 +146,6 @@ int Ea_0C36B0(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0C3710u); sub_0C2416(m, r);        /* 0x0C370A jsr 0x0C2416 */
     push_long(m, r, 0x0C3716u); Ea_0C2706(m, r);         /* 0x0C3710 jsr 0x0C2706 */
-    Ea_0C24D4(m, r);                                     /* 0x0C3716 jmp 0x0C24D4 (its rts pops our return address) */
+    if (Ea_0C24D4(m, r) != 0) return -1;                                     /* 0x0C3716 jmp 0x0C24D4 (its rts pops our return address) */
     return 0;
 }

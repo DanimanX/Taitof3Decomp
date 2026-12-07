@@ -39,7 +39,7 @@ int Ea_0B97A8(const f3mem_t *m, f3regs_t *r)
             r->d[0] = set_word(r->d[0], n);                /* 0x0B97C2 move.w */
             r->d[1] = set_word(r->d[1], rd16(m, a5 - 0x856u)); /* 0x0B97C6 */
             push_long(m, r, 0x000B97CEu);                  /* 0x0B97CA bsr.w */
-            (void)Ea_0B983A(m, r);
+            if (Ea_0B983A(m, r) != 0) return -1;
             if ((uint16_t)r->d[0] == 0u) {                 /* 0x0B97CE tst.w d0 */
                 wr16(m, a5 - 0x854u,                       /* 0x0B97D2 subi.w #$a */
                      (uint16_t)(rd16(m, a5 - 0x854u) - 0x000Au));
@@ -64,7 +64,7 @@ int Ea_0B97A8(const f3mem_t *m, f3regs_t *r)
             r->d[0] = set_word(r->d[0], n);                /* 0x0B980A move.w */
             r->d[1] = set_word(r->d[1], rd16(m, a5 - 0x850u)); /* 0x0B980E */
             push_long(m, r, 0x000B9816u);                  /* 0x0B9812 bsr.w */
-            (void)Ea_0B983A(m, r);
+            if (Ea_0B983A(m, r) != 0) return -1;
             if ((uint16_t)r->d[0] == 0u) {                 /* 0x0B9816 tst.w d0 */
                 wr16(m, a5 - 0x85Au,                       /* 0x0B981A subi.w #$a */
                      (uint16_t)(rd16(m, a5 - 0x85Au) - 0x000Au));

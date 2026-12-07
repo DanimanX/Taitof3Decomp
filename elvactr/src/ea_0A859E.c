@@ -58,7 +58,7 @@ int Ea_0A859E(const f3mem_t *m, f3regs_t *r)
         wr16(m, a5 - 0x60C2u, 0x0037u);                         /* 0x0A85CA */
 
         push_long(m, r, 0x0A85D6u);                /* 0x0A85D0 jsr $393c.l */
-        Ea_00393C(m, r);
+        if (Ea_00393C(m, r) != 0) return -1;
 
         wr16(m, a5 - 0x60C0u, rd16(m, a4 + 0x5Cu));             /* 0x0A85D6 */
         r->d[0] = (r->d[0] & 0xFFFF0000u)
@@ -68,7 +68,7 @@ int Ea_0A859E(const f3mem_t *m, f3regs_t *r)
         wr16(m, a5 - 0x60C2u, 0x0038u);                         /* 0x0A85EE */
 
         push_long(m, r, 0x0A85FAu);                /* 0x0A85F4 jsr $393c.l */
-        Ea_00393C(m, r);
+        if (Ea_00393C(m, r) != 0) return -1;
 
         /* 0x0A85FA bftst $5e(a4){14:1}: bit 14 counted from the MSB of the
          * first byte of the operand -> bit 6 of the byte at A4+0x5F. */
@@ -80,7 +80,7 @@ int Ea_0A859E(const f3mem_t *m, f3regs_t *r)
             wr16(m, a5 - 0x60C2u, 0x000Au);                      /* 0x0A8614 */
 
             push_long(m, r, 0x0A8620u);            /* 0x0A861A jsr $3e90.l */
-            Ea_003E90(m, r);
+            if (Ea_003E90(m, r) != 0) return -1;
         }
 
         wr32(m, a4 + 0x0Cu, 0x00003FD8u);          /* 0x0A8620 move.l #$3fd8,$c(a4) */

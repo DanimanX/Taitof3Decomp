@@ -11,13 +11,8 @@
  * 0x0043B2 -> 0x00393C and finishes through 0x003FF4; that part is below. */
 #include "ea_auto.h"
 
-/* asr.w #n on a 16-bit operand: arithmetic, rounds towards -inf. */
-static uint16_t asr16(uint16_t v, unsigned n)
-{
-    int16_t s = (int16_t)v;
-
-    return s >= 0 ? (uint16_t)(s >> n) : (uint16_t)~((uint16_t)(~s) >> n);
-}
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
 
 /* Word operand sign-extended to a 32-bit address delta. */
 static int32_t sx16(uint16_t v)
@@ -774,7 +769,7 @@ static void s_4db4(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, (uint16_t)d0);                 /* 0x004DD0 */
     push_word(m, r, rd16(m, a4 + 0x0046u));        /* 0x004DD2 */
     push_long(m, r, 0x004DDCu);                    /* 0x004DD6 jsr $15045e.l */
-    (void)Ea_15045E(m, r);
+    if (Ea_15045E(m, r) != 0) ea_callee_bailed = 1;
     r->a[7] += 8u;                                 /* 0x004DDC addq.w #$8,a7 */
     r->a[7] += 4u;                                 /* 0x004DDE rts */
 }
@@ -968,6 +963,7 @@ L8D4A:
 
 int Ea_0A87A6(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t a4 = r->a[4];
     uint32_t d0, d1, a0, target;
 
@@ -1011,6 +1007,6 @@ arm:
         return -1;
     target = rd32(m, a4 + 0x0018u);
     if (target == 0x000A8BA4u)
-        return s_a8ba4(m, r);                     /* it rts's to our caller */
+        { int ea_rc = (s_a8ba4(m, r)); return ea_callee_bailed ? -1 : ea_rc; }                     /* it rts's to our caller */
     return -1;
 }

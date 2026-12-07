@@ -5,6 +5,9 @@
  * opcode.  D0/D1/A0 are saved and restored. */
 #include "ea_auto.h"
 
+/* bfextu (a0){d0:4},d0 at 0x0BDEAE: the bit offset is D0 = column * 4, so it reads nibble `col` of the row. */
+#define EA_MAP_NIB(m, a0, col) ((uint32_t)((rd8((m), (a0) + ((uint32_t)(col) >> 1)) >> (((col) & 1u) ? 0u : 4u)) & 0x0Fu))
+
 /* ROM 0x003178: play the sound named by the record's first byte (masked to 7
  * bits) when A5-0x7EAC still holds it, clearing the slot and pushing two
  * 0x2E8C blocks. */
@@ -139,7 +142,7 @@ static void h_0BDE8C(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, rd32(m, a5 + 0x9A0u) +                 /* 0x0BDEA4 ext.l ; lsl.l #2 */
               (uint32_t)((int32_t)(int16_t)d1 * 4));    /* 0x0BDEA8 ([$9a0,a5],d1.w*4) */
     r->a[0] = a0;
-    r->d[0] = (uint32_t)(rd8(m, a0) >> 4);              /* 0x0BDEAE bfextu (a0){0:4} */
+    r->d[0] = EA_MAP_NIB(m, a0, (uint32_t)d0);           /* 0x0BDEAE bfextu (a0){0:4} */
     r->a[7] += 4u;                                      /* 0x0BDEB2 rts */
     return;
 

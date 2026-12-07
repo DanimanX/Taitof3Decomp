@@ -105,7 +105,7 @@ L_99A2:
     r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3;
     r->a[0] = a0; r->a[1] = a1;
     push_long(m, r, 0x0B99E4u);                         /* 0B99DE jsr 0x3e90 */
-    Ea_003E90(m, r);
+    if (Ea_003E90(m, r) != 0) return -1;
     d0 = r->d[0]; d1 = r->d[1]; d2 = r->d[2]; d3 = r->d[3];
     a0 = r->a[0]; a1 = r->a[1];
 

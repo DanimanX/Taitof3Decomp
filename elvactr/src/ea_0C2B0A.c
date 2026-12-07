@@ -885,7 +885,7 @@ L_C2BE8:
     Ea_0C2706(m, r);
     /* 0x0C2BF4 jmp $c24d4.l: a tail call -- no return address is pushed here,
      * so the callee's rts pops our caller's return address instead. */
-    Ea_0C24D4(m, r);
+    if (Ea_0C24D4(m, r) != 0) return -1;
     return 0;
 
 L_C2AD8:
@@ -902,7 +902,7 @@ L_C2AD8:
     push_long(m, r, 0x000C2AFAu);
     Ea_0C1A1E(m, r);
     push_long(m, r, 0x000C2B00u);
-    Ea_0C18F2(m, r);
+    if (Ea_0C18F2(m, r) != 0) return -1;
     push_long(m, r, 0x000C2B06u);
     Ea_0C1E20(m, r);
     goto L_C2B48;

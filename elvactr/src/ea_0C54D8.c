@@ -245,7 +245,7 @@ int Ea_0C54D8(const f3mem_t *m, f3regs_t *r)
     r->d[4] = d4; r->d[5] = d5; r->d[6] = d6; r->d[7] = d7;
     r->a[0] = a0;
     push_long(m, r, 0x000C5508u);                          /* 0x0C5504 bsr.w */
-    Ea_0C5622(m, r);
+    if (Ea_0C5622(m, r) != 0) return -1;
 
     /* 0x0C5508: mirror bit of the sprite record, xored with the object's +0x6A */
     d0 = r->d[0]; d1 = r->d[1]; d2 = r->d[2]; d3 = r->d[3];

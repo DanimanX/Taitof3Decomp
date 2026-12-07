@@ -10,6 +10,9 @@
  *   003DA0  bra 0x3DB2 (movem restore ; rts) */
 #include "ea_auto.h"
 
+/* bfextu (a0){d0:4},d0 at 0x0BDEAE: the bit offset is D0 = column * 4, so it reads nibble `col` of the row. */
+#define EA_MAP_NIB(m, a0, col) ((uint32_t)((rd8((m), (a0) + ((uint32_t)(col) >> 1)) >> (((col) & 1u) ? 0u : 4u)) & 0x0Fu))
+
 /* ROM 0x000032CA: queue sound command 0x789 built from a cell descriptor.
  * Stack args at the return slot S: +4 word id, +6 word, +8 byte (0x7F),
  * +10 byte (0). Saves D0-D1/A0-A2. */
@@ -143,7 +146,7 @@ static uint16_t ea_sBDE8C(const f3mem_t *m, uint32_t a5, uint16_t d0, uint16_t d
     /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0: memory-indirect post-indexed --
      * the long at A5+0x9A0 is a table of row pointers, the index picks one. */
     a0 = rd32(m, rd32(m, a5 + 0x09A0u) + (uint32_t)((int32_t)(int16_t)t * 4));
-    return (uint16_t)((rd32(m, a0) >> 28) & 0xFu);         /* 0x0BDEAE bfextu (a0){0:4} */
+    return (uint16_t)EA_MAP_NIB(m, a0, (uint32_t)d0);         /* 0x0BDEAE bfextu (a0){0:4} */
 }
 
 int Ea_003D68(const f3mem_t *m, f3regs_t *r)

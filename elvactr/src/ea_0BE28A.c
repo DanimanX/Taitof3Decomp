@@ -314,7 +314,7 @@ busy:
     r->d[1] = d1;
     if ((d1 >> (d0 & 31u)) & 1u) {               /* 0x0BE2E6 btst.l d0,d1 ; beq */
         push_long(m, r, 0x0BE2EEu);              /* 0x0BE2EA bsr.w $be30c */
-        Ea_0BE30C(m, r);
+        if (Ea_0BE30C(m, r) != 0) return -1;
         wr16(m, a4 + 0xB2u, 0u);                 /* 0x0BE2EE clr.w */
         wr16(m, a4 + 0xB4u, 0u);                 /* 0x0BE2F2 clr.w */
         push_long(m, r, 0x0BE2FCu);              /* 0x0BE2F6 jsr $c3932 */

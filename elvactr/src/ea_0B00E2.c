@@ -80,7 +80,7 @@ int Ea_0B00E2(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0B00EC jsr $45B2.w */
     push_long(m, r, 0x0B00F0u);
-    Ea_0045B2(m, r);
+    if (Ea_0045B2(m, r) != 0) return -1;
     d0 = s_sel45b2(m, a4, a5);     /* ROM-exact verdict; see s_sel45b2 */
     r->d[0] = d0;
 

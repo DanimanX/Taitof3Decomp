@@ -26,7 +26,7 @@ int Ea_0B0078(const f3mem_t *m, f3regs_t *r)
         goto done;
 
     push_long(m, r, 0x0B007Eu);                    /* 0x0B007A jsr 0x45B2 */
-    Ea_0045B2(m, r);
+    if (Ea_0045B2(m, r) != 0) return -1;
 
     /* 0x0B007E tst.w D0 ; 0x0B0080 ble.b 0x0B0090 */
     if ((int16_t)(uint16_t)r->d[0] <= 0)

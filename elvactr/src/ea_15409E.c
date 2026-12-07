@@ -40,7 +40,7 @@ int Ea_15409E(const f3mem_t *m, f3regs_t *r)
     /* 0x1540EC: allocate the car object and copy the release flag into it. */
     r->d[0] = d0;
     push_long(m, r, 0x001540F2u);
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
     d0 = r->d[0];
     if (d0 != 0u) {                                    /* 0x1540F2 tst.l/beq */
         a0 = d0;                                       /* 0x1540F8 movea.l d0,a0 */
@@ -101,7 +101,7 @@ exit_path:
     r->d[1] = d1;
     r->a[0] = a0;
     push_long(m, r, 0x0015416Cu);
-    (void)Ea_14F316(m, r);
+    if (Ea_14F316(m, r) != 0) return -1;
     (void)Ea_003AAC(m, r);                             /* pops our caller's PC */
     return 0;
 }

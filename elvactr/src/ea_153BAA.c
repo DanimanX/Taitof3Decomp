@@ -24,7 +24,7 @@ int Ea_153BAA(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C2u, 0x017Eu);                 /* 0x153BB6 */
 
     push_long(m, r, 0x153BC2u);                     /* 0x153BBC jsr 0x00393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     obj = r->d[0];
     if (obj != 0u && rd32(m, obj) == 0u) {

@@ -22,7 +22,7 @@ int Ea_15BF88(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, y);                                    /* 0x15BF98 */
     push_word(m, r, rd16(m, a4 + 0x46u));                  /* 0x15BF9A */
     push_long(m, r, 0x15BFA4u);                            /* 0x15BF9E jsr */
-    (void)Ea_15045E(m, r);
+    if (Ea_15045E(m, r) != 0) return -1;
 
     r->a[7] += 8u;                                         /* 0x15BFA4 addq.w #8,a7 */
     r->a[7] += 4u;                                         /* 0x15BFA6 rts */

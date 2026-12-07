@@ -32,10 +32,10 @@ static uint32_t s_150B26(const f3mem_t *m, f3regs_t *r)
     uint32_t a4 = r->a[4], a5 = r->a[5];
     int16_t v;
 
-    v = (int16_t)(uint16_t)(rd16(m, a4 + 0x0046u) - rd16(m, a5 - 0x1BC4u)); /* 0x150B26 */
+    v = (int16_t)(uint16_t)(rd16(m, a4 + 0x0046u) - rd16(m, a5 + 0x1BC4u)); /* 0x150B26 sub.w $1bc4(a5) */
     if (cmp2_w_out(v, (int16_t)rd16(m, 0x150B52u), (int16_t)rd16(m, 0x150B54u)))
         return 0xFFFFFFFFu;                                                /* 0x150B4E */
-    v = (int16_t)(uint16_t)(rd16(m, a4 + 0x004Au) - rd16(m, a5 - 0x1BC6u)); /* 0x150B38 */
+    v = (int16_t)(uint16_t)(rd16(m, a4 + 0x004Au) - rd16(m, a5 + 0x1BC6u)); /* 0x150B38 sub.w $1bc6(a5) */
     if (cmp2_w_out(v, (int16_t)rd16(m, 0x150B56u), (int16_t)rd16(m, 0x150B58u)))
         return 0xFFFFFFFFu;
     return 0u;                                                             /* 0x150B4A */

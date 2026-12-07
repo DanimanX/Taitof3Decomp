@@ -74,7 +74,7 @@ l47EA:                                          /* 0x0047EA */
     d3 = (d3 & 0xFFFF0000u) | (uint16_t)((uint16_t)d0 - rd16(m, a0 + 2u));
     /* 0x0047F0 cmp2.w 0x4852(pc),d3 -- bounds 0xFFE0..0x0020; 'bcc' at
      * 0x0047F8 branches while D3 is not below the low bound (signed). */
-    if ((int16_t)d3 >= (int16_t)rd16(m, 0x004852u))
+    if ((int16_t)d3 >= (int16_t)rd16(m, 0x004852u) && (int16_t)d3 <= (int16_t)rd16(m, 0x004854u)) /* bcc: inside both bounds */
         goto l481E;
     /* 0x0047FA move.w #0x10,d3 ; 0x0047FE tst.w d2 ; 0x004800 bgt 0x4804
      * 0x004802 neg.w d3 */
@@ -102,7 +102,8 @@ l481E:                                          /* 0x00481E moveq #0,d0 */
     /* 0x004820 move.w 0xE(a0),d0 */
     d0 = rd16(m, a0 + 0xEu);
     /* 0x004824 bftst -0x84E(a5){0:1} ; 0x00482A beq 0x4840 */
-    if ((rd8(m, a5 - 0x84Eu) & 0x80u) == 0u)
+    /* extension 0x0801: the bit offset is D0, counted from the MSB of the byte at -0x84E(a5) */
+    if ((rd8(m, a5 - 0x84Eu + (d0 >> 3)) & (0x80u >> (d0 & 7u))) == 0u)
         goto l4840;
     /* 0x00482C move.w 2(a0),d0 */
     d0 = (d0 & 0xFFFF0000u) | rd16(m, a0 + 2u);

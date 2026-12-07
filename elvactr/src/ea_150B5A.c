@@ -93,7 +93,7 @@ int Ea_150B5A(const f3mem_t *m, f3regs_t *r)
         wr16(m, a5 - 0x60C4u, rd16(m, a0 + 0x0016u));
         wr16(m, a5 - 0x60C2u, 0x0159u);
         push_long(m, r, 0x150B9Cu);
-        Ea_00393C(m, r);
+        if (Ea_00393C(m, r) != 0) return -1;
         /* 0x150B9C bra.b 0x150bb6 */
     } else {
         /* 0x150B9E move.w $14(a0),-$60c6(a5) ; 0x150BA4 $16(a0),-$60c4(a5) ;
@@ -102,7 +102,7 @@ int Ea_150B5A(const f3mem_t *m, f3regs_t *r)
         wr16(m, a5 - 0x60C4u, rd16(m, a0 + 0x0016u));
         wr16(m, a5 - 0x60C2u, 0x015Au);
         push_long(m, r, 0x150BB6u);
-        Ea_00393C(m, r);
+        if (Ea_00393C(m, r) != 0) return -1;
     }
 
     /* 0x150BB6 movem.l d0-d1/a0,-(a7) */

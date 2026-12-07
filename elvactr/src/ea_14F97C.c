@@ -13,7 +13,7 @@
 int Ea_14F97C(const f3mem_t *m, f3regs_t *r)
 {
     push_long(m, r, 0x14F982u);                    /* 0x14F97C jsr $14FA0C */
-    Ea_14FA0C(m, r);
+    if (Ea_14FA0C(m, r) != 0) return -1;
 
     /* 0x14F982 jmp $3AA6: load A0 from the object and jump there. */
     r->a[0] = rd32(m, r->a[4] + 0x18u);            /* 0x003AA6 movea.l $18(a4),a0 */

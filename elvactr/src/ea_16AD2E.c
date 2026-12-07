@@ -20,7 +20,7 @@ int Ea_16AD2E(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, rd16(m, a4 + 0x004Au));  /* 0x16AD3A */
     wr16(m, a5 - 0x60C2u, 0x0167u);                /* 0x16AD40 */
     push_long(m, r, 0x16AD4Cu);                    /* 0x16AD46 jsr $393c.l */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     d0 = r->d[0];                                  /* 0x16AD4C tst.l d0 */
     if (d0 == 0u) {

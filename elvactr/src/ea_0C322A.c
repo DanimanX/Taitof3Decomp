@@ -7,6 +7,12 @@
  * with 0x0C2416 (frame events), 0x0C2706 (contact) and jumps into 0x0C24D4. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
+/* bfextu (a0){d0:4},d0 at 0x0BDEAE: the bit offset is D0 = column * 4, so it reads nibble `col` of the row. */
+#define EA_MAP_NIB(m, a0, col) ((uint32_t)((rd8((m), (a0) + ((uint32_t)(col) >> 1)) >> (((col) & 1u) ? 0u : 4u)) & 0x0Fu))
+
 static void h_2F3A(const f3mem_t *m, f3regs_t *r);
 static void h_0034A0(const f3mem_t *m, f3regs_t *r);
 static void h_14FD1A(const f3mem_t *m, f3regs_t *r);
@@ -113,7 +119,7 @@ static uint32_t h_BDE8C(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, rd32(m, a5 + 0x09A0u) + (uint32_t)((int32_t)d1 * 4));
     r->a[0] = a0;
     /* 0x0BDEAE bfextu (a0){0:4},d0 */
-    r->d[0] = (uint32_t)rd8(m, a0) >> 4;
+    r->d[0] = EA_MAP_NIB(m, a0, (uint32_t)(uint16_t)d0);
     return r->d[0];
 }
 
@@ -719,167 +725,6 @@ static uint32_t h_C3D90(const f3mem_t *m, f3regs_t *r)
     return 0xFFFFFFFFu;                             /* 0x0C3DF0 moveq #$ff */
 }
 
-/* 0x0011D2: publish the two sprite descriptors of the active layer. */
-static void h_0011D2(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    uint32_t a0 = 0x4000D8u;
-    uint16_t v[10];
-    unsigned i;
-
-    if (rd16(m, a5 - 0x7EC2u) == 0u) {              /* 0x0011DC bne.w */
-        v[0] = 0xF600; v[1] = 0xFF80; v[2] = 0xF700; v[3] = 0xF400; v[4] = 0xF800;
-        v[5] = 0xF400; v[6] = 0xF900; v[7] = 0xFF80; v[8] = 0x0029; v[9] = 0x0018;
-    } else {
-        v[0] = 0xA600; v[1] = 0x8B80; v[2] = 0xA700; v[3] = 0x8000; v[4] = 0xA800;
-        v[5] = 0x8000; v[6] = 0xA900; v[7] = 0x8B80; v[8] = 0x009E; v[9] = 0x0100;
-    }
-    for (i = 0; i < 10; i++) {
-        wr16(m, a0, v[i]);
-        a0 += 2u;
-    }
-}
-
-/* 0x004F82: clear both sprite banks and reset the A5 sprite cursors. */
-static void h_004F82(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    uint32_t a0 = 0x600000u;
-    uint32_t a1 = 0x608000u;
-    uint16_t d0 = 0x7FFu;
-
-    do {
-        wr16(m, a0, 0u);                            /* 0x004F98 clr.w (a0) */
-        wr16(m, a1, 0u);
-        wr16(m, a0 + 2u, 0xFFFFu);                  /* 0x004F9C */
-        wr16(m, a1 + 2u, 0xFFFFu);
-        wr16(m, a0 + 4u, 0x0FF0u);                  /* 0x004FA8 */
-        wr16(m, a1 + 4u, 0x0FF0u);
-        wr16(m, a0 + 6u, 0x0FF0u);
-        wr16(m, a1 + 6u, 0x0FF0u);
-        wr16(m, a0 + 8u, 0u);                       /* 0x004FC0 */
-        wr16(m, a1 + 8u, 0u);
-        wr16(m, a0 + 0xAu, 0u);                     /* 0x004FC8 */
-        wr16(m, a1 + 0xAu, 0u);
-        wr16(m, a0 + 0xCu, 0u);                     /* 0x004FD0 */
-        wr16(m, a1 + 0xCu, 0u);
-        wr16(m, a0 + 0xEu, 0u);                     /* 0x004FD8 */
-        wr16(m, a1 + 0xEu, 0u);
-        a0 += 0x10u;                                /* 0x004FE0 */
-        a1 += 0x10u;
-        d0--;
-    } while (d0 != 0xFFFFu);                        /* 0x004FE8 dbra */
-    wr32(m, a5 + 0x1CE2u, 0x00600310u);             /* 0x004FEC */
-    wr32(m, a5 + 0x1CE6u, 0x00600310u);             /* 0x004FF4 */
-    wr32(m, a5 + 0x1CEAu, 0x00608310u);             /* 0x004FFC */
-    wr32(m, a5 + 0x1CD6u, 0u);                      /* 0x005004 */
-    wr32(m, a5 + 0x1CDAu, 0u);                      /* 0x005008 */
-    wr16(m, a5 + 0x1CDEu, rd16(m, a5 + 0x1CDEu) & 0xFFEDu);  /* 0x00500C */
-}
-
-/* 0x00508A: rotate the sprite record at the A5+0x1CE2 cursor. */
-static void h_508A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    const uint32_t s_d0 = r->d[0], s_a0 = r->a[0], s_a1 = r->a[1];
-    uint32_t a0, a1, d0;
-
-    r->d[0] = set_word(r->d[0], rd16(m, a5 + 0x1CE4u));  /* 0x00508A */
-    d0 = (uint16_t)r->d[0] & 0x7FF0u;                    /* 0x00508E andi.w */
-    r->d[0] = set_word(r->d[0], (uint16_t)d0);
-    if (d0 > 0x3FF0u) {                                  /* 0x005096 bls.w */
-        wr16(m, a5 + 0x1CE4u, (uint16_t)(rd16(m, a5 + 0x1CE4u) & 0x8000u));
-        wr16(m, a5 + 0x1CE4u, (uint16_t)(rd16(m, a5 + 0x1CE4u) | 0x3FF0u));
-    }
-    /* 0x0050A6 bfextu $1ce2(a5){16:1},d0 : bit 16 = MSB of the byte at +0x1CE4 */
-    d0 = (uint32_t)((rd8(m, a5 + 0x1CE4u) & 0x80u) != 0u);
-    r->d[0] = set_word(r->d[0], (uint16_t)d0);
-    a0 = a5 + 0x1CE6u + d0 * 4u;                        /* 0x0050AC lea.l */
-    a1 = rd32(m, a0);                                   /* 0x0050B2 */
-    wr16(m, a1 + 0xCu, 0u);                             /* 0x0050B4 clr.w */
-    a1 = rd32(m, a5 + 0x1CE2u);                         /* 0x0050B8 */
-    wr32(m, a0, a1);                                    /* 0x0050BC */
-    wr16(m, a1, 0u);                                    /* 0x0050BE */
-    d0 = (uint16_t)((d0 >> 5) | (d0 << 11));            /* 0x0050C0 ror.w #$5 */
-    d0 = (uint16_t)(d0 | 0x83FFu);                      /* 0x0050C2 ori.w */
-    wr16(m, a1 + 0xCu, (uint16_t)d0);                   /* 0x0050C6 */
-    d0 = rd32(m, a5 + 0x1CE2u);                         /* 0x0050CA */
-    d0 &= 0xFFFF8000u;                                  /* 0x0050CE */
-    d0 |= 0x3FF0u;                                      /* 0x0050D4 ori.w */
-    a1 = d0;                                            /* 0x0050D8 movea.l d0,a1 */
-    wr16(m, a1, 0u);                                    /* 0x0050DA */
-    d0 = (uint16_t)(d0 >> 4);                           /* 0x0050DC lsr.w #$4 */
-    d0 = (uint16_t)(d0 | 0x8000u);                      /* 0x0050DE */
-    wr16(m, a1 + 0xCu, (uint16_t)d0);                   /* 0x0050E2 */
-    r->d[0] = s_d0;                                     /* movem.l (a7)+ */
-    r->a[0] = s_a0;
-    r->a[1] = s_a1;
-}
-
-/* 0x004E38: programme the two F3 sprite banks and the scroll registers. */
-static void h_004E38(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    const uint32_t s_d0 = r->d[0], s_a0 = r->a[0], s_a1 = r->a[1];
-    uint32_t a0, a1, d0;
-
-    push_long(m, r, 0x004E40u);                     /* 0x004E3C bsr.w $4f82 */
-    h_004F82(m, r);
-    a0 = 0x600000u;                                 /* 0x004E40 */
-    a1 = 0x600010u;                                 /* 0x004E46 */
-    wr16(m, a0 + 2u, 0xFFFFu);                      /* 0x004E4C */
-    wr16(m, a0 + 0x8002u, 0xFFFFu);                 /* 0x004E52 */
-    wr16(m, a0 + 6u, 0x8000u);                      /* 0x004E5C */
-    wr16(m, a0 + 0x8006u, 0x8000u);                 /* 0x004E62 */
-    wr16(m, a1 + 2u, 0xFFFFu);                      /* 0x004E6C */
-    wr16(m, a1 + 0x8002u, 0xFFFFu);                 /* 0x004E72 */
-    r->d[0] = set_word(r->d[0], rd16(m, a5 - 0x7EC2u));  /* 0x004E7C */
-    d0 = (uint16_t)((uint16_t)r->d[0] & 1u);             /* 0x004E80 andi.w */
-    r->d[0] = set_word(r->d[0], (uint16_t)d0);
-    if (d0 == 0u) {                                      /* 0x004E84 bne */
-        wr16(m, a1 + 4u, 0xA02Eu);                      /* 0x004E86 */
-        wr16(m, a1 + 0x8004u, 0xA02Eu);                 /* 0x004E8C */
-        wr16(m, a1 + 6u, 0x0018u);                      /* 0x004E96 */
-        wr16(m, a1 + 0x8006u, 0x0018u);                 /* 0x004E9C */
-    } else {
-        wr16(m, a1 + 4u, 0xA092u);                      /* 0x004EA8 */
-        wr16(m, a1 + 0x8004u, 0xA092u);                 /* 0x004EAE */
-        wr16(m, a1 + 6u, 0u);                           /* 0x004EB8 */
-        wr16(m, a1 + 0x8006u, 0u);                      /* 0x004EBE */
-    }
-    d0 = (uint16_t)((d0 >> 3) | (d0 << 13));            /* 0x004EC8 ror.w #$3 */
-    d0 = (uint16_t)(d0 | 0x0100u);                      /* 0x004ECA ori.w */
-    r->d[0] = set_word(r->d[0], (uint16_t)d0);
-    wr16(m, a0 + 0xAu, (uint16_t)d0);                   /* 0x004ECE */
-    wr16(m, a0 + 0x800Au, (uint16_t)d0);                /* 0x004ED2 */
-    wr16(m, a5 + 0x1CDEu, (uint16_t)d0);                /* 0x004EDA */
-    a0 = 0x600020u;                                     /* 0x004EDE */
-    wr16(m, a0 + 2u, 0xFFFFu);                          /* 0x004EE4 */
-    wr16(m, a0 + 0x8002u, 0xFFFFu);                     /* 0x004EEA */
-    wr16(m, a0 + 4u, 0x5000u);                          /* 0x004EF4 */
-    wr16(m, a0 + 0x8004u, 0x5000u);                     /* 0x004EFA */
-    a0 = 0x603FF0u;                                     /* 0x004F04 */
-    wr16(m, a0, 0u);                                    /* 0x004F0A */
-    wr16(m, a0 + 0x8000u, 0u);                          /* 0x004F0E */
-    wr16(m, a0 + 4u, 0u);                               /* 0x004F18 */
-    wr16(m, a0 + 0x8004u, 0u);                          /* 0x004F1E */
-    wr16(m, a0 + 6u, 0u);                               /* 0x004F28 */
-    wr16(m, a0 + 0x8006u, 0u);                          /* 0x004F2E */
-    wr16(m, a0 + 8u, 0u);                               /* 0x004F38 */
-    wr16(m, a0 + 0x8008u, 0u);                          /* 0x004F3E */
-    wr16(m, a0 + 0xAu, 0u);                             /* 0x004F48 */
-    wr16(m, a0 + 0x800Au, 0u);                          /* 0x004F4E */
-    wr16(m, a0 + 0xCu, 0x83FFu);                        /* 0x004F58 */
-    wr16(m, a0 + 0x800Cu, 0x8BFFu);                     /* 0x004F5E */
-    wr16(m, a0 + 0xEu, 0u);                             /* 0x004F68 */
-    wr16(m, a0 + 0x800Eu, 0u);                          /* 0x004F6E */
-    push_long(m, r, 0x004F7Cu);                         /* 0x004F78 bsr.w $508a */
-    h_508A(m, r);
-    r->d[0] = s_d0;                                     /* 0x004F7C movem.l (a7)+ */
-    r->a[0] = s_a0;
-    r->a[1] = s_a1;
-}
-
 /* 0x0034A0: release a note whose instrument byte matches. */
 static void h_0034A0(const f3mem_t *m, f3regs_t *r)
 {
@@ -936,7 +781,7 @@ static void h_14FD1A(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, d1);                      /* 0x14FD3C */
     wr16(m, a5 - 0x60C2u, 0x0118u);                 /* 0x14FD40 */
     push_long(m, r, 0x14FD4Cu);                     /* 0x14FD46 jsr $393c */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) ea_callee_bailed = 1;
 }
 
 /* 0x14FD52: give the object at the stack argument a free A5+0x4DCA slot. */
@@ -1217,7 +1062,7 @@ static int ea_0c322a_body(const f3mem_t *m, f3regs_t *r)
     r->d[5] = set_word(r->d[5], (uint16_t)rd8(m, r->a[6]));  /* 0x0C322A move.b (a6)+,d5 */
     r->a[6] += 1u;
     push_long(m, r, 0x0C3232u);                     /* 0x0C322C jsr $c18f2 */
-    (void)Ea_0C18F2(m, r);
+    if (Ea_0C18F2(m, r) != 0) ea_callee_bailed = 1;
     push_long(m, r, 0x0C3238u);                     /* 0x0C3232 jsr $c00a2 */
     (void)Ea_0C00A2(m, r);
     push_long(m, r, 0x0C323Eu);                     /* 0x0C3238 jsr $c1a8c */
@@ -1282,7 +1127,7 @@ L_C32C8:
     push_long(m, r, 0x0C32D4u);                     /* 0x0C32CE jsr $c2706 */
     h_C2706(m, r);
     /* 0x0C32D4 jmp $c24d4.l (no return address of our own: it pops ours) */
-    (void)Ea_0C24D4(m, r);
+    if (Ea_0C24D4(m, r) != 0) ea_callee_bailed = 1;
     return 0;
 }
 
@@ -1290,10 +1135,11 @@ L_C32C8:
  * plus the return address the rts pops, whatever its inner calls did to it. */
 int Ea_0C322A(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     const uint32_t sp = r->a[7];
     int rc = ea_0c322a_body(m, r);
 
     if (rc == 0)
         r->a[7] = sp + 4u;
-    return rc;
+    { int ea_rc = (rc); return ea_callee_bailed ? -1 : ea_rc; }
 }

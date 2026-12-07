@@ -588,7 +588,7 @@ int Ea_135A06(const f3mem_t *m, f3regs_t *r)
     s_1356d2(m, r->a[5]);                          /* 0x135A06 bsr $1356d2 */
 
     push_long(m, r, 0x135A0Au);                    /* 0x135A0A bsr $1357fc */
-    (void)Ea_1357FC(m, r);
+    if (Ea_1357FC(m, r) != 0) return -1;
     push_long(m, r, 0x135A0Eu);                    /* 0x135A0E bsr $1358d6 */
     (void)s_1358d6(m, r);
     push_long(m, r, 0x135A12u);                    /* 0x135A12 bsr $135a72 */
@@ -596,13 +596,13 @@ int Ea_135A06(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x135A16u);                    /* 0x135A16 bsr $135b46 */
     (void)s_135b46(m, r);
     push_long(m, r, 0x135A1Au);                    /* 0x135A1A bsr $135bfc */
-    (void)Ea_135BFC(m, r);
+    if (Ea_135BFC(m, r) != 0) return -1;
     push_long(m, r, 0x135A1Eu);                    /* 0x135A1E bsr $135ce6 */
     (void)s_135ce6(m, r);
     push_long(m, r, 0x135A22u);                    /* 0x135A22 bsr $135dd4 */
     (void)s_135dd4(m, r);
     push_long(m, r, 0x135A26u);                    /* 0x135A26 bsr $135e6e */
-    (void)Ea_135E6E(m, r);
+    if (Ea_135E6E(m, r) != 0) return -1;
     push_long(m, r, 0x135A2Au);                    /* 0x135A2A bsr $136108 */
     (void)Ea_136108(m, r);
     push_long(m, r, 0x135A2Eu);                    /* 0x135A2E bsr $13622a */

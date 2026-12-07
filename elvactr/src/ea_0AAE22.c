@@ -25,8 +25,10 @@ int Ea_0AAE22(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (uint32_t)d0;
     wr32(m, a4 + 0x0064u, (uint32_t)d0);           /* 0x0AAE2C */
     wr32(m, a4 + 0x000Cu, 0x0AAE3Cu);              /* 0x0AAE30 */
-    /* 0x0AAE38 jmp ([$10,a4]): the captured handler is a bare rts, so the
-     * tail dispatch only pops the return address the injection pushed. */
-    r->a[7] += 4u;
-    return 0;
+    /* 0x0AAE38 jmp $3fd8.w: the object's +0x10 step slot runs and returns to our caller. */
+    if (rd32(m, a4 + 0x0010u) == 0x003FF2u) {      /* a bare rts in the slot */
+        r->a[7] += 4u;
+        return 0;
+    }
+    return Ea_003FD8(m, r);
 }

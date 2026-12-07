@@ -30,6 +30,9 @@
  * Only Work RAM at the object and A0/D0 change. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* 0x0A827A: clear the "blocked" bits 7 and 6 of the byte at A4+0x5E. */
 static void ea_0A827A(const f3mem_t *m, f3regs_t *r)
 {
@@ -58,7 +61,7 @@ static int ea_0a83d8_body(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0A83D8 jsr $45b2.w */
     push_long(m, r, 0x0A83DCu);
-    Ea_0045B2(m, r);
+    if (Ea_0045B2(m, r) != 0) ea_callee_bailed = 1;
 
     /* 0x0A83DC tst.w d0 ; bgt 0A83E2 ; bra 0A8458 */
     if ((int16_t)(r->d[0] & 0xFFFFu) > 0) {
@@ -139,10 +142,11 @@ static int ea_0a83d8_body(const f3mem_t *m, f3regs_t *r)
  * plus the return address the rts pops, whatever its inner calls did to it. */
 int Ea_0A83D8(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     const uint32_t sp = r->a[7];
     int rc = ea_0a83d8_body(m, r);
 
     if (rc == 0)
         r->a[7] = sp + 4u;
-    return rc;
+    { int ea_rc = (rc); return ea_callee_bailed ? -1 : ea_rc; }
 }

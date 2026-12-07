@@ -8,6 +8,9 @@
  * sound block that 0x0C3F44 continues with. */
 #include "ea_auto.h"
 
+/* bfextu (a0){d0:4},d0 at 0x0BDEAE: the bit offset is D0 = column * 4, so it reads nibble `col` of the row. */
+#define EA_MAP_NIB(m, a0, col) ((uint32_t)((rd8((m), (a0) + ((uint32_t)(col) >> 1)) >> (((col) & 1u) ? 0u : 4u)) & 0x0Fu))
+
 /* ROM 0x03706: derive the "volume" byte A5-0x7E18 from the master volume
  * A5-0x7F2A and the ramp state A5-0x7E1C/A5-0x7E1A. Saves D0. */
 static void snd_vol(const f3mem_t *m, f3regs_t *r)
@@ -368,7 +371,7 @@ static void Sub_BDE8C(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     /* 0x0BDEA8 movea.l ([$9a0,a5],d1.w*4),a0: the row table is indirect */
     a0 = rd32(m, rd32(m, a5 + 0x09A0u) +
               4u * (uint32_t)(int32_t)(int16_t)(uint16_t)d1);
-    d0 = (uint32_t)((rd8(m, a0) >> 4) & 0x0Fu);      /* 0x0BDEAE bfextu {0:4} */
+    d0 = EA_MAP_NIB(m, a0, d0 >> 2);                 /* 0x0BDEAE bfextu {0:4} */
     *pd0 = d0;
     *pd1 = d1;
     *pa0 = a0;

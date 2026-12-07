@@ -54,7 +54,7 @@ int Ea_1578F6(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C2u, 0x013Au);                /* 0x157912 move.w #$13a,$-60c2(a5) */
 
     push_long(m, r, 0x15791Eu);                    /* 0x157918 jsr $393c.l */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     if (r->d[0] != 0u) {                           /* 0x15791E tst.l d0 ; beq.b $15792a */
         r->a[0] = r->d[0];                         /* 0x157924 movea.l d0,a0 */

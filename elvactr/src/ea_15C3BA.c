@@ -420,25 +420,25 @@ L15C40C:
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x011Du);
     push_long(m, r, 0x0015C440u);                  /* 0x15C43A jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C440 */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0123u);
     push_long(m, r, 0x0015C454u);                  /* 0x15C44E jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C454 */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0126u);
     push_long(m, r, 0x0015C468u);                  /* 0x15C462 jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C468 */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0124u);
     push_long(m, r, 0x0015C47Cu);                  /* 0x15C476 jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     push_long(m, r, 0x0015C482u);                  /* 0x15C47C jsr $15033C */
     Sub_15033C(m, r);
@@ -467,37 +467,37 @@ L15C4A2:
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x011Du);
     push_long(m, r, 0x0015C4CAu);                  /* 0x15C4C4 jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C4CA */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0121u);
     push_long(m, r, 0x0015C4DEu);                  /* 0x15C4D8 jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C4DE */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0123u);
     push_long(m, r, 0x0015C4F2u);                  /* 0x15C4EC jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C4F2 */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0120u);
     push_long(m, r, 0x0015C506u);                  /* 0x15C500 jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C506 */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0124u);
     push_long(m, r, 0x0015C51Au);                  /* 0x15C514 jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C6u, (uint16_t)r->d[3]);      /* 0x15C51A */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, 0x0126u);
     push_long(m, r, 0x0015C52Eu);                  /* 0x15C528 jsr $393C */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     push_long(m, r, 0x0015C534u);                  /* 0x15C52E jsr $15033C */
     Sub_15033C(m, r);

@@ -85,7 +85,7 @@ L_7A:
     r->d[0] = set_word(r->d[0], d0);
     wr16(m, a5 - 0x60C0u, d0);                           /* 0x0B9CCC */
     push_long(m, r, 0x000B9CD6u);                        /* 0x0B9CD0 jsr */
-    Ea_003E90(m, r);
+    if (Ea_003E90(m, r) != 0) return -1;
     r->a[7] = sp0 + 4u;                                  /* 0x0B9CD6 rts */
     return 0;
 

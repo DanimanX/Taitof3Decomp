@@ -10,6 +10,9 @@
  */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* ROM 0x137F66: queue the two full-screen backdrop records (glyphs 0x138890
  * and 0x13889A) unless A5+0x34FE is set. */
 static int s_137f66(const f3mem_t *m, f3regs_t *r)
@@ -31,7 +34,7 @@ static int s_137f66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);
     push_long(m, r, 0x00138890u);
     push_long(m, r, 0x137F98u);                    /* 0x137F92 jsr $12c348 */
-    (void)Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;
     r->a[7] += 0x12u;                              /* 0x137F98 lea $12(a7),a7 */
 
     /* 0x137F9C move.w #$1,-(a7) ... 0x137FB8 move.l #$13889a,-(a7) */
@@ -44,7 +47,7 @@ static int s_137f66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);
     push_long(m, r, 0x0013889Au);
     push_long(m, r, 0x137FC4u);                    /* 0x137FBE jsr $12c348 */
-    (void)Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) ea_callee_bailed = 1;
     r->a[7] += 0x12u;                              /* 0x137FC4 lea $12(a7),a7 */
 
     r->a[7] += 4u;                                 /* 0x137FC8 rts */
@@ -132,6 +135,7 @@ static int s_1381de(const f3mem_t *m, f3regs_t *r)
 
 int Ea_137368(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t a4 = r->a[4];
     uint32_t d0;
 
@@ -156,5 +160,5 @@ int Ea_137368(const f3mem_t *m, f3regs_t *r)
     (void)s_1381de(m, r);
 
     r->a[7] += 4u;                                 /* 0x13739C rts */
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }

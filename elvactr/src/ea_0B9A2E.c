@@ -5,6 +5,9 @@
  * (A5-0x60D6) ask 0x0B9C36 to spawn one background object near the camera. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* 0x0B9B4C: advance A0 by 0x10 while the entry is live ((A0) >= 0) and the
  * camera+0xA8 has not passed entry+4; every step marks A5-0x862 as -1. */
 static void s_b9b4c(const f3mem_t *m, f3regs_t *r)
@@ -67,7 +70,7 @@ static void s_b9c36(const f3mem_t *m, f3regs_t *r)
         a0 -= 0x10u;                               /* 0x0B9C76 lea.l -$10(a0),a0 */
 
     d0 = rd16(m, a0 + 0x000Eu);                    /* 0x0B9C7A moveq #$0,d0 ; move.w $e(a0),d0 */
-    if ((rd8(m, a5 - 0x0A7Cu) & 0x80u) == 0u)      /* 0x0B9C80 bftst -$a7c(a5){0:1} ; beq.b $b9cd8 */
+    if ((rd8(m, a5 - 0x0A7Cu + ((uint32_t)(uint16_t)d0 >> 3)) & (0x80u >> ((uint16_t)d0 & 7u))) == 0u) /* {d0:1} 0x0B9C80 bftst -$a7c(a5){0:1} ; beq.b $b9cd8 */
         goto notick;
     d0 = (uint16_t)(rd16(m, a0 + 4u) -
                     rd16(m, a5 + 0x1BC6u));        /* 0x0B9C88/0x0B9C8C sub.w $1bc6(a5),d0 */
@@ -96,7 +99,7 @@ static void s_b9c36(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0);
     wr16(m, a5 - 0x60C0u, d0);                     /* 0x0B9CCC move.w d0,-$60c0(a5) */
     push_long(m, r, 0x0B9CD6u);                    /* 0x0B9CD0 jsr $3e90.l */
-    (void)Ea_003E90(m, r);
+    if (Ea_003E90(m, r) != 0) ea_callee_bailed = 1;
     r->a[7] = s + 4u;                              /* 0x0B9CD6 rts */
     return;
 
@@ -108,6 +111,7 @@ notick:
 
 int Ea_0B9A2E(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t a5 = r->a[5];
     uint32_t sp = r->a[7];
 
@@ -153,5 +157,5 @@ tail:
         }
     }
     r->a[7] = sp + 4u;                             /* 0x0B9A9A rts */
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }

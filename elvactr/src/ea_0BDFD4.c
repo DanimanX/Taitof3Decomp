@@ -31,7 +31,7 @@ int Ea_0BDFD4(const f3mem_t *m, f3regs_t *r)
         break;
     case 0x000CFE4Eu:
         push_long(m, r, 0x000BDFE4u);
-        (void)Ea_0CFE4E(m, r);
+        if (Ea_0CFE4E(m, r) != 0) return -1;
         break;
     default:
         return -1;

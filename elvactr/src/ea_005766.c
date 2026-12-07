@@ -30,7 +30,7 @@ int Ea_005766(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, rd16(m, a4 + 0x004Au)); /* 0x00577E */
     wr16(m, a5 - 0x60C2u, 0x0037u);             /* 0x005784 */
     push_long(m, r, 0x00005790u);               /* 0x00578A jsr $393c.l */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr16(m, a5 - 0x60C0u, rd16(m, a4 + 0x005Cu)); /* 0x005790 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(rd16(m, a4 + 0x0046u) + 0x0010u);
@@ -39,7 +39,7 @@ int Ea_005766(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, rd16(m, a4 + 0x004Au)); /* 0x0057A2 */
     wr16(m, a5 - 0x60C2u, 0x0038u);             /* 0x0057A8 */
     push_long(m, r, 0x000057B4u);               /* 0x0057AE jsr $393c.l */
-    Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     wr32(m, a4 + 0x001Cu, rd32(m, a5 + 0x4E18u)); /* 0x0057B4 move.l */
     wr16(m, a4 + 0x0044u, 0u);                  /* 0x0057BA clr.w $44(a4) */

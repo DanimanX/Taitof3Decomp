@@ -579,7 +579,7 @@ L_C2D22:
     push_long(m, r, 0x000C2D4Cu);                      /* jsr $c03cc */
     Ea_0C03CC(m, r);
     push_long(m, r, 0x000C2D52u);                      /* jsr $bfc56 */
-    Ea_0BFC56(m, r);
+    if (Ea_0BFC56(m, r) != 0) return -1;
     push_long(m, r, 0x000C2D58u);                      /* jsr $bfa96 */
     Ea_0BFA96(m, r);
     push_long(m, r, 0x000C2D5Eu);                      /* jsr $c0196 */
@@ -623,6 +623,6 @@ L_C2DC8:
     Ea_0C2416(m, r);
     push_long(m, r, 0x000C2DD4u);
     Ea_0C2706(m, r);
-    Ea_0C24D4(m, r);                                   /* tail call */
+    if (Ea_0C24D4(m, r) != 0) return -1;                                   /* tail call */
     return 0;
 }

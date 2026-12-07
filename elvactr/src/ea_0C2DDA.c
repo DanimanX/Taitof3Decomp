@@ -1059,7 +1059,7 @@ l2ad8:
     push_long(m, r, 0x0C2AFAu);                      /* 0x0C2AF4 jsr $c1a1e */
     h_0C1A1E(m, r);
     push_long(m, r, 0x0C2B00u);                      /* 0x0C2AFA jsr $c18f2 */
-    Ea_0C18F2(m, r);
+    if (Ea_0C18F2(m, r) != 0) return -1;
     push_long(m, r, 0x0C2B06u);                      /* 0x0C2B00 jsr $c1e20 */
     Ea_0C1E20(m, r);
     goto l2b48;                                      /* 0x0C2B06 bra.w */
@@ -1073,7 +1073,7 @@ l2e0e:
     push_long(m, r, 0x0C2E1Au);                      /* 0x0C2E14 jsr $c1a1e */
     h_0C1A1E(m, r);
     push_long(m, r, 0x0C2E20u);                      /* 0x0C2E1A jsr $c18f2 */
-    Ea_0C18F2(m, r);
+    if (Ea_0C18F2(m, r) != 0) return -1;
     push_long(m, r, 0x0C2E26u);                      /* 0x0C2E20 jsr $c00a2 */
     Ea_0C00A2(m, r);
     push_long(m, r, 0x0C2E2Cu);                      /* 0x0C2E26 jsr $c1a8c */
@@ -1083,7 +1083,7 @@ l2e0e:
     push_long(m, r, 0x0C2E38u);                      /* 0x0C2E32 jsr $c03cc */
     h_0C03CC(m, r);
     push_long(m, r, 0x0C2E3Eu);                      /* 0x0C2E38 jsr $bfc56 */
-    Ea_0BFC56(m, r);
+    if (Ea_0BFC56(m, r) != 0) return -1;
     push_long(m, r, 0x0C2E44u);                      /* 0x0C2E3E jsr $bfa96 */
     Ea_0BFA96(m, r);
     push_long(m, r, 0x0C2E4Au);                      /* 0x0C2E44 jsr $c0196 */
@@ -1166,6 +1166,6 @@ l2eba:
     push_long(m, r, 0x0C2EC6u);                      /* 0x0C2EC0 jsr $c2706 */
     h_0C2706(m, r);
     /* 0x0C2EC6 / 0x0C2BF4 jmp $c24d4.l: tail call, pops our own return */
-    Ea_0C24D4(m, r);
+    if (Ea_0C24D4(m, r) != 0) return -1;
     return 0;
 }

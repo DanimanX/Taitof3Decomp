@@ -38,7 +38,7 @@ int Ea_143E20(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);                      /* 0x143E42 */
     push_long(m, r, 0x00143F74u);                  /* 0x143E46 move.l #$143f74,-(a7) */
     push_long(m, r, 0x143E52u);                    /* 0x143E4C jsr $12c348 */
-    (void)Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) return -1;
     r->a[7] += 0x12u;                              /* 0x143E52 lea $12(a7),a7 */
 
     /* 0x143E56..0x143E76: push the "CRIMSON LINE" arguments */
@@ -51,7 +51,7 @@ int Ea_143E20(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x00A0u);                      /* 0x143E6E */
     push_long(m, r, 0x00143F7Eu);                  /* 0x143E72 move.l #$143f7e,-(a7) */
     push_long(m, r, 0x143E7Eu);                    /* 0x143E78 jsr $12c348 */
-    (void)Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) return -1;
     r->a[7] += 0x12u;                              /* 0x143E7E lea $12(a7),a7 */
 
     r->a[7] += 4u;                                 /* 0x143E82 rts */

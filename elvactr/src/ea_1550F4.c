@@ -7,6 +7,9 @@
  * (inside the controller box) is the state/spawn path at 0x155184. */
 #include "ea_auto.h"
 
+/* bfextu (a0){d0:4},d0 at 0x0BDEAE: the bit offset is D0 = column * 4, so it reads nibble `col` of the row. */
+#define EA_MAP_NIB(m, a0, col) ((uint32_t)((rd8((m), (a0) + ((uint32_t)(col) >> 1)) >> (((col) & 1u) ? 0u : 4u)) & 0x0Fu))
+
 /* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
 #define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
 
@@ -210,7 +213,7 @@ static void s_bde8c(const f3mem_t *m, f3regs_t *r)
                               + (uint32_t)(int32_t)(int16_t)word_of(r->d[1]) * 4u);
         r->a[0] = row;
         /* 0x0BDEAE bfextu (a0){0:4},d0: the top nibble of the byte at a0 */
-        r->d[0] = (uint32_t)(rd8(m, row) >> 4);
+        r->d[0] = EA_MAP_NIB(m, row, r->d[0] >> 2);
     }
     r->a[7] += 4u;                                      /* 0x0BDEB2 rts */
 }

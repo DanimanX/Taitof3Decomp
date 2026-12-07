@@ -22,7 +22,7 @@ int Ea_137F66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0xa0u);
     push_long(m, r, 0x138890u);
     push_long(m, r, 0x137F94u);
-    Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) return -1;
     r->a[7] += 12u;
 
     /* 0x137F9C */
@@ -35,7 +35,7 @@ int Ea_137F66(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0xa0u);
     push_long(m, r, 0x13889au);
     push_long(m, r, 0x137FC0u);
-    Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) return -1;
     r->a[7] += 12u;
 
     r->a[7] = sp + 4u;

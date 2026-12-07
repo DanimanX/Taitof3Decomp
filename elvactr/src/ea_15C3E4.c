@@ -7,6 +7,9 @@
  * tail-jumps into 0x3AAC. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* 68020 bit-field accesses on Work RAM count the bit from the MSB of the
  * addressed byte. */
 static int bftst_b(const f3mem_t *m, uint32_t addr, uint8_t mask)
@@ -388,11 +391,12 @@ static void stage_record(const f3mem_t *m, f3regs_t *r, uint32_t ret, uint16_t i
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[1]);
     wr16(m, a5 - 0x60C2u, id);
     push_long(m, r, ret);
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) ea_callee_bailed = 1;
 }
 
 int Ea_15C3E4(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t a4 = r->a[4];
     uint32_t d1, d2, d3;
     /* 0x15C3E4 is the fall-through of the 0x15C3C2 driver block (it only got
@@ -460,12 +464,12 @@ int Ea_15C3E4(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x15C534u);                 /* 0x15C52E jsr $15033c */
         s_15033c(m, r);
         /* 0x15C534 jmp $3aac.l */
-        return Ea_003AAC(m, r);
+        { int ea_rc = (Ea_003AAC(m, r)); return ea_callee_bailed ? -1 : ea_rc; }
     }
 
     /* 0x15C496 jsr $14f2e0 ; 0x15C49C jmp $3aac.l */
 txt_14f2e0:
     push_long(m, r, 0x15C49Cu);
     s_14f2e0(m, r);
-    return Ea_003AAC(m, r);
+    { int ea_rc = (Ea_003AAC(m, r)); return ea_callee_bailed ? -1 : ea_rc; }
 }

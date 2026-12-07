@@ -5,6 +5,9 @@
  * pointer is stored in A4+0x1C. */
 #include "ea_auto.h"
 
+/* bfextu (a0){d0:4},d0 at 0x0BDEAE: the bit offset is D0 = column * 4, so it reads nibble `col` of the row. */
+#define EA_MAP_NIB(m, a0, col) ((uint32_t)((rd8((m), (a0) + ((uint32_t)(col) >> 1)) >> (((col) & 1u) ? 0u : 4u)) & 0x0Fu))
+
 /* .b/.w writes to a data register keep the upper bits. */
 static uint32_t wset(uint32_t reg, uint16_t word)
 {
@@ -45,7 +48,7 @@ static void h_BDE8C(const f3mem_t *m, f3regs_t *r)
 
         r->a[0] = rd32(m, a0);
     }
-    r->d[0] = (uint32_t)(rd8(m, r->a[0]) >> 4);    /* 0x0BDEAE bfextu (a0){0:4},d0 */
+    r->d[0] = EA_MAP_NIB(m, r->a[0], r->d[0] >> 2);    /* 0x0BDEAE bfextu (a0){0:4},d0 */
     r->a[7] += 4u;                                 /* 0x0BDEB2 rts */
 }
 

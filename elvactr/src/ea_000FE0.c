@@ -166,7 +166,7 @@ int Ea_000FE0(const f3mem_t *m, f3regs_t *r)
     s_00104A(m, r);
 
     push_long(m, r, 0x000FF0u);                     /* 0x000FEC jsr $08ec.w */
-    Ea_0008EC(m, r);
+    if (Ea_0008EC(m, r) != 0) return -1;
 
     push_long(m, r, 0x000FF4u);                     /* 0x000FF0 jsr $0c0c.w */
     Ea_000C0C(m, r);

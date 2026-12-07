@@ -32,7 +32,7 @@ int Ea_167C72(const f3mem_t *m, f3regs_t *r)
     wr16(m, 0x00401F3Eu, (uint16_t)r->d[2]);           /* 0x167CC8 move.w d2,-$60c2(a5) */
 
     push_long(m, r, 0x00167CD2u);                      /* 0x167CCC jsr $3e90.l */
-    Ea_003E90(m, r);
+    if (Ea_003E90(m, r) != 0) return -1;
 
     wr32(m, a4 + 0x1Cu, 0x00167DBCu);                  /* 0x167CD2 */
     r->a[0] = a4 + 0x34u;                              /* 0x167CDA lea $34(a4),a0 */

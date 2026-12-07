@@ -68,7 +68,7 @@ int Ea_143E3C(const f3mem_t *m, f3regs_t *r)
 
     /* 0x143E78 jsr $12c348 */
     push_long(m, r, 0x143E7Eu);
-    (void)Ea_12C348(m, r);
+    if (Ea_12C348(m, r) != 0) return -1;
 
     /* 0x143E7E lea.l $12(a7),a7 */
     r->a[7] += 0x12u;

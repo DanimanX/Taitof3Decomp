@@ -4,6 +4,9 @@
  * quotient changes and ending the overlay on the round-end flag. */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* The routine does not return within one frame: it yields at 0x0A4374
  * (TRAP #5) and the kernel resumes it at 0x0A4376 on a later frame with every
  * register and SP exactly as the trap left them. It is captured and translated
@@ -102,7 +105,7 @@ static void s_seg2(const f3mem_t *m, f3regs_t *r, uint32_t a5)
     uint32_t d7;
 
     push_long(m, r, 0x0A437Au);                     /* 0x0A4376 bsr $a4412 */
-    (void)Ea_0A4412(m, r);
+    if (Ea_0A4412(m, r) != 0) ea_callee_bailed = 1;
 
     d7 = (r->d[7] & 0xFFFF0000u) | rd16(m, a5 - 0x610Au); /* 0x0A437A */
     r->d[7] = s_quotient(d7);                       /* 0x0A437E divu + 0x0A4382 ext.l */
@@ -177,13 +180,14 @@ masked:
 
 int Ea_0A4320(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t a5 = r->a[5];
     uint32_t d7;
 
     /* The kernel resumes the task at 0x0A4376 after the 0x0A4374 TRAP #5. */
     if (r->pc == 0x0A4376u) {
         s_seg2(m, r, a5);
-        return 0;
+        return ea_callee_bailed ? -1 : 0;
     }
 
     /* segment 1: 0x0A4320..0x0A4374 */
@@ -193,7 +197,7 @@ int Ea_0A4320(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0A4330u);                     /* 0x0A432C bsr $a4c70 */
     (void)Ea_0A4C70(m, r);
     push_long(m, r, 0x0A4334u);                     /* 0x0A4330 bsr $a4412 */
-    (void)Ea_0A4412(m, r);
+    if (Ea_0A4412(m, r) != 0) return -1;
 
     s_print_timer(m, r, 0x0061C8A0u, 0x000A4E90u);  /* 0x0A4334..0x0A434A */
 
@@ -205,5 +209,5 @@ int Ea_0A4320(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0A4374 trap #5: the task yields; the exit PC is the trap itself. */
     r->pc = 0x0A4374u;
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }

@@ -81,7 +81,7 @@ int Ea_157C56(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C2u, 0x013Bu);                 /* 0x157C74 move.w #$13b */
 
     push_long(m, r, 0x00157C80u);                   /* 0x157C7A jsr $393c.l */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) return -1;
 
     d0 = r->d[0];                                   /* 0x157C80 tst.l d0 */
     if (d0 != 0u) {

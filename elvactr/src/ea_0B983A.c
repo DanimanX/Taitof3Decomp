@@ -209,7 +209,7 @@ publish:
                                  + (uint32_t)(int32_t)(int16_t)(uint16_t)r->d[0] * 2u));
     wr16(m, a5 - 0x60C2u, (uint16_t)r->d[0]);              /* 0x0B99DA */
     push_long(m, r, 0x000B99E4u);                /* 0x0B99DE jsr $3e90.l */
-    (void)Ea_003E90(m, r);
+    if (Ea_003E90(m, r) != 0) return -1;
 
 done:
     r->d[0] = wset(r->d[0], 0u);                 /* 0x0B99E4 move.w #$0,d0 */

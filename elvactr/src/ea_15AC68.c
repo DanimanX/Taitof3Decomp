@@ -199,7 +199,7 @@ int Ea_15AC68(const f3mem_t *m, f3regs_t *r)
         r->d[0] = d0;
         r->d[1] = d1;
         push_long(m, r, 0x0015ACE2u);           /* jsr 0x00393C */
-        Ea_00393C(m, r);
+        if (Ea_00393C(m, r) != 0) return -1;
         d0 = r->d[0];
         a0 = r->a[0];
         if (d0 != 0u) {                         /* 0x15ACE2 tst.l d0 ; beq */

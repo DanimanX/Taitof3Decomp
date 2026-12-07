@@ -4,6 +4,9 @@
  * A5+0x9A, giving +0x5C = 2 (0x16ABEE). */
 #include "ea_auto.h"
 
+/* Set when a callee reached from a helper could not finish: the entry then reports the bail. */
+static int ea_callee_bailed;
+
 /* 0x16AC14: type 0x179 initialiser - point the script field +0x1C at 0x16AC58
  * and run the shared object-init tail at 0x3A4A (four step handlers, work
  * area A4+0x34 in +0x20, A6 and +0 re-armed at 0x3A7A). The 0x3A4A rts returns
@@ -31,7 +34,7 @@ static void s_16abc8(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, 0u);                    /* 0x16ABCE */
     wr16(m, a5 - 0x60C2u, 0x0179u);               /* 0x16ABD4 */
     push_long(m, r, 0x16ABE0u);                   /* 0x16ABDA jsr $393c.l */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) ea_callee_bailed = 1;
     d0 = r->d[0];                                 /* 0x16ABE0 tst.l d0 */
     if (d0 != 0u) {
         s_init_179(m, r, d0);                     /* 0x0039B0 jsr (a1) -> 0x16AC14 */
@@ -50,7 +53,7 @@ static void s_16abee(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, 0u);                    /* 0x16ABF4 */
     wr16(m, a5 - 0x60C2u, 0x0179u);               /* 0x16ABFA */
     push_long(m, r, 0x16AC06u);                   /* 0x16AC00 jsr $393c.l */
-    (void)Ea_00393C(m, r);
+    if (Ea_00393C(m, r) != 0) ea_callee_bailed = 1;
     d0 = r->d[0];                                 /* 0x16AC06 tst.l d0 */
     if (d0 != 0u) {
         s_init_179(m, r, d0);                     /* 0x0039B0 jsr (a1) -> 0x16AC14 */
@@ -62,6 +65,7 @@ static void s_16abee(const f3mem_t *m, f3regs_t *r)
 
 int Ea_132CF8(const f3mem_t *m, f3regs_t *r)
 {
+    ea_callee_bailed = 0;
     uint32_t a5 = r->a[5];
     uint32_t sp = r->a[7];
 
@@ -78,5 +82,5 @@ int Ea_132CF8(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[7] = sp + 4u;                          /* 0x132D2C rts */
-    return 0;
+    return ea_callee_bailed ? -1 : 0;
 }

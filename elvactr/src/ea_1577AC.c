@@ -19,7 +19,7 @@ int Ea_1577AC(const f3mem_t *m, f3regs_t *r)
 
     push_word(m, r, rd16(m, r->a[4] + 0x46u));      /* 0x1577AC move.w $46(a4),-(a7) */
     push_long(m, r, 0x001577B6u);                   /* 0x1577B0 jsr $15045e.l */
-    (void)Ea_15045E(m, r);
+    if (Ea_15045E(m, r) != 0) return -1;
     r->a[7] += 8u;                                  /* 0x1577B6 addq.w #$8,a7 */
     r->a[7] = sp + 10u;                             /* 0x1577B8 rts pops the long at
                                                      * entry SP+6 (stack args live at

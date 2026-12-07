@@ -214,7 +214,7 @@ int Ea_1589FE(const f3mem_t *m, f3regs_t *r)
 
     /* 0x158A52 jsr 0x14F316 */
     push_long(m, r, 0x00158A58u);
-    (void)Ea_14F316(m, r);
+    if (Ea_14F316(m, r) != 0) return -1;
 
     /* 0x158A58 jmp 0x3AAC: the tail callee's own rts pops our caller's PC */
     (void)Ea_003AAC(m, r);

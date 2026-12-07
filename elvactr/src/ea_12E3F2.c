@@ -119,6 +119,7 @@ int Ea_12E3F2(const f3mem_t *m, f3regs_t *r)
     rc = s_1324cc(m);
     if (rc < 0)
         return -1;                            /* the ROM suspends and retries */
+    r->a[7] += 4;                             /* 0x1324CC rts pops the return address */
 
     /* 0x12E416 (tst.w A5-0x7EC2) .. 0x12E6EA: fourteen linear fill blocks */
     desc = rd16(m, 0x40013Eu) != 0u;

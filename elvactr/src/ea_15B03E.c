@@ -168,6 +168,91 @@ static void s_14f348(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                 /* 0x14F388 rts */
 }
 
+/* 0x15039A: is the map cell at A5+0x4A68 indexed by (D0.w - A5+0x1BC6)
+ * one of the two special tiles 0xBBBB / 0x0B0B? Returns Z=1 (D0=0) when it
+ * is, Z=0 (D0=-1) otherwise. Pops its own return address. */
+static int s_15039a(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint32_t d0 = r->d[0];
+    int z;
+
+    if (rd16(m, a5 + 0x3790u) == 0u) {             /* 0x15039A tst.w ; bne 0x1503BE */
+        uint32_t a0 = a5 + 0x4A68u;                /* 0x1503A2 lea */
+        uint16_t v;
+
+        r->a[0] = a0;
+        d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a5 + 0x1BC6u))); /* 0x1503A6 */
+        v = rd16(m, a0 + 2u * (uint32_t)(int32_t)(int16_t)(uint16_t)d0); /* 0x1503AA */
+        if (v == 0xBBBBu || v == 0x0B0Bu) {        /* 0x1503B0 / 0x1503BA */
+            r->d[0] = 0u;                          /* 0x1503C2 moveq #0,d0 */
+            z = 1;
+            goto out;
+        }
+    }
+    r->d[0] = 0xFFFFFFFFu;                         /* 0x1503BE moveq #$ff,d0 */
+    z = 0;
+out:
+    r->a[7] += 4u;                                 /* 0x1503C0/0x1503C4 rts */
+    return z;
+}
+
+/* 0xBF906: score bonus from 0xBF8FA[(D0-9)*4], doubled when 0x15039A(A0+0xBE)
+ * returns non-zero, added to A0+0x62, then queue sound *(0xC4E84). */
+static void s_bf906(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a0 = r->a[0];
+    uint16_t idx = (uint16_t)((uint16_t)r->d[0] - 9u); /* 0x0BF906 subi.w #$9,d0 */
+    uint32_t d0 = rd32(m, 0x000BF8FAu + 4u * (uint32_t)(int32_t)(int16_t)idx); /* 0x0BF90A */
+    int z;
+
+    push_long(m, r, a0);                           /* 0x0BF90E movem.l d0/a0,-(a7) */
+    push_long(m, r, d0);
+    r->d[0] = set_word(d0, rd16(m, a0 + 0x00BEu)); /* 0x0BF912 move.w $be(a0),d0 */
+    push_long(m, r, 0x000BF91Cu);                  /* 0x0BF916 jsr $15039a.l */
+    z = s_15039a(m, r);
+    d0 = rd32(m, r->a[7]);                         /* 0x0BF91C movem.l (a7)+,d0/a0 */
+    a0 = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+    if (!z)                                        /* 0x0BF920 beq.b $bf924 */
+        d0 += d0;                                  /* 0x0BF922 add.l d0,d0 */
+    wr32(m, a0 + 0x0062u, rd32(m, a0 + 0x0062u) + d0); /* 0x0BF924 add.l d0,$62(a0) */
+    a0 = rd32(m, 0x000C4E84u);                     /* 0x0BF928 movea.l $c4e84.l,a0 */
+    r->d[0] = d0;
+    r->a[0] = a0;
+    push_word(m, r, rd16(m, a0));                  /* 0x0BF92E move.w (a0),-(a7) */
+    push_long(m, r, 0x000BF936u);                  /* 0x0BF930 jsr $2f3a.l */
+    (void)Ea_002F3A(m, r);
+    r->a[7] += 2u;                                 /* 0x0BF936 addq.l #$2,a7 */
+    r->a[7] += 4u;                                 /* 0x0BF938 rts */
+}
+
+/* 0xBF93A: queue sound *(0xC4E84) through 0x2F3A, then bump A0+0xB4 by 0x64
+ * while mode A0+0xB2 is 1 (clamped at 0x3E7). */
+static void s_bf93a(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t a0 = r->a[0];
+    const uint32_t p = rd32(m, 0x000C4E84u);       /* 0x0BF93C */
+
+    push_long(m, r, a0);                           /* 0x0BF93A move.l a0,-(a7) */
+    push_word(m, r, rd16(m, p));                   /* 0x0BF942 move.w (a0),-(a7) */
+    push_long(m, r, 0x0BF94Au);                    /* 0x0BF944 jsr $2f3a.l */
+    (void)Ea_002F3A(m, r);
+    r->a[7] += 2u;                                 /* 0x0BF94A addq.l #$2,a7 */
+    r->a[0] = rd32(m, r->a[7]);                    /* 0x0BF94C movea.l (a7)+,a0 */
+    r->a[7] += 4u;
+    if (rd16(m, a0 + 0x00B2u) != 1u) {             /* 0x0BF94E cmpi.w #$1,$b2(a0) */
+        wr16(m, a0 + 0x00B2u, 1u);                 /* 0x0BF96C */
+        wr16(m, a0 + 0x00B4u, 0x0064u);            /* 0x0BF972 */
+    } else {
+        wr16(m, a0 + 0x00B4u,
+             (uint16_t)(rd16(m, a0 + 0x00B4u) + 0x0064u)); /* 0x0BF956 */
+        if ((int16_t)rd16(m, a0 + 0x00B4u) > 0x03E7) /* 0x0BF95C ; ble */
+            wr16(m, a0 + 0x00B4u, 0x03E7u);        /* 0x0BF964 */
+    }
+    r->a[7] += 4u;                                 /* 0x0BF96A/0x0BF978 rts */
+}
+
 /* 0xBF97A: queue the sound id at *(0xC4E84) through 0x2F3A, then bump the
  * fade counter A0+0xB4 by 0x14 while mode A0+0xB2 is 2 (clamped at 0x3E7). */
 static void s_bf97a(const f3mem_t *m, f3regs_t *r)
@@ -194,6 +279,27 @@ static void s_bf97a(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                 /* 0x0BF9AA/0x0BF9B8 rts */
 }
 
+/* 0xBF9BA / 0xBF9D4: add delta (5 or 10) to A0+0x106, clamp to 0x63 via
+ * 0xBF9F0, and queue sound *(0xC4E84) through 0x2F3A. */
+static void s_bf9ba_d4(const f3mem_t *m, f3regs_t *r, uint16_t delta,
+                       uint32_t ret_f0, uint32_t ret_snd)
+{
+    uint32_t a0 = r->a[0];
+
+    wr16(m, a0 + 0x0106u, (uint16_t)(rd16(m, a0 + 0x0106u) + delta)); /* 0x0BF9BA/0x0BF9D4 */
+    push_long(m, r, ret_f0);                       /* 0x0BF9BE/0x0BF9DA bsr.w $bf9f0 */
+    if ((int16_t)rd16(m, a0 + 0x0106u) > 0x0063)   /* 0x0BF9F0 cmpi.w #$63,$106(a0) ; ble */
+        wr16(m, a0 + 0x0106u, 0x0063u);            /* 0x0BF9F8 */
+    r->a[7] += 4u;                                 /* 0x0BF9FE rts */
+    a0 = rd32(m, 0x000C4E84u);                     /* 0x0BF9C2/0x0BF9DE movea.l $c4e84.l,a0 */
+    r->a[0] = a0;
+    push_word(m, r, rd16(m, a0));                  /* 0x0BF9C8/0x0BF9E4 move.w (a0),-(a7) */
+    push_long(m, r, ret_snd);                      /* 0x0BF9CA/0x0BF9E6 jsr $2f3a.l */
+    (void)Ea_002F3A(m, r);
+    r->a[7] += 2u;                                 /* 0x0BF9D0/0x0BF9EC addq.l #$2,a7 */
+    r->a[7] += 4u;                                 /* 0x0BF9D2/0x0BF9EE rts */
+}
+
 /* 0xBF810: hand the record at the long stack argument to the per-index sound
  * handler from the 0xBF836 pointer table, provided the index word is below 12
  * and the record's first word is negative. D0/A0 are saved. */
@@ -204,27 +310,39 @@ static void s_bf810(const f3mem_t *m, f3regs_t *r)
     const uint32_t obj = rd32(m, e + 4u);          /* 0xBF81C movea.l $c(a7),a0 */
     const uint32_t sd0 = r->d[0], sa0 = r->a[0];
 
-    if (idx < 0x000Cu && (int16_t)rd16(m, obj) < 0) { /* 0xBF816 bcc / 0xBF820 bpl */
-        /* 0xBF828 jsr ([$bf836,pc,d0.w*4]) */
-        r->d[0] = set_word(sd0, idx);              /* 0xBF824 move.w $10(a7),d0 */
-        r->a[0] = obj;
-        switch (idx) {
-        case 1u:                                   /* 0xBF836[1] = 0xBF97A */
-            push_long(m, r, 0xBF82Eu);
-            s_bf97a(m, r);
-            break;
-        case 4u: case 5u: case 6u: case 7u: case 8u: /* 0xBF836[4..8] = 0xBF87A */
-            push_long(m, r, 0xBF82Eu);
-            (void)Ea_0BF87A(m, r);
-            break;
-        default:
-            /* 0xBF836[0] = 0xBF93A, [2] = 0xBF9BA, [3] = 0xBF9D4 and [9..11] =
-             * 0xBF906 are routines of their own, not translated in this file. */
-            break;
+    if (idx < 0x000Cu) {                           /* 0xBF816 bcc $bf834 */
+        push_long(m, r, sa0);                      /* 0xBF818 movem.l d0/a0,-(a7) */
+        push_long(m, r, sd0);
+        if ((int16_t)rd16(m, obj) < 0) {           /* 0xBF820 tst.w (a0) ; bpl $bf830 */
+            /* 0xBF828 jsr ([$bf836,pc,d0.w*4]) */
+            r->d[0] = set_word(sd0, idx);          /* 0xBF824 move.w $10(a7),d0 */
+            r->a[0] = obj;
+            push_long(m, r, 0x000BF82Eu);
+            switch (idx) {
+            case 0u:                               /* 0xBF836[0] = 0xBF93A */
+                s_bf93a(m, r);
+                break;
+            case 1u:                               /* 0xBF836[1] = 0xBF97A */
+                s_bf97a(m, r);
+                break;
+            case 2u:                               /* 0xBF836[2] = 0xBF9BA */
+                s_bf9ba_d4(m, r, 5u, 0x000BF9C2u, 0x000BF9D0u);
+                break;
+            case 3u:                               /* 0xBF836[3] = 0xBF9D4 */
+                s_bf9ba_d4(m, r, 10u, 0x000BF9DEu, 0x000BF9ECu);
+                break;
+            case 4u: case 5u: case 6u: case 7u: case 8u: /* 0xBF836[4..8] = 0xBF87A */
+                (void)Ea_0BF87A(m, r);
+                break;
+            case 9u: case 10u: case 11u:           /* 0xBF836[9..11] = 0xBF906 */
+                s_bf906(m, r);
+                break;
+            }
         }
+        r->d[0] = rd32(m, r->a[7]);                /* 0xBF830 movem.l (a7)+,d0/a0 */
+        r->a[0] = rd32(m, r->a[7] + 4u);
+        r->a[7] += 8u;
     }
-    r->d[0] = sd0;                                 /* 0xBF830 movem.l (a7)+ */
-    r->a[0] = sa0;
     r->a[7] = e + 4u;                              /* 0xBF834 rts */
 }
 

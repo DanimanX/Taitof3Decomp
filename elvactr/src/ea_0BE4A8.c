@@ -14,7 +14,7 @@ int Ea_0BE4A8(const f3mem_t *m, f3regs_t *r)
     v = rd16(m, a4 + 0xA4u);                    /* 0x0BE4B4 move.w $a4(a4),d0 */
     v += rd16(m, a4 + 0xE4u);                   /* 0x0BE4B8 add.w $e4(a4),d0 */
     wr16(m, a4 + 0xBEu, v);                     /* 0x0BE4BC move.w d0,$be(a4) */
-    r->d[0] = v;                                /* move.w zero-extends D0 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | v;      /* move.w keeps the high word of D0 */
 
     r->a[7] = sp + 4u;                          /* 0x0BE4C0 rts pops the return address */
     return 0;

@@ -296,8 +296,8 @@ static int Sub_BD546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     push_word(m, r, (uint16_t)d0);
     push_long(m, r, 0x0BD54Cu);                      /* 0x0BD54A bsr 0x0BD516 */
     z = Sub_BD516(m, r, a5, &d0, &d1, &a0);
-    d0 = set_word(d0, rd16(m, r->a[7] + 0u));        /* 0x0BD54C movem.w (a7)+ */
-    d1 = set_word(d1, rd16(m, r->a[7] + 2u));
+    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 0u));        /* 0x0BD54C movem.w (a7)+ */
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 2u));
     r->a[7] += 4u;
     if (!z) {                                        /* 0x0BD550 bne 0x0BD59C */
         *pd0 = d0;                                   /* D0/D1 were restored */

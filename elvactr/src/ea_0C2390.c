@@ -18,6 +18,9 @@
  * A probe that hits the second box of a record (D0 == 2) takes 0C23F4. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* cmp2.w (ea),Dn: 1 when the word falls outside the signed {lo, hi} pair. */
 static int outside_w(const f3mem_t *m, uint32_t addr, uint16_t v)
 {
@@ -51,7 +54,7 @@ static int sub_bd516(const f3mem_t *m, f3regs_t *r, uint32_t a5,
                   rd16(m, a0 + 2u * (uint32_t)(int32_t)(int16_t)y);
             /* 0x0BD538 bftst (a0){0:1} ; sne.b ; ext.w */
             d0 = set_word((uint32_t)(int32_t)(int16_t)x,
-                          (rd8(m, a0) & 0x80u) != 0u ? 0x00FFu : 0x0000u);
+                          (EA_MAP_BIT(m, a0, x)) != 0u ? 0x00FFu : 0x0000u);
             *pa0 = a0;
             z = (d0 & 0xFFFFu) == 0u;
         } else {
@@ -85,15 +88,15 @@ static int sub_bd546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     wr16(m, r->a[7] + 2u, (uint16_t)d1);
     push_long(m, r, 0x0BD54Cu);                      /* 0x0BD54A bsr 0x0BD516 */
     z = sub_bd516(m, r, a5, &d0, &d1, &a0);
-    d0 = set_word(d0, rd16(m, r->a[7] + 0u));        /* 0x0BD54C movem.w (a7)+ */
-    d1 = set_word(d1, rd16(m, r->a[7] + 2u));
+    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 0u));        /* 0x0BD54C movem.w (a7)+ */
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 2u));
     r->a[7] += 4u;
     *pd0 = d0;
     *pd1 = d1;
     *pa0 = a0;
     if (!z) {                                        /* 0x0BD550 bne 0x0BD59C */
         r->a[7] += 4u;
-        return 0;
+        return 1;                                    /* ext.w left 0xFFFF: N set, the ble branches */
     }
     if ((int16_t)rd16(m, 0x41B818u) < 0) {           /* 0x0BD552 bmi 0x0BD59A */
         *pd0 = 0u;
@@ -127,6 +130,7 @@ static int sub_bd546(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     r->a[7] += 8u;
     r->d[2] = d2;
     r->a[1] = a1;
+    *pa0 = a0;                                       /* A0 stays on the last record scanned */
     if (res == 0) {                                  /* 0x0BD59A moveq #0,d0 */
         *pd0 = 0u;
         r->a[7] += 4u;

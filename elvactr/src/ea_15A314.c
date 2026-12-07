@@ -8,6 +8,9 @@
  * controller refresh 0x0A66EC (0x15A452). */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* Low word of a data register: .w operations leave the upper half alone. */
 static uint16_t w_of(uint32_t v)
 {
@@ -46,7 +49,7 @@ static void s_bd516(const f3mem_t *m, f3regs_t *r)
               + (uint32_t)(int32_t)(int16_t)w_of(r->d[1]) * 2u);
         r->a[0] = a0;
         /* 0x0BD538 bftst (a0){0:1} ; 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
-        r->d[0] = set_word(r->d[0], (uint16_t)((rd8(m, a0) & 0x80u) ? 0xFFFFu : 0x0000u));
+        r->d[0] = set_word(r->d[0], (uint16_t)((EA_MAP_BIT(m, a0, r->d[0])) ? 0xFFFFu : 0x0000u));
     }
     r->a[7] += 4u;                                       /* 0x0BD540 rts */
     return;

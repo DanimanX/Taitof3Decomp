@@ -64,8 +64,8 @@ static int sub_BD546(const f3mem_t *m, f3regs_t *r)
     /* 0x0BD54C movem.w (a7)+,d0-d1: only the low words come back */
     d0w = rd16(m, r->a[7] + 0u);
     d1w = rd16(m, r->a[7] + 2u);
-    r->d[0] = ((uint32_t)d0hi << 16) | d0w;
-    r->d[1] = set_word(r->d[1], d1w);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)d0w;
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(d1w);
     r->a[7] += 4u;
 
     /* 0x0BD550 bne.b 0x0BD59C: solid cell, bare rts (N=1 from ext.w) */

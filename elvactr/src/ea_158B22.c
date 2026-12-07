@@ -66,7 +66,7 @@ static int Sub_0BD546(const f3mem_t *m, uint32_t a5, uint32_t d0in, uint32_t d1i
 
     if (Sub_0BD516(m, a5, d0w, d1w, &a0) != 0) {     /* 0x0BD54A bsr ; bne $bd59c */
         *pa0 = a0;
-        *pd0 = d0in;                                 /* the saved word, untouched */
+        *pd0 = (uint32_t)(int32_t)(int16_t)d0w;      /* 0x0BD54C movem.w (a7)+ sign-extends */
         return 0;
     }
     if ((int16_t)rd16(m, 0x0041B818u) < 0) {         /* 0x0BD552 tst.w ; bmi */
@@ -126,6 +126,7 @@ int Ea_158B22(const f3mem_t *m, f3regs_t *r)
     r->d[1] = d1;
 
     moved = Sub_0BD546(m, a5, d0, d1, a0, &a0, &d0); /* 0x158B36 jsr $bd546.l */
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)d1;   /* 0x0BD54C movem.w (a7)+,d0-d1 sign-extends D1 too */
     r->d[0] = d0;
     r->a[0] = a0;
     if (!moved) {                                    /* 0x158B3C ble.w $158b50 */

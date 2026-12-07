@@ -38,7 +38,7 @@ static void Sub_C58(const f3mem_t *m, f3regs_t *r)
  * D0 = 0xFF - value, D1 *= D5, D1 >>= 7 (32-bit), D0 += D1.w. */
 static uint16_t fade(uint16_t v, uint16_t d5)
 {
-    int32_t t = ((int32_t)0x00FF - (int32_t)v) * (int32_t)(int16_t)d5;
+    int32_t t = (int32_t)(int16_t)(uint16_t)(0x00FFu - v) * (int32_t)(int16_t)d5; /* sub.w ; muls.w */
 
     return (uint16_t)(v + (uint16_t)(t >> 7));
 }
@@ -100,7 +100,7 @@ int Ea_0C25A6(const f3mem_t *m, f3regs_t *r)
             d0 = set_word(d0, fade((uint16_t)d0, (uint16_t)d5)); /* 0x0C25F8..04 */
             wr16(m, a0, (uint16_t)d0);               /* 0x0C2604 move.w d0,(a0)+ */
             a0 += 2u;
-            for (unsigned i = 0; i < 3u; i++) {      /* 0x0C2606..0x0C262C */
+            for (unsigned i = 0; i < 2u; i++) {      /* 0x0C2606..0x0C262C: two bytes per record */
                 d0 = 0u;                             /* 0x0C2606 moveq #$0,d0 */
                 d1 = 0u;                             /* 0x0C2608 moveq #$0,d1 */
                 d0 = set_word(d0, rd8(m, a1));       /* 0x0C260A move.b (a1)+,d0 */

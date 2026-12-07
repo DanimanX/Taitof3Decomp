@@ -13,6 +13,9 @@
  *   0A84B0  jmp ([$10,A4]) */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* CMP2.w: BCS means "outside" the SIGNED inclusive bounds {lo.w,hi.w}. */
 static int cmp2_inside(uint16_t v, uint16_t lo, uint16_t hi)
 {
@@ -37,7 +40,7 @@ static int h_bd516(const f3mem_t *m, uint32_t a5, uint16_t d0, uint16_t d1)
     a0 = rd32(m, a5 + 0x0994u);                               /* 0x0BD530 */
     a0 = a0 + (uint32_t)(int32_t)(int16_t)                    /* 0x0BD534 adda.w */
          rd16(m, a0 + (uint32_t)((int32_t)(int16_t)u * 2));
-    return (rd8(m, a0) & 0x80u) != 0u;                        /* 0x0BD538 bftst {0:1} */
+    return (EA_MAP_BIT(m, a0, t)) != 0u;                        /* 0x0BD538 bftst {0:1} */
 }
 
 /* 0x000BD546: object-list collision probe.  Returns -1 when the tile bit is set

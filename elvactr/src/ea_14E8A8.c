@@ -332,6 +332,8 @@ int Ea_14E8A8(const f3mem_t *m, f3regs_t *r)
             uint32_t esp = r->a[7];
 
             /* 0x14E96E movem.l d0-d1,-(a7) ; 0x14E972 move.w d2,-(a7) */
+            r->d[0] = (r->d[0] & 0xFFFF0000u) | s0;  /* the table words are what gets saved */
+            r->d[1] = (r->d[1] & 0xFFFF0000u) | s1;
             push_movem(m, r, 0x0003u);
             push_word(m, r, (uint16_t)r->d[2]);
 

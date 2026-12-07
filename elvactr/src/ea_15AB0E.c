@@ -7,6 +7,9 @@
  * re-seats the collision box at the object's (+0x46, +0x4A). */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* ROM 0x0BD516: solid-bit probe of the map cell at (D0, D1); 0xFFFF through D0
  * with A0 = the cell when the bit is set, 0 otherwise. */
 static uint32_t sub_0BD516(const f3mem_t *m, f3regs_t *r, uint32_t *a0_out)
@@ -30,7 +33,7 @@ static uint32_t sub_0BD516(const f3mem_t *m, f3regs_t *r, uint32_t *a0_out)
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (uint32_t)((int32_t)(int16_t)(uint16_t)d1 * 2));
     /* 0x0BD538 bftst (a0){0:1} ; 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
     d0 = (d0 & 0xFFFF0000u)
-         | (uint16_t)((rd8(m, a0) & 0x80u) != 0u ? 0x00FFu : 0x0000u);
+         | (uint16_t)((EA_MAP_BIT(m, a0, d0)) != 0u ? 0x00FFu : 0x0000u);
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(int16_t)(int8_t)(uint8_t)d0;
     *a0_out = a0;
     r->d[0] = d0;

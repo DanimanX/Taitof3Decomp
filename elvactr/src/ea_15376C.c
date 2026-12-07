@@ -84,8 +84,8 @@ static int s_BD546(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                   /* 0x0BD540 rts */
 
     /* 0x0BD54C movem.w (a7)+,d0-d1 */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[7] + 0u);
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | rd16(m, r->a[7] + 2u);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 0u));
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 2u));
     r->a[7] += 4u;
     r->a[0] = a0;
 

@@ -81,8 +81,8 @@ static int s_BD546(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], x);                    /* 0x0BD546 movem.w d0-d1 */
     r->d[1] = set_word(r->d[1], y);
     solid = s_BD516(m, r);                             /* 0x0BD54A bsr */
-    r->d[0] = set_word(r->d[0], x);                    /* 0x0BD54C movem.w (a7)+ */
-    r->d[1] = set_word(r->d[1], y);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(x);                    /* 0x0BD54C movem.w (a7)+ */
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(y);
     if (solid)                                         /* 0x0BD550 bne -> rts */
         return -1;
     if ((int16_t)rd16(m, 0x0041B818u) < 0) {           /* 0x0BD552 bmi 0xbd59a */

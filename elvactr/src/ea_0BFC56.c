@@ -71,8 +71,8 @@ static int h_BD546(const f3mem_t *m, uint32_t a5, uint32_t *d0p, uint32_t *d1p,
     int z;
 
     z = h_BD516(m, a5, &d0, &d1, &a0);
-    d0 = (d0 & 0xFFFF0000u) | sd0;                     /* 0x0BD54C movem.w (a7)+,d0-d1 */
-    d1 = (d1 & 0xFFFF0000u) | sd1;                     /* (the pops keep the flags) */
+    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)(sd0);                     /* 0x0BD54C movem.w (a7)+,d0-d1 */
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)(sd1);                     /* (the pops keep the flags) */
     if (!z) {                                          /* 0x0BD550 bne $bd59c */
         *d0p = d0; *d1p = d1; *a0p = a0;
         return 0;                                      /* Z=0: hit */

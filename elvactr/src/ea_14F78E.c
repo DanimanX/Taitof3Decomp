@@ -86,8 +86,8 @@ static int Sub_0BD546(const f3mem_t *m, f3regs_t *r)
     }
     /* 0x0BD54C movem.w (a7)+,d0-d1 restores the low words; the flags above
      * (Z set) survive, so the scan below always runs. */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | (d0s & 0xFFFFu);
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | (d1s & 0xFFFFu);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(d0s);
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(d1s);
 
     if ((int16_t)rd16(m, 0x41B818u) < 0) {        /* 0x0BD552 tst.w/bmi */
         r->d[0] = 0u;                             /* 0x0BD59A moveq #0,d0 */

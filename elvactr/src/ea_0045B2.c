@@ -12,51 +12,10 @@
 #include "ea_auto.h"
 
 /* CMP2.W Rn,(ea): C is set exactly when Rn is below the lower bound word. */
-static int below_word(uint16_t v, uint16_t lo)
+/* cmp2.w (ea),Dn: C set (bcs taken) when the signed word is outside the {low, high} pair at ea. */
+static int outside_pair(const f3mem_t *m, uint32_t ea, uint16_t v)
 {
-    return (int16_t)v < (int16_t)lo;
-}
-
-/* 0x0BD516: convert (D0.w, D1.w) into a grid probe.  D0 = (D0 - w(A5+0x998))
- * >> 2 must stay below w(A5+0x99C), D1 = (D1 - w(A5+0x99A)) >> 1 below
- * w(A5+0x99E); outside either range it returns 0 (Z set).  Inside, it indexes
- * the word map at long(A5+0x994) by D1*2, adds that signed word to the base and
- * returns 0xFFFF when the map bit {0:1} of that byte (bit 7) is set, else 0.
- * Return value: 1 when the final word is zero (Z set), 0 when it is non-zero. */
-static int s_bd516(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint32_t d0 = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - rd16(m, a5 + 0x0998u)));
-    uint32_t d1, a0;
-    uint16_t w;
-
-    d0 = set_word(d0, (uint16_t)((int16_t)(uint16_t)d0 >> 2)); /* 0x0BD51A asr.w #2 */
-    if ((uint16_t)d0 >= rd16(m, a5 + 0x099Cu)) {       /* 0x0BD51C cmp.w ; bcc */
-        r->d[0] = 0u;                                  /* 0x0BD542 moveq #$0,d0 */
-        r->a[7] += 4u;                                 /* 0x0BD544 rts */
-        return 1;
-    }
-
-    d1 = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - rd16(m, a5 + 0x099Au)));
-    d1 = set_word(d1, (uint16_t)((int16_t)(uint16_t)d1 >> 1)); /* 0x0BD526 asr.w #1 */
-    if ((uint16_t)d1 >= rd16(m, a5 + 0x099Eu)) {       /* 0x0BD528 cmp.w ; bcc */
-        r->d[0] = 0u;
-        r->a[7] += 4u;                                 /* 0x0BD542/0x0BD544 rts */
-        return 1;
-    }
-
-    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)d0;     /* 0x0BD52E ext.l d0 */
-    a0 = rd32(m, a5 + 0x0994u);                        /* 0x0BD530 movea.l $994(a5),a0 */
-    a0 += (uint32_t)((int32_t)(int16_t)(uint16_t)d1 * 2); /* 0x0BD534 adda.w (a0,d1.w*2) */
-    /* 0x0BD538 bftst (a0){0:1}: bit 0 of the field counts from the MSB of the
-     * byte, i.e. bit 7 -> mask 0x80. Z=1 when the bit is clear. */
-    w = (uint16_t)(int16_t)(int8_t)(((rd8(m, a0) & 0x80u) != 0u) ? 0xFF : 0x00); /* sne.b + ext.w */
-
-    r->d[0] = (d0 & 0xFFFF0000u) | w;                  /* 0x0BD53C/0x0BD53E */
-    r->d[1] = d1;
-    r->a[0] = a0;
-    r->a[7] += 4u;                                     /* 0x0BD540 rts */
-    return (uint16_t)w == 0u;                          /* Z from 0x0BD53E */
+    return (int16_t)v < (int16_t)rd16(m, ea) || (int16_t)v > (int16_t)rd16(m, ea + 2u);
 }
 
 /* 0x0BD546: probe the grid for (D0.w, D1.w).  When 0x0BD516 says the point is
@@ -78,10 +37,12 @@ static int s_bd546(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[7] + 0u, (uint16_t)r->d[0]);
     wr16(m, r->a[7] + 2u, (uint16_t)r->d[1]);
     push_long(m, r, 0x0BD54Cu);                        /* 0x0BD54A bsr.b $bd516 */
-    z = s_bd516(m, r);
+    Ea_0BD516(m, r);                                   /* the verified routine: bftst (a0){d0:1} */
+    z = ((uint16_t)r->d[0] == 0u);                     /* Z from 0x0BD53E ext.w / 0x0BD542 moveq */
 
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[7] + 0u); /* 0x0BD54C movem.w (a7)+ */
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | rd16(m, r->a[7] + 2u);
+    /* 0x0BD54C movem.w (a7)+,d0-d1: a word movem into a register sign-extends to the whole long */
+    r->d[0] = (uint32_t)(int32_t)(int16_t)rd16(m, r->a[7] + 0u);
+    r->d[1] = (uint32_t)(int32_t)(int16_t)rd16(m, r->a[7] + 2u);
     r->a[7] += 4u;
     if (!z) {                                          /* 0x0BD550 bne.b $bd59c */
         r->a[7] += 4u;                                 /* 0x0BD59C rts */
@@ -109,15 +70,15 @@ static int s_bd546(const f3mem_t *m, f3regs_t *r)
         d0w = (uint16_t)r->d[0];
         d1w = (uint16_t)r->d[1];
 
-        if (!below_word(d0w, rd16(m, a0 + 0x34u))) {   /* 0x0BD56C cmp2.w ; bcs */
-            if (!below_word(d1w, rd16(m, a0 + 0x3Cu))) /* 0x0BD574 cmp2.w ; bcc */
+        if (!outside_pair(m, a0 + 0x34u, d0w)) {   /* 0x0BD56C cmp2.w ; bcs */
+            if (!outside_pair(m, a0 + 0x3Cu, d1w)) /* 0x0BD574 cmp2.w ; bcc */
                 goto ret1;
         }
         if (rd32(m, a0 + 0x24u) == 0u)                 /* 0x0BD57C tst.l $24(a0) ; beq */
             goto next;
-        if (below_word(d0w, rd16(m, a0 + 0x24u)))      /* 0x0BD582 cmp2.w ; bcs */
+        if (outside_pair(m, a0 + 0x24u, d0w))      /* 0x0BD582 cmp2.w ; bcs */
             goto next;
-        if (!below_word(d1w, rd16(m, a0 + 0x2Cu)))     /* 0x0BD58A cmp2.w ; bcc */
+        if (!outside_pair(m, a0 + 0x2Cu, d1w))     /* 0x0BD58A cmp2.w ; bcc */
             goto ret2;
     next:
         /* 0x0BD592 dbra d2,$bd56a */

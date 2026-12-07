@@ -21,6 +21,9 @@
  * drops them. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* 0x0BD516: D0.w = X, D1.w = Y screen pixel -> D0 = 0 if the map cell is
  * clear, 0xFFFF if it is solid; A0 = the cell's address. Out-of-map returns
  * D0 = 0. The coordinates are shifted to tile units first. */
@@ -47,7 +50,7 @@ static int ea_0BD516(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     /* 0x0BD538 bftst (a0){0:1}: bit fields count from the MSB of the byte. */
     {
-        int solid = (rd8(m, a0) & 0x80u) != 0;                                           /* Z = !bit */
+        int solid = (EA_MAP_BIT(m, a0, r->d[0])) != 0;                                           /* Z = !bit */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | (solid ? 0xFFu : 0x00u);                     /* 0x0BD53C sne.b d0 */
         r->d[0] = (r->d[0] & 0xFFFF0000u)
                 | (uint16_t)(int16_t)(int8_t)(r->d[0] & 0xFFu);                          /* 0x0BD53E ext.w d0 */

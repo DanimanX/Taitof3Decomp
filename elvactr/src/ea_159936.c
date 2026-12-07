@@ -9,6 +9,9 @@
  * copy of 0x00393C and of the map helpers it needs. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* asr.w #n on a 16-bit operand: arithmetic, rounds towards -inf. */
 static uint16_t asr16(uint16_t v, unsigned n)
 {
@@ -138,7 +141,7 @@ static int s_bd516(const f3mem_t *m, f3regs_t *r)
     d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)d0;       /* 0x0BD52E ext.l d0 */
     a0 = rd32(m, a5 + 0x0994u);                          /* 0x0BD530 */
     a0 += (uint32_t)sx16(rd16(m, a0 + sx16((uint16_t)d1) * 2)); /* 0x0BD534 adda.w */
-    bit = (int)((rd8(m, a0) >> 7) & 1u);                 /* 0x0BD538 bftst (a0){0:1} */
+    bit = (EA_MAP_BIT(m, a0, d0)) != 0u;                 /* 0x0BD538 bftst (a0){d0:1} */
     r->d[0] = set_word(r->d[0], bit ? 0xFFFFu : 0x0000u); /* 0x0BD53C sne + ext.w */
     r->d[1] = d1;
     r->a[0] = a0;

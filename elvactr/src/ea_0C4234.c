@@ -5,6 +5,9 @@
  * continuations, which are not part of this routine (they are returned as -1). */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* 0x0BD516: map (D0,D1) to the A5+0x994 tile grid. D0 = 0xFFFF when the cell
  * bit is clear, 0 when it is set or the coordinates are off the grid. */
 static void s_bd516(const f3mem_t *m, f3regs_t *r)
@@ -28,12 +31,12 @@ static void s_bd516(const f3mem_t *m, f3regs_t *r)
     }
     d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)d0;             /* 0x0BD52E ext.l d0 */
     a0 = rd32(m, a5 + 0x0994u);                                /* 0x0BD530 */
-    a0 += (uint32_t)((int32_t)(int16_t)(uint16_t)d1 * 2);      /* 0x0BD534 adda.w */
-    a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0);             /* adda.w (a0,d1.w*2) */
+    /* 0x0BD534 adda.w (a0,d1.w*2),a0: the row's signed offset is added to the BASE, not to the row slot */
+    a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (uint32_t)((int32_t)(int16_t)(uint16_t)d1 * 2));
     r->a[0] = a0;
     /* 0x0BD538 bftst (a0){0:1} - the MSB of the byte; sne.b/ext.w */
     d0 = (d0 & 0xFFFF0000u) |
-         (uint16_t)((rd8(m, a0) & 0x80u) ? 0x0000u : 0xFFFFu);
+         (uint16_t)((EA_MAP_BIT(m, a0, d0)) ? 0xFFFFu : 0x0000u);   /* sne: 0xFF when the bit is set */
     r->d[0] = d0;
     r->d[1] = d1;
     r->a[7] += 4u;                                             /* 0x0BD540 rts */
@@ -52,8 +55,8 @@ static void s_bd546(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0BD54Cu);                    /* 0x0BD54A bsr.b $bd516 */
     s_bd516(m, r);
     nz = ((uint16_t)r->d[0] != 0u);                /* flags survive the restore */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[7] + 0u)); /* 0x0BD54C movem.w (a7)+ */
-    r->d[1] = set_word(r->d[1], rd16(m, r->a[7] + 2u));
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 0u)); /* 0x0BD54C movem.w (a7)+ */
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 2u));
     r->a[7] += 4u;
     if (nz) {                                      /* 0x0BD550 bne.b $bd59c */
         r->a[7] += 4u;

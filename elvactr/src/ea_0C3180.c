@@ -24,6 +24,9 @@
  * and 0x0C31C2 is dead. 0x0C2204 is kept as the prologue-only helper. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* ---- 0x0BD516 / 0x0BD546: the object probes 0x0C20D6 uses ---------------- */
 
 static int s_outside(const f3mem_t *m, uint32_t ea, uint16_t v)
@@ -65,7 +68,7 @@ static void s_BD516(const f3mem_t *m, uint32_t a5, uint32_t *d0p, uint32_t *d1p,
     a0 = rd32(m, a5 + 0x0994u);                            /* 0x0BD530 */
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d1 * 2u);
     /* 0x0BD538 bftst (a0){0:1} ; sne.b d0 ; ext.w d0 */
-    d0 = set_word(d0, (rd8(m, a0) & 0x80u) ? 0xFFFFu : 0x0000u);
+    d0 = set_word(d0, (EA_MAP_BIT(m, a0, d0)) ? 0xFFFFu : 0x0000u);
 
     *d0p = d0; *d1p = d1; *a0p = a0;
 }
@@ -85,8 +88,8 @@ static uint16_t s_BD546(const f3mem_t *m, uint32_t a5, uint32_t *d0p, uint32_t *
         *d0p = d0; *d1p = d1; *a0p = a0;
         return (uint16_t)d0;
     }
-    d0 = (d0 & 0xFFFF0000u) | sd0;                         /* 0x0BD54C movem.w */
-    d1 = (d1 & 0xFFFF0000u) | sd1;
+    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)(sd0);                         /* 0x0BD54C movem.w */
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)(sd1);
     if ((int16_t)rd16(m, 0x41B818u) < 0) {                 /* 0x0BD558 bmi */
         d0 = 0u;
         *d0p = d0; *d1p = d1; *a0p = a0;

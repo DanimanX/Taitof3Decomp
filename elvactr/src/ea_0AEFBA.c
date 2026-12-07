@@ -26,6 +26,9 @@
  * body is private to it). */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 static inline int16_t sig16(uint32_t v) { return (int16_t)(uint16_t)v; }
 
 /* CMP2.w: BCS means "outside" the SIGNED, inclusive bounds {lo.w, hi.w} read
@@ -77,13 +80,13 @@ static void probe_0BD546(const f3mem_t *m, f3regs_t *r, int *blt)
             r->a[0] = a0;
             /* 0x0BD538 bftst (a0){0:1} -> bit 7 of the tile byte ;
              * 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
-            z = (rd8(m, a0) & 0x80u) == 0u;
+            z = (EA_MAP_BIT(m, a0, gx)) == 0u;
             r->d[0] = (r->d[0] & 0xFFFF0000u) | (z ? 0x0000u : 0xFFFFu);
         }
     }
     /* 0x0BD54C movem.w (a7)+,d0-d1: the low words come back as they went in */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | (d0in & 0xFFFFu);
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | (d1in & 0xFFFFu);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(d0in);
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(d1in);
     if (!z) {                                            /* 0x0BD550 bne $bd59c (rts) */
         *blt = 1;
         return;

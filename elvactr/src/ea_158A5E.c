@@ -59,8 +59,8 @@ static int Sub_0BD546(const f3mem_t *m, f3regs_t *r)
     nflag = (res & 0x8000u) != 0;
     zflag = (res == 0u);
 
-    r->d[0] = wset(r->d[0], dx);                    /* 0x0BD54C movem.w (SP)+,d0-d1 */
-    r->d[1] = wset(r->d[1], dy);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(dx);                    /* 0x0BD54C movem.w (SP)+,d0-d1 */
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(dy);
     r->a[7] += 4u;
 
     if (!zflag)                                     /* 0x0BD550 bne.b $0BD59C */

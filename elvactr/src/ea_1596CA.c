@@ -12,6 +12,9 @@
  * A4+0x46/0x4A origin. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* .w writes to a data register keep the upper bits. */
 static uint32_t wset(uint32_t reg, uint16_t word)
 {
@@ -55,7 +58,7 @@ static int h_BD516(const f3mem_t *m, f3regs_t *r)
         a0 += (uint32_t)(int32_t)(int16_t)rd16(
             m, a0 + (uint32_t)((int32_t)(int16_t)(uint16_t)d1 * 2)); /* 0x0BD534 */
         r->a[0] = a0;
-        if ((rd8(m, a0) & 0x80u) != 0u) {                  /* 0x0BD538 bftst */
+        if ((EA_MAP_BIT(m, a0, d0)) != 0u) {                  /* 0x0BD538 bftst */
             r->d[0] = (d0 & 0xFFFF0000u) | 0xFFFFu;        /* 0x0BD53C/0x0BD53E */
             return 0;
         }

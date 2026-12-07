@@ -91,8 +91,8 @@ static int h_BD546(const f3mem_t *m, f3regs_t *r, uint32_t *d0p, uint32_t *d1p,
     /* 0x0BD546 movem.w d0-d1,-(a7) ; 0x0BD54A bsr 0xBD516 ;
      * 0x0BD54C movem.w (a7)+,d0-d1 (movem leaves the flags alone) */
     zclear = h_BD516(m, r->a[5], &d0, &d1, &a0);
-    d0 = (d0 & 0xFFFF0000u) | s0;
-    d1 = (d1 & 0xFFFF0000u) | s1;
+    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)(s0);
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)(s1);
     r->a[7] += 4u;                                      /* rts */
     if (zclear) {                                       /* 0x0BD550 bne $bd59c */
         *d0p = d0; *d1p = d1; *a0p = a0;

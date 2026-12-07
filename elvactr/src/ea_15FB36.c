@@ -12,6 +12,9 @@
  *   15FB6A  jmp $3AAC.l */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* asr.w: arithmetic right shift of a 16-bit word. */
 static uint16_t asr_w(uint16_t v, unsigned n)
 {
@@ -58,7 +61,7 @@ static int sub_bd516(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
 
     /* 0x0BD538 bftst (a0){0:1} ; 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
-    if ((rd8(m, a0) & 0x80u) != 0u) {
+    if ((EA_MAP_BIT(m, a0, r->d[0])) != 0u) {
         r->d[0] = (r->d[0] & 0xFFFF0000u) | 0xFFFFu;
         return 1;
     }
@@ -82,8 +85,8 @@ static int sub_bd546(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[7] + 0u, d0w);
     push_long(m, r, 0x0BD54Cu);                         /* 0x0BD54A bsr.b $BD516 */
     hit = sub_bd516(m, r);
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[7] + 0u)); /* 0x0BD54C movem.w (a7)+,d0-d1 */
-    r->d[1] = set_word(r->d[1], rd16(m, r->a[7] + 2u));
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 0u)); /* 0x0BD54C movem.w (a7)+,d0-d1 */
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 2u));
     r->a[7] += 4u;
 
     if (hit)                                            /* 0x0BD550 bne.b $BD59C */

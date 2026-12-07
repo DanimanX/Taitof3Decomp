@@ -186,8 +186,8 @@ static void h_45B2(const f3mem_t *m, f3regs_t *r)
     uint16_t y = (uint16_t)(rd16(m, a4 + 0x4Au) + 1u); /* 0x0045B6 / 0x0045BA addq.w */
     uint16_t hit = box_probe(m, r->a[5], x, y, &a0);
 
-    r->d[0] = wset(r->d[0], x);                    /* D0/D1 restored by 0x0BD54C */
-    r->d[1] = wset(r->d[1], y);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(x);                    /* D0/D1 restored by 0x0BD54C */
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(y);
     r->a[0] = a0;
     /* 0x0045C2 blt.w $45d6 / 0x0045C6 beq.w $45dc / 0x0045CA cmpi.w #$2,d0:
      * every arm converges on 0x0045E0 rts. */

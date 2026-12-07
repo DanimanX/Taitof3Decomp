@@ -10,7 +10,7 @@ static uint32_t swap_words(uint32_t value)
 static void insert_coordinate(f3regs_t *r, unsigned row)
 {
     if (row)
-        r->d[1] = (r->d[1] & ~0x3Fu) | (r->d[0] & 0x3Fu);
+        r->d[1] = (r->d[1] & ~0xFCu) | ((r->d[0] & 0x3Fu) << 2); /* bfins d0,d1{24:6}: bits 7..2 */
     else
         r->d[0] = (r->d[0] & ~0x1F00u) | ((r->d[1] & 0x1Fu) << 8);
 }
@@ -119,6 +119,18 @@ static void next_strip(const f3mem_t *m, f3regs_t *r, unsigned row)
 }
 
 /* 0x0C6620 / 0x0C6650: multiply the signed word by the layer's scale. */
+/* bftst (a3){d5:2} (extension 0x0942): a two-bit field at the signed bit offset in D5, counted from
+ * the MSB of (a3). Returns the field: 0 = beq, bit 1 set = minus. */
+static unsigned strip_field(const f3mem_t *m, uint32_t a3, uint32_t d5)
+{
+    int32_t off = (int32_t)d5;
+    uint32_t ea = a3 + (uint32_t)(off >> 3);
+    unsigned bit = (unsigned)off & 7u;
+    unsigned v = ((unsigned)rd8(m, ea) << 8) | rd8(m, ea + 1u);
+
+    return (v >> (14u - bit)) & 3u;
+}
+
 static uint32_t scaled(uint16_t position, uint32_t scale)
 {
     return (uint32_t)(int32_t)(int16_t)position * scale;
@@ -136,9 +148,9 @@ int Ea_0C6590(const f3mem_t *m, f3regs_t *r)
                 uint32_t offset = 4u * row;
                 r->d[0] = rd32(m, a4 + 8u + offset);
                 if (r->d[0]) {
-                    uint8_t flags = rd8(m, r->a[3]) & 6u;
+                    unsigned flags = strip_field(m, r->a[3], r->d[5]);
                     if (flags) {
-                        if (flags & 4u)
+                        if (flags & 2u)
                             r->d[0] = 0u - r->d[0];
                         uint32_t fraction = a4 + 0x24u + offset;
                         uint32_t position = a4 + 0x10u + offset;

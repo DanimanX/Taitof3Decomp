@@ -4,6 +4,9 @@
  * object's 0x20 command queue through 0x16AFE8. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* Branch verdicts of h_BD546, expressed as the condition codes the ROM leaves
  * for its callers: 0 -> Z=1,N=0; 1/2 -> Z=0,N=0; 3 -> Z=0,N=1. */
 enum { EA_Z = 0, EA_HIT = 1, EA_HIT2 = 2, EA_BIT = 3 };
@@ -38,7 +41,7 @@ static uint16_t h_BD516(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     r->d[1] = set_word(r->d[1], d1);
     /* 0x0BD538 bftst (a0){0:1} ; 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
-    return (rd8(m, a0) & 0x80u) ? 0xFFFFu : 0x0000u;
+    return (EA_MAP_BIT(m, a0, d0)) ? 0xFFFFu : 0x0000u;
 }
 
 /* 0x0BD546: probe (d0,d1) — returns EA_BIT when the map bit is set, EA_Z when

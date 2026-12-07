@@ -9,6 +9,9 @@
  * geometry block via 0x14F550. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* asr.w #n on a 16-bit word: arithmetic (sign-preserving) shift. */
 static uint16_t asr_w(uint16_t v, unsigned n)
 {
@@ -112,7 +115,7 @@ static int s_0BD516(const f3mem_t *m, f3regs_t *r)
     d0 = sx16((uint16_t)d0);                           /* 0x0BD52E ext.l d0 */
     a0 = rd32(m, a5 + 0x0994u);                        /* 0x0BD530 */
     a0 = a0 + sx16(rd16(m, a0 + ((int32_t)(int16_t)(uint16_t)d1 * 2))); /* 0x0BD534 */
-    bit = (rd8(m, a0) & 0x80u) != 0u;                  /* 0x0BD538 bftst (a0){0:1} */
+    bit = (EA_MAP_BIT(m, a0, v)) != 0u;                  /* 0x0BD538 bftst (a0){0:1} */
     d0 = (d0 & 0xFFFF0000u) | (bit ? 0xFFFFu : 0x0000u); /* 0x0BD53C sne.b ; 0x0BD53E ext.w */
 
     r->d[0] = d0;
@@ -139,8 +142,8 @@ static int s_0BD546(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0BD54Cu);                        /* 0x0BD54A bsr $bd516 */
     bit = s_0BD516(m, r);
 
-    d0 = (r->d[0] & 0xFFFF0000u) | saved0;             /* 0x0BD54C movem.w (a7)+,d0-d1 */
-    d1 = (r->d[1] & 0xFFFF0000u) | saved1;
+    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)(saved0);             /* 0x0BD54C movem.w (a7)+,d0-d1 */
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)(saved1);
     r->a[7] += 4u;
 
     if (bit) {                                         /* 0x0BD550 bne $bd59c */

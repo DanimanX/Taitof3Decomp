@@ -141,7 +141,7 @@ static void S_BEF1A(const f3mem_t *m, f3regs_t *r)
             push_word(m, r, 0x0002u);
             push_long(m, r, r->d[0]);
             push_long(m, r, 0xBEFE6u);
-            S_6AA8(m, r, r->d[0], 2u, 0x61C14Cu, 0x0008u);
+            (void)Ea_006AA8(m, r);                   /* the verified number printer */
             r->a[7] += 0x0Cu;                           /* 0xBEFE6 lea 0xc(a7),a7 */
         }
         r->a[7] = sp + 4u;                              /* 0xBEFEA rts */
@@ -169,7 +169,7 @@ static void S_BEF1A(const f3mem_t *m, f3regs_t *r)
         push_word(m, r, 0x0002u);
         push_long(m, r, r->d[0]);
         push_long(m, r, 0xBEF80u);
-        S_6AA8(m, r, r->d[0], 2u, 0x61C102u, 0x0008u);
+        (void)Ea_006AA8(m, r);                   /* the verified number printer */
         r->a[7] += 0x0Cu;                               /* 0xBEF80 lea 0xc(a7),a7 */
     }
     r->a[7] = sp + 4u;                                  /* 0xBEF84 rts */
@@ -350,7 +350,7 @@ int Ea_0BEE60(const f3mem_t *m, f3regs_t *r)
             push_word(m, r, 0x0006u);
             push_long(m, r, r->d[0]);
             push_long(m, r, 0xBEEF8u);
-            S_6AA8(m, r, r->d[0], 6u, 0x61C004u, 0x0008u);
+            (void)Ea_006AA8(m, r);                   /* the verified number printer */
             r->a[7] += 0x0Cu;                           /* 0xBEEF8 lea 0xc(a7),a7 */
         } else {
             push_word(m, r, 0x0008u);                   /* 0xBEEFE..0xBEF0C */
@@ -358,7 +358,7 @@ int Ea_0BEE60(const f3mem_t *m, f3regs_t *r)
             push_word(m, r, 0x0006u);
             push_long(m, r, r->d[0]);
             push_long(m, r, 0xBEF14u);
-            S_6AA8(m, r, r->d[0], 6u, 0x61C040u, 0x0008u);
+            (void)Ea_006AA8(m, r);                   /* the verified number printer */
             r->a[7] += 0x0Cu;                           /* 0xBEF14 lea 0xc(a7),a7 */
         }
     }

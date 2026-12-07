@@ -50,11 +50,11 @@ static int h_BD516(const f3mem_t *m, f3regs_t *r, uint16_t d0w, uint16_t d1w)
     bit = (unsigned)(uint16_t)x;
     set = (rd8(m, a0 + (bit >> 3)) & (0x80u >> (bit & 7u))) != 0u;
     /* 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
-    r->d[0] = set_word(r->d[0], set ? 0xFFFFu : 0x0000u);
+    r->d[0] = set_word((uint32_t)(int32_t)x, set ? 0xFFFFu : 0x0000u); /* ext.l d0 first */
     return !set;                                    /* Z = (D0.w == 0) */
 
 miss:
-    r->d[0] = set_word(r->d[0], 0u);                 /* 0x0BD542 moveq #0,d0 */
+    r->d[0] = 0u;                                    /* 0x0BD542 moveq #0,d0 */
     return 1;
 }
 
@@ -252,7 +252,7 @@ LCE906:
     wr32(m, a5 + 0x1BDCu, 0x00380000u);
     wr32(m, a5 + 0x1BE0u, 0x00010000u);
     /* 0x0CE91C tst.w $1e(a4) ; 0x0CE920 spl.b d0 ; 0x0CE922 andi.w #$1,d0 */
-    r->d[0] = set_word(r->d[0], ((int16_t)rd16(m, a4 + 0x1Eu) < 0) ? 1u : 0u);
+    r->d[0] = set_word(r->d[0], ((int16_t)rd16(m, a4 + 0x1Eu) >= 0) ? 1u : 0u); /* spl: 0xFF when plus */
     /* 0x0CE926 move.w $1bd4(a5),d1 ; 0x0CE92A btst.l d0,d1 ;
      * 0x0CE92C bne.b $ce93e */
     r->d[1] = set_word(r->d[1], rd16(m, a5 + 0x1BD4u));

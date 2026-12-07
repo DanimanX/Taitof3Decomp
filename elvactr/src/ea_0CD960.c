@@ -8,6 +8,9 @@
  * selector at A5-0x6104). */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* 0x0BD516: probe one tile. D0 = X-1, D1 = Y-1 in world coordinates relative
  * to the A5 grid origin (A5+0x998/0x99A), scaled by 4 resp. 2, bounds-checked
  * against A5+0x99C/0x99E. Out of range gives D0 = 0; inside, A0 walks the row
@@ -39,7 +42,7 @@ static uint32_t h_BD516(const f3mem_t *m, f3regs_t *r, uint32_t a5)
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (int32_t)d1 * 2);
     /* 0x0BD538 bftst (a0){0:1} ; sne.b d0 ; ext.w d0 */
     tmp = (tmp & 0xFFFF0000u)
-          | (uint16_t)(((rd8(m, a0) & 0x80u) != 0u) ? 0xFFFFu : 0x0000u);
+          | (uint16_t)(((EA_MAP_BIT(m, a0, d0)) != 0u) ? 0xFFFFu : 0x0000u);
     r->d[0] = tmp;
     return tmp;
 }

@@ -12,6 +12,9 @@
  *           jmp 0x003AAC (which pops this routine's return address) */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* asr.w #n on a 16-bit word: arithmetic (sign-preserving) shift. */
 static uint16_t s_asr_w(uint16_t v, unsigned n)
 {
@@ -389,7 +392,7 @@ static int s_0BD516(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, a5 + 0x0994u);                        /* 0x0BD530 movea.l $994(a5),a0 */
     a0 += s_sx16(rd16(m, a0 + (uint32_t)(int16_t)(uint16_t)d1 * 2u)); /* 0x0BD534 */
     {
-        int bit = (rd8(m, a0) & 0x80u) != 0u;          /* 0x0BD538 bftst (a0){0:1} */
+        int bit = (EA_MAP_BIT(m, a0, d0)) != 0u;       /* 0x0BD538 bftst (a0){d0:1} */
         uint8_t lo = bit ? 0xFFu : 0x00u;              /* 0x0BD53C sne.b d0 */
 
         d0 = (d0 & 0xFFFFFF00u) | lo;
@@ -430,8 +433,8 @@ static void s_0BD546(const f3mem_t *m, f3regs_t *r)
     a0 = r->a[0];
 
     /* 0x0BD54C movem.w (a7)+,d0-d1 */
-    d0 = set_word(d0, rd16(m, r->a[7] + 0u));
-    d1 = set_word(d1, rd16(m, r->a[7] + 2u));
+    d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 0u));
+    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 2u));
     r->a[7] = sp;
     r->d[0] = d0;
     r->d[1] = d1;

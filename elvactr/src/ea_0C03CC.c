@@ -33,8 +33,13 @@ int Ea_0C03CC(const f3mem_t *m, f3regs_t *r)
     /* 0x0C03D6 jmp ([$c03e0,pc,d0.w*4]): rd32(0x0C03E0 + mode*4) */
     switch (d0) {
     case 0u:                                            /* -> 0x0C03F0 */
-        if (rd16(m, a4 + 0x0080u) == 0)                 /* 0x0C03F0 tst.w / beq */
-            break;                                      /* skip word motion */
+        if (rd16(m, a4 + 0x0080u) == 0) {               /* 0x0C03F0 tst.w / beq 0x0C0416 */
+            if ((int16_t)rd16(m, a4 + 0x0086u) >= 0) {  /* 0x0C0416 tst.w ; bmi */
+                wr32(m, a4 + 0x00C2u, 0u);              /* 0x0C041C clr.l */
+                wr32(m, a4 + 0x00C6u, 0u);              /* 0x0C0420 clr.l */
+            }
+            break;
+        }
         /* nonzero: fall through into the 0x0C03F6 body */
         /* FALLTHROUGH */
     case 2u:                                            /* -> 0x0C03F6 */

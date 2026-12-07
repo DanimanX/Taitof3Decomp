@@ -9,6 +9,9 @@
  * A4+0x8A. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 static uint16_t asr16(uint16_t v, unsigned n)
 {
     int16_t s = (int16_t)v;
@@ -52,7 +55,7 @@ static int h_BD516(const f3mem_t *m, uint32_t a5, uint32_t *d0p, uint32_t *d1p,
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (uint32_t)(int32_t)(int16_t)row * 2u);
     a0 += (uint32_t)((uint16_t)d0 >> 3);                /* the byte holding the bit */
     /* 0x0BD538 bftst (a0){0:1} ; 0x0BD53C sne.b d0 ; 0x0BD53E ext.w d0 */
-    d0 = set_word(d0, (rd8(m, a0) & 0x80u) ? 0xFFFFu : 0x0000u);
+    d0 = set_word(d0, (EA_MAP_BIT(m, a0, d0)) ? 0xFFFFu : 0x0000u);
     *d0p = d0; *d1p = d1; *a0p = a0;
     return (uint16_t)d0 == 0u;                          /* Z=1 when the cell is clear */
 }

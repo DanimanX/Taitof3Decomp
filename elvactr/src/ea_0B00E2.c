@@ -4,6 +4,9 @@
  * paths point A0 and the +0x20 field at A4+0x34 and clear the word at +0x44. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 /* CMP2.W Rn,(ea): C (bcs) when Rn is outside the signed inclusive bounds
  * {lo, hi} stored at (ea) and (ea)+2 — same model as ea_003C8C.c. */
 static int cmp2_out_w(uint16_t v, uint16_t lo, uint16_t hi)
@@ -33,7 +36,7 @@ static uint32_t s_sel45b2(const f3mem_t *m, uint32_t a4, uint32_t a5)
             /* 0x0BD534 adda.w (a0,d1.w*2),a0: add the word at a0 + sext(i1)*2 */
             a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 +
                   (uint32_t)((int32_t)(int16_t)i1 * 2));
-            if (rd8(m, a0) & 0x80u)                        /* 0x0BD538 bftst (a0){0:1} */
+            if (EA_MAP_BIT(m, a0, i0))                        /* 0x0BD538 bftst (a0){0:1} */
                 return 0x0000FFFFu;                        /* 0x0BD550 bne -> 0x0045D6 */
         }
     }

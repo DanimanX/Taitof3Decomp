@@ -71,8 +71,8 @@ static int s_bd546(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0BD54C movem.w (a7)+,d0-d1: low words come back, high words keep what
      * 0x0BD516 left (the ext.l), and the flags survive. */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[7] + 0u);
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | rd16(m, r->a[7] + 2u);
+    r->d[0] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 0u));
+    r->d[1] = (uint32_t)(int32_t)(int16_t)(uint16_t)(rd16(m, r->a[7] + 2u));
     r->a[7] += 4u;
 
     if (!z) {                                        /* 0x0BD550 bne.b $bd59c */

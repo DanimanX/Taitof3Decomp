@@ -11,6 +11,9 @@
  * keeps D4, 0 resets a negative D4 to 0, positive copies the word into D4. */
 #include "ea_auto.h"
 
+/* bftst (a0){d0:1} at 0x0BD538: the bit offset is the column in D0 (dynamic), counted from the MSB of (a0). */
+#define EA_MAP_BIT(m, a0, col) (rd8((m), (a0) + ((uint32_t)(uint16_t)(col) >> 3)) & (0x80u >> ((uint16_t)(col) & 7u)))
+
 static uint16_t asr_w(uint16_t v, unsigned n)
 {
     int16_t s = (int16_t)v;
@@ -63,7 +66,7 @@ static int h_BD516(const f3mem_t *m, f3regs_t *r)
         r->a[0] = a0;
         /* 0x0BD538 bftst (a0){0:1} tests bit 7 of the byte: set -> Z clear,
          * 0x0BD53C sne.b d0 gives 0xFF, 0x0BD53E ext.w -> 0xFFFF. */
-        if ((rd8(m, a0) & 0x80u) != 0u) {
+        if ((EA_MAP_BIT(m, a0, d0)) != 0u) {
             d0 = (d0 & 0xFFFF0000u) | 0xFFFFu;
             r->d[0] = d0;
             return 0;                                   /* Z clear */

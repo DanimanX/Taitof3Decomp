@@ -208,27 +208,28 @@ static void h_003706(const f3mem_t *m, f3regs_t *r)
 int Ea_1726F4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[7] - 4u;                       /* 0x1726F4 link.w a6,#$ffe8 */
-    uint32_t a2, a3, d4, d7, d0;
+    uint32_t d4;
     int i;
 
     wr32(m, a6, r->a[6]);
-    r->a[7] = a6 - 20u;                               /* the 0xFFE8 frame */
+    r->a[6] = a6;
+    r->a[7] = a6 - 24u;                               /* the 0xFFE8 (-24) frame */
     r->a[7] -= 36u;                                   /* 0x1726F8 movem.l d2-d7/a2-a4 */
     for (i = 0; i < 6; i++)
         wr32(m, r->a[7] + (uint32_t)i * 4u, r->d[2 + i]);
     for (i = 0; i < 3; i++)
         wr32(m, r->a[7] + 24u + (uint32_t)i * 4u, r->a[2 + i]);
 
-    a2 = 0x0061C000u;                                 /* 0x1726FC movea.l #$61c000,a2 */
-    a3 = 0x000069F4u;                                 /* 0x172702 movea.l #$69f4,a3 */
-    d7 = 0x00174478u;                                 /* 0x172708 move.l #$174478,d7 */
-    d0 = 4u;                                          /* 0x17270E moveq #$4,d0 */
-    wr32(m, a6 - 0x18u, d0);                          /* 0x172710 -$18(a6) */
-    r->d[2] = set_word(r->d[2], 0u);                  /* 0x172714 moveq #0,d2 */
+    r->a[2] = 0x0061C000u;                            /* 0x1726FC movea.l #$61c000,a2 */
+    r->a[3] = 0x000069F4u;                            /* 0x172702 movea.l #$69f4,a3 */
+    r->d[7] = 0x00174478u;                            /* 0x172708 move.l #$174478,d7 */
+    r->d[0] = 4u;                                     /* 0x17270E moveq #$4,d0 */
+    wr32(m, a6 - 0x18u, r->d[0]);                     /* 0x172710 -$18(a6) */
+    r->d[2] = 0u;                                     /* 0x172714 moveq #0,d2 */
     wr32(m, a6 - 0x14u, 0u);                          /* 0x172716 clr.l -$14(a6) */
-    r->d[3] = set_word(r->d[3], 0x00FFu);             /* 0x17271A moveq #$ff,d3 */
+    r->d[3] = 0xFFFFFFFFu;                            /* 0x17271A moveq #$ff,d3 */
     wr32(m, a6 - 0x10u, 0u);                          /* 0x17271C clr.l -$10(a6) */
-    r->d[6] = set_word(r->d[6], 0u);                  /* 0x172720 moveq #0,d6 */
+    r->d[6] = 0u;                                     /* 0x172720 moveq #0,d6 */
     wr32(m, a6 - 0x0Cu, 0u);                          /* 0x172722 clr.l -$c(a6) */
     wr16(m, a6 - 0x08u, 0u);                          /* 0x172726 clr.w -$8(a6) */
     wr16(m, a6 - 0x06u, 0u);                          /* 0x17272A clr.w -$6(a6) */
@@ -251,6 +252,5 @@ int Ea_1726F4(const f3mem_t *m, f3regs_t *r)
     /* 0x172760 jsr $622c is where this capture ends: the pad decode below it
      * pulls the record at 0x4001F0 out of the serial EEPROM through
      * 0x005C72/0x005DC4, which is not part of this draft. */
-    (void)a2; (void)a3; (void)d7;
     return 0;
 }

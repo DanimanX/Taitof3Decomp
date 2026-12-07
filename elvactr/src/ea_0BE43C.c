@@ -120,7 +120,7 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x000Cu, (uint16_t)d1);
     d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)d1;                  /* 0x0C28B0 */
     wr16(m, a4 + 0x000Eu + d1, (uint16_t)d0);                       /* 0x0C28B4 */
-    d2 = d0;                                                        /* 0x0C28B8 */
+    d2 = (r->d[2] & 0xFFFF0000u) | (d0 & 0xFFFFu);                  /* 0x0C28B8 move.w d0,d2 */
     a0 = a4 + 0x0030u;                                              /* 0x0C28BA */
     d1 = 5u;                                                        /* 0x0C28BE */
     for (;;) {
@@ -251,6 +251,7 @@ static void s_BF03A(const f3mem_t *m, f3regs_t *r)
         uint32_t d2 = (d0 == 1u) ? 0x044Du : 0x044Cu;   /* 0x0BF05A..0x0BF064 */
         wr16(m, a4 + 0x0856u, (uint16_t)d0);            /* 0x0BF056 */
         wr16(m, side1 ? 0x0061C140u : 0x0061C108u, (uint16_t)d2);
+        r->d[2] = (r->d[2] & 0xFFFF0000u) | d2;
     } else if (d0 == 0u) {                              /* 0x0BF046 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
         return;
@@ -313,6 +314,7 @@ static void s_BEE60(const f3mem_t *m, f3regs_t *r)
         }
         r->a[0] = a0;
         r->a[1] = a1;
+        r->d[2] = 0x0000FFFFu;                          /* 0x0BEE70 moveq #7,d2 ; dbra */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | (d0 & 0xFFFFu);
     }
 
@@ -374,8 +376,7 @@ int Ea_0BE43C(const f3mem_t *m, f3regs_t *r)
     d0 = (uint16_t)(rd16(m, a4 + 0x0004u) + 4u);        /* 0x0BE45E..0x0BE466 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
     d1 = rd32(m, a5 - 0x6108u);                         /* 0x0BE462 */
-    d1 = (d1 & 0xFFFFFF00u) |                            /* 0x0BE468 bset.b d0,d1 */
-         (uint32_t)(uint8_t)((d1 & 0xFFu) | (uint8_t)(1u << (d0 & 7u)));
+    d1 |= 1u << (d0 & 31u);                             /* 0x0BE468 bset d0,d1 (long, bit mod 32) */
     r->d[1] = d1;
     wr32(m, a5 - 0x6108u, d1);                          /* 0x0BE46A */
     s_BEE60(m, r);                                      /* 0x0BE46E bsr 0x0BEE60 */

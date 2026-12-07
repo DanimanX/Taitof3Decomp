@@ -236,8 +236,8 @@ int Ea_0CC95C(const f3mem_t *m, f3regs_t *r)
             r->d[2] = set_word(r->d[2], (uint16_t)d2);
             r->d[3] = set_word(r->d[3], (uint16_t)d3);
 
-            push_long(m, r, s1);                           /* 0x0CC994 movem.l d1-d2 */
-            push_long(m, r, s2);
+            push_long(m, r, s2);                           /* 0x0CC994 movem.l d1-d2: D2 first */
+            push_long(m, r, s1);
             push_word(m, r, 0x0005u);                      /* 0x0CC998 */
             push_long(m, r, buf);                          /* 0x0CC9AA */
             push_word(m, r, (uint16_t)d3);                 /* 0x0CC9AC */
@@ -331,7 +331,7 @@ int Ea_0CC95C(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 6u;
         /* 0x0CCA7A swap d7 ; 0x0CCA7C addi.w #$14,d0 ;
          * 0x0CCA80 move.w d7,-(a7) ; ... ; bsr.w $ccab8 ; addq.w #$6,a7 */
-        d7 = ((d7 << 16) | (d7 >> 16)) & 0xFFFF0000u;
+        d7 = (d7 << 16) | (d7 >> 16);
         d0 = set_word(r->d[0], (uint16_t)(0x01FEu - rd16(m, a5 + 0x1BC4u) + 0x14u));
         r->d[0] = d0;
         r->d[7] = d7;
@@ -369,8 +369,8 @@ int Ea_0CC95C(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 6u;
     /* 0x0CCA28 swap d7 ; 0x0CCA2A ext.l d7 ; 0x0CCA2C divu.w #$a,d7 ;
      * 0x0CCA30 addi.w #$14,d0 */
-    d7 = ((d7 << 16) | (d7 >> 16)) & 0xFFFF0000u;
-    d7 = (d7 & 0xFFFF0000u) | (uint16_t)(int16_t)(uint16_t)d7;
+    d7 = (d7 << 16) | (d7 >> 16);
+    d7 = (uint32_t)(int32_t)(int16_t)(uint16_t)d7;      /* ext.l */
     {
         uint32_t dd = d7, q = dd / 10u;
 
@@ -389,7 +389,7 @@ int Ea_0CC95C(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 6u;
     /* 0x0CCA40 swap d7 ; 0x0CCA42 addi.w #$14,d0 ;
      * 0x0CCA46..0x0CCA4C */
-    d7 = ((d7 << 16) | (d7 >> 16)) & 0xFFFF0000u;
+    d7 = (d7 << 16) | (d7 >> 16);
     d0 = set_word(r->d[0], (uint16_t)((uint16_t)d0 + 0x14u));
     r->d[0] = d0;
     r->d[7] = d7;

@@ -222,9 +222,10 @@ int Ea_15AAB2(const f3mem_t *m, f3regs_t *r)
     s_BD5D8(m, r);
 
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - rd16(m, a5 + 0x1BC6u)));
-    /* 0x15AAC8 cmp2.w {0x0000,0x00E8},d0 ; 0x15AACE bcc.w: C set when the key
-     * is OUTSIDE the window, so an in-window key falls through to 0x15AAD2. */
-    if (!outside(m, 0x15ABC8u, (uint16_t)r->d[0]))
+    /* 0x15AAC8 cmp2.w {0x0000,0x00E8},d0 ; 0x15AACE bcc.w $15aaea: C is set when
+     * the key is OUTSIDE the window, so only an out-of-window key falls through
+     * to 0x15AAD2. */
+    if (outside(m, 0x15ABC8u, (uint16_t)r->d[0]))
         goto restart;                                         /* 0x15AAD2 */
 
     d5 = (uint16_t)((uint16_t)r->d[2] - (uint16_t)r->d[0]);   /* 0x15AAEA */

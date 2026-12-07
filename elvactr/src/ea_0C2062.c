@@ -24,7 +24,7 @@ int Ea_0C2062(const f3mem_t *m, f3regs_t *r)
              * long at A4+0x9C plus the outer displacement 0x20; bit 13 of the
              * byte at that address (bit 5 of its second byte). */
             uint32_t ea = rd32(m, a4 + 0x9Cu) + 0x20u;
-            unsigned one = (unsigned)((rd8(m, ea + 1u) >> 5) & 1u);
+            unsigned one = (unsigned)((rd8(m, ea + 1u) >> 2) & 1u);   /* field offset 13 = bit 2 of byte 1 */
             /* 0x0C2078 seq.b d0: 0xFF when the field is zero */
             r->d[0] = (r->d[0] & 0xFFFFFF00u) | (one ? 0x00u : 0xFFu);
             /* 0x0C207A ext.w d0 -> 0xFFFF / 0x0000 in the low word */

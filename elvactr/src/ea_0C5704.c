@@ -355,28 +355,28 @@ store2:
 static void s_0C7774(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
-    uint32_t a0, a1, a3, a4, d0, d2 = r->d[2], d7 = r->d[7];
+    uint32_t a0, a1, d0, d2 = r->d[2], d7 = r->d[7];
     uint16_t d1;
 
     /* ---- first list: A5+0x1B5C, count A5+0x1CB2 ---------------------- */
     d7 = wset(d7, rd16(m, a5 + 0x1CB2u));              /* 0x0C7774 move.w $1cb2(a5),d7 */
     if ((int16_t)(uint16_t)d7 >= 0) {                  /* 0x0C7778 bmi.b $c77cc */
-        a4 = a5 + 0x1B5Cu;                             /* 0x0C777A lea.l $1b5c(a5),a4 */
+        r->a[4] = a5 + 0x1B5Cu;                             /* 0x0C777A lea.l $1b5c(a5),a4 */
         for (;;) {
-            a3 = rd32(m, a4);                          /* 0x0C777E movea.l (a4)+,a3 */
-            a4 += 4u;
-            wr16(m, a3 + 2u, (uint16_t)(rd16(m, a3 + 2u) - 1u)); /* 0x0C7780 subq.w */
-            if ((int16_t)rd16(m, a3 + 2u) >= 0) {      /* 0x0C7784 bmi.b $c779e */
-                d0 = rd32(m, a3 + 8u);                 /* 0x0C7786 move.l $8(a3),d0 */
-                wr32(m, a3 + 4u, rd32(m, a3 + 4u) + d0); /* 0x0C778A add.l d0,$4(a3) */
-                push_word(m, r, rd16(m, a3 + 4u));     /* 0x0C778E */
-                push_word(m, r, rd16(m, a3));          /* 0x0C7792 */
+            r->a[3] = rd32(m, r->a[4]);                          /* 0x0C777E movea.l (a4)+,a3 */
+            r->a[4] += 4u;
+            wr16(m, r->a[3] + 2u, (uint16_t)(rd16(m, r->a[3] + 2u) - 1u)); /* 0x0C7780 subq.w */
+            if ((int16_t)rd16(m, r->a[3] + 2u) >= 0) {      /* 0x0C7784 bmi.b $c779e */
+                d0 = rd32(m, r->a[3] + 8u);                 /* 0x0C7786 move.l $8(a3),d0 */
+                wr32(m, r->a[3] + 4u, rd32(m, r->a[3] + 4u) + d0); /* 0x0C778A add.l d0,$4(a3) */
+                push_word(m, r, rd16(m, r->a[3] + 4u));     /* 0x0C778E */
+                push_word(m, r, rd16(m, r->a[3]));          /* 0x0C7792 */
                 push_long(m, r, 0x000C779Au);          /* 0x0C7794 jsr $342e.l */
                 (void)Ea_00342E(m, r);
                 r->a[7] += 4u;                         /* 0x0C779A addq.l #$4,a7 */
             } else {
-                wr16(m, a3 + 2u, 0u);                  /* 0x0C779E clr.w $2(a3) */
-                wr32(m, a4 - 4u, 0u);                  /* 0x0C77A2 clr.l -$4(a4) */
+                wr16(m, r->a[3] + 2u, 0u);                  /* 0x0C779E clr.w $2(a3) */
+                wr32(m, r->a[4] - 4u, 0u);                  /* 0x0C77A2 clr.l -$4(a4) */
             }
             d7 = wset(d7, (uint16_t)((uint16_t)d7 - 1u)); /* 0x0C77A6 dbra */
             if ((uint16_t)d7 == 0xFFFFu)
@@ -412,25 +412,25 @@ static void s_0C7774(const f3mem_t *m, f3regs_t *r)
     /* ---- second list: A5+0x1ADC, count A5+0x1CAE --------------------- */
     d7 = wset(d7, rd16(m, a5 + 0x1CAEu));              /* 0x0C77CC move.w $1cae(a5),d7 */
     if ((int16_t)(uint16_t)d7 >= 0) {                  /* 0x0C77D0 bmi.b $c7830 */
-        a4 = a5 + 0x1ADCu;                             /* 0x0C77D2 lea.l $1adc(a5),a4 */
+        r->a[4] = a5 + 0x1ADCu;                             /* 0x0C77D2 lea.l $1adc(a5),a4 */
         for (;;) {
-            d0 = rd32(m, a4);                          /* 0x0C77D6 move.l (a4)+,d0 */
-            a4 += 4u;
+            d0 = rd32(m, r->a[4]);                          /* 0x0C77D6 move.l (a4)+,d0 */
+            r->a[4] += 4u;
             if ((int32_t)d0 > 0) {                     /* 0x0C77D8 ble.w $c780a */
-                a3 = d0;                               /* 0x0C77DC movea.l d0,a3 */
-                if ((int16_t)rd16(m, a3) < 0) {        /* 0x0C77DE tst.w (a3) ; bmi */
-                    wr16(m, a3, (uint16_t)(rd16(m, a3) + 1u)); /* 0x0C77FA addq.w */
-                    if (rd16(m, a3) == 0u) {           /* 0x0C77FC bne.b */
-                        push_word(m, r, rd16(m, a3 + 2u)); /* 0x0C77FE */
+                r->a[3] = d0;                               /* 0x0C77DC movea.l d0,a3 */
+                if ((int16_t)rd16(m, r->a[3]) < 0) {        /* 0x0C77DE tst.w (a3) ; bmi */
+                    wr16(m, r->a[3], (uint16_t)(rd16(m, r->a[3]) + 1u)); /* 0x0C77FA addq.w */
+                    if (rd16(m, r->a[3]) == 0u) {           /* 0x0C77FC bne.b */
+                        push_word(m, r, rd16(m, r->a[3] + 2u)); /* 0x0C77FE */
                         push_long(m, r, 0x000C7808u);  /* 0x0C7802 jsr $3136.l */
                         (void)Ea_003136(m, r);
                         r->a[7] += 2u;                 /* 0x0C7808 addq.l #$2,a7 */
                     }
                 } else {
-                    if (rd16(m, a3) != 0u) {           /* 0x0C77E4 beq.w $c780a */
-                        wr16(m, a3, (uint16_t)(rd16(m, a3) - 1u)); /* 0x0C77E8 */
-                        if (rd16(m, a3) == 0u) {       /* 0x0C77EA bne.b */
-                            push_word(m, r, rd16(m, a3 + 2u)); /* 0x0C77EC */
+                    if (rd16(m, r->a[3]) != 0u) {           /* 0x0C77E4 beq.w $c780a */
+                        wr16(m, r->a[3], (uint16_t)(rd16(m, r->a[3]) - 1u)); /* 0x0C77E8 */
+                        if (rd16(m, r->a[3]) == 0u) {       /* 0x0C77EA bne.b */
+                            push_word(m, r, rd16(m, r->a[3] + 2u)); /* 0x0C77EC */
                             push_long(m, r, 0x000C77F6u); /* 0x0C77F0 jsr $2f3a.l */
                             (void)Ea_002F3A(m, r);
                             r->a[7] += 2u;             /* 0x0C77F6 addq.l #$2,a7 */

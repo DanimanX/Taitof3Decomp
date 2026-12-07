@@ -9496,8 +9496,7 @@ static int s_BE3D6(const f3mem_t *m, f3regs_t *r)
         d0 = (uint16_t)(rd16(m, a4 + 0x0004u) + 4u);       /* 0x0BE45E..0x0BE466 */
         r->d[0] = set_word(r->d[0], (uint16_t)d0);
         d1 = rd32(m, a5 - 0x6108u);                        /* 0x0BE462 */
-        d1 = (d1 & 0xFFFFFF00u) |                          /* 0x0BE468 bset.b d0,d1 */
-             (uint32_t)(uint8_t)((d1 & 0xFFu) | (uint8_t)(1u << (d0 & 7u)));
+        d1 |= 1u << (d0 & 31u);                            /* 0x0BE468 bset d0,d1 (long) */
         r->d[1] = d1;
         wr32(m, a5 - 0x6108u, d1);                         /* 0x0BE46A */
         push_long(m, r, 0x000BE472u);                      /* 0x0BE46E bsr $bee60 */

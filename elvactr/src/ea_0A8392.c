@@ -19,6 +19,8 @@ static void s_456e(const f3mem_t *m, f3regs_t *r)
     d2 = set_word(r->d[2], (uint16_t)d1);          /* 0x004576 move.w d1,d2 */
     d1 = set_word(d1, (uint16_t)((uint16_t)d1 - 0x0028u)); /* 0x004578 subi.w #$28 */
     d2 = set_word(d2, (uint16_t)((uint16_t)d2 - 2u));      /* 0x00457C subq.w #$2 */
+    r->d[1] = d1;
+    r->d[2] = d2;
     push_word(m, r, (uint16_t)d2);                 /* 0x00457E move.w d2,-(a7) */
     push_word(m, r, (uint16_t)d1);                 /* 0x004580 move.w d1,-(a7) */
     push_word(m, r, (uint16_t)d0);                 /* 0x004582 move.w d0,-(a7) */
@@ -42,6 +44,8 @@ static void s_4590(const f3mem_t *m, f3regs_t *r)
     d2 = set_word(r->d[2], (uint16_t)d1);          /* 0x004598 move.w d1,d2 */
     d1 = set_word(d1, (uint16_t)((uint16_t)d1 - 0x0028u)); /* 0x00459A subi.w #$28 */
     d2 = set_word(d2, (uint16_t)((uint16_t)d2 - 2u));      /* 0x00459E subq.w #$2 */
+    r->d[1] = d1;
+    r->d[2] = d2;
     push_word(m, r, (uint16_t)d2);                 /* 0x0045A0 move.w d2,-(a7) */
     push_word(m, r, (uint16_t)d1);                 /* 0x0045A2 move.w d1,-(a7) */
     push_word(m, r, (uint16_t)d0);                 /* 0x0045A4 move.w d0,-(a7) */

@@ -116,7 +116,7 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x000Cu, (uint16_t)d1);
     d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)d1;                  /* 0x0C28B0 */
     wr16(m, a4 + 0x000Eu + d1, (uint16_t)d0);                       /* 0x0C28B4 */
-    d2 = d0;                                                        /* 0x0C28B8 */
+    d2 = (r->d[2] & 0xFFFF0000u) | (d0 & 0xFFFFu);                  /* 0x0C28B8 move.w d0,d2 */
     a0 = a4 + 0x0030u;                                              /* 0x0C28BA */
     d1 = 5u;                                                        /* 0x0C28BE */
     for (;;) {

@@ -135,6 +135,8 @@ int Ea_159D86(const f3mem_t *m, f3regs_t *r)
     r->d[1] = (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EC0u); /* move.w/ext.l */
     a0 += r->d[1];                                      /* 0x159D98 adda.l */
     d3 = (uint16_t)(d0 + 0x10u);                        /* 0x159D9A */
+    r->d[3] = set_word(r->d[3], d3);
+    r->a[0] = a0;
     w = rd16(m, a0 + (uint32_t)((int32_t)(int16_t)d3 * 2));
     if (w == 0x0B0Bu)                                   /* 0x159DA0 */
         goto L_RESET;

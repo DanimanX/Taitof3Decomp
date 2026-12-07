@@ -18,7 +18,7 @@
 
 /* One 18-byte command record: the record is built downwards from the ring
  * pointer like every other queue in this bank. */
-static void s_blk(const f3mem_t *m, uint32_t a5, uint32_t cnt_off,
+static void s_blk(const f3mem_t *m, f3regs_t *r, uint32_t a5, uint32_t cnt_off,
                   uint32_t ring_off, uint16_t cmd, uint16_t w1, uint16_t w2,
                   uint16_t w3, uint16_t w4, uint32_t sprite)
 {
@@ -38,6 +38,7 @@ static void s_blk(const f3mem_t *m, uint32_t a5, uint32_t cnt_off,
     p -= 4u; wr32(m, p, sprite);
     wr16(m, a5 + cnt_off, (uint16_t)(n - 1u));     /* subq.w #1 */
     wr32(m, a5 + ring_off, p);
+    r->a[2] = p;                                   /* A2 keeps the last record */
 }
 
 int Ea_136698(const f3mem_t *m, f3regs_t *r)
@@ -46,7 +47,7 @@ int Ea_136698(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
     uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2];
     uint32_t d3, d4, d5;
-    uint32_t a0, a1, a2;
+    uint32_t a0, a1;
     uint16_t x1, x2, y1, y2, wcnt, hcnt, frame;
 
     /* 0x136698..0x1366E6: the record bytes, executed as code */
@@ -163,9 +164,9 @@ int Ea_136698(const f3mem_t *m, f3regs_t *r)
         if ((uint16_t)d3 < (uint16_t)d4)                /* 0x1367F8 bcc */
             d4 = set_word(d4, (uint16_t)d3);
         d5 = set_word(0u, rd16(m, a0 + (uint16_t)d4 * 2u)); /* 0x136800 */
-        s_blk(m, a5, 0x1CF8u, 0x1D10u, rd16(m, a1), /* 0x136804..0x136826 */
+        s_blk(m, r, a5, 0x1CF8u, 0x1D10u, rd16(m, a1), /* 0x136804..0x136826 */
               (uint16_t)d1, (uint16_t)d0, (uint16_t)d5, 0u, 0x001368CAu);
-        s_blk(m, a5, 0x1CFAu, 0x1D14u, rd16(m, a1), /* 0x13682A..0x13684C */
+        s_blk(m, r, a5, 0x1CFAu, 0x1D14u, rd16(m, a1), /* 0x13682A..0x13684C */
               (uint16_t)d2, (uint16_t)d0, (uint16_t)d5, 0u, 0x001368D2u);
         d0 = set_word(d0, (uint16_t)((uint16_t)d0 + (uint16_t)d4)); /* 0x136850 */
         d3 = set_word(d3, (uint16_t)((uint16_t)d3 - (uint16_t)d4)); /* 0x136852 */
@@ -183,18 +184,15 @@ int Ea_136698(const f3mem_t *m, f3regs_t *r)
         if ((uint16_t)d3 < (uint16_t)d4)                /* 0x136866 bcc */
             d4 = set_word(d4, (uint16_t)d3);
         d5 = set_word(0u, rd16(m, a0 + (uint16_t)d4 * 2u)); /* 0x13686E */
-        s_blk(m, a5, 0x1CFCu, 0x1D18u, rd16(m, a1), /* 0x136872..0x136894 */
+        s_blk(m, r, a5, 0x1CFCu, 0x1D18u, rd16(m, a1), /* 0x136872..0x136894 */
               (uint16_t)d2, (uint16_t)d0, 0u, (uint16_t)d5, 0x001368DAu);
-        s_blk(m, a5, 0x1CFEu, 0x1D1Cu, rd16(m, a1), /* 0x136898..0x1368BA */
+        s_blk(m, r, a5, 0x1CFEu, 0x1D1Cu, rd16(m, a1), /* 0x136898..0x1368BA */
               (uint16_t)d2, (uint16_t)d1, 0u, (uint16_t)d5, 0x001368E2u);
         d2 = set_word(d2, (uint16_t)((uint16_t)d2 + (uint16_t)d4)); /* 0x1368BE */
         d3 = set_word(d3, (uint16_t)((uint16_t)d3 - (uint16_t)d4)); /* 0x1368C0 */
         if ((int16_t)d3 <= 0)                           /* 0x1368C2 bgt */
             break;
     }
-
-    a2 = rd32(m, a5 + 0x1D1Cu);                         /* the last ring slot */
-    (void)a2;
 
     r->d[0] = d0;
     r->d[1] = d1;

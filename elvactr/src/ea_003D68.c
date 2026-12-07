@@ -183,6 +183,9 @@ int Ea_003D68(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, sp - 12u);
     r->d[1] = rd32(m, sp - 8u);
     r->a[0] = rd32(m, sp - 4u);
-    r->a[7] = sp + 4u;                                     /* 0x003DB6 rts */
+    /* 0x003DB6 addq.w #4,a3 ; 0x003DB8 bra $3dbe ; 0x003DBE move.l a3,$1c(a4) */
+    r->a[3] = a3 + 4u;
+    wr32(m, a4 + 0x1Cu, r->a[3]);
+    r->a[7] = sp + 4u;                                     /* 0x003DC2 rts */
     return 0;
 }

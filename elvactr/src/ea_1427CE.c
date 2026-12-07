@@ -364,7 +364,7 @@ static void s_1429EC(const f3mem_t *m, f3regs_t *r, uint32_t a4)
 }
 
 /* ROM 0x142B44: reload the A4+0xC hold counter from the per-type table row. */
-static void s_142B44(const f3mem_t *m, uint32_t a0, uint32_t a1)
+static void s_142B44(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
 {
     uint16_t d0 = rd16(m, a0 + 0x4Eu);             /* 0x142B44 */
     uint32_t a2 = rd32(m, 0x00142B5Cu + (uint32_t)d0 * 4u); /* 0x142B48 */
@@ -373,6 +373,7 @@ static void s_142B44(const f3mem_t *m, uint32_t a0, uint32_t a1)
      * the drag word 0x1427DE loaded, so the load stays in a local here. */
     d0 = rd16(m, a1 + 0x0Au);
     wr16(m, a1 + 0x0Cu, rd16(m, a2 + (uint32_t)d0 * 2u)); /* 0x142B54 */
+    r->a[2] = a2;
 }
 
 /* One script slot of 0x142A16: A0 is the slot source, A1 the slot state. */
@@ -381,6 +382,9 @@ static void s_slot(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
     uint32_t a4 = r->a[4];
     uint16_t state = rd16(m, a1 + 0x8u);           /* 0x142A1E/0x142A34 */
     uint16_t d0, d1, d4;
+
+    /* 0x142A22/0x142A38 movea.l $142a44(pc,d0.w*4),a2 */
+    r->a[2] = rd32(m, 0x00142A44u + (uint32_t)state * 4u);
 
     switch (state) {
     case 0u:                                       /* 0x142A54 */
@@ -395,7 +399,7 @@ static void s_slot(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
             r->d[0] = set_word(r->d[0], d0);
             wr16(m, a1 + 0x0Au,                    /* 0x142A76 */
                  rd16(m, 0x00142AB6u + (uint32_t)d0 * 2u));
-            s_142B44(m, a0, a1);               /* 0x142A80 bra -> 0x142AAA */
+            s_142B44(m, r, a0, a1);               /* 0x142A80 bra -> 0x142AAA */
             return;
         }
         d0 = (uint16_t)(rd16(m, a1 + 0x0Cu) - 1u); /* 0x142A84 subq.w */
@@ -408,7 +412,7 @@ static void s_slot(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
         wr16(m, a1 + 0x0Au, (uint16_t)(rd16(m, a1 + 0x0Au) + 1u)); /* 0x142A98 */
         if ((uint16_t)d1 < rd16(m, a1 + 0x0Au))    /* 0x142A9C bcc 0x142AAA */
             wr16(m, a1 + 0x0Au, 0u);               /* 0x142AA4 */
-        s_142B44(m, a0, a1);                   /* 0x142AAA */
+        s_142B44(m, r, a0, a1);                   /* 0x142AAA */
         return;
 
     case 2u: {                                     /* 0x142ABC */
@@ -423,7 +427,7 @@ static void s_slot(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
             if ((int16_t)d0 > 0)                            /* 0x142B16 bgt */
                 return;
             wr16(m, a1 + 0x0Au, (uint16_t)(rd16(m, a1 + 0x0Au) + 1u)); /* 0x142B1A */
-            s_142B44(m, a0, a1);                        /* 0x142B1E */
+            s_142B44(m, r, a0, a1);                        /* 0x142B1E */
             return;
         }
         wr16(m, a1 + 0x8u, 3u);                             /* 0x142AE0 */
@@ -435,7 +439,7 @@ static void s_slot(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
         d1 = rd16(m, 0x00142B2Au + (uint32_t)d0 * 2u);      /* 0x142AFC */
         r->d[1] = set_word(r->d[1], d1);
         s_snd(m, r, d1);                                    /* 0x142B04 jsr 0x2F3A */
-        s_142B44(m, a0, a1);                            /* 0x142B0E */
+        s_142B44(m, r, a0, a1);                            /* 0x142B0E */
         return;
     }
 
@@ -445,7 +449,7 @@ static void s_slot(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a1)
         if ((int16_t)d4 > 0)                       /* 0x142B36 bgt */
             return;
         wr16(m, a1 + 0x0Au, (uint16_t)(rd16(m, a1 + 0x0Au) + 1u)); /* 0x142B3A */
-        s_142B44(m, a0, a1);                   /* 0x142B3E */
+        s_142B44(m, r, a0, a1);                   /* 0x142B3E */
         return;
 
     default:                                       /* no such state in the table */

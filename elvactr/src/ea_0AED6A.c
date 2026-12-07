@@ -86,7 +86,8 @@ static int h_4466(const f3mem_t *m, f3regs_t *r)
     /* 0x0044D0: movem.l (SP)+,D0 -- restore the probe key */
     r->d[0] = rd32(m, r->a[7]);
     r->a[7] += 4u;
-    /* 0x0044D4: rts */
+    /* 0x0044D4: rts -- pops the return address the jsr pushed */
+    r->a[7] += 4u;
     return 0;
 }
 

@@ -131,6 +131,7 @@ int Ea_003B9A(const f3mem_t *m, f3regs_t *r)
         a0 -= 4u;                                       /* 0x003C50 move.l a3,-(a0) */
         wr32(m, a0, a3);
         wr32(m, a4 + 0x0020u, a0);                      /* 0x003C52 move.l a0,$20(a4) */
+        r->a[0] = a0;
         a3 = d0;                                        /* 0x003C56 movea.l d0,a3 */
         break;
     }
@@ -143,6 +144,7 @@ int Ea_003B9A(const f3mem_t *m, f3regs_t *r)
         a0 += 4u;
         wr32(m, a0 - 4u, 0u);                           /* 0x003C62 clr.l -$4(a0) */
         wr32(m, a4 + 0x0020u, a0);                      /* 0x003C66 move.l a0,$20(a4) */
+        r->a[0] = a0;
         break;
     }
 

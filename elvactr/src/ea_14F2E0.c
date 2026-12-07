@@ -173,7 +173,7 @@ static void s_14fa3c(const f3mem_t *m, f3regs_t *r)
     r->a[7] = sp + 4u;                             /* 0x14FA84 rts */
 }
 
-/* 0x14F392: test the block at A4+8 against the screen box at A5-0x1BC4/0x1BC6
+/* 0x14F392: test the block at A4+8 against the screen box at A5+0x1BC4/0x1BC6
  * using the A4+0x46/+0x4A origin. Inside -> clear 0x4000 and set 0x2000 of
  * +0x5E, outside -> set 0x4000. */
 static void s_14f392(const f3mem_t *m, f3regs_t *r)
@@ -190,7 +190,7 @@ static void s_14f392(const f3mem_t *m, f3regs_t *r)
     }
     a0 = d0;                                       /* 0x14F39A movea.l d0,a0 */
     d0 = set_word(d0, rd16(m, a4 + 0x4Au));        /* 0x14F39C move.w $4a(a4),d0 */
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a5 - 0x1BC6u))); /* 0x14F3A0 */
+    d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a5 + 0x1BC6u))); /* 0x14F3A0 */
     d1 = set_word(r->d[1], rd16(m, a0 + 0x00u));   /* 0x14F3A4 move.w (a0),d1 */
     d1 = set_word(d1, (uint16_t)((uint16_t)d1 + 1u)); /* 0x14F3A6 addq.w #1,d1 */
     d1 = set_word(d1, (uint16_t)((uint16_t)d1 << 4)); /* 0x14F3A8 asl.w #4,d1 */
@@ -202,7 +202,7 @@ static void s_14f392(const f3mem_t *m, f3regs_t *r)
         if ((int16_t)(uint16_t)d0 > (int16_t)0x01D0) /* 0x14F3B4 cmpi.w #$1d0,d0 */
             break;                                 /* 0x14F3B8 bgt */
         d0 = set_word(d0, rd16(m, a4 + 0x46u));    /* 0x14F3BC move.w $46(a4),d0 */
-        d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a5 - 0x1BC4u))); /* 0x14F3C0 */
+        d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a5 + 0x1BC4u))); /* 0x14F3C0 */
         d1 = set_word(r->d[1], rd16(m, a0 + 0x02u)); /* 0x14F3C4 move.w $2(a0),d1 */
         d1 = set_word(d1, (uint16_t)((uint16_t)d1 + 1u)); /* 0x14F3C8 addq.w #1,d1 */
         d1 = set_word(d1, (uint16_t)((uint16_t)d1 << 3)); /* 0x14F3CA asl.w #3,d1 */

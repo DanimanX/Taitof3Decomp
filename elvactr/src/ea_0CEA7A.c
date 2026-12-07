@@ -2,8 +2,8 @@
  * speed towards the +0x16 target, probing the map cell at (+0xC, +0x10 +
  * 0x3A) going down or (+0xC, +0x10 + 7) going up; on a hit or on reaching the
  * target it clears +0x1E/+0x1A/+0x4, sets +0x6 = 0x80 and picks the +0xA
- * state from the distance between +0x10 and A5+0x1BCA: 1 when below, -1 when
- * at/above, unchanged inside the {-1,0} dead band at 0xCEB12. */
+ * state from the distance between +0x10 and A5+0x1BCA: 1 when below 0, -1 when
+ * above 0xA8, unchanged inside the {0,0xA8} dead band at 0xCEB14. */
 #include "ea_auto.h"
 
 /* CMP2.w: BCC means "inside" the SIGNED inclusive bounds {lo.w,hi.w}. */
@@ -59,12 +59,12 @@ lCEAC8:
     /* 0x0CEAC8 move.w 0x10(a4),d0 ; 0x0CEACC cmp.w 0x16(a4),d0
      * 0x0CEAD0 beq.b 0x0CEADC */
     r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x10u));
-    if ((uint16_t)r->d[0] != rd16(m, a4 + 0x16u)) {
-        /* 0x0CEAD2 move.w 0x1A(a4),d0 ; 0x0CEAD6 add.w d0,0x10(a4) */
-        r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x1Au));
-        wr16(m, a4 + 0x10u,
-             (uint16_t)(rd16(m, a4 + 0x10u) + (uint16_t)r->d[0]));
-    }
+    if ((uint16_t)r->d[0] == rd16(m, a4 + 0x16u))
+        goto lCEADC;
+    /* 0x0CEAD2 move.w 0x1A(a4),d0 ; 0x0CEAD6 add.w d0,0x10(a4) */
+    r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x1Au));
+    wr16(m, a4 + 0x10u,
+         (uint16_t)(rd16(m, a4 + 0x10u) + (uint16_t)r->d[0]));
     r->a[7] = sp + 4u;                                    /* 0x0CEADA rts */
     return 0;
 
@@ -80,8 +80,9 @@ lCEADC:
     v = (uint16_t)(rd16(m, a4 + 0x10u) - rd16(m, a5 + 0x1BCAu));
     r->d[0] = set_word(r->d[0], v);
 
-    /* 0x0CEAF6 cmp2.w 0xCEB12(pc),d0 (bounds {-1,0}) ; 0x0CEAFC bcc.b 0x0CEB10 */
-    if (!cmp2_inside(v, rd16(m, 0x000CEB12u), rd16(m, 0x000CEB14u))) {
+    /* 0x0CEAF6 cmp2.w 0xCEB14(pc),d0 (bounds {0,0xA8}; ext word at 0xCEAFA + 0x1A)
+     * 0x0CEAFC bcc.b 0x0CEB10 */
+    if (!cmp2_inside(v, rd16(m, 0x000CEB14u), rd16(m, 0x000CEB16u))) {
         /* 0x0CEAFE move.w #1,0xA(a4) ; 0x0CEB04 cmp.w 0xCEB14(pc),d0
          * 0x0CEB08 blt.b 0x0CEB10 */
         wr16(m, a4 + 0x0Au, 0x0001u);

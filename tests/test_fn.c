@@ -268,7 +268,14 @@ static int ad_task_d15(const f3mem_t *m, f3regs_t *r) { r->pc = TaskSlot15_Frame
 /* END kernel adapters */
 static int ad_task_timeline_init(const f3mem_t *m, f3regs_t *r) { return Fn_13F2C6(m, r) < 0 ? -1 : 0; }
 
+/* ALLREGS used to be D0/D1/A0/A1 only. -DALLREGS_FULL (elvactr) compares every general register and SP: with
+ * the four-register mask a routine that left D2-D7, A2-A6 or SP wrong still counted as bit-exact, and those
+ * routines diverged from the 68020 as soon as the recompiled game was played. */
+#ifdef ALLREGS_FULL
+#define ALLREGS { CPU_REGS }
+#else
 #define ALLREGS { { CR_D0, 0xFFFFFFFFu }, { CR_D0 + 1, 0xFFFFFFFFu }, { CR_A0, 0xFFFFFFFFu }, { CR_A0 + 1, 0xFFFFFFFFu } }
+#endif
 /* D0-D7, A0-A6 and SP (bublbob2): every general register the routine leaves. */
 #define FULLREGS { CPU_REGS }
 /* FULLREGS plus the condition codes in `ccr` (X=10 N=8 Z=4 V=2 C=1) after the

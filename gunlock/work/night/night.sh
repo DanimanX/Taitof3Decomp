@@ -12,14 +12,10 @@ N=gunlock/work/night; mkdir -p $N/logs $N/done $N/rejected
 GOAL=${GOAL:-30}; CHUNK=${CHUNK:-12}
 say() { echo "$(date '+%m-%d %H:%M') $*" >> $N/night.log; }
 
-annotated() { cat gunlock/src/*.c | grep -o 'ROM 0x[0-9A-F]\{6\}' | cut -c7- | sort -u; }
+annotated() { cat gunlock/src/*.c 2>/dev/null | grep -o 'ROM 0x[0-9A-F]\{6\}' | cut -c7- | sort -u; }
 
 # --- queue -------------------------------------------------------------------
-if [ ! -s $N/queue.txt ]; then
-  annotated > $N/.ann
-  awk 'NR==FNR{a[$1]=1;next} $1~/^[0-9A-F]{6}$/ && !($1 in a) && $2>=24 && $2<=2500 {print $1}' \
-    $N/.ann gunlock/work/functions.tsv | grep -vxFf <(cat $N/skip.txt 2>/dev/null; echo none) > $N/queue.txt
-fi
+touch $N/queue.txt   # filled by gunlock/work/night/feed.sh (captured functions)
 take() { # take n addresses that are still unannotated
   ( flock 9
     annotated > $N/.ann
@@ -125,7 +121,7 @@ lane() { # name preferred-tool
     t=$(pick $pref)
     if [ -z "$t" ]; then sleep 300; continue; fi
     chunk=$(take $CHUNK | tr '\n' ' ')
-    [ -z "${chunk// }" ] && { say "$L: queue empty"; break; }
+    [ -z "${chunk// }" ] && { sleep 300; continue; }
     k=$((k + 1)); log=$N/logs/${L}_$k.$t.log
     say "$L: $t round $k: $chunk"
     backup_ram

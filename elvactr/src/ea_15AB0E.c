@@ -441,7 +441,7 @@ l150E66:                                        /* 0x150E66 movem.l (a7)+ */
     r->a[7] = a6 + 4u;                          /* unlk + rts */
 }
 
-int Ea_15AB0E(const f3mem_t *m, f3regs_t *r)
+static int ea_15ab0e_body(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5], a4 = r->a[4];
     uint32_t d0, d1, d3, a0;
@@ -509,4 +509,16 @@ l15ABA0:                                        /* 0x15ABA0 */
     r->d[3] = d3;
     r->a[7] += 4u;                              /* 0x15ABC6 rts */
     return 0;
+}
+
+/* 0x15AB0E leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_15AB0E(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_15ab0e_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

@@ -1210,7 +1210,7 @@ static int h_c0196(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-int Ea_0C342C(const f3mem_t *m, f3regs_t *r)
+static int ea_0c342c_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t a5 = r->a[5];
@@ -1277,4 +1277,16 @@ L_A4AA:
     push_long(m, r, 0x0C34BAu);                      /* 0x0C34B6 jmp $c24d4.l */
     Ea_0C24D4(m, r);
     return 0;
+}
+
+/* 0x0C342C leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0C342C(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0c342c_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

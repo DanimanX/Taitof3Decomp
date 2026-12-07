@@ -405,7 +405,7 @@ unknown:
     return -1;
 }
 
-int Ea_0A8688(const f3mem_t *m, f3regs_t *r)
+static int ea_0a8688_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
 
@@ -436,4 +436,16 @@ int Ea_0A8688(const f3mem_t *m, f3regs_t *r)
             return Ea_0A8BA4(m, r);
         return s_step_body(m, r, t);
     }
+}
+
+/* 0x0A8688 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0A8688(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0a8688_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

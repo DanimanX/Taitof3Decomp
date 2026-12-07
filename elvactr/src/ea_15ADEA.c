@@ -526,7 +526,7 @@ static int h_15B03E(const f3mem_t *m, f3regs_t *r)
     return Ea_003AAC(m, r);                      /* 0x15B078 jmp $3aac.l */
 }
 
-int Ea_15ADEA(const f3mem_t *m, f3regs_t *r)
+static int ea_15adea_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5];
     uint32_t d0, d1, d3, d4, d5;
@@ -591,4 +591,16 @@ int Ea_15ADEA(const f3mem_t *m, f3regs_t *r)
     r->d[5] = wset(r->d[5], (uint16_t)d5);
     r->a[0] = a0;
     return h_3AA0(m, r);                         /* 0x15AE68 jmp $3aa0.l */
+}
+
+/* 0x15ADEA leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_15ADEA(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_15adea_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

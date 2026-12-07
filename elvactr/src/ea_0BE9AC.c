@@ -78,7 +78,7 @@ static void s_beb46(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                  /* 0x0BEB5A rts */
 }
 
-int Ea_0BE9AC(const f3mem_t *m, f3regs_t *r)
+static int ea_0be9ac_body(const f3mem_t *m, f3regs_t *r)
 {
     push_long(m, r, 0x000BE9B2u);                   /* 0x0BE9AC jsr $c27e0 */
     Ea_0C27E0(m, r);
@@ -107,4 +107,16 @@ int Ea_0BE9AC(const f3mem_t *m, f3regs_t *r)
 
     r->a[7] += 4u;                                  /* 0x0BE9D0 rts */
     return 0;
+}
+
+/* 0x0BE9AC leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0BE9AC(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0be9ac_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

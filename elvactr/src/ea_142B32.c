@@ -1,7 +1,7 @@
 /* ROM 0x142B32: decrement A1+0x0C, increment A1+0x0A if it was <=0, then call 0x142B44 */
 #include "ea_auto.h"
 
-int Ea_142B32(const f3mem_t *m, f3regs_t *r)
+static int ea_142b32_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1 = r->a[1];
     uint16_t v = rd16(m, a1 + 12);
@@ -15,4 +15,16 @@ int Ea_142B32(const f3mem_t *m, f3regs_t *r)
         Ea_142B44(m, r);
     }
     return 0;                                          /* 0x142B42 rts */
+}
+
+/* 0x142B32 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_142B32(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_142b32_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

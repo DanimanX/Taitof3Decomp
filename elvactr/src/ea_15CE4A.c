@@ -50,7 +50,7 @@ static void s_3A4A(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                     /* 0x003A78 rts */
 }
 
-int Ea_15CE4A(const f3mem_t *m, f3regs_t *r)
+static int ea_15ce4a_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
 
@@ -67,4 +67,16 @@ int Ea_15CE4A(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x44u, 0u);                           /* 0x15CE7A clr.w */
     s_3A4A(m, r);                                      /* 0x15CE7E jmp $3a4a */
     return 0;
+}
+
+/* 0x15CE4A leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_15CE4A(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_15ce4a_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

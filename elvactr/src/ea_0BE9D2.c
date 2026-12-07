@@ -162,7 +162,7 @@ static void s_bea86(const f3mem_t *m, uint32_t a4)
     wr16(m, a4 + 0x0856u, 0xFFFFu);                      /* 0x0BEB08 */
 }
 
-int Ea_0BE9D2(const f3mem_t *m, f3regs_t *r)
+static int ea_0be9d2_body(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4];
     const uint32_t a5 = r->a[5];
@@ -186,4 +186,16 @@ int Ea_0BE9D2(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x0858u, 0x0080u);                      /* 0x0BE9FC */
     r->a[7] += 4u;                                       /* 0x0BEA02 rts */
     return 0;
+}
+
+/* 0x0BE9D2 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0BE9D2(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0be9d2_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

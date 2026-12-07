@@ -485,7 +485,7 @@ static int tail_dispatch(const f3mem_t *m, f3regs_t *r, uint32_t t)
     return -1;
 }
 
-int Ea_0AF0C8(const f3mem_t *m, f3regs_t *r)
+static int ea_0af0c8_body(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4];
 
@@ -498,4 +498,16 @@ int Ea_0AF0C8(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x0044u, 0u);                           /* 0x0AF0E0 clr.w $44(a4) */
 dispatch:
     return tail_dispatch(m, r, 0x00003FD8u);             /* 0x0AF0E4 jmp $3fd8.w */
+}
+
+/* 0x0AF0C8 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0AF0C8(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0af0c8_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

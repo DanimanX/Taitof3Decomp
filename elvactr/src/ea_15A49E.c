@@ -121,7 +121,7 @@ static void Sub_14F550(const f3mem_t *m, f3regs_t *r)
         wr32(m, a4 + 0x00C6u, r->a[0]);            /* 0x14F588 move.l a0,$c6(a4) */
 }
 
-int Ea_15A49E(const f3mem_t *m, f3regs_t *r)
+static int ea_15a49e_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
 
@@ -137,4 +137,16 @@ int Ea_15A49E(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                 /* 0x15A4C4 addq.w #4,a7 */
     r->a[7] += 4u;                                 /* 0x15A4C6 rts */
     return 0;
+}
+
+/* 0x15A49E leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_15A49E(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_15a49e_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

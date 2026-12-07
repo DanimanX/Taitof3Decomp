@@ -79,7 +79,7 @@ static void s_0c3a90(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
 }
 
-int Ea_0C3CAE(const f3mem_t *m, f3regs_t *r)
+static int ea_0c3cae_body(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4];
     uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2];
@@ -146,4 +146,16 @@ int Ea_0C3CAE(const f3mem_t *m, f3regs_t *r)
     r->d[0] = 0xFFFFFFFFu;                                   /* 0x0C3D20 moveq #$ff,d0 */
     r->a[7] += 4u;                                           /* 0x0C3D22 rts */
     return 0;
+}
+
+/* 0x0C3CAE leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0C3CAE(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0c3cae_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

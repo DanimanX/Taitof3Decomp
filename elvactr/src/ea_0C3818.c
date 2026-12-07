@@ -100,7 +100,7 @@ done:
 }
 
 /* ROM 0x0C3818: A4 = actor, A5 = 0x408000. */
-int Ea_0C3818(const f3mem_t *m, f3regs_t *r)
+static int ea_0c3818_body(const f3mem_t *m, f3regs_t *r)
 {
     push_long(m, r, 0x0C381Eu);                    /* 0x0C3818 jsr $c2416 */
     if (sub_0C2416(m, r) < 0)
@@ -113,4 +113,16 @@ int Ea_0C3818(const f3mem_t *m, f3regs_t *r)
     /* 0x0C3824 jmp $c24d4: the callee's rts pops our caller's return address,
      * so it runs with A7 still at the entry SP. */
     return Ea_0C24D4(m, r);
+}
+
+/* 0x0C3818 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0C3818(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0c3818_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

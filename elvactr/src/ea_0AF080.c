@@ -16,7 +16,7 @@
  * itself, so A7 ends at entry SP + 4 (Ea_003FEA/Ea_003FF4 are translated). */
 #include "ea_auto.h"
 
-int Ea_0AF080(const f3mem_t *m, f3regs_t *r)
+static int ea_0af080_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t d0, t;
@@ -47,4 +47,16 @@ int Ea_0AF080(const f3mem_t *m, f3regs_t *r)
     case 0x003FF0u: return Ea_003FF0(m, r);         /* clr.l (a4) ; rts */
     default: return -1;                             /* slot value not decompiled */
     }
+}
+
+/* 0x0AF080 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0AF080(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0af080_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

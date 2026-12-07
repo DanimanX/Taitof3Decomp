@@ -276,7 +276,7 @@ static void h_a827a(const f3mem_t *m, f3regs_t *r)
     /* 0x0A8286 rts */
 }
 
-int Ea_0A8470(const f3mem_t *m, f3regs_t *r)
+static int ea_0a8470_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
 
@@ -305,4 +305,16 @@ int Ea_0A8470(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0A84B0u);                     /* 0x0A84AC bsr.w $a827a */
     h_a827a(m, r);
     return tail_3fd8(m, r);                         /* 0x0A84B0 jmp ([$10,a4]) */
+}
+
+/* 0x0A8470 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0A8470(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0a8470_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

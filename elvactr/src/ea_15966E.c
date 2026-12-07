@@ -181,7 +181,7 @@ static void s_14F550(const f3mem_t *m, f3regs_t *r)
     }
 }
 
-int Ea_15966E(const f3mem_t *m, f3regs_t *r)
+static int ea_15966e_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5];
 
@@ -255,4 +255,16 @@ tail:
     s_14F550(m, r);                                        /* 0x15977A jsr $14f550 */
     r->a[7] += 4u;                                         /* 0x159780 addq.w #4,a7 */
     return 0;                                              /* 0x159782 rts */
+}
+
+/* 0x15966E leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_15966E(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_15966e_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

@@ -264,7 +264,7 @@ cadd8:
     r->a[7] += 4u;                                   /* 0x0CADD8 rts */
 }
 
-int Ea_0CA1A0(const f3mem_t *m, f3regs_t *r)
+static int ea_0ca1a0_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
@@ -356,4 +356,16 @@ int Ea_0CA1A0(const f3mem_t *m, f3regs_t *r)
     wr32(m, a5 + 0x1C42u, 0x000CA386u);              /* 0x0CA37C */
     r->a[7] += 4u;                                   /* 0x0CA384 rts */
     return 0;
+}
+
+/* 0x0CA1A0 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0CA1A0(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0ca1a0_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

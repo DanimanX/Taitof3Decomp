@@ -15,7 +15,7 @@
  * shadows, note tables). */
 #include "ea_auto.h"
 
-int Ea_0C38F0(const f3mem_t *m, f3regs_t *r)
+static int ea_0c38f0_body(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t idx = rd16(m, r->a[4] + 0x004Eu);         /* 0x0C38F0 move.w $4e(a4),d3 */
     uint16_t id = rd16(m, 0x000C38EAu
@@ -29,4 +29,16 @@ int Ea_0C38F0(const f3mem_t *m, f3regs_t *r)
 
     r->a[7] += 2u;                                     /* 0x0C3900 addq.l #2,a7 */
     return 0;                                          /* 0x0C3902 rts */
+}
+
+/* 0x0C38F0 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0C38F0(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0c38f0_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

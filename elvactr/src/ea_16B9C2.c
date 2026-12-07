@@ -917,7 +917,7 @@ ret0:
     r->a[7] += 4u;                                 /* 0x005746 rts */
 }
 
-int Ea_16B9C2(const f3mem_t *m, f3regs_t *r)
+static int ea_16b9c2_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5], a4 = r->a[4];
 
@@ -1081,4 +1081,16 @@ l16BAE0:
 done:
     r->a[7] += 4u;                                 /* 0x16BB14 rts */
     return 0;
+}
+
+/* 0x16B9C2 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_16B9C2(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_16b9c2_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

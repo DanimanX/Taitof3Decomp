@@ -169,7 +169,7 @@ static void sub_003A4A(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                             /* 0x003A78 rts */
 }
 
-int Ea_15F808(const f3mem_t *m, f3regs_t *r)
+static int ea_15f808_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint16_t stage;
@@ -204,4 +204,16 @@ int Ea_15F808(const f3mem_t *m, f3regs_t *r)
 
     sub_003A4A(m, r);                          /* 0x15F890 jmp $3A4A.l */
     return 0;
+}
+
+/* 0x15F808 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_15F808(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_15f808_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

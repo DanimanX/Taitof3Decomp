@@ -105,7 +105,7 @@ lBD612:
     return d0;
 }
 
-int Ea_0CEB18(const f3mem_t *m, f3regs_t *r)
+static int ea_0ceb18_body(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4], a5 = r->a[5];
     uint32_t d0 = r->d[0], d1 = r->d[1], a0 = r->a[0];
@@ -200,4 +200,16 @@ lCEBD0:                                         /* 0x0CEBD0 rts */
     r->a[0] = a0;
     r->a[7] += 4u;
     return 0;
+}
+
+/* 0x0CEB18 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0CEB18(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0ceb18_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

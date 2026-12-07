@@ -1,7 +1,7 @@
 /* ROM 0x1503F8: initialize object fields from A4 and update A5-based state */
 #include "ea_auto.h"
 
-int Ea_1503F8(const f3mem_t *m, f3regs_t *r)
+static int ea_1503f8_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t a5 = r->a[5];
@@ -70,4 +70,16 @@ int Ea_1503F8(const f3mem_t *m, f3regs_t *r)
 
     /* 0x15045C rts */
     return 0;
+}
+
+/* 0x1503F8 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_1503F8(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_1503f8_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

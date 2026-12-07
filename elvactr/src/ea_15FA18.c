@@ -148,7 +148,7 @@ zero:                                                   /* 0x0BDEB4 moveq #0,d0 
     r->a[7] += 4u;                                      /* 0x0BDEB6 rts */
 }
 
-int Ea_15FA18(const f3mem_t *m, f3regs_t *r)
+static int ea_15fa18_body(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4];
     uint32_t a7p, d0w;
@@ -180,4 +180,16 @@ int Ea_15FA18(const f3mem_t *m, f3regs_t *r)
     r->a[0] = rd32(m, a7p + 0x08u);
     r->a[7] += 4u;                                 /* 0x15FA5C rts */
     return 0;
+}
+
+/* 0x15FA18 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_15FA18(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_15fa18_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

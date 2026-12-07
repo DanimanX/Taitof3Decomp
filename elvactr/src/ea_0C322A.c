@@ -1209,7 +1209,7 @@ L_2F7E:
 }
 
 
-int Ea_0C322A(const f3mem_t *m, f3regs_t *r)
+static int ea_0c322a_body(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a4 = r->a[4];
     const uint32_t a5 = r->a[5];
@@ -1284,4 +1284,16 @@ L_C32C8:
     /* 0x0C32D4 jmp $c24d4.l (no return address of our own: it pops ours) */
     (void)Ea_0C24D4(m, r);
     return 0;
+}
+
+/* 0x0C322A leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0C322A(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0c322a_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

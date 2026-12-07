@@ -119,11 +119,23 @@ static int tail_3FDE(const f3mem_t *m, f3regs_t *r)
     return -1;
 }
 
-int Ea_0A8A3C(const f3mem_t *m, f3regs_t *r)
+static int ea_0a8a3c_body(const f3mem_t *m, f3regs_t *r)
 {
     /* 0x0A8A3C jsr $4466.w */
     push_long(m, r, 0x0A8A40u);
     h_4466(m, r);
     /* 0x0A8A40 jmp $3fde.w */
     return tail_3FDE(m, r);
+}
+
+/* 0x0A8A3C leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0A8A3C(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0a8a3c_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

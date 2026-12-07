@@ -81,7 +81,7 @@ static void Sub_004856(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                               /* 0x0048F4 rts */
 }
 
-int Ea_003FF4(const f3mem_t *m, f3regs_t *r)
+static int ea_003ff4_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5];
     uint32_t d0, d1, d2, d3, a1, a2;
@@ -138,4 +138,16 @@ int Ea_003FF4(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00406Eu);                  /* 0x004068 jsr $4856 */
     Sub_004856(m, r);
     return 0;
+}
+
+/* 0x003FF4 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_003FF4(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_003ff4_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

@@ -50,7 +50,7 @@ static int ea_tail_3fd8(const f3mem_t *m, f3regs_t *r)
     }
 }
 
-int Ea_0A83D8(const f3mem_t *m, f3regs_t *r)
+static int ea_0a83d8_body(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0, a4;
     uint16_t d0w, v;
@@ -133,4 +133,16 @@ int Ea_0A83D8(const f3mem_t *m, f3regs_t *r)
     }
 
     return ea_tail_3fd8(m, r);          /* 0x0A843C / 0x0A8454 / 0x0A846C */
+}
+
+/* 0x0A83D8 leaves through an rts on a balanced stack: A7 at exit is the entry A7
+ * plus the return address the rts pops, whatever its inner calls did to it. */
+int Ea_0A83D8(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t sp = r->a[7];
+    int rc = ea_0a83d8_body(m, r);
+
+    if (rc == 0)
+        r->a[7] = sp + 4u;
+    return rc;
 }

@@ -14,10 +14,10 @@
  *           0x0C644A..0x0C647C, the pattern-1 handler (0x0C6472) rewrites its
  *           return slot so the run continues in the XOR loop at 0x0C6418
  *   0C63D4..0C63DA  whole-tile path: swap d3, D1++, next word, one store
- *   dbra d2 -> 0C63E2 movem.l (a7)+,d5/a3 ; 0C63E6 rts
+ *   dbra d2 falls through to 0C63E2 (0C63B4's epilogue)
  *
- * An entry at 0x0C6406 never ran 0x0C63B4's prologue, so that movem reloads
- * D5/A3 from the caller's stack and the rts pops the return address. */
+ * Returns at 0C63E2 before 0C63B4's movem/rts epilogue, leaving D5, A3, and
+ * SP unchanged from the loop exit. */
 #include "ea_auto.h"
 
 /* bfins d1,d0{19:5}: insert D1.w[4..0] into D0 bits 12..8 (offset from bit 31). */
@@ -36,8 +36,7 @@ int Ea_0C6406(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2], d3 = r->d[3];
     uint32_t d4 = r->d[4], d5 = r->d[5];
-    uint32_t a0 = r->a[0], a1 = r->a[1], a2 = r->a[2];
-    uint32_t a3;
+    uint32_t a0 = r->a[0], a1 = r->a[1], a2 = r->a[2], a3 = r->a[3];
     uint32_t sp = r->a[7];
     uint32_t cnt, a3v, back;
 
@@ -148,12 +147,8 @@ int Ea_0C6406(const f3mem_t *m, f3regs_t *r)
         wr32(m, cursor(a0, d0), d3);                         /* 0C63DA move.l d3,(a0,d0.w) */
     }
 
-    /* 0C63E2 movem.l (a7)+,d5/a3 reloads the pair 0x0C63B4 saved; an entry at
-     * 0C6406 never pushed it, so those two words come from the caller's stack
-     * and 0C63E6 rts pops the return address. */
-    d5 = rd32(m, sp);
-    a3 = rd32(m, sp + 4u);
-
+    /* 0C63DE dbra d2 falls through to 0C63E2 (0C63B4's epilogue); leave
+     * D5, A3, and SP as they stand at 0C63E2. */
     r->d[0] = d0;
     r->d[1] = d1;
     r->d[2] = d2;
@@ -162,6 +157,6 @@ int Ea_0C6406(const f3mem_t *m, f3regs_t *r)
     r->d[5] = d5;
     r->a[1] = a1;
     r->a[3] = a3;
-    r->a[7] = sp + 4u;
+    r->a[7] = sp;
     return 0;
 }

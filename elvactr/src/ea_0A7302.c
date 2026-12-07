@@ -166,8 +166,8 @@ int Ea_0A7302(const f3mem_t *m, f3regs_t *r)
         a0 += 4u;
         if ((int32_t)d2 <= 0)                        /* 0x0A734E bgt 0x0A7320 */
             break;
-        for (;;) {                                   /* 0x0A7320 */
-            d2 = set_word(d2, (uint16_t)((uint16_t)d2 + 4u));
+        d2 = set_word(d2, (uint16_t)((uint16_t)d2 + 4u)); /* 0x0A7320 addq.w #4,d2 */
+        for (;;) {                                   /* 0x0A7322 */
             d3 = set_word(d3, (uint16_t)((uint16_t)d3 & 0xFF80u));
             d3 = set_word(d3, (uint16_t)((uint16_t)d3 + 4u));
             push_long(m, r, a0);                     /* 0x0A7328 move.l a0,-(a7) */
@@ -202,8 +202,8 @@ int Ea_0A7302(const f3mem_t *m, f3regs_t *r)
         d2 = rd32(m, a0);                            /* move.l (a0)+,d2 */
         a0 += 4u;
         if ((int32_t)d2 > 0) {                       /* 0x0A7398 bgt 0x0A736A */
-            for (;;) {                               /* 0x0A736A */
-                d2 = set_word(d2, (uint16_t)((uint16_t)d2 + 4u));
+            d2 = set_word(d2, (uint16_t)((uint16_t)d2 + 4u)); /* 0x0A736A addq.w #4,d2 */
+            for (;;) {                               /* 0x0A736C */
                 d3 = set_word(d3, (uint16_t)((uint16_t)d3 & 0xFF80u));
                 d3 = set_word(d3, (uint16_t)((uint16_t)d3 + 4u));
                 push_long(m, r, a0);                 /* 0x0A7372 */
@@ -289,6 +289,8 @@ int Ea_0A7302(const f3mem_t *m, f3regs_t *r)
      * last pair (0x0D29F8). */
     r->d[0] = d0;
     r->d[1] = d1;
+    r->d[2] = d2;
+    r->d[3] = d3;
     r->a[0] = a0;
     return 0;
 }

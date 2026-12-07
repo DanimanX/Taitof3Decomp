@@ -114,6 +114,7 @@ static void Sub_0A66FE(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t d2 = r->d[2], d3 = r->d[3], d4 = r->d[4];
     uint32_t d5 = r->d[5], d7 = r->d[7];
+    uint32_t p2 = d2, p3 = d3, p4 = d4, p5 = d5; /* 0x0A66FE movem.l d2-d5/d7,-(a7) */
     uint16_t d0, d1;
 
     d0 = (uint16_t)rd16(m, a5 - 0x0AE4u);             /* 0x0A6702 move.w -$ae4(a5),d0 */
@@ -141,11 +142,12 @@ static void Sub_0A66FE(const f3mem_t *m, f3regs_t *r)
         (void)Ea_0A6ACE(m, r);
     }
 
-    r->d[2] = d2;                                     /* 0x0A6740 movem.l (a7)+,d2-d5/d7 */
-    r->d[3] = d3;
-    r->d[4] = d4;
-    r->d[5] = d5;
+    r->d[2] = p2;                                     /* 0x0A6740 movem.l (a7)+,d2-d5/d7 */
+    r->d[3] = p3;
+    r->d[4] = p4;
+    r->d[5] = p5;
     r->d[7] = d7;
+    r->a[7] += 4u;                                    /* 0x0A6744 rts */
 }
 
 int Ea_159134(const f3mem_t *m, f3regs_t *r)

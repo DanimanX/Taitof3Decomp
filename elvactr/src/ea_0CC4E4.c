@@ -515,6 +515,7 @@ int Ea_0CC4E4(const f3mem_t *m, f3regs_t *r)
     d3 = set_word(r->d[3], (uint16_t)(rd16(m, a5 + 0x1C2Eu) & 1u));
     /* 0x0CC534 moveq #$2,d1 */
     d1 = 2u;
+    d4 = r->d[4];
     d7 = r->d[7];
     d2 = r->d[2];
     d5 = r->d[5];
@@ -558,6 +559,7 @@ int Ea_0CC4E4(const f3mem_t *m, f3regs_t *r)
                     /* 0x0CC584 subq.w #$1,$1cfe(a5) ; 0x0CC588 move.l a0,$1d1c(a5) */
                     wr16(m, a5 + 0x1CFEu, (uint16_t)(rd16(m, a5 + 0x1CFEu) - 1u));
                     wr32(m, a5 + 0x1D1Cu, a0);
+                    r->a[0] = a0;
                 }
                 /* 0x0CC58C bra.b $cc5c0 */
             } else {
@@ -579,6 +581,7 @@ int Ea_0CC4E4(const f3mem_t *m, f3regs_t *r)
                     a0 -= 4u; wr32(m, a0, rec);
                     wr16(m, a5 + 0x1CFEu, (uint16_t)(rd16(m, a5 + 0x1CFEu) - 1u));
                     wr32(m, a5 + 0x1D1Cu, a0);
+                    r->a[0] = a0;
                 }
                 /* 0x0CC5B6 addq.w #$8,a4 */
                 a4 += 8u;
@@ -632,6 +635,7 @@ int Ea_0CC4E4(const f3mem_t *m, f3regs_t *r)
                         uint32_t a0 = rd32(m, a5 + 0x1D1Cu); /* 0x0CC606 */
                         uint32_t rec = rd32(m, a4);
 
+                        a4 += 4u;
                         dw = (uint16_t)d7;
                         /* 0x0CC60A..0x0CC61A */
                         a0 -= 2u; wr16(m, a0, 0x0000u);
@@ -647,6 +651,7 @@ int Ea_0CC4E4(const f3mem_t *m, f3regs_t *r)
                         wr16(m, a5 + 0x1CFEu,
                              (uint16_t)(rd16(m, a5 + 0x1CFEu) - 1u));
                         wr32(m, a5 + 0x1D1Cu, a0);
+                        r->a[0] = a0;
                     }
                 }
                 /* 0x0CC624 swap d7 ; 0x0CC626 add.l d6,d7 ;

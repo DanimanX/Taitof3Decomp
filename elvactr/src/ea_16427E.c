@@ -5,8 +5,9 @@
  * then tail-jump into the object step table 0x003AAC. */
 #include "ea_auto.h"
 
-static void s_0A6870(const f3mem_t *m, uint32_t a0, uint32_t d0, uint32_t d1,
-                     uint32_t d2, uint32_t d3, uint32_t d5, uint32_t a5);
+static void s_0A6870(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t d0,
+                     uint32_t d1, uint32_t d2, uint32_t d3, uint32_t d5,
+                     uint32_t a5);
 static void s_14FA3C(const f3mem_t *m, f3regs_t *r);
 static void s_14F41E(const f3mem_t *m, f3regs_t *r);
 static void s_0039F0(const f3mem_t *m, f3regs_t *r);
@@ -64,8 +65,9 @@ static void s_1503F8(const f3mem_t *m, f3regs_t *r)
  * (D0.w,D1.w upper-left / D2.w,D3.w lower-right vs A0+0..+6 and +8..+0xE);
  * on a hit set the record flag byte A0+0x10 from D5 (plus bit 3 while the
  * A5-0xAD8 bit 2 is set). */
-static void s_0A6870(const f3mem_t *m, uint32_t a0, uint32_t d0, uint32_t d1,
-                     uint32_t d2, uint32_t d3, uint32_t d5, uint32_t a5)
+static void s_0A6870(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t d0,
+                     uint32_t d1, uint32_t d2, uint32_t d3, uint32_t d5,
+                     uint32_t a5)
 {
     /* 0x0A6870: inside the first box pair? */
     if ((int16_t)(uint16_t)d0 > (int16_t)rd16(m, a0 + 0x02u) ||
@@ -81,15 +83,18 @@ static void s_0A6870(const f3mem_t *m, uint32_t a0, uint32_t d0, uint32_t d1,
     if ((rd8(m, a5 - 0x0AD8u) & 0x04u) != 0u)                    /* 0x0A689C btst.b #2 */
         wr8(m, a0 + 0x10u,
             (uint8_t)(rd8(m, a0 + 0x10u) | 0x08u));              /* 0x0A68A4 bset.b #3 */
-    return;                                                      /* 0x0A68AA rts */
+    r->a[7] += 4u;                                               /* 0x0A68AA rts */
+    return;
 
 second:
     /* 0x0A68AC: inside the second box pair? */
     if ((int16_t)(uint16_t)d0 > (int16_t)rd16(m, a0 + 0x0Au) ||
         (int16_t)(uint16_t)d1 > (int16_t)rd16(m, a0 + 0x0Eu) ||
         (int16_t)(uint16_t)d2 < (int16_t)rd16(m, a0 + 0x08u) ||
-        (int16_t)(uint16_t)d3 < (int16_t)rd16(m, a0 + 0x0Cu))
-        return;                                                  /* 0x0A68E8 rts */
+        (int16_t)(uint16_t)d3 < (int16_t)rd16(m, a0 + 0x0Cu)) {
+        r->a[7] += 4u;                                           /* 0x0A68E8 rts */
+        return;
+    }
 
     wr8(m, a0 + 0x10u, (uint8_t)(rd8(m, a0 + 0x10u) | 0x04u));  /* 0x0A68C4 bset.b #2 */
     wr8(m, a0 + 0x10u, (uint8_t)(rd8(m, a0 + 0x10u) | 0x01u));  /* 0x0A68CA bset.b #0 */
@@ -98,6 +103,7 @@ second:
     if ((rd8(m, a5 - 0x0AD8u) & 0x04u) != 0u)                    /* 0x0A68DA btst.b #2 */
         wr8(m, a0 + 0x10u,
             (uint8_t)(rd8(m, a0 + 0x10u) | 0x08u));              /* 0x0A68E2 bset.b #3 */
+    r->a[7] += 4u;                                               /* 0x0A68E8 rts */
 }
 
 /* ROM 0x0A6854: run 0x0A6870 over the 0x60 records of A5-0x1568 (stride
@@ -110,10 +116,11 @@ static void s_0A6854(const f3mem_t *m, f3regs_t *r)
              d5 = r->d[5];
     uint16_t d7 = 0x005Fu;                              /* 0x0A6858 moveq #$5f,d7 */
 
+    r->d[7] = 0x0000005Fu;
     for (;;) {
         if (rd8(m, a0 + 0x13u) != 0u) {                 /* 0x0A685A tst.b ; beq */
             push_long(m, r, 0x0A6866u);                 /* 0x0A6862 bsr.w $a6870 */
-            s_0A6870(m, a0, d0, d1, d2, d3, d5, a5);
+            s_0A6870(m, r, a0, d0, d1, d2, d3, d5, a5);
         }
         a0 += 0x18u;                                    /* 0x0A6866 lea $18(a0),a0 */
         d7 = (uint16_t)(d7 - 1u);                       /* 0x0A686A dbra d7 */
@@ -167,11 +174,10 @@ static void s_0A66FE(const f3mem_t *m, f3regs_t *r)
 static void s_15073C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
+    uint32_t ptr = rd32(m, a4 + 0x00D6u);
 
-    if (rd32(m, a4 + 0x00D6u) != 0u) {                  /* 0x150740 tst.l ; beq */
-        r->a[0] = rd32(m, a4 + 0x00D6u);                /* 0x150748 movea.l $d6(a4),a0 */
-        wr32(m, r->a[0], 0u);                           /* 0x15074C clr.l (a0) */
-    }
+    if (ptr != 0u)                                      /* 0x150740 tst.l ; beq */
+        wr32(m, ptr, 0u);                               /* 0x150748..0x15074C clr.l (a0) */
     r->a[7] += 4u;                                      /* 0x150752 rts */
 }
 
@@ -182,6 +188,7 @@ static void s_0A6954(const f3mem_t *m, f3regs_t *r)
     uint32_t a4 = r->a[4], a5 = r->a[5];
     uint32_t d0 = rd32(m, a4 + 0x04u);
 
+    r->d[0] = d0;
     if (d0 == 0u) {                                     /* 0x0A6954 move.l ; beq */
         r->a[7] += 4u;                                  /* 0x0A6974 rts */
         return;
@@ -300,28 +307,32 @@ static void s_14FA3C(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                      /* 0x14FA84 rts */
 }
 
-/* ROM 0x14F348: if A4+0x46 - A5+0x1BC4 is inside [0,0x36] and A4+0x4A -
- * A5+0x1BC6 inside [0,0x2A], D0 = 0; otherwise release the object's children
- * (0x14FA3C), re-arm A4+0x0C = 0x3B96, A4+0x20 = A4+0x34, A4+0x44 = 1 and
- * D0 = -1. */
+/* ROM 0x14F348: if A4+0x46 - A5+0x1BC4 is inside [-16, 336] (0x14F38A) and
+ * A4+0x4A - A5+0x1BC6 inside [-16, 239] (0x14F38E), D0 = 0; otherwise release
+ * the object's children (0x14FA3C), re-arm A4+0x0C = 0x3B96, A4+0x20 = A4+0x34,
+ * A4+0x44 = 1 and D0 = -1. */
 static void s_14F348(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5];
     uint32_t d0;
-    int16_t hi, v;
+    int16_t lo, hi, v;
 
     d0 = set_word(r->d[0],                                   /* 0x14F348 */
                   (uint16_t)(rd16(m, a4 + 0x0046u) - rd16(m, a5 + 0x1BC4u)));
-    v = (int16_t)(uint16_t)d0;                               /* 0x14F350 cmp2.w */
-    hi = (int16_t)rd16(m, 0x0014F354u);
-    if (v > hi)                                              /* 0x14F356 bcs */
+    r->d[0] = d0;
+    v = (int16_t)(uint16_t)d0;                               /* 0x14F350 cmp2.w $14f38a(pc),d0 */
+    lo = (int16_t)rd16(m, 0x0014F38Au);
+    hi = (int16_t)rd16(m, 0x0014F38Cu);
+    if (v < lo || v > hi)                                    /* 0x14F356 bcs */
         goto out;
 
     d0 = set_word(d0,
                   (uint16_t)(rd16(m, a4 + 0x004Au) - rd16(m, a5 + 0x1BC6u)));
-    v = (int16_t)(uint16_t)d0;                               /* 0x14F360 cmp2.w */
-    hi = (int16_t)rd16(m, 0x0014F364u);
-    if (v > hi)                                              /* 0x14F366 bcs */
+    r->d[0] = d0;
+    v = (int16_t)(uint16_t)d0;                               /* 0x14F360 cmp2.w $14f38e(pc),d0 */
+    lo = (int16_t)rd16(m, 0x0014F38Eu);
+    hi = (int16_t)rd16(m, 0x0014F390u);
+    if (v < lo || v > hi)                                    /* 0x14F366 bcs */
         goto out;
 
     r->d[0] = 0u;                                            /* 0x14F368 moveq #0,d0 */

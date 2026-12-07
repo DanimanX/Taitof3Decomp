@@ -27,8 +27,8 @@ int Ea_004226(const f3mem_t *m, f3regs_t *r)
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (((r->d[1] & 0xFFFFu) << 1) & 0xFFFFu);
     /* 0x004240 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (((r->d[1] & 0xFFFFu) + (rd16(m, a5 - 0x60ceu) & 0xFFFFu)) & 0xFFFFu);
-    /* 0x004244 */
-    if ((int16_t)(r->d[0] & 0xFFFFu) <= (int16_t)rd16(m, 0x84BEu + (r->d[1] & 0xFFFFu))) goto label_4252;
+    /* 0x004244: cmp.w $4278(pc, d1.w*2), d0 */
+    if ((int16_t)(r->d[0] & 0xFFFFu) <= (int16_t)rd16(m, 0x004278u + (uint32_t)((int32_t)(int16_t)(r->d[1] & 0xFFFFu) * 2))) goto label_4252;
     /* 0x004248..0x00424A */
     /* 0x00424C */
     /* 0x00424E */
@@ -48,13 +48,12 @@ label_4252:
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (((r->d[1] & 0xFFFFu) << 1) & 0xFFFFu);
     /* 0x004264 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (((r->d[1] & 0xFFFFu) + (rd16(m, a5 - 0x60cau) & 0xFFFFu)) & 0xFFFFu);
-    /* 0x004268 */
-    if ((int16_t)(r->d[0] & 0xFFFFu) <= (int16_t)rd16(m, 0x84FAu + (r->d[1] & 0xFFFFu))) goto label_4276;
-    /* 0x00426C..0x00426E */
-
-    /* 0x004270 (rts) */
-    r->a[7] = sp + 4u;
-    return 0;
+    /* 0x004268: cmp.w $4290(pc, d1.w*2), d0 */
+    if ((int16_t)(r->d[0] & 0xFFFFu) <= (int16_t)rd16(m, 0x004290u + (uint32_t)((int32_t)(int16_t)(r->d[1] & 0xFFFFu) * 2))) goto label_4276;
+    /* 0x00426C..0x004270 */
+    /* 0x004272: addq.w #$1, -$60ca(a5) */
+    v = rd16(m, a5 - 0x60cau);
+    wr16(m, a5 - 0x60cau, (uint16_t)(v + 1u));
 
 label_4276:
     /* 0x004276 (rts) */

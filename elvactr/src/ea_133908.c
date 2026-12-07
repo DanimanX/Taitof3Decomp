@@ -138,13 +138,13 @@ int Ea_133908(const f3mem_t *m, f3regs_t *r)
     int desc, k;
 
     /* 0x133908..0x13394C: move.l #mask,-(SP) / trap #8 / addq.l #4,SP (x7) */
-    push_long(m, r, 0x00133910u);  s_001606(m, 0x00000008u);
-    push_long(m, r, 0x0013391Au);  s_001606(m, 0x00000010u);
-    push_long(m, r, 0x00133924u);  s_001606(m, 0x00000020u);
-    push_long(m, r, 0x0013392Eu);  s_001606(m, 0x00000040u);
-    push_long(m, r, 0x00133938u);  s_001606(m, 0x00000080u);
-    push_long(m, r, 0x00133942u);  s_001606(m, 0x00000100u);
-    push_long(m, r, 0x0013394Cu);  s_001606(m, 0x00000400u);
+    push_long(m, r, 0x00000008u);  s_001606(m, 0x00000008u);  r->a[7] += 4u;
+    push_long(m, r, 0x00000010u);  s_001606(m, 0x00000010u);  r->a[7] += 4u;
+    push_long(m, r, 0x00000020u);  s_001606(m, 0x00000020u);  r->a[7] += 4u;
+    push_long(m, r, 0x00000040u);  s_001606(m, 0x00000040u);  r->a[7] += 4u;
+    push_long(m, r, 0x00000080u);  s_001606(m, 0x00000080u);  r->a[7] += 4u;
+    push_long(m, r, 0x00000100u);  s_001606(m, 0x00000100u);  r->a[7] += 4u;
+    push_long(m, r, 0x00000400u);  s_001606(m, 0x00000400u);  r->a[7] += 4u;
 
     /* 0x13394E..0x13396A: clr.w on the eight word slots */
     wr16(m, a5 - 0x7F12u, 0x0000u);
@@ -184,5 +184,6 @@ int Ea_133908(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     r->d[0] = d0;
     r->d[1] = d1;
-    return 0;                              /* 0x1343D6 trap #5: suspends here */
+    r->pc = 0x001343D6u;                   /* 0x1343D6 trap #5: suspends here, */
+    return 0;                              /* the return address still stacked */
 }

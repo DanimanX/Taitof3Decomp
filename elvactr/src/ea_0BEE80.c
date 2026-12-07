@@ -162,6 +162,7 @@ static void h_BF03A(const f3mem_t *m, f3regs_t *r)
             wr16(m, 0x0061C108u, (uint16_t)d2);  /* 0x0BF06E */
         else
             wr16(m, 0x0061C140u, (uint16_t)d2);  /* 0x0BF076 */
+        r->d[2] = wset(r->d[2], (uint16_t)d2);
         d1 = wset(d1, rd16(m, a4 + 0x0B4u));     /* 0x0BF07C move.w $b4(a4),d1 */
     } else {
         /* 0x0BF046 tst.w d0 ; beq $bf002 is dead (d0 was just found nonzero) */

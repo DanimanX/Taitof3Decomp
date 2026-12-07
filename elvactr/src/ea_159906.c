@@ -4,54 +4,6 @@
  * 0x0A66FE and tail-jump into 0x003AAC. */
 #include "ea_auto.h"
 
-/* ROM 0x1503F8: build the box/position scratch words in the A5 block from
- * A4+0x70/0x72/0x74 (origin), +0x76/0x78 (size) and +0x46/0x4A/0x52/0x54,
- * then clear the flag byte A5-0xAD8 (bit 2 set when A4+0xCC is non-zero). */
-static void s_1503F8(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5], a4 = r->a[4];
-    uint32_t d0, d1;
-
-    if (rd16(m, a4 + 0x00ACu) != 0u)                    /* 0x1503F8 tst.w ; bne */
-        d0 = set_word(r->d[0], rd16(m, a4 + 0x0072u));  /* 0x150404 */
-    else
-        d0 = set_word(r->d[0], rd16(m, a4 + 0x0070u));  /* 0x1503FE */
-    r->d[0] = d0;
-    wr16(m, a5 - 0x0AE4u, (uint16_t)d0);                /* 0x150408 */
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, a4 + 0x0076u))); /* 0x15040C */
-    r->d[0] = d0;
-    wr16(m, a5 - 0x0AE2u, (uint16_t)d0);                /* 0x150410 */
-
-    d0 = set_word(d0, rd16(m, a4 + 0x0074u));           /* 0x150414 */
-    r->d[0] = d0;
-    wr16(m, a5 - 0x0AE0u, (uint16_t)d0);                /* 0x150418 */
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, a4 + 0x0078u))); /* 0x15041C */
-    r->d[0] = d0;
-    wr16(m, a5 - 0x0ADEu, (uint16_t)d0);                /* 0x150420 */
-
-    d0 = set_word(r->d[0], rd16(m, a4 + 0x0046u));      /* 0x150424 */
-    d1 = set_word(r->d[1], rd16(m, a4 + 0x004Au));      /* 0x150428 */
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, a4 + 0x0052u))); /* 0x15042C */
-    d1 = set_word(d1, (uint16_t)((uint16_t)d1 + rd16(m, a4 + 0x0054u))); /* 0x150430 */
-    r->d[0] = d0;
-    r->d[1] = d1;
-    wr16(m, a5 - 0x0ADCu, (uint16_t)d0);                /* 0x150434 */
-    wr16(m, a5 - 0x0AE4u,                               /* 0x150438 add.w d0,-$ae4(a5) */
-         (uint16_t)(rd16(m, a5 - 0x0AE4u) + (uint16_t)d0));
-    wr16(m, a5 - 0x0AE2u,                               /* 0x15043C */
-         (uint16_t)(rd16(m, a5 - 0x0AE2u) + (uint16_t)d0));
-    wr16(m, a5 - 0x0AE0u,                               /* 0x150440 add.w d1,-$ae0(a5) */
-         (uint16_t)(rd16(m, a5 - 0x0AE0u) + (uint16_t)d1));
-    wr16(m, a5 - 0x0ADEu,                               /* 0x150444 */
-         (uint16_t)(rd16(m, a5 - 0x0ADEu) + (uint16_t)d1));
-
-    wr16(m, a5 - 0x0AD8u, 0u);                          /* 0x150448 move.w #0 */
-    if (rd16(m, a4 + 0x00CCu) != 0u)                    /* 0x15044E tst.w ; beq */
-        wr8(m, a5 - 0x0AD8u,
-            (uint8_t)(rd8(m, a5 - 0x0AD8u) | 0x04u));   /* 0x150456 bset.b #2 */
-    r->a[7] += 4u;                                      /* 0x15045C rts */
-}
-
 /* ROM 0x0A6870: test one 0x18-byte record at A0 against the two box pairs
  * (D0.w,D1.w upper-left / D2.w,D3.w lower-right vs A0+0..+6 and +8..+0xE);
  * on a hit set the record flag byte A0+0x10 from D5 (plus bit 3 while the
@@ -106,6 +58,7 @@ static void s_0A6854(const f3mem_t *m, f3regs_t *r)
         if (rd8(m, a0 + 0x13u) != 0u) {                 /* 0x0A685A tst.b ; beq */
             push_long(m, r, 0x0A6866u);                 /* 0x0A6862 bsr.w $a6870 */
             s_0A6870(m, a0, d0, d1, d2, d3, d5, a5);
+            r->a[7] += 4u;                              /* 0x0A68xx rts */
         }
         a0 += 0x18u;                                    /* 0x0A6866 lea $18(a0),a0 */
         d7 = (uint16_t)(d7 - 1u);                       /* 0x0A686A dbra d7 */
@@ -168,7 +121,7 @@ int Ea_159906(const f3mem_t *m, f3regs_t *r)
 
     r->a[2] = a5 + 0x3794u;                         /* 0x15991A lea $3794(a5),a2 */
     push_long(m, r, 0x159924u);                     /* 0x15991E jsr $1503f8.l */
-    s_1503F8(m, r);
+    Ea_1503F8(m, r);
     wr8(m, a5 - 0x0AD8u,                            /* 0x159924 bset.b #1 */
         (uint8_t)(rd8(m, a5 - 0x0AD8u) | 0x02u));
 

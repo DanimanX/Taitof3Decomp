@@ -263,7 +263,8 @@ int Ea_1741D6(const f3mem_t *m, f3regs_t *r)
     sub_69F4(m, r, 0x001749B2u, a3 + 0x0C94u, 0x0005u);  /* 0x174210..0x17421E */
     sub_69F4(m, r, 0x001749C8u, a3 + 0x0D94u, 0x0005u);  /* 0x174220..0x17422E */
 
-    r->a[7] = sp - 16u + 0x28u;                      /* 0x174230 lea.l $28(a7),a7 */
+    r->a[7] = sp - 16u;                              /* 0x174230 lea.l $28(a7),a7 drops the 4 x 10 argument bytes */
+    r->pc = 0x00174234u;                             /* the host goes on at the bra.w */
     /* 0x174234 bra.w $1742B8: beyond this PC is the 0x174238 per-frame loop,
      * which this ABORT capture does not cover. */
     return 0;

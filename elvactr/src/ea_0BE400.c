@@ -351,6 +351,7 @@ static void s_BF03A(const f3mem_t *m, f3regs_t *r)
         uint32_t d2 = (d0 == 1u) ? 0x044Du : 0x044Cu;   /* 0x0BF05A..0x0BF064 */
         wr16(m, a4 + 0x0856u, (uint16_t)d0);            /* 0x0BF056 */
         wr16(m, side1 ? 0x0061C140u : 0x0061C108u, (uint16_t)d2);
+        r->d[2] = (r->d[2] & 0xFFFF0000u) | d2;
     } else if (d0 == 0u) {                              /* 0x0BF046 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
         return;
@@ -7430,6 +7431,7 @@ L_bf508:
     d4 = 0x35u;
     if ((int16_t)rd16(m, a4 + 0x82Au) >= 0)
         d4 = 0x6Du;                                        /* 0x0BF510 moveq #$6d,d4 */
+    r->d[4] = d4;                                          /* moveq is a long write */
     r->d[4] = d4;
     /* 0x0BF512 move.w $f4(a4),d0 ; 0x0BF516 cmp.w $ec(a4),d0 ;
      * 0x0BF51A bge.b $bf520 */

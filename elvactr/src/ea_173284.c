@@ -30,8 +30,10 @@ static uint32_t bfx(const f3mem_t *m, uint32_t addr, unsigned off, unsigned n)
  * returns via A6) and the 0x40-word bitmap they write at arg+0x80. */
 static void h_005C72(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a0 = rd32(m, r->a[7] + 4u);                 /* 0x005C88 movea.l $c(a7) */
-    uint32_t d2;
+    uint32_t a0, d2;
+
+    push_movem(m, r, 0x4004u);                           /* 0x005C72 movem.l d2/a6,-(a7) */
+    a0 = rd32(m, r->a[7] + 0xCu);                        /* 0x005C88 movea.l $c(a7) */
 
     a0 += 0x80u;                                         /* 0x005C8C lea $80(a0) */
     r->a[0] = a0;
@@ -59,6 +61,7 @@ static void h_005C72(const f3mem_t *m, f3regs_t *r)
     r->d[2] = rd32(m, r->a[7] + 0u);
     r->a[6] = rd32(m, r->a[7] + 4u);
     r->a[7] += 8u;
+    r->a[7] += 4u;                                       /* 0x005CC2 rts */
 }
 
 /* ROM 0x00622C: map the pad/EEPROM shadow at 0x4001F0 into 0x4000CB..0x4000D6
@@ -68,6 +71,10 @@ static void h_00622C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = 0x004001F0u, a3 = 0x0040013Eu, a4 = 0x0040CEB8u;
     uint32_t d0, d1;
 
+    push_movem(m, r, 0x1C00u);                           /* 0x00622C movem.l a2-a4,-(a7) */
+    r->a[2] = a2;
+    r->a[3] = a3;
+    r->a[4] = a4;
     push_long(m, r, a2);                                 /* 0x006242 move.l a2,-(a7) */
     push_long(m, r, 0x0000624Au);                        /* 0x006244 jsr $5c72 */
     h_005C72(m, r);
@@ -147,6 +154,7 @@ static void h_00622C(const f3mem_t *m, f3regs_t *r)
     r->a[3] = rd32(m, r->a[7] + 4u);
     r->a[4] = rd32(m, r->a[7] + 8u);
     r->a[7] += 12u;
+    r->a[7] += 4u;                                       /* 0x006352 rts */
 }
 
 int Ea_173284(const f3mem_t *m, f3regs_t *r)
@@ -157,9 +165,9 @@ int Ea_173284(const f3mem_t *m, f3regs_t *r)
 
     /* 0x173284 link.w a6,#-$18 ; 0x173288 movem.l d2-d7/a2-a4,-(a7) */
     push_long(m, r, r->a[6]);
-    r->a[7] -= 0x18u;
     a6 = r->a[7];
     r->a[6] = a6;
+    r->a[7] -= 0x18u;
     push_movem(m, r, 0x1CFCu);
 
     r->a[2] = a2;                                        /* 0x17328C movea.l #$4001f0 */
@@ -183,11 +191,11 @@ int Ea_173284(const f3mem_t *m, f3regs_t *r)
     wr32(m, a6 - 0x0Cu, r->a[0]);                        /* 0x1732D0 move.l a0,-$c(a6) */
 
     /* 0x1732D4..0x1732E0 / 0x1732E4..0x1732F0: the two pad bit-7 flags
-     * (btst.b #7,$a(a2) ; sne.b ; neg.b -> 1 when the bit is clear). */
-    w = ((rd8(m, a2 + 0x0Au) & 0x80u) == 0u) ? 1u : 0u;
+     * (btst.b #7,$a(a2) ; sne.b ; neg.b -> 1 when the bit is set). */
+    w = ((rd8(m, a2 + 0x0Au) & 0x80u) != 0u) ? 1u : 0u;
     r->d[0] = w;
     wr16(m, a6 - 6u, w);                                 /* 0x1732E0 move.w d0,-$6(a6) */
-    w = ((rd8(m, a2 + 0x0Au) & 0x80u) == 0u) ? 1u : 0u;
+    w = ((rd8(m, a2 + 0x0Au) & 0x80u) != 0u) ? 1u : 0u;
     r->d[0] = w;
     wr16(m, a6 - 4u, w);                                 /* 0x1732F0 move.w d0,-$4(a6) */
 

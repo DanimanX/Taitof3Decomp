@@ -165,6 +165,6 @@ int Ea_0C6418(const f3mem_t *m, f3regs_t *r)
     r->d[5] = d5;
     r->a[1] = a1;
     r->a[3] = a3;
-    r->a[7] = sp + 4u;
+    r->a[7] = sp + 12u;                                      /* 0C63E2 movem pops 8, 0C63E6 rts 4 */
     return 0;
 }

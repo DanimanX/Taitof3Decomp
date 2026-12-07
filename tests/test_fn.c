@@ -74,6 +74,15 @@ static int ad_seg(const f3mem_t *m, f3regs_t *r)
     { CR_A0, ~0u }, { CR_A0 + 1, ~0u }, { CR_A0 + 2, ~0u }, { CR_A0 + 3, ~0u }, \
     { CR_A0 + 4, ~0u }, { CR_A0 + 5, ~0u }, { CR_A0 + 6, ~0u }, { CR_SP, ~0u }
 #define REG16 { REG16_CHECKS }
+/* Fragment routines that are entered below a caller frame and pop part of it before their rts (the tails of
+ * 0x0C63B4/0x0C647E, 0x15ADC8, the 0x0052xx queue tails): the injected capture takes its "post" at the first
+ * instruction boundary where SP is back above the entry SP, which is the pop *before* the final rts. Every data and
+ * address register is compared as usual; SP is compared against the captured SP plus the 4 bytes of that rts. */
+#define CR_SP_PRERTS 18
+#define FRAG_PRERTS { { CR_D0, ~0u }, { CR_D0 + 1, ~0u }, { CR_D0 + 2, ~0u }, { CR_D0 + 3, ~0u }, \
+    { CR_D0 + 4, ~0u }, { CR_D0 + 5, ~0u }, { CR_D0 + 6, ~0u }, { CR_D0 + 7, ~0u }, \
+    { CR_A0, ~0u }, { CR_A0 + 1, ~0u }, { CR_A0 + 2, ~0u }, { CR_A0 + 3, ~0u }, \
+    { CR_A0 + 4, ~0u }, { CR_A0 + 5, ~0u }, { CR_A0 + 6, ~0u }, { CR_SP_PRERTS, ~0u } }
 
 /* ROM 0x005666: (8,A6)=src.l (0xC,A6)=dst.l (0x10,A6)=col.w; D0 = end dst */
 static int ad_005666(const f3mem_t *m, f3regs_t *r)
@@ -578,6 +587,10 @@ static int run(const fn_entry_t *e, const uint8_t *rom)
             if (x == CR_PC) {
                 got = r.pc;
                 want = c.pcpost[i];
+            } else if (x == CR_SP_PRERTS) {
+                got = r.a[7];
+                want = c.post[i][CR_SP] + 4u;
+                x = CR_SP;
             } else if (x == CR_SR) {
                 if (!c.srpost) {
                     if (budget-- > 0) printf("  %s pair %d SR not in the capture\n", e->name, i);

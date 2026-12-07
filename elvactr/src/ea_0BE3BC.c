@@ -283,6 +283,7 @@ static void s_BF03A(const f3mem_t *m, f3regs_t *r)
         uint32_t d2 = (d0 == 1u) ? 0x044Du : 0x044Cu;   /* 0x0BF05A..0x0BF064 */
         wr16(m, a4 + 0x0856u, (uint16_t)d0);            /* 0x0BF056 */
         wr16(m, side1 ? 0x0061C140u : 0x0061C108u, (uint16_t)d2);
+        r->d[2] = (r->d[2] & 0xFFFF0000u) | d2;
     } else if (d0 == 0u) {                              /* 0x0BF046 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
         return;
@@ -7752,6 +7753,7 @@ L_bf508:
     d4 = 0x35u;
     if ((int16_t)rd16(m, a4 + 0x82Au) >= 0)
         d4 = 0x6Du;                                        /* 0x0BF510 moveq #$6d,d4 */
+    r->d[4] = d4;                                          /* moveq is a long write */
     /* 0x0BF512 move.w $f4(a4),d0 ; 0x0BF516 cmp.w $ec(a4),d0 ;
      * 0x0BF51A bge.b $bf520 */
     d0 = set_word(r->d[0], rd16(m, a4 + 0xF4u));
@@ -7932,11 +7934,13 @@ static int s_BE400(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x000BE406u);                          /* 0x0BE400 jsr $c2892 */
     s_C2892(m, r);
+    r->a[7] += 4u;                                         /* 0x0C28E2 rts */
     /* 0x0BE406 tst.l $56(a4) ; 0x0BE40A bgt.w $be47c */
     if ((int32_t)rd32(m, a4 + 0x56u) > 0) {
         push_long(m, r, 0x000BE480u);                      /* 0x0BE47C bsr $be522 */
         if (s_BE522(m, r) < 0)
             return -1;
+        r->a[7] += 4u;                                     /* 0x0BE538 rts */
         /* 0x0BE480 movea.l ([$72,a4],$4),a0 ; 0x0BE488 jsr (a0) */
         a0 = rd32(m, rd32(m, a4 + 0x72u) + 4u);
         r->a[0] = a0;

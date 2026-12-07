@@ -39,11 +39,11 @@ static void s_000d54(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp - 32u, d3);
     wr32(m, sp - 28u, d4);
     wr32(m, sp - 24u, d5);
-    wr32(m, sp - 20u, d6);
-    wr32(m, sp - 16u, d7);
+    wr32(m, sp - 20u, r->d[6]);                     /* the entry D6/D7/A3, not the loop's */
+    wr32(m, sp - 16u, r->d[7]);
     wr32(m, sp - 12u, a1);
     wr32(m, sp - 8u, a2);
-    wr32(m, sp - 4u, a3);
+    wr32(m, sp - 4u, r->a[3]);
 
     for (;;) {
         if (rd16(m, a3) != 0u) {                    /* 0x000D66 tst.w (a3) / bne */

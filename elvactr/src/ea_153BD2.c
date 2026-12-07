@@ -153,6 +153,7 @@ static void s_a6746(const f3mem_t *m, f3regs_t *r)
                 /* 0x0A675A bsr.w $a67cc */
                 push_long(m, r, 0x0A675Eu);
                 s_a67cc(m, r);
+                r->a[7] += 4u;                          /* 0x0A680E / 0x0A6852 rts */
                 /* 0x0A675E tst.w d2 ; 0x0A6760 blt.b $a676c */
                 if ((int16_t)word_of(r->d[2]) < 0) {
                     /* 0x0A676C move.w d0,$14(a0) ; 0x0A6770 move.w d1,$16(a0) ;

@@ -24,175 +24,14 @@ static uint32_t bfx(const f3mem_t *m, uint32_t addr, unsigned off, unsigned n)
     return v;
 }
 
-/* Movem-style clear of n long words from base. */
-static void h_clear_longs(const f3mem_t *m, uint32_t base, uint32_t n)
-{
-    uint32_t i;
-
-    for (i = 0; i < n; i++)
-        wr32(m, base + i * 4u, 0u);
-}
-
-/* Movem-style fill of n words with the constant v from base upward. */
-static void h_fill_words(const f3mem_t *m, uint32_t base, uint32_t n, uint16_t v)
-{
-    uint32_t i;
-
-    for (i = 0; i < n; i++)
-        wr16(m, base + i * 2u, v);
-}
-
-/* ROM 0x006C0E: text RAM 0x61C000..0x61DFFF clear. */
-static void h_006C0E(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    h_clear_longs(m, 0x0061C000u, 0x800u);               /* 0x006C1E */
-    wr16(m, a5 - 0x7EF2u, 0u);                           /* 0x006C24 */
-    wr16(m, a5 - 0x7EEEu, 0u);
-    wr32(m, a5 - 0x7ECAu, 0u);
-    wr16(m, a5 - 0x7EC6u, 0u);
-    r->d[0] = set_word(r->d[0], 0x07FFu);
-    r->d[1] = set_word(r->d[1], 0u);
-}
-
-/* ROM 0x006C66: playfield 0x610000. */
-static void h_006C66(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    h_clear_longs(m, 0x00610000u, 0x800u);
-    h_fill_words(m, 0x0062A000u, 0x100u, 0u);
-    wr16(m, a5 - 0x7F12u, 0u);
-    wr16(m, a5 - 0x7F0Eu, 0u);
-    wr16(m, a5 - 0x7EEAu, 0u);
-    wr16(m, a5 - 0x7EE6u, 0u);
-    r->d[0] = set_word(r->d[0], 0x07FFu);
-    r->d[1] = set_word(r->d[1], 0u);
-}
-
-/* ROM 0x006CA2: playfield 0x612000. */
-static void h_006CA2(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    h_clear_longs(m, 0x00612000u, 0x800u);
-    h_fill_words(m, 0x0062A200u, 0x100u, 0u);
-    wr16(m, a5 - 0x7F0Au, 0u);
-    wr16(m, a5 - 0x7F06u, 0u);
-    wr16(m, a5 - 0x7EE2u, 0u);
-    wr16(m, a5 - 0x7EDEu, 0u);
-    r->d[0] = set_word(r->d[0], 0x07FFu);
-    r->d[1] = set_word(r->d[1], 0u);
-}
-
-/* ROM 0x006CDE: playfield 0x614000 plus the 0x62A400 / 0x624400 rows. */
-static void h_006CDE(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    uint32_t i;
-
-    h_clear_longs(m, 0x00614000u, 0x800u);               /* 0x006CEE */
-    h_fill_words(m, 0x0062A400u, 0x100u, 0u);            /* 0x006CFE */
-    for (i = 0; i < 0x100u; i++) {                       /* 0x006D1C */
-        wr16(m, 0x00628400u + i * 2u, 0x0080u);
-        wr16(m, 0x00624400u + i * 2u, 0u);
-    }
-    wr16(m, a5 - 0x7F02u, 0u);                           /* 0x006D24 */
-    wr16(m, a5 - 0x7EFEu, 0u);
-    wr16(m, a5 - 0x7EDAu, 0u);
-    wr16(m, a5 - 0x7ED6u, 0u);
-    r->d[0] = set_word(r->d[0], 0x00FFu);
-    r->d[1] = set_word(r->d[1], 0x0080u);
-    r->d[2] = set_word(r->d[2], 0u);
-}
-
-/* ROM 0x006D3A: playfield 0x616000 plus the 0x62A600 / 0x624600 rows. */
-static void h_006D3A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    uint32_t i;
-
-    h_clear_longs(m, 0x00616000u, 0x800u);
-    h_fill_words(m, 0x0062A600u, 0x100u, 0u);
-    for (i = 0; i < 0x100u; i++) {
-        wr16(m, 0x00628600u + i * 2u, 0x0080u);
-        wr16(m, 0x00624600u + i * 2u, 0u);
-    }
-    wr16(m, a5 - 0x7EFAu, 0u);
-    wr16(m, a5 - 0x7EF6u, 0u);
-    wr16(m, a5 - 0x7ED2u, 0u);
-    wr16(m, a5 - 0x7ECEu, 0u);
-    r->d[0] = set_word(r->d[0], 0x00FFu);
-    r->d[1] = set_word(r->d[1], 0x0080u);
-    r->d[2] = set_word(r->d[2], 0u);
-}
-
-/* ROM 0x006EAE: tile rows from the 0x006F4A table plus the 0x620000 map. */
-static void h_006EAE(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    uint32_t a0 = 0x00006F4Au, a1 = 0x00624000u;
-    uint32_t d0 = 0u, d1 = 0u;
-    int row;
-
-    if (rd8(m, a5 - 0x7EC2u) == 0u)                      /* 0x006EC0 tst.b */
-        d0 = 0x30u;                                      /* 0x006EC6 moveq #$30 */
-    a1 += d0;
-    wr16(m, a5 - 0x7EC0u, (uint16_t)d0);                 /* 0x006ECA */
-    for (row = 0; row < 8; row++) {                      /* 0x006ECE..0x006EE2 */
-        int k;
-
-        for (k = 0; k < 4; k++) {                        /* 0x006ECE bsr $6f3a */
-            uint16_t v = rd16(m, a0);
-            a0 += 2u;
-            h_fill_words(m, a1, 0xE8u, v);               /* 0x006F3E */
-            a1 += 0xE8u * 2u + 0x30u;                    /* 0x006F44 lea $30(a1) */
-        }
-        a1 += 0x800u;                                  /* 0x006EDE lea $800(a1) */
-    }
-    /* 0x006EE6..0x006F14: eight runs of 0x100 words at 0x620000 */
-    a1 = 0x00620000u;
-    d0 = 0x00624000u;
-    d0 >>= 8; d0 >>= 4; d0 <<= 8; d0 <<= 2;               /* 0x006EF4..0x006EFA */
-    d0 = (uint16_t)(d0 + 0x0Fu);                         /* 0x006EFC addi.w */
-    d0 = (uint16_t)(d0 & 0x7FFFu);                       /* 0x006F00 andi.w */
-    for (row = 0; row < 8; row++) {
-        d1 = 0xFFu;                                      /* 0x006F04 move.w #$ff,d1 */
-        do {                                             /* 0x006F08 */
-            wr16(m, a1, (uint16_t)d0);
-            a1 += 2u;
-            d1 = (d1 - 1u) & 0xFFFFu;
-        } while (d1 != 0xFFFFu);
-        d0 = (d0 + 0x400u) & 0xFFFFu;                    /* 0x006F10 addi.w #$400 */
-    }
-    if (rd16(m, a5 - 0x7EC2u) == 0u)                     /* 0x006F18 */
-        wr16(m, 0x00626000u, 0x0800u);                   /* 0x006F20 */
-    else
-        wr16(m, 0x006261FEu, 0x0800u);                   /* 0x006F2C */
-    r->a[0] = a0;
-    r->a[1] = a1;
-    r->d[0] = set_word(r->d[0], (uint16_t)d0);
-    r->d[1] = set_word(r->d[1], (uint16_t)d1);
-}
-
-/* ROM 0x006D96: the six window clears. */
-static void h_006D96(const f3mem_t *m, f3regs_t *r)
-{
-    h_006C0E(m, r);                                      /* 0x006D96 jsr $6c0e */
-    h_006C66(m, r);                                      /* 0x006D9A jsr $6c66 */
-    h_006CA2(m, r);                                      /* 0x006D9E jsr $6ca2 */
-    h_006CDE(m, r);                                      /* 0x006DA2 jsr $6cde */
-    h_006D3A(m, r);                                      /* 0x006DA6 jsr $6d3a */
-    h_006EAE(m, r);                                      /* 0x006DAA jsr $6eae */
-}
-
 /* ROM 0x005C72: three EEPROM transactions through 0x005DC4 (a tail call that
  * returns via A6) and the 0x40-word bitmap they write at arg+0x80. */
 static void h_005C72(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a0 = rd32(m, r->a[7] + 4u);                 /* 0x005C88 movea.l $c(a7) */
-    uint32_t d2;
+    uint32_t a0, d2;
+
+    push_movem(m, r, 0x4004u);                           /* 0x005C72 movem.l d2/a6,-(a7) */
+    a0 = rd32(m, r->a[7] + 0xCu);                        /* 0x005C88 movea.l $c(a7) */
 
     a0 += 0x80u;                                         /* 0x005C8C lea $80(a0) */
     r->a[0] = a0;
@@ -220,6 +59,7 @@ static void h_005C72(const f3mem_t *m, f3regs_t *r)
     r->d[2] = rd32(m, r->a[7] + 0u);
     r->a[6] = rd32(m, r->a[7] + 4u);
     r->a[7] += 8u;
+    r->a[7] += 4u;                                       /* 0x005CC2 rts */
 }
 
 /* ROM 0x00622C: map the pad/EEPROM shadow at 0x4001F0 into 0x4000CB..0x4000D6
@@ -229,6 +69,10 @@ static void h_00622C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = 0x004001F0u, a3 = 0x0040013Eu, a4 = 0x0040CEB8u;
     uint32_t d0, d1;
 
+    push_movem(m, r, 0x1C00u);                           /* 0x00622C movem.l a2-a4,-(a7) */
+    r->a[2] = a2;
+    r->a[3] = a3;
+    r->a[4] = a4;
     push_long(m, r, a2);                                 /* 0x006242 move.l a2,-(a7) */
     push_long(m, r, 0x0000624Au);                        /* 0x006244 jsr $5c72 */
     h_005C72(m, r);
@@ -308,6 +152,7 @@ static void h_00622C(const f3mem_t *m, f3regs_t *r)
     r->a[3] = rd32(m, r->a[7] + 4u);
     r->a[4] = rd32(m, r->a[7] + 8u);
     r->a[7] += 12u;
+    r->a[7] += 4u;                                       /* 0x006352 rts */
 }
 
 int Ea_173CC4(const f3mem_t *m, f3regs_t *r)
@@ -315,9 +160,9 @@ int Ea_173CC4(const f3mem_t *m, f3regs_t *r)
     uint32_t a6, a0;
 
     push_long(m, r, r->a[6]);                            /* 0x173CC4 link.w a6,#-8 */
-    r->a[7] -= 8u;
     a6 = r->a[7];
     r->a[6] = a6;
+    r->a[7] -= 8u;
     push_movem(m, r, 0x1CFCu);                           /* 0x173CC8 d2-d7/a2-a4 */
     r->a[3] = 0x000069F4u;                               /* 0x173CCC movea.l #$69f4 */
     r->a[4] = 0x004001F0u;                               /* 0x173CD2 */
@@ -328,10 +173,11 @@ int Ea_173CC4(const f3mem_t *m, f3regs_t *r)
     r->d[3] = 0u;                                        /* 0x173CEA moveq #0,d3 */
     r->d[6] = 0u;                                        /* 0x173CEC moveq #0,d6 */
 
-    h_006D96(m, r);                                      /* 0x173CEE jsr $6d96 */
-    push_long(m, r, 0x000173F4u);                        /* 0x173CF4 jsr $622c */
+    push_long(m, r, 0x00173CF4u);                        /* 0x173CEE jsr $6d96 */
+    Ea_006D96(m, r);
+    push_long(m, r, 0x00173CFAu);                        /* 0x173CF4 jsr $622c */
     h_00622C(m, r);
-    push_long(m, r, 0x000173D00u);                       /* 0x173CFA jsr $17267e(pc) */
+    push_long(m, r, 0x00173CFEu);                       /* 0x173CFA jsr $17267e(pc) */
     Ea_17267E(m, r);
 
     push_word(m, r, 5u);                                 /* 0x173CFE move.w #5,-(a7) */
@@ -339,10 +185,11 @@ int Ea_173CC4(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     push_long(m, r, a0 + 0x9Cu);                         /* 0x173D04 pea.l $9c(a0) */
     push_long(m, r, 0x00174C7Au);                        /* 0x173D08 pea.l $174c7a */
-    push_long(m, r, 0x00017310u);                        /* 0x173D0E jsr (a3) */
+    push_long(m, r, 0x00173D10u);                        /* 0x173D0E jsr (a3) */
     Ea_0069F4(m, r);
     r->a[7] += 0xAu;                                     /* 0x173D10 lea.l $a(a7),a7 */
 
     /* 0x173D14 bra.w 0x173fc0: the capture stops here, mid-frame */
+    r->pc = 0x00173D14u;
     return 0;
 }

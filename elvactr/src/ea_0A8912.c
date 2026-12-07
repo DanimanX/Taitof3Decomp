@@ -112,9 +112,11 @@ static void h_4466(const f3mem_t *m, f3regs_t *r)
     }
 
     push_long(m, r, r->d[0]);                     /* 0x0044B0 movem.l d0,-(a7) */
+    push_long(m, r, 0x000044B8u);
     h_456e(m, r);                                 /* 0x0044B4 bsr $456e */
     if ((int16_t)(uint16_t)r->d[0] > (int16_t)rd16(m, a4 + 0x00C0u)) /* 0x0044B8 */
         wr16(m, a4 + 0x00C0u, (uint16_t)r->d[0]);
+    push_long(m, r, 0x000044C6u);
     h_4590(m, r);                                 /* 0x0044C2 bsr $4590 */
     if ((int16_t)(uint16_t)r->d[0] < (int16_t)rd16(m, a4 + 0x00C2u)) /* 0x0044C6 */
         wr16(m, a4 + 0x00C2u, (uint16_t)r->d[0]);
@@ -147,7 +149,7 @@ int Ea_0A8912(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((int16_t)(uint16_t)r->d[0] < 8)           /* 0x0A8992 cmpi.w #8 ; blt */
-        return 0;                                 /* 0x0A897A jmp $3FDE */
+        goto yield;                                 /* 0x0A897A jmp $3FDE */
 
     push_long(m, r, 0x0A899Cu);                   /* 0x0A8998 jsr $4466 */
     h_4466(m, r);
@@ -165,28 +167,31 @@ int Ea_0A8912(const f3mem_t *m, f3regs_t *r)
     /* 0x0A8968: the ac != 0 arm, against the bottom edge word +0xC6 */
     v = (int16_t)rd16(m, a4 + 0x00C6u);
     if (v >= 0)                                   /* 0x0A8968 bge 0A897A */
-        return 0;
+        goto yield;
     d0 = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[7]));  /* 0x0A896E */
     d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a4 + 0x00C2u)));        /* 0x0A8970 */
     r->d[0] = d0;
     if ((int16_t)(uint16_t)d0 <= 0)               /* 0x0A8974 ble 0A897A */
-        return 0;
+        goto yield;
     wr16(m, a4 + 0x0046u, (uint16_t)(rd16(m, a4 + 0x0046u) - (uint16_t)d0));    /* 0x0A8976 */
-    return 0;
+    goto yield;
 
 c4_arm:
     /* 0x0A8950: the ac == 0 arm, against the top edge word +0xC4 */
     v = (int16_t)rd16(m, a4 + 0x00C4u);
     if (v >= 0)                                   /* 0x0A8950 bge 0A897A */
-        return 0;
+        goto yield;
     r->d[7] = set_word(r->d[7], (uint16_t)(0u - (uint16_t)r->d[7]));            /* 0x0A8956 */
     d0 = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[7]));  /* 0x0A8958 */
     d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a4 + 0x00C0u)));        /* 0x0A895A */
     r->d[0] = d0;
     if ((int16_t)(uint16_t)d0 >= 0)               /* 0x0A895E bge 0A897A */
-        return 0;
+        goto yield;
     d0 = set_word(d0, (uint16_t)(0u - (uint16_t)d0));                           /* 0x0A8960 */
     r->d[0] = d0;
     wr16(m, a4 + 0x0046u, (uint16_t)(rd16(m, a4 + 0x0046u) + (uint16_t)d0));    /* 0x0A8962 */
-    return 0;                                     /* 0x0A897A jmp $3FDE */
+    goto yield;                                     /* 0x0A897A jmp $3FDE */
+yield:
+    r->pc = 0x00003FDEu;                          /* 0x0A897A jmp $3fde: the host goes on there */
+    return 0;
 }

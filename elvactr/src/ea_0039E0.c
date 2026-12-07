@@ -13,7 +13,7 @@ int Ea_0039E0(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[0], 0u);
         r->a[0] += 4u;
     }
-    r->d[2] = 0xFFFFu;                                /* 0x0039EE dbra final value */
+    r->d[2] = (r->d[2] & 0xFFFF0000u) | 0xFFFFu;                               /* 0x0039EE dbra final value */
 
     r->a[7] = sp + 4u;                                /* the rts pops the caller's PC */
     return 0;

@@ -72,6 +72,7 @@ int Ea_15A4C8(const f3mem_t *m, f3regs_t *r)
     if ((int16_t)w <= 0) {
         /* 0x15A4D0/0x15A4D4 */
         a2 = rd32(m, a4 + 0xE2u);
+        r->a[2] = a2;
         wr32(m, a4 + 0xE2u, a2 + 4u);
 
         /* 0x15A4DC..0x15A4F0: push 6, 0x5B50, A2, the return PC, call. */
@@ -84,6 +85,7 @@ int Ea_15A4C8(const f3mem_t *m, f3regs_t *r)
 
         /* 0x15A4F4..0x15A504 */
         a2 += 0x18u;
+        r->a[2] = a2;
         if (rd32(m, a2) == 0xFFFFFFFFu)            /* 0x15A4FA cmpi.l */
             wr32(m, a4 + 0x0Cu, 0x00003A9Au);       /* 0x15A504 */
         wr16(m, a4 + 0xE6u, 3u);                    /* 0x15A50C move.w #3 */

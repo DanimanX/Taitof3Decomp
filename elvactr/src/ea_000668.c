@@ -13,5 +13,6 @@ int Ea_000668(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00067Au);                   /* 0x000676 bsr.w 0x00077C */
     Ea_00077C(m, r);
     r->a[7] += 2u;                                /* 0x00067A addq.l #2,SP */
+    r->a[7] += 4u;                                /* 0x00067C rts pops the caller's PC */
     return 0;
 }

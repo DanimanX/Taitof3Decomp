@@ -187,6 +187,7 @@ int Ea_0A4EE0(const f3mem_t *m, f3regs_t *r)
     /* 0x0A4EE4 trap #$5: the task yields until the next frame.  The capture
      * ends at this yield, so the effect ticks and the TRAP #4 command that
      * follow it are outside this translation. */
-    r->a[7] = sp + 4u;                                 /* rts pops the caller's PC */
+    r->a[7] = sp;                                      /* no rts: the stack is untouched at the yield */
+    r->pc = 0x000A4EE4u;                               /* exit PC: the TRAP #5 itself, not executed here */
     return 0;
 }

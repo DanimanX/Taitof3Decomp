@@ -45,7 +45,7 @@ static void h_0060F8(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
     r->d[2] = rd32(m, r->a[7] + 4u);                  /* 0x006132 pop d2 */
     r->d[3] = rd32(m, r->a[7] + 0u);                  /* 0x006134 pop d3 */
-    r->a[7] = sp0 + 12u;                              /* frame + rts */
+    r->a[7] = sp0 + 4u;                               /* rts */
 }
 
 int Ea_006670(const f3mem_t *m, f3regs_t *r)

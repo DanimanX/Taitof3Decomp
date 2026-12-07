@@ -50,9 +50,7 @@ int Ea_0069F4(const f3mem_t *m, f3regs_t *r)
 
     /* 0x006A1A unlk a6 */
     r->a[6] = rd32(m, a6);
-    a6 += 4u;
-    r->a[7] = rd32(m, a6);
-    a6 += 4u;
+    r->a[7] = a6 + 4u;
 
     /* 0x006A1C rts */
     r->a[7] += 4u;

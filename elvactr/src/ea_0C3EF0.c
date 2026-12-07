@@ -476,9 +476,9 @@ static void Sub_C416C(const f3mem_t *m, f3regs_t *r, uint32_t a2,
             d2 = set_word(d2, (uint16_t)(rd16(m, a0 + 0x0008u) - (uint16_t)d4));
             d3 = set_word(d3, (uint16_t)(rd16(m, a0 + 0x000Cu) - (uint16_t)d5));
             /* 0x0C4188 / 0x0C4190: the inline cmp2.w pair at 0x0C41A6 */
-            if (outside_bounds(m, 0x000C41A6u, (uint16_t)d2))
+            if (outside_bounds(m, 0x000C41A8u, (uint16_t)d2))
                 goto next;
-            if (outside_bounds(m, 0x000C41A6u, (uint16_t)d3))
+            if (outside_bounds(m, 0x000C41A8u, (uint16_t)d3))
                 goto next;
             wr32(m, a1 - 4u, 0u);                    /* 0x0C4198 clr.l -$4(a1) */
             wr32(m, a0 + 0x0004u, 0u);               /* 0x0C419C clr.l $4(a0) */

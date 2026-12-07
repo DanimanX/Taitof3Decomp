@@ -12,8 +12,8 @@ static void call_0C5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint16_t v = rd16(m, a5 - 0x6104u);            /* 0C5778 move.w -$6104(a5) */
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);    /* 0C577C cmp2.w bounds */
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);    /* 0C577C cmp2.w bounds: 0xC5774/0xC5776 */
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
     if ((int16_t)v < lo || (int16_t)v > hi) {      /* bcc $c5794 = in range */
         if ((int16_t)v > (int16_t)rd16(m, 0x000C5774u)) /* 0C5784 cmp.w / bgt */

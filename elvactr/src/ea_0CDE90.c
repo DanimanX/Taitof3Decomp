@@ -340,12 +340,12 @@ L_CEADC:
     r->d[0] = d0;                                   /* 0x0CEAF2 */
     /* 0x0CEAF6 cmp2.w $CEB12(pc),d0: bounds (0xFFFF, 0x0000) are inverted, so
      * C is always set and the 0x0CEAFC bcc always goes to the rts. */
-    lo = rd16(m, 0x0CEB12u);
-    hi = rd16(m, 0x0CEB14u);
+    lo = rd16(m, 0x0CEB14u);                        /* the signed pair sits at 0xCEB14/0xCEB16: {0, 168} */
+    hi = rd16(m, 0x0CEB16u);
     v = (uint16_t)d0;
-    if (!((v < lo) || (v > hi))) {                  /* 0x0CEAFC bcc */
+    if ((int16_t)v < (int16_t)lo || (int16_t)v > (int16_t)hi) {   /* 0x0CEAFC bcc skips when inside */
         wr16(m, a4 + 0x0Au, 0x0001u);               /* 0x0CEAFE */
-        if ((uint16_t)d0 < hi)                      /* 0x0CEB04 cmp/blt */
+        if ((int16_t)v < (int16_t)lo)               /* 0x0CEB04 cmp.w $ceb14(pc),d0 ; blt */
             goto L_CEB10;
         wr16(m, a4 + 0x0Au, 0xFFFFu);               /* 0x0CEB0A */
     }

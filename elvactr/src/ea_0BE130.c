@@ -24,11 +24,11 @@ static void h_0C5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint32_t d0 = wset(r->d[0], rd16(m, a5 - 0x6104u)); /* 0x0C5778 */
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
-    /* 0x0C577C cmp2.w $c5772(pc),d0 ; 0x0C5782 bcc.b $c5794 */
-    if (!((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi)) {
+    /* 0x0C577C cmp2.w (bounds 0xC5774/0xC5776),d0 ; 0x0C5782 bcc.b $c5794 skips when inside */
+    if ((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi) {
         if ((int16_t)(uint16_t)d0 > (int16_t)rd16(m, 0x000C5774u))
             d0 = wset(d0, rd16(m, 0x000C5776u)); /* 0x0C5790 */
         else

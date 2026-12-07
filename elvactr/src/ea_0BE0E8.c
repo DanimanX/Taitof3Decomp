@@ -57,7 +57,7 @@ static uint16_t Sub_0C5778(const f3mem_t *m, uint32_t a5)
 {
     uint16_t d0 = rd16(m, a5 - 0x6104u);             /* 0x0C5778 move.w -$6104(a5),d0 */
 
-    if (cmp2_out(m, 0x000C5772u, d0)) {              /* 0x0C577C cmp2.w $c5772(pc),d0 */
+    if (cmp2_out(m, 0x000C5774u, d0)) {              /* 0x0C577C cmp2.w: bounds at 0xC5774/0xC5776 */
         if ((int16_t)d0 > (int16_t)rd16(m, 0x000C5774u)) /* 0x0C5784 cmp.w ; bgt */
             d0 = rd16(m, 0x000C5776u);               /* 0x0C5790 move.w $c5776(pc),d0 */
         else

@@ -52,9 +52,9 @@ static uint16_t s_c5778(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
     uint16_t d0 = rd16(m, a5 - 0x6104u);                 /* 0x0C5778 */
 
-    if (c2_in(m, 0x000C5772u, d0))                       /* 0x0C577C bcc */
+    if (c2_in(m, 0x000C5774u, d0))                       /* 0x0C577C bcc (bounds 0xC5774/0xC5776) */
         return d0;
-    if ((int16_t)d0 > 0)                                 /* 0x0C5784 bgt */
+    if ((int16_t)d0 > (int16_t)rd16(m, 0x000C5774u))     /* 0x0C5784 bgt */
         return rd16(m, 0x000C5776u);                     /* 0x0C5790 */
     return rd16(m, 0x000C5774u);                         /* 0x0C578A */
 }
@@ -89,9 +89,13 @@ static void s_bf1c8(const f3mem_t *m, f3regs_t *r)
     d0 = s_c5778(m, r);
     a0 = 0x000C469Au;                                    /* 0x0BF214 lea.l */
     a0 = rd32(m, a0 + (uint32_t)(int32_t)(int16_t)d0 * 4u); /* 0x0BF21A movea.l */
-    d0 = (uint16_t)(rd32(m, a5 + 0x1BACu) + rd32(m, a5 + 0x1BDCu)
-                    + rd32(m, a5 + 0x1BB0u));            /* 0x0BF21E..0x0BF226 */
-    d0 = (uint16_t)((d0 >> 16) | (d0 << 16));            /* 0x0BF22A swap d0 */
+    {
+        /* 0x0BF21E..0x0BF226 are long adds; 0x0BF22A swap d0 brings the HIGH word down */
+        uint32_t sum = rd32(m, a5 + 0x1BACu) + rd32(m, a5 + 0x1BDCu) + rd32(m, a5 + 0x1BB0u);
+
+        d0 = (uint16_t)(sum >> 16);
+        r->d[0] = (sum << 16) | (sum >> 16);
+    }
     /* 0x0BF22C suba.w #8,a0 ; 0x0BF230 cmp.w (a0),d0 ; 0x0BF232 blt */
     do {
         a0 -= 8u;

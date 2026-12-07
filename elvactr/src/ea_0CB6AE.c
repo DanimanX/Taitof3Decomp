@@ -44,7 +44,7 @@ int Ea_0CB6AE(const f3mem_t *m, f3regs_t *r)
     d0 = set_word(d0, (uint16_t)((uint16_t)d0 - rd16(m, a5 + 0x1BCCu))); /* 0x0CB6D2 */
 
     /* 0x0CB6D6 cmp2.w $0CB710(pc),d0 ; 0x0CB6DC bcs.b $0CB710 (the rts) */
-    if (cmp2_out(m, 0x0CB710u, (uint16_t)d0))
+    if (cmp2_out(m, 0x0CB712u, (uint16_t)d0))
         goto done;
 
     a1 = 0x0CB79Cu;                                                /* 0x0CB6DE lea */

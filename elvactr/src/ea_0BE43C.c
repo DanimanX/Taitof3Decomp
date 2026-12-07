@@ -88,6 +88,7 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
         wr32(m, a4 + 0x0030u, 0xFFFFFFFFu);
         wr32(m, a4 + 0x0034u, 0xFFFFFFFFu);
         wr32(m, a4 + 0x0038u, 0xFFFFFFFFu);
+        r->a[0] = a0;
         return;
     }
     if ((int16_t)rd16(m, a5 + 0x1C2Eu) <= 0x14) {          /* 0x0C289A ble */
@@ -102,15 +103,16 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
             wr32(m, a4 + 0x0038u, 0xFFFF0020u);
         else
             wr32(m, a4 + 0x0038u, 0x00200020u);            /* 0x0C2844 */
+        r->a[0] = a0;
         return;
     }
 
     /* 0x0C28A4 bsr 0x0C2872: pad word from A5-0x7F47/48 or -0x7F43/44, inverted. */
     if (rd16(m, a4 + 0x0004u) == 0u) {
-        d0 = (uint32_t)(uint16_t)((uint16_t)rd8(m, a5 - 0x7F47u) << 8);
+        d0 = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)rd8(m, a5 - 0x7F47u) << 8);
         d0 = (d0 & 0xFFFF00FFu) | rd8(m, a5 - 0x7F48u);
     } else {
-        d0 = (uint32_t)(uint16_t)((uint16_t)rd8(m, a5 - 0x7F43u) << 8);
+        d0 = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)rd8(m, a5 - 0x7F43u) << 8);
         d0 = (d0 & 0xFFFF00FFu) | rd8(m, a5 - 0x7F44u);
     }
     d0 = (d0 & 0xFFFFFF00u) | (uint32_t)(uint8_t)~(d0 & 0xFFu);   /* 0x0C288E not.b */
@@ -142,8 +144,9 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
         d1--;
     }
     r->d[0] = d0;
-    r->d[1] = d1;
+    r->d[1] = 0x0000FFFFu;                                          /* moveq #5 then dbra to -1 */
     r->d[2] = d2;
+    r->a[0] = a0;
 }
 
 /* ROM 0x0BEE3C: the counter value at A4+0x52, nibble-rotated, clamped into the

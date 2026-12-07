@@ -31,9 +31,9 @@ static void ea_rebase_scroll(const f3mem_t *m, f3regs_t *r, uint32_t a5)
 
 /* 0x0C76EA: claim the next free word slot of the A5+0x1B1C ring (16 probes,
  * stride 4, mask 0x3C from A5+0x1CAC) and publish it at A5+0x1ADC[n] with
- * n = ++A5+0x1CAE. Returns 0 when full, else the caller's D0 (movem restores
- * D0/D1/A1 before the rts). */
-static uint32_t ea_slot_alloc(const f3mem_t *m, uint32_t a5, uint32_t d0in)
+ * n = ++A5+0x1CAE. Returns 0 when full (Z set), else 1; A0 is left on the slot
+ * (on the ring base when full) and the movem restores D0/D1/A1. */
+static uint32_t ea_slot_alloc(const f3mem_t *m, uint32_t a5, uint32_t *a0out)
 {
     uint32_t base = a5 + 0x1B1Cu;
     uint16_t d1 = rd16(m, a5 + 0x1CACu);
@@ -49,9 +49,11 @@ static uint32_t ea_slot_alloc(const f3mem_t *m, uint32_t a5, uint32_t d0in)
             n = rd16(m, a5 + 0x1CAEu);
             wr32(m, a5 + 0x1ADCu + (uint32_t)(int32_t)(int16_t)n * 4u,
                  base + (uint32_t)(int32_t)(int16_t)d1);
-            return d0in;
+            *a0out = base + (uint32_t)(int32_t)(int16_t)d1;   /* 0x0C7714 lea (a0,d1.w),a0 */
+            return 1u;
         }
     }
+    *a0out = base;                                   /* 0x0C76F0 lea $1b1c(a5),a0 */
     return 0u;
 }
 
@@ -59,8 +61,8 @@ static uint32_t ea_slot_alloc(const f3mem_t *m, uint32_t a5, uint32_t d0in)
 static int ea_in_bounds(const f3mem_t *m, uint16_t v)
 {
     /* 0x0C1C40 cmp2.w (0x0C1BD6): word bounds {0x0002, 0xFFF0}, signed. */
-    int16_t lo = (int16_t)rd16(m, 0x000C1BD6u);
-    int16_t hi = (int16_t)rd16(m, 0x000C1BD8u);
+    int16_t lo = (int16_t)rd16(m, 0x000C1BD8u);   /* the pair sits at 0xC1BD8/0xC1BDA: {-16, 20} */
+    int16_t hi = (int16_t)rd16(m, 0x000C1BDAu);
 
     return (int16_t)v >= lo && (int16_t)v <= hi;
 }
@@ -131,6 +133,7 @@ hit:
             wr8(m, a5 + 0x1BC2u, 0xFFu);             /* 0x0C1C6C st.b */
 
         d0 = set_word(d0, rd16(m, a5 - 0x6104u));    /* 0x0C1C70 */
+        a1 = 0x000C1CF0u;                            /* 0x0C1C74 lea $c1cf0(pc),a1 */
         if (rd32(m, 0x000C1CF0u
                     + (uint32_t)(int32_t)(int16_t)(uint16_t)d0 * 4u) != 0u) {
             a1 = rd32(m, 0x000C1CF0u
@@ -174,12 +177,12 @@ hit:
     wr32(m, a4 + 0x0C6u, 0u);                        /* 0x0C1CBC */
 
     if (rd16(m, a4 + 0x04u) == 0u) {                 /* 0x0C1CC0 bne */
-        if (ea_slot_alloc(m, a5, d0) != 0u) {        /* 0x0C1CC6 beq */
+        if (ea_slot_alloc(m, a5, &a0) != 0u) {        /* 0x0C1CC6 beq */
             wr16(m, a0 + 0x02u, 0x0072u);            /* 0x0C1CCE */
             wr16(m, a0, 1u);                         /* 0x0C1CD4 */
         }
     } else {
-        if (ea_slot_alloc(m, a5, d0) != 0u) {        /* 0x0C1CDA beq */
+        if (ea_slot_alloc(m, a5, &a0) != 0u) {        /* 0x0C1CDA beq */
             wr16(m, a0 + 0x02u, 0x00C8u);            /* 0x0C1CE2 */
             wr16(m, a0, 1u);                         /* 0x0C1CE8 */
         }

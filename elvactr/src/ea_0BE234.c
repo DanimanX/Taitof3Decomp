@@ -84,6 +84,7 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
         wr32(m, a4 + 0x0030u, 0xFFFFFFFFu);
         wr32(m, a4 + 0x0034u, 0xFFFFFFFFu);
         wr32(m, a4 + 0x0038u, 0xFFFFFFFFu);
+        r->a[0] = a0;
         return;
     }
     if ((int16_t)rd16(m, a5 + 0x1C2Eu) <= 0x14) {          /* 0x0C289A ble */
@@ -98,15 +99,16 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
             wr32(m, a4 + 0x0038u, 0xFFFF0020u);
         else
             wr32(m, a4 + 0x0038u, 0x00200020u);            /* 0x0C2844 */
+        r->a[0] = a0;
         return;
     }
 
     /* 0x0C28A4 bsr 0x0C2872: pad word from A5-0x7F47/48 or -0x7F43/44, inverted. */
     if (rd16(m, a4 + 0x0004u) == 0u) {
-        d0 = (uint32_t)(uint16_t)((uint16_t)rd8(m, a5 - 0x7F47u) << 8);
+        d0 = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)rd8(m, a5 - 0x7F47u) << 8);
         d0 = (d0 & 0xFFFFFF00u) | rd8(m, a5 - 0x7F48u);
     } else {
-        d0 = (uint32_t)(uint16_t)((uint16_t)rd8(m, a5 - 0x7F43u) << 8);
+        d0 = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)rd8(m, a5 - 0x7F43u) << 8);
         d0 = (d0 & 0xFFFFFF00u) | rd8(m, a5 - 0x7F44u);
     }
     d0 = (d0 & 0xFFFFFF00u) | (uint32_t)(uint8_t)~(d0 & 0xFFu);   /* 0x0C288E not.b */
@@ -138,8 +140,9 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
         d1--;
     }
     r->d[0] = d0;
-    r->d[1] = d1;
+    r->d[1] = 0x0000FFFFu;                                          /* moveq #5 then dbra to -1 */
     r->d[2] = d2;
+    r->a[0] = a0;
 }
 
 /* ROM 0x0BEE3C: the counter value at A4+0x52, nibble-rotated, clamped into the
@@ -7820,13 +7823,13 @@ static void s_C5778(const f3mem_t *m, f3regs_t *r);
 static void s_C5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t d0 = set_word(r->d[0], rd16(m, r->a[5] - 0x6104u));
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
-    /* 0x0C577C cmp2.w $c5772(pc),d0 ; 0x0C5782 bcc.b $c5794 */
-    if (!((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi)) {
+    /* 0x0C577C cmp2.w (bounds 0xC5774/0xC5776),d0 ; 0x0C5782 bcc.b $c5794 skips when inside */
+    if ((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi) {
         /* 0x0C5784 cmp.w $c5774(pc),d0 ; 0x0C5788 bgt.b $c5790 */
-        if ((int16_t)(uint16_t)d0 > hi)
+        if ((int16_t)(uint16_t)d0 > lo)
             d0 = set_word(d0, rd16(m, 0x000C5776u));      /* 0x0C5790 */
         else
             d0 = set_word(d0, rd16(m, 0x000C5774u));      /* 0x0C578A */
@@ -8037,8 +8040,8 @@ static int s_BF4B6(const f3mem_t *m, f3regs_t *r)
 L_bf500:
     /* 0x0BF500 cmp2.w $bf4b0(pc),d0 ; 0x0BF506 bcs.b $bf546
      * (bounds 0x013F/0x0000: low > high, so the reversed range test applies) */
-    if (s_cmp2_out((int16_t)(uint16_t)d0, (int16_t)rd16(m, 0x000BF4B0u),
-                   (int16_t)rd16(m, 0x000BF4B2u)))
+    if (s_cmp2_out((int16_t)(uint16_t)d0, (int16_t)rd16(m, 0x000BF4B2u),      /* the pair sits at 0xBF4B2/0xBF4B4 */
+                   (int16_t)rd16(m, 0x000BF4B4u)))
         goto L_bf546;
 L_bf508:
     /* 0x0BF508 moveq #$35,d4 ; 0x0BF50A tst.w $82a(a4) ; bmi.b $bf512 */

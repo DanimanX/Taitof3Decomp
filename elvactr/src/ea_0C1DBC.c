@@ -42,16 +42,12 @@
 
 /* CMP2.W <ea>,D2 for this code: signed word compare of the register against
  * the upper bound at <ea> and the lower bound at <ea>+2; returns the C flag. */
-static int cmp2w_below(uint32_t rn, uint32_t upper, uint32_t lower)
+/* CMP2.W: C set (bcc not taken) when the signed word is outside {lower, upper}. */
+static int cmp2w_outside(uint32_t rn, uint32_t lower, uint32_t upper)
 {
-    int32_t v  = (int16_t)(rn & 0xFFFFu);
-    int32_t up = (int16_t)(upper & 0xFFFFu);
-    int32_t lo = (int16_t)(lower & 0xFFFFu);
+    int16_t v = (int16_t)(rn & 0xFFFFu);
 
-    if (v > up) {
-        return 0;                    /* above the upper bound: C clear */
-    }
-    return v < lo;                   /* below the lower bound: C set */
+    return v < (int16_t)(lower & 0xFFFFu) || v > (int16_t)(upper & 0xFFFFu);
 }
 
 int Ea_0C1DBC(const f3mem_t *m, f3regs_t *r)
@@ -121,13 +117,13 @@ int Ea_0C1DBC(const f3mem_t *m, f3regs_t *r)
        | (uint32_t)(uint16_t)((d1 & 0xFFFFu) + 1u);
 
     /* 0x0C1DFA cmp2.w $c1db2(pc),d2 ; 0x0C1E00 bcc 0x0C1E0E */
-    if (cmp2w_below(d2, rd16(m, 0x0C1DB2u), rd16(m, 0x0C1DB4u))) {
+    if (cmp2w_outside(d2, rd16(m, 0x0C1DB4u), rd16(m, 0x0C1DB6u))) {   /* pair at 0xC1DB4: {-1, 1} */
         /* 0x0C1E02 add.w d1,d1 */
         d1 = (d1 & 0xFFFF0000u)
            | (uint32_t)(uint16_t)((d1 & 0xFFFFu) + (d1 & 0xFFFFu));
 
         /* 0x0C1E04 cmp2.w $c1db6(pc),d2 ; 0x0C1E0A bcc 0x0C1E0E */
-        if (cmp2w_below(d2, rd16(m, 0x0C1DB6u), rd16(m, 0x0C1DB8u))) {
+        if (cmp2w_outside(d2, rd16(m, 0x0C1DB8u), rd16(m, 0x0C1DBAu))) {   /* pair at 0xC1DB8: {-5, 5} */
             /* 0x0C1E0C add.w d1,d1 */
             d1 = (d1 & 0xFFFF0000u)
                | (uint32_t)(uint16_t)((d1 & 0xFFFFu) + (d1 & 0xFFFFu));

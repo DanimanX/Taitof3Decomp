@@ -42,12 +42,12 @@ static void ea_reset_scroll(const f3mem_t *m, uint32_t a5)
 static uint16_t ea_record_index(const f3mem_t *m, uint32_t a5)
 {
     int16_t d0 = (int16_t)rd16(m, a5 - 0x6104u);
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);    /* the pair sits at 0xC5774/0xC5776 */
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
     if (d0 >= lo && d0 <= hi)                      /* 0x0C577C cmp2.w ; bcc */
         return (uint16_t)d0;                       /* 0x0C5794 rts */
-    return d0 > 0 ? rd16(m, 0x000C5776u) : rd16(m, 0x000C5774u);
+    return d0 > lo ? (uint16_t)hi : (uint16_t)lo;
 }
 
 /* 0x0C63B4: expand one sprite block. Writes 17 longs to *(A4+4) + (d0.w), where

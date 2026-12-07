@@ -731,7 +731,7 @@ static uint32_t Sub_C1BDC(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t a
                                     rd16(m, rd32(m, r->a[0] + 0x0012u) - 0x0Cu)));
                 r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] -
                                                        rd16(m, r->a[0] + 0x000Au)));
-                if (!OutsideBounds(m, 0x0C1BD6u, (uint16_t)r->d[1])) /* 0x0C1C40 */
+                if (!OutsideBounds(m, 0x0C1BD8u, (uint16_t)r->d[1])) /* 0x0C1C40 */
                     break;                           /* 0x0C1C50: lift found */
             }
         }

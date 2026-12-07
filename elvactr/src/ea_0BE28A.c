@@ -20,12 +20,6 @@
  * translated yet, so this returns -1 when it would have to enter them. */
 #include "ea_auto.h"
 
-/* cmp2.w bounds test: carry clear (i.e. "inside") while lo <= v <= hi. */
-static int in_cmp2(uint16_t v, uint16_t lo, uint16_t hi)
-{
-    return v >= lo && v <= hi;
-}
-
 /* 0x0C272C: publish the 0x00..0xFF option byte as the object's counter. */
 static void s_c272c(const f3mem_t *m, uint32_t a4, uint32_t a5)
 {
@@ -39,14 +33,14 @@ static void s_c272c(const f3mem_t *m, uint32_t a4, uint32_t a5)
 static uint32_t s_c5778(const f3mem_t *m, uint32_t a5)
 {
     uint16_t d0 = rd16(m, a5 - 0x6104u);         /* 0x0C5778 */
-    uint16_t lo = rd16(m, 0x0C5772u);
-    uint16_t hi = rd16(m, 0x0C5774u);
+    uint16_t lo = rd16(m, 0x0C5774u);            /* the pair sits at 0xC5774/0xC5776 */
+    uint16_t hi = rd16(m, 0x0C5776u);
 
-    if (in_cmp2(d0, lo, hi)) {                   /* 0x0C577C bcc.b $c5794 */
-        if ((int16_t)d0 > (int16_t)hi)           /* 0x0C5784 cmp.w ; bgt */
-            d0 = rd16(m, 0x0C5776u);             /* 0x0C5790 */
+    if ((int16_t)d0 < (int16_t)lo || (int16_t)d0 > (int16_t)hi) {   /* 0x0C577C bcc.b $c5794 skips when inside */
+        if ((int16_t)d0 > (int16_t)lo)           /* 0x0C5784 cmp.w ; bgt */
+            d0 = hi;                             /* 0x0C5790 */
         else
-            d0 = hi;                             /* 0x0C578A */
+            d0 = lo;                             /* 0x0C578A */
     }
     return d0;                                   /* 0x0C5794 rts */
 }

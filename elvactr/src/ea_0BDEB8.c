@@ -26,12 +26,13 @@ static void s_0C5778(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x6104u); /* 0x0C5778 */
     v = (int16_t)(uint16_t)r->d[0];
-    int16_t lo = (int16_t)rd16(m, 0x00C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x00C5774u);
+    /* 0x0C577C cmp2.w: the bound pair is the two words after the displacement word's base, 0xC5774/0xC5776 */
+    int16_t lo = (int16_t)rd16(m, 0x00C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x00C5776u);
 
-    if (v >= lo && v <= hi) {                          /* 0x0C577C cmp2.w: carry clear */
-        uint16_t w = (v > hi) ? rd16(m, 0x00C5776u)    /* 0x0C5790 (never taken) */
-                              : rd16(m, 0x00C5774u);   /* 0x0C578A */
+    if (v < lo || v > hi) {                            /* 0x0C5782 bcc skips when inside */
+        uint16_t w = (v > lo) ? (uint16_t)hi           /* 0x0C5790 */
+                              : (uint16_t)lo;          /* 0x0C578A */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
     }
     r->a[7] += 4u;                                     /* 0x0C5794 rts */

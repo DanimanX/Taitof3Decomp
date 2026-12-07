@@ -360,8 +360,8 @@ adc:
     r->d[0] = set_word(r->d[0], (uint16_t)(rd16(m, a4 + 0x0010u) - rd16(m, a5 + 0x1BCAu))); /* 0x0CEAEE */
     /* 0x0CEAF6 cmp2.w $ceb12(pc),d0 is the signed "inside [-1,0]" test below. */
     {
-        int16_t lo = (int16_t)rd16(m, 0x0CEB12u);
-        int16_t hi = (int16_t)rd16(m, 0x0CEB14u);
+        int16_t lo = (int16_t)rd16(m, 0x0CEB14u);                 /* the pair sits at 0xCEB14/0xCEB16: {0, 168} */
+        int16_t hi = (int16_t)rd16(m, 0x0CEB16u);
         int16_t v = (int16_t)(uint16_t)r->d[0];
         if (v >= lo && v <= hi) return 0;                         /* 0x0CEAFC bcc 0x0CEB10 (rts) */
     }

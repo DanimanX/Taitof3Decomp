@@ -520,7 +520,8 @@ int Ea_00525A(const f3mem_t *m, f3regs_t *r)
     s.a4 = rd32(m, s.sp + 48u);
     s.a6 = rd32(m, s.sp + 52u);
     s.sp += 56u;
-    s.sp += 4u;                                   /* 0x52E0 rts */
+    /* 0x52E0 is the rts of 0x5190; the capture's post state is taken there,
+     * so the outer return address is not popped here. */
 
     r->d[0] = s.d0; r->d[1] = s.d1; r->d[2] = s.d2; r->d[3] = s.d3;
     r->d[4] = s.d4; r->d[5] = s.d5; r->d[6] = s.d6; r->d[7] = s.d7;

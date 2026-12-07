@@ -26,7 +26,7 @@ DROM = open("work/maincpu.bin", "rb").read()
 SYSTEM = "You translate Motorola 68020 assembly to exact, compilable C11. Output one ```c code block and nothing else."
 REF0 = open("src/auto/fn_004216.c").read()
 # per-game file/function prefix and title (elvactr: ea_/Ea_)
-GAMES = {"elvactr": ("ea", "Elevator Action Returns"), "bublbob2": ("bb", "Bubble Bobble II")}
+GAMES = {"elvactr": ("ea", "Elevator Action Returns"), "bublbob2": ("bb", "Bubble Bobble II"), "gunlock": ("gl", "Rayforce")}
 PIT = open("work/zcap/pitfalls.txt").read() if os.path.exists("work/zcap/pitfalls.txt") else ""
 
 
@@ -209,7 +209,7 @@ def build_run(G, a, src):
         return None, "COMPILE ERROR:\n" + (c0.stderr or c0.stdout)[:3000]
     others = [obj_of(G, f, inc) for f in glob.glob(f"{G.g}/src/{G.p}_*.c") if not f.endswith(f"{G.p}_{A}.c")]
     c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, f"-DFN1={G.P}_{A}", f'-DFN1_ADDR="{A}"',
-                        f'-DFN1_DIR="{G.g}/work/ram/fn_"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), *(["-DFN1_FULL", "-DCMP_STACK"] if G.g == "bublbob2" else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
+                        f'-DFN1_DIR="{G.g}/work/ram/fn_"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), *(["-DFN1_FULL", "-DCMP_STACK"] if G.g in ("bublbob2", "gunlock") else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
                         "-o", exe, "tests/test_fn.c", src, *others, "build/libf3.a"], capture_output=True, text=True)
     if c.returncode:
         return None, "COMPILE/LINK ERROR:\n" + (c.stderr or c.stdout)[:3000]
@@ -252,7 +252,7 @@ def accept(G, a, src):
     if proto not in h:
         open(hp, "w").write(h.replace("/* END generated */", proto + "/* END generated */"))
     ip = f"{G.g}/tests/fn_auto.inc"
-    regs = "SEGREGS" if os.environ.get("SEG") == "1" else ("FULLREGS" if G.g == "bublbob2" else "ALLREGS")
+    regs = "SEGREGS" if os.environ.get("SEG") == "1" else ("FULLREGS" if G.g in ("bublbob2", "gunlock") else "ALLREGS")
     line = f'    {{ "{G.P} 0x{A} auto", "{G.g}/work/ram/fn_{A}", {G.P}_{A}, {regs} }},\n'
     if line not in open(ip).read():
         open(ip, "a").write(line)

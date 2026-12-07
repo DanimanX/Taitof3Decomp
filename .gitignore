@@ -66,3 +66,9 @@ bublbob2/ghidra_proj/
 bublbob2/work/ghidra_bootstrap.log
 bublbob2/work/ram/
 bublbob2/work/drafts/
+
+# Fourth game (gunlock / Rayforce): Ghidra DB holds the ROM bytes
+gunlock/ghidra_proj/
+gunlock/work/ghidra_bootstrap.log
+gunlock/work/ram/
+gunlock/work/drafts/

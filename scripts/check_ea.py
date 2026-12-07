@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check (and optionally accept) a hand/agent draft of one routine of a second game
-(GAME=elvactr default, or GAME=bublbob2: prefix bb_/Bb_).
+(GAME=elvactr default, or GAME=bublbob2: prefix bb_/Bb_, GAME=gunlock: gl_/Gl_).
 
   scripts/check_ea.py listing <ADDR>          print the disassembly + callee listings + Darius relative
   scripts/check_ea.py check <ADDR> <draft.c>  build against the capture, report bit-exact calls

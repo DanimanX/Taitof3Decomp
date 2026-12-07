@@ -85,6 +85,10 @@ build/test_fn: tests/test_fn.c tests/capture.h tests/fn_auto.inc src/common/f3me
 	@mkdir -p build
 	$(CC) $(CFLAGS) -o $@ tests/test_fn.c $(SRC)
 
+.PHONY: coverage-gunlock
+coverage-gunlock:
+	python3 scripts/coverage_game.py gunlock "Rayforce"
+
 .PHONY: coverage-bublbob2
 coverage-bublbob2:
 	python3 scripts/coverage_game.py bublbob2 "Bubble Bobble II"
@@ -102,6 +106,16 @@ build/test_elvactr: tests/test_fn.c tests/capture.h elvactr/tests/fn_auto.inc el
 .PHONY: test-elvactr
 test-elvactr: build/test_elvactr
 	timeout 1800 ./build/test_elvactr 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1
+
+# Rayforce (gunlock): register-level routines in gunlock/src, tested against
+# gunlock/work/ram captures (run from the repository root). FULLREGS + stack.
+GL_SRC := $(wildcard gunlock/src/*.c)
+build/test_gunlock: tests/test_fn.c tests/capture.h gunlock/tests/fn_auto.inc gunlock/src/gl_auto.h $(GL_SRC) build/libf3.a
+	$(CC) $(CFLAGS) -Wno-type-limits -Wno-unused-function -iquote src/auto -DCMP_STACK -DGAME_INC='"../gunlock/tests/fn_auto.inc"' -DGAME_HDR='"../gunlock/src/gl_auto.h"' \
+	  -DGAME_ROM='"gunlock/work/maincpu.bin"' -o $@ tests/test_fn.c $(GL_SRC) build/libf3.a
+.PHONY: test-gunlock
+test-gunlock: build/test_gunlock
+	timeout 1800 ./build/test_gunlock 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1
 
 # Bubble Bobble II: register-level routines in bublbob2/src, tested against
 # bublbob2/work/ram captures (run from the repository root).

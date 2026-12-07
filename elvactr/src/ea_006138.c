@@ -17,6 +17,6 @@ int Ea_006138(const f3mem_t *m, f3regs_t *r)
     }
     r->d[0] = 0;                                       /* 0x006162: final record count minus five. */
     r->d[2] = rd32(m, r->a[7]);                        /* 0x006164 */
-    r->a[7] += 4u;                                     /* 0x006164: restore D2, then RTS. */
+    r->a[7] += 8u;                                     /* 0x006164: restore D2, then RTS. */
     return 0;
 }

@@ -26,6 +26,8 @@ static void s_000d54(const f3mem_t *m, f3regs_t *r)
     uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2], d3 = r->d[3];
     uint32_t d4 = r->d[4], d5 = r->d[5], d6 = 0u, d7 = 0x1Fu;
     uint32_t a0 = r->a[0], a1 = r->a[1], a2 = r->a[2], a3 = 0x00416180u;
+    const uint32_t o_d6 = r->d[6], o_d7 = r->d[7], o_a3 = r->a[3];
+    d5 = r->d[5];
 
     /* 0x000D54 ori.w #$700,sr ... 0x000D96 andi.w #$f0ff,sr: net clears the
      * interrupt mask bits 8-11 (SR is not otherwise touched). */
@@ -39,11 +41,11 @@ static void s_000d54(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp - 32u, d3);
     wr32(m, sp - 28u, d4);
     wr32(m, sp - 24u, d5);
-    wr32(m, sp - 20u, d6);
-    wr32(m, sp - 16u, d7);
+    wr32(m, sp - 20u, o_d6);
+    wr32(m, sp - 16u, o_d7);
     wr32(m, sp - 12u, a1);
     wr32(m, sp - 8u, a2);
-    wr32(m, sp - 4u, a3);
+    wr32(m, sp - 4u, o_a3);
 
     for (;;) {
         if (rd16(m, a3) != 0u) {                    /* 0x000D66 tst.w (a3) / bne */

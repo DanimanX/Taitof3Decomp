@@ -2,7 +2,7 @@
  * A4+0x4A through the 0xBD6E0 / 0xBD7E6 helpers (result +0x10 -> A4+0xBE,
  * result -0x10 -> A4+0xC0), then tail-jump to 0x3AA0.
  *
- *   1598AC  d0.w = word[A4+0x46] ; d1.w = word[A4+0x4A] ; d2 = d1
+ *   1598AC  d0.w = word[A4+0x46] ; d1.w = word[A4+0x4A] ; d2.w = d1.w
  *   1598B6  d1.w -= 0x14 ; d2.w -= 4
  *   1598BE  push d2.w, d1.w, d0.w ; jsr 0xBD6E0
  *   1598CA  d3.w = pop.w ; A1 = pop.l (the two words pushed above, as one long)
@@ -37,7 +37,7 @@ int Ea_1598AC(const f3mem_t *m, f3regs_t *r)
     /* 0x1598AC..0x1598BA */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a4 + 0x46u);
     r->d[1] = (r->d[1] & 0xFFFF0000u) | rd16(m, a4 + 0x4Au);
-    r->d[2] = r->d[1];
+    r->d[2] = (r->d[2] & 0xFFFF0000u) | (r->d[1] & 0xFFFFu);
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint32_t)(uint16_t)(r->d[1] - 0x14u);
     r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint32_t)(uint16_t)(r->d[2] - 4u);
 
@@ -59,7 +59,7 @@ int Ea_1598AC(const f3mem_t *m, f3regs_t *r)
     /* 0x1598D6..0x1598E4 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a4 + 0x46u);
     r->d[1] = (r->d[1] & 0xFFFF0000u) | rd16(m, a4 + 0x4Au);
-    r->d[2] = r->d[1];
+    r->d[2] = (r->d[2] & 0xFFFF0000u) | (r->d[1] & 0xFFFFu);
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint32_t)(uint16_t)(r->d[1] - 0x14u);
     r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint32_t)(uint16_t)(r->d[2] - 4u);
 

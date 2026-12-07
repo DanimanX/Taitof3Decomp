@@ -386,10 +386,6 @@ static int h_00622C(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00006334u);                    /* 0x006330 jsr $6138(pc) */
     if (Ea_006138(m, r) < 0)
         return -1;
-    /* The accepted Ea_006138 model stops after its `move.l (a7)+,d2`: the
-     * rts at 0x006166 pops the return address too, so A7 is one long short
-     * there.  Restore it, or the A2/A3/A4 pops below read the wrong slots. */
-    r->a[7] += 4u;
 
     /* 0x006334..0x00634A: bit 6 of +0xA, 0 when set and 1 when clear. */
     if (rd8(m, a2 + 0x0Au) & 0x40u)                  /* 0x006334 btst.b #$6,$a(a2) */

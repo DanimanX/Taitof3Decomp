@@ -220,11 +220,6 @@ static int s_393c(const f3mem_t *m, f3regs_t *r)
             switch (r->a[1]) {
             case 0x154A1Au:
                 (void)Ea_154A1A(m, r);
-                /* The accepted Ea_154A1A leaves A7 one long low: its 0x14F550
-                 * copy drops the two pushed argument words itself and the
-                 * 0x154A96 addq.w #$4 is applied on top.  The ROM's jsr/rts
-                 * pair moves A7 by +4, so restore that here. */
-                r->a[7] += 4u;
                 break;
             case 0x154A3Au: (void)Ea_154A3A(m, r); break;
             case 0x158724u: (void)Ea_158724(m, r); break;

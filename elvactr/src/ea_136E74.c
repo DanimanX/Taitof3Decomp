@@ -51,9 +51,11 @@ int Ea_136E74(const f3mem_t *m, f3regs_t *r)
 
     /* 0x136EA8 jsr $132d2e.l.  No arguments: the callee reads only A5.  The
      * capture's exit PC (0x13322A) is inside it, so the return address the jsr
-     * pushed is still on the stack at the post snapshot (SP = entry-4) and the
-     * callee's own translation (Ea_132D2E) ends exactly there. */
+     * pushed is still on the stack at the post snapshot (SP = entry-4).  The
+     * callee's own translation (Ea_132D2E) runs one instruction further, the
+     * 0x13322A move.l #$8,-(a7), so take that long back. */
     r->a[7] = sp0 - 4u;
     Ea_132D2E(m, r);
+    r->a[7] += 4u;
     return 0;
 }

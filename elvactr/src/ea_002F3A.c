@@ -200,13 +200,11 @@ int Ea_002F3A(const f3mem_t *m, f3regs_t *r)
             uint16_t n = (uint16_t)rd8(m, a0);     /* 0x003120 move.b (a0)+,d0 */
             uint16_t d1v = d1;
             a0 += 1u;
-            for (;;) {                             /* 0x003124..0x00312E dbra */
-                wr8(m, a1 + d1v, rd8(m, a0));
+            while (n != 0u) {                      /* 0x003122 bra.b $312e: dbra tests first */
+                wr8(m, a1 + d1v, rd8(m, a0));      /* 0x003124 */
                 a0 += 1u;
                 d1v = (uint16_t)((d1v + 1u) & 0x03FFu);
-                n = (uint16_t)(n - 1u);
-                if ((int16_t)n == -1)
-                    break;
+                n = (uint16_t)(n - 1u);            /* 0x00312E dbra */
             }
             r->a[0] = a0;
             r->d[1] = set_word(r->d[1], d1v);

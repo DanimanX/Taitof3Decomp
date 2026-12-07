@@ -86,6 +86,7 @@ static int ea_bd546(const f3mem_t *m, uint32_t d0in, uint32_t d1in, uint32_t *d0
         goto free;
     a0 = rd32(m, 0x408994u);                                 /* 0x0BD530 */
     a0 = a0 + (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (uint32_t)(int32_t)sy * 2u);
+    *a0io = a0;                                              /* 0x0BD534 leaves A0 on the map row */
     /* 0x0BD538 bftst (a0){D0:1}: the x cell picks the bit */
     if (!ea_bftest(m, a0, (uint16_t)sx, 1u))
         goto free;

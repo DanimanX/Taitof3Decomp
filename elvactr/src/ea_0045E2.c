@@ -50,8 +50,15 @@ static uint16_t s_0BD516(const f3mem_t *m, f3regs_t *r, uint32_t *a0_out)
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + (uint32_t)((int32_t)(int16_t)d1 * 2));
     *a0_out = a0;
 
-    /* 0x0BD538 bftst (a0){0:1} -> bit 7 of the cell byte */
-    return ((rd8(m, a0) & 0x80u) != 0u) ? 0xFFFFu : 0u;
+    /* 0x0BD538 bftst (a0){d0:1} -> bit d0 (signed, from MSB of (a0)) */
+    {
+        int32_t off = (int32_t)(int16_t)d0;
+        int32_t byte_off = (off >= 0) ? (off >> 3) : -(((-off) + 7) >> 3);
+        unsigned bit = (unsigned)(off & 7);
+
+        return ((rd8(m, a0 + (uint32_t)byte_off) & (0x80u >> bit)) != 0u)
+               ? 0xFFFFu : 0u;
+    }
 }
 
 /* ROM 0x0BD546: 0 when the cell is free, else 1/2 for the first 0x41B81C
@@ -71,10 +78,10 @@ static int s_0BD546(const f3mem_t *m, f3regs_t *r)
     probe = s_0BD516(m, r, &a0);
     r->a[7] += 4u;
 
-    /* 0x0BD54C movem.w (a7)+,d0-d1: the words come back, the flags do not */
-    r->d[0] = (uint32_t)rd16(m, r->a[7] + 0u);
+    /* 0x0BD54C movem.w (a7)+,d0-d1: sign-extends both words; flags unchanged */
+    r->d[0] = (uint32_t)(int32_t)(int16_t)rd16(m, r->a[7] + 0u);
     d1w = rd16(m, r->a[7] + 2u);
-    r->d[1] = set_word(r->d[1], d1w);
+    r->d[1] = (uint32_t)(int32_t)(int16_t)d1w;
     r->a[7] += 4u;
     r->a[0] = a0;
 
@@ -109,6 +116,7 @@ static int s_0BD546(const f3mem_t *m, f3regs_t *r)
                 r->a[7] += 8u;
                 r->d[0] = 1u;                       /* moveq #1,d0 */
                 r->a[0] = a0;
+                r->a[7] += 4u;                      /* 0x0BD5AC rts */
                 return 0;
             }
         }
@@ -123,6 +131,7 @@ static int s_0BD546(const f3mem_t *m, f3regs_t *r)
                     r->a[7] += 8u;
                     r->d[0] = 2u;                   /* moveq #2,d0 */
                     r->a[0] = a0;
+                    r->a[7] += 4u;                  /* 0x0BD5A4 rts */
                     return 0;
                 }
             }
@@ -138,6 +147,7 @@ static int s_0BD546(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 8u;
     r->d[0] = 0u;
     r->a[0] = a0;
+    r->a[7] += 4u;                                  /* 0x0BD59C rts */
     return 2;
 }
 

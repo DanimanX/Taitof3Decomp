@@ -131,6 +131,7 @@ l41e:
         if ((uint16_t)d7 == 0xFFFFu)
             break;
     }
+    r->a[4] = a4;                                    /* A4 past the eight (x, y) pairs */
 
 done:
     r->a[0] = a0;                                    /* A0 = the list cursor left by the loop */

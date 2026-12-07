@@ -90,11 +90,14 @@ int Ea_0A6746(const f3mem_t *m, f3regs_t *r)
                 goto hit;
         }
         a0 += 0x18u;                                 /* 0x0A6762 lea.l $18(a0),a0 */
-        if (cnt == 0u)                               /* 0x0A6766 dbra d7,$a674c */
+        if (cnt == 0u) {                             /* 0x0A6766 dbra d7,$a674c */
+            cnt = 0xFFFFu;
             break;
+        }
         cnt--;
     }
 
+    r->d[7] = cnt;                                   /* moveq cleared the high word */
     r->d[0] = d0;
     r->d[1] = d1;
     r->d[2] = d2;
@@ -107,6 +110,7 @@ hit:
     wr16(m, a0 + 0x14u, (uint16_t)d0);
     wr16(m, a0 + 0x16u, (uint16_t)d1);
 
+    r->d[7] = cnt;
     r->d[0] = d0;
     r->d[1] = d1;
     r->d[2] = d2;

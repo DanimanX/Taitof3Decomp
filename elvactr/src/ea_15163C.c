@@ -16,7 +16,7 @@ int Ea_15163C(const f3mem_t *m, f3regs_t *r)
     a6 = r->a[7];
 
     /* 0x151640 movem.l d0-d7, -(a7) */
-    r->a[7] -= 28;
+    r->a[7] -= 32;
     wr32(m, r->a[7] + 0u, d0);
     wr32(m, r->a[7] + 4u, d1);
     wr32(m, r->a[7] + 8u, d2);
@@ -63,23 +63,23 @@ int Ea_15163C(const f3mem_t *m, f3regs_t *r)
 
     /* 0x151676 cmp.w d6, d7 */
     /* 0x151678 ble.w $15167e */
-    if ((int16_t)d7 <= (int16_t)d6) {
+    if ((int16_t)d7 > (int16_t)d6) {
         /* 0x15167C neg.w d5 */
         d5 = (uint16_t)(-(int16_t)d5);
     }
 
-    /* 0x15167E move.w $48cc(a5), d2 */
-    d2 = (uint16_t)rd16(m, a5 + 0x48cc);
-
     do {
+        /* 0x15167E move.w $48cc(a5), d2 */
+        d2 = (uint16_t)rd16(m, a5 + 0x48cc);
+
         /* 0x151682 move.w (a0, d7.w * 2), d0 */
-        d0 = (uint16_t)rd16(m, a0 + d7 * 2);
+        d0 = (uint16_t)rd16(m, a0 + (uint32_t)((int32_t)(int16_t)d7 * 2));
 
         /* 0x151686 bfins d2, d0{23:9} */
-        d0 = (d0 & ~(0x1FFu << 23)) | ((d2 & 0x1FFu) << 23);
+        d0 = (d0 & ~0x1FFu) | (d2 & 0x1FFu);
 
         /* 0x15168A move.w d0, (a0, d7.w * 2) */
-        wr16(m, a0 + d7 * 2, d0);
+        wr16(m, a0 + (uint32_t)((int32_t)(int16_t)d7 * 2), (uint16_t)d0);
 
         /* 0x15168E add.l d4, d3 */
         d3 += d4;
@@ -115,9 +115,10 @@ int Ea_15163C(const f3mem_t *m, f3regs_t *r)
     d5 = rd32(m, r->a[7] + 20u);
     d6 = rd32(m, r->a[7] + 24u);
     d7 = rd32(m, r->a[7] + 28u);
-    r->a[7] += 28;
+    r->a[7] += 32;
 
     /* 0x1516AE unlk a6 */
+    r->a[7] = a6;
     a6 = rd32(m, r->a[7]);
     r->a[7] += 4;
 

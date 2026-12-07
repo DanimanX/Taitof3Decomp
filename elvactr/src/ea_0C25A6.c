@@ -92,7 +92,7 @@ int Ea_0C25A6(const f3mem_t *m, f3regs_t *r)
             goto copy;
 
         /* ---- 0x0C25F0: fade the 30 records towards white --------------- */
-        d5 = set_word(d5, w);                        /* 0x0C25F0 */
+        d5 = set_word(d5, rd16(m, a4 + 0x0858u));    /* 0x0C25F0 move.w $858(a4),d5 */
         d6 = 0x001Du;                                /* 0x0C25F4 moveq #$1d,d6 */
         do {
             d0 = set_word(d0, rd16(m, a1));          /* 0x0C25F6 move.w (a1)+,d0 */

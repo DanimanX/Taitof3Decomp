@@ -11,7 +11,9 @@ static int c2_in(const f3mem_t *m, uint32_t addr, uint16_t v)
     return (int16_t)v >= lo && (int16_t)v <= hi;
 }
 
-/* 0x0A69A8: hit test for one panel; D3 = 0xFFFF on a hit, 0 otherwise. */
+/* 0x0A69A8: hit test for one panel; D3 = 0xFFFF on a hit, 0 otherwise.
+ * The callee ends in rts (0x0A69F6 / 0x0A69FC), so it pops the return
+ * address the caller pushed: r->a[7] += 4 on every exit path. */
 static uint16_t s_a69a8(const f3mem_t *m, f3regs_t *r, uint32_t a0)
 {
     const uint32_t a2 = r->a[2];
@@ -28,17 +30,23 @@ static uint16_t s_a69a8(const f3mem_t *m, f3regs_t *r, uint32_t a0)
     wr8(m, a0 + 0x0827u, unsel);
     wr8(m, a0 + 0x0826u, 0x01u);                         /* 0x0A69C2 */
     wr32(m, a0 + 0x005Au, r->d[2]);                      /* 0x0A69C8 move.l d2,$5a(a0) */
+    r->a[7] += 4u;                                       /* 0x0A69FC rts */
     return 0xFFFFu;                                      /* 0x0A69F8 */
 other:
-    if (!c2_in(m, a0 + 0x081Eu, d0))                     /* 0x0A69CE bcs */
+    if (!c2_in(m, a0 + 0x081Eu, d0)) {                   /* 0x0A69CE bcs */
+        r->a[7] += 4u;                                   /* 0x0A69F6 rts */
         return 0u;                                       /* 0x0A69F4 clr.w d3 */
-    if (!c2_in(m, a0 + 0x0822u, d1))                     /* 0x0A69D6 bcs */
+    }
+    if (!c2_in(m, a0 + 0x0822u, d1)) {                   /* 0x0A69D6 bcs */
+        r->a[7] += 4u;                                   /* 0x0A69F6 rts */
         return 0u;
+    }
     unsel = (uint8_t)(((int16_t)rd16(m, a2 + 0x0014u) < 0) ? 0xFFu : 0x00u); /* 0x0A69E2 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | unsel;
     wr8(m, a0 + 0x0827u, unsel);                         /* 0x0A69E4 */
     wr8(m, a0 + 0x0826u, 0xFFu);                         /* 0x0A69E8 */
     wr32(m, a0 + 0x005Au, r->d[2]);                      /* 0x0A69EE */
+    r->a[7] += 4u;                                       /* 0x0A69FC rts */
     return 0xFFFFu;
 }
 

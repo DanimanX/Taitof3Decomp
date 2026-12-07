@@ -361,9 +361,10 @@ int Ea_13729E(const f3mem_t *m, f3regs_t *r)
         wr16(m, a4 + 0x0024u,                     /* 0x1372E6 addi.w #$400 */
              (uint16_t)(rd16(m, a4 + 0x0024u) + 0x400u));
         d0 = (d0 & 0xFFFFu) >> 8;                 /* 0x1372EC lsr.w #8 */
-        d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)d0; /* 0x1372EE ext.w */
+        d0 = (uint32_t)(int32_t)(int16_t)(int8_t)d0; /* 0x1372EE ext.w */
         d0 = (uint16_t)(d0 + d0);                 /* 0x1372F0 add.w */
         d0 = (uint16_t)(d0 + d0);                 /* 0x1372F2 add.w */
+        r->a[0] = 0x00001B54u;                    /* 0x1372F4 lea $1b54.w,a0 */
         d0 = rd32(m, 0x1B54u + (uint32_t)(int32_t)(int16_t)(uint16_t)d0); /* 0x1372F8 */
         d0 = d0 << 2;                             /* 0x1372FC lsl.l #2 */
         d0 = d0 + 0xFE380000u;                    /* 0x1372FE addi.l */

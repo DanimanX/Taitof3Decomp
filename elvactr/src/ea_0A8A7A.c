@@ -49,6 +49,7 @@ static void ea_probe(const f3mem_t *m, f3regs_t *r, uint32_t ret)
 {
     uint32_t a5 = r->a[5];
     uint32_t d1 = r->d[1];
+    uint16_t x = (uint16_t)r->d[0];                       /* 0x0BD9F8 move.w d0,d2 */
     uint32_t d4 = set_word(r->d[4], (uint16_t)r->d[1]);   /* 0x0BD9FA move.w d1,d4 */
     uint32_t a0, a1, a2;
     uint16_t n;
@@ -104,13 +105,13 @@ static void ea_probe(const f3mem_t *m, f3regs_t *r, uint32_t ret)
             a1 = rd32(m, a2);                              /* 0x0BDA96 movea.l (a2)+,a1 */
             a2 += 4u;
             if (rd32(m, a1 + 0x24u) != 0u                     /* tst.l $24(a1) */
-                && !cmp2_out_w(m, a1 + 0x24u, (uint16_t)r->d[0])
+                && !cmp2_out_w(m, a1 + 0x24u, x)
                 && (int16_t)(uint16_t)r->d[0] > (int16_t)rd16(m, a1 + 0x2Cu)
                 && (int16_t)(uint16_t)d1 <= (int16_t)rd16(m, a1 + 0x2Cu)) {
                 r->d[0] = set_word(r->d[0], rd16(m, a1 + 0x2Cu));
                 a0 = a1 + 0x24u;
             }
-            if (!cmp2_out_w(m, a1 + 0x34u, (uint16_t)r->d[0])
+            if (!cmp2_out_w(m, a1 + 0x34u, x)
                 && (int16_t)(uint16_t)r->d[0] > (int16_t)rd16(m, a1 + 0x3Cu)
                 && (int16_t)(uint16_t)d1 <= (int16_t)rd16(m, a1 + 0x3Cu)) {
                 r->d[0] = set_word(r->d[0], rd16(m, a1 + 0x3Cu));

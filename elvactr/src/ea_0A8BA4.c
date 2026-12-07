@@ -96,21 +96,31 @@ static uint16_t probe_BD516(const f3mem_t *m, uint16_t d0w, uint16_t d1w, int *f
     /* adda.w (a0,d1.w*2),a0 : brief EA 0x1200 -> D1.w, scale 2 */
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0 + 2u * (uint32_t)(int32_t)y);
     a0 += (uint32_t)(int32_t)x >> 3;   /* column byte within the row */
-    *flags = (rd8(m, a0) & 0x80u) != 0u;
+    *flags = (rd8(m, a0) & (0x80u >> (x & 7))) != 0u;
     return (uint16_t)(*flags ? 1u : 0u);
 }
 
-static uint16_t probe_BD546(const f3mem_t *m, uint16_t d0w, uint16_t d1w)
+static uint16_t probe_BD546(const f3mem_t *m, uint16_t d0w, uint16_t d1w,
+                            uint32_t *d0io, uint32_t *d1io, int *neg_out)
 {
     int flags;
 
     (void)probe_BD516(m, d0w, d1w, &flags);
 
-    if (flags != 0)
-        return d0w;                                /* 0x0BD550 bne $bd59c */
+    /* 0x0BD54C movem.w (a7)+,d0-d1 sign-extends both words to 32 bits. */
+    *d0io = (uint32_t)(int32_t)(int16_t)d0w;
+    *d1io = (uint32_t)(int32_t)(int16_t)d1w;
+
+    if (flags != 0) {
+        *neg_out = 1;
+        return 0xFFFFu;                            /* 0x0BD550 bne $bd59c (N=1) */
+    }
+    *neg_out = 0;
     /* 0x0BD552 tst.w $41b818 ; bmi $bd59a */
-    if ((int16_t)rd16(m, 0x41B818u) < 0)
+    if ((int16_t)rd16(m, 0x41B818u) < 0) {
+        *d0io = 0u;                                /* 0x0BD59A moveq #0,d0 */
         return 0u;
+    }
     /* 0x0BD55E move.w $41b818,d2 ; lea $41b81c,a1 */
     {
         uint16_t d2 = rd16(m, 0x41B818u);
@@ -123,8 +133,10 @@ static uint16_t probe_BD546(const f3mem_t *m, uint16_t d0w, uint16_t d1w)
             if (!cmp2_w_out((int16_t)d0w, (int16_t)rd16(m, a0 + 0x34u),
                             (int16_t)rd16(m, a0 + 0x36u))) {
                 if (!cmp2_w_out((int16_t)d1w, (int16_t)rd16(m, a0 + 0x3Cu),
-                                (int16_t)rd16(m, a0 + 0x3Eu)))
+                                (int16_t)rd16(m, a0 + 0x3Eu))) {
+                    *d0io = 1u;                    /* 0x0BD5AA moveq #1,d0 */
                     return 1u;                     /* 0x0BD5A6 */
+                }
             }
             /* 0x0BD57C tst.l $24(a0) ; beq $bd592 ;
              * cmp2.w $24(a0),d0 ; bcs ; cmp2.w $2c(a0),d1 ; bcc $bd59e */
@@ -132,11 +144,15 @@ static uint16_t probe_BD546(const f3mem_t *m, uint16_t d0w, uint16_t d1w)
                 !cmp2_w_out((int16_t)d0w, (int16_t)rd16(m, a0 + 0x24u),
                             (int16_t)rd16(m, a0 + 0x26u)) &&
                 !cmp2_w_out((int16_t)d1w, (int16_t)rd16(m, a0 + 0x2Cu),
-                            (int16_t)rd16(m, a0 + 0x2Eu)))
+                            (int16_t)rd16(m, a0 + 0x2Eu))) {
+                *d0io = 2u;                        /* 0x0BD5A2 moveq #2,d0 */
                 return 2u;                         /* 0x0BD59E */
+            }
             /* 0x0BD592 dbra d2,$bd56a */
-            if (d2 == 0u)
-                return 0u;                         /* 0x0BD59A moveq #0,d0 */
+            if (d2 == 0u) {
+                *d0io = 0u;                        /* 0x0BD59A moveq #0,d0 */
+                return 0u;
+            }
             d2 = (uint16_t)(d2 - 1u);
         }
     }
@@ -148,22 +164,25 @@ static void h_468A(const f3mem_t *m, uint32_t a4, uint32_t *d0io, uint32_t *d1io
 {
     uint16_t d0w, d1w, d2w;
     uint32_t a0, a1 = 0u;
+    int neg = 0;
 
     /* 0x00468A movem.l d2,-(a7) */
     uint32_t d2_saved = *d2io;
-    (void)d1io;
     /* 0x00468E move.w $46(a4),d0 ; move.w $4a(a4),d1 ; addq.w #1,d1 */
     d0w = rd16(m, a4 + 0x46u);
     d1w = (uint16_t)(rd16(m, a4 + 0x4Au) + 1u);
     *d0io = set_word(*d0io, d0w);
+    *d1io = set_word(*d1io, d1w);
     /* 0x004698 jsr $bd546 ; 0x00469E beq $4710 ; 0x0046A2 bgt $46ae */
-    d0w = probe_BD546(m, d0w, d1w);
+    d0w = probe_BD546(m, d0w, d1w, d0io, d1io, &neg);
     if (d0w == 0u)
         goto ret0;
-    if ((int16_t)d0w > 0)
+    if (!neg && (int16_t)d0w > 0)
         a1 = 0u;                                   /* 0x0046AE movea.l a0,a1 */
-    else
+    else {
         d0w = 0xFFFFu;                             /* 0x0046A6 move.w #-1,d0 */
+        *d0io = set_word(*d0io, d0w);
+    }
     d2w = d0w;                                     /* 0x0046B0 move.w d0,d2 */
     /* 0x0046B2 movea.l $4(a4),a0 ; the +/-1 step is refined below */
     a0 = rd32(m, a4 + 4u);
@@ -176,10 +195,10 @@ static void h_468A(const f3mem_t *m, uint32_t a4, uint32_t *d0io, uint32_t *d1io
     d0w = (uint16_t)(d0w + rd16(m, a0));
     d1w = rd16(m, a0 + 4u);
     /* 0x0046C6 jsr $bd546 ; beq $4710 ; bgt $46e0 */
-    d0w = probe_BD546(m, d0w, d1w);
+    d0w = probe_BD546(m, d0w, d1w, d0io, d1io, &neg);
     if (d0w == 0u)
         goto ret0;
-    if ((int16_t)d0w > 0) {
+    if (!neg && (int16_t)d0w > 0) {
         /* 0x0046E0 cmpi.w #2,d0 ; beq $4710 ; tst.w d2 ; bge $4710 */
         if (d0w == 2u || (int16_t)d2w >= 0)
             goto ret0;

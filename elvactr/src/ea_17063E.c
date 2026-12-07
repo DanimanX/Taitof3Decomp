@@ -243,7 +243,7 @@ static void h_6d96(const f3mem_t *m, uint32_t a5)
  * at A5+0x4E3A (12 bytes per slot, descending), shifting the older slots down.
  * D1 = the 1-based slot used, 0 when the timestamp is not newer than the list. */
 static uint32_t h_171058(const f3mem_t *m, uint32_t a5, uint32_t a0,
-                         uint32_t *a1out)
+                         uint32_t *a1out, uint32_t *a2out)
 {
     uint32_t d0 = rd32(m, a0 + 0x5Eu);             /* 0x171058 move.l $5e(a0),d0 */
     uint32_t a1 = a5 + 0x4E3Au;                    /* 0x17105C lea.l $4e3a(a5),a1 */
@@ -275,6 +275,7 @@ static uint32_t h_171058(const f3mem_t *m, uint32_t a5, uint32_t a0,
         wr32(m, a2 + 8u, rd32(m, a2 - 0x04u));     /* 0x1710A0 */
         a2 -= 0x0Cu;                               /* 0x1710A6 lea.l -$c(a2),a2 */
     }
+    *a2out = a2;
     wr32(m, a1 + 0u, d0);                          /* 0x1710AC move.l d0,(a1) */
     wr16(m, a1 + 4u, rd16(m, a5 - 0x6104u));       /* 0x1710AE */
     wr16(m, a1 + 6u, rd16(m, a0 + 0x06u));         /* 0x1710B4 move.w $6(a0),$6(a1) */
@@ -291,10 +292,11 @@ int Ea_17063E(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x00170644u);                  /* 0x17063E jsr $6d96.l */
     h_6d96(m, a5);
+    r->a[7] += 4u;                                 /* 0x006DAE rts */
 
     /* 0x170644..0x170650 */
     r->a[0] = 0x004077BEu;                         /* 0x170644 lea.l $4077be.l,a0 */
-    d1 = h_171058(m, a5, r->a[0], &a1);            /* 0x17064A jsr $171058(pc) */
+    d1 = h_171058(m, a5, r->a[0], &a1, &r->a[2]);            /* 0x17064A jsr $171058(pc) */
     r->d[1] = d1;
     r->d[0] = rd32(m, r->a[0] + 0x5Eu);            /* D0 = the timestamp, left by 0x171058 */
     r->a[1] = a1;
@@ -302,7 +304,7 @@ int Ea_17063E(const f3mem_t *m, f3regs_t *r)
 
     /* 0x170654..0x170660 */
     r->a[0] = 0x0040809Au;                         /* 0x170654 lea.l $40809a.l,a0 */
-    d1 = h_171058(m, a5, r->a[0], &a1);            /* 0x17065A jsr $171058(pc) */
+    d1 = h_171058(m, a5, r->a[0], &a1, &r->a[2]);            /* 0x17065A jsr $171058(pc) */
     r->d[1] = d1;
     r->d[0] = rd32(m, r->a[0] + 0x5Eu);
     r->a[1] = a1;

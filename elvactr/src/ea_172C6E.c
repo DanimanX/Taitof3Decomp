@@ -230,6 +230,7 @@ int Ea_172C6E(const f3mem_t *m, f3regs_t *r)
     r->a[6] = r->a[7];
     r->a[7] -= 0x28u;
     push_movem(m, r, 0x1CFCu);                     /* 0x172C72 d2-d7/a2-a4 */
+    const uint32_t frame = r->a[7];
 
     r->a[2] = 0x0061C000u;                         /* 0x172C76 */
     r->a[4] = 0x00174478u;                         /* 0x172C7C */
@@ -238,7 +239,7 @@ int Ea_172C6E(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[6] - 0x28u, d0);                  /* 0x172C84 */
     d4 = 0u;                                       /* 0x172C88 */
     d3 = 0u;                                       /* 0x172C8A */
-    d7 = 0x000000FFu;                              /* 0x172C8C moveq #$ff,d7 */
+    d7 = 0xFFFFFFFFu;                              /* 0x172C8C moveq #$ff,d7 (sign-extended) */
     wr32(m, r->a[6] - 0x24u, d7);                  /* 0x172C8E/0x172C90 */
     wr32(m, r->a[6] - 0x20u, 0u);                  /* 0x172C94 */
     wr32(m, r->a[6] - 0x1Cu, 0u);                  /* 0x172C98 */
@@ -246,6 +247,7 @@ int Ea_172C6E(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x00172CA6u);                  /* 0x172CA0 jsr $6d96 */
     s_6d96(m, r);
+    r->a[7] = frame;                               /* 0x006DAE rts */
 
     /* 0x172CA6..0x172CBC: copy the 0x48-long option table to 0x61E200 */
     d2 = 0u;
@@ -262,7 +264,10 @@ int Ea_172C6E(const f3mem_t *m, f3regs_t *r)
      * sound call (D1, A1) and the 0x622C pad shadow (A0, A1, D1) would have
      * overwritten.  Everything after it - the sound stop, the pad refresh, the
      * table decode at 0x374E and the menu loop - is a later frame. */
+    push_word(m, r, 0u);                           /* 0x172CBE clr.w -(a7) */
+    r->pc = 0x00172CC0u;                           /* the host goes on at the jsr $2f3a */
     r->d[0] = d0;
+    r->d[2] = d2;
     r->d[3] = d3;
     r->d[4] = d4;
     r->d[7] = d7;

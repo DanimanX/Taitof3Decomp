@@ -177,14 +177,11 @@ static void s_A6746(const f3mem_t *m, f3regs_t *r, uint32_t d3)
 static void s_A66EC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t d2 = r->d[2], d3 = r->d[3], d7 = r->d[7];
-    uint32_t a0 = r->a[0];
 
-    d3 = rd32(m, r->a[4] + 0x04u);                     /* 0x0A66F0 */
-    s_A6746(m, r, d3);                                 /* 0x0A66F4 bsr */
-    r->d[2] = d2;                                      /* 0x0A66F8 movem.l (SP)+ */
+    s_A6746(m, r, rd32(m, r->a[4] + 0x04u));           /* 0x0A66F0 / 0x0A66F4 bsr */
+    r->d[2] = d2;                                      /* 0x0A66F8 movem.l (SP)+,d2-d3/d7 */
     r->d[3] = d3;
     r->d[7] = d7;
-    r->a[0] = a0;
 }
 
 /* 0x15073C: clear the long at *(A4+0xD6) when it is set.  D0-D2/A0-A1 saved. */
@@ -399,6 +396,7 @@ epilogue:
         wr16(m, a4 + 0x44u, 0u);                       /* 0x153F58 */
         push_long(m, r, 0x153F62u);                    /* 0x153F5C jsr $a6954 */
         s_A6954(m, r);
+        r->a[7] += 4u;                                 /* the helper's rts */
         wr32(m, a4 + 0x04u, 0u);                       /* 0x153F62 */
     }
     r->a[2] = a5 + 0x3794u;                            /* 0x153F6A lea $3794(a5),a2 */
@@ -411,10 +409,12 @@ epilogue:
     r->d[4] = set_word(r->d[4], rd16(m, a4 + 0xCCu));  /* 0x153F84 */
     push_long(m, r, 0x153F8Eu);                        /* 0x153F88 jsr $a66ec */
     s_A66EC(m, r);
+    r->a[7] += 4u;                                 /* the helper's rts */
     r->a[0] = rd32(m, a4 + 0x04u);                     /* 0x153F8E movea.l $4(a4),a0 */
     if (r->a[0] != 0u)                                 /* 0x153F92 tst.l ; beq */
         wr16(m, r->a[0] + 0x10u, 0u);                  /* 0x153F98 */
     push_long(m, r, 0x153FA4u);                        /* 0x153F9E jsr $14f316 */
     s_14F316(m, r);
+    r->a[7] += 4u;                                 /* the helper's rts */
     return Ea_003AAC(m, r);                            /* 0x153FA4 jmp $3aac */
 }

@@ -125,7 +125,7 @@ int Ea_0C64F4(const f3mem_t *m, f3regs_t *r)
 {
     r->d[0] = rd32(m, r->a[1]);                    /* 0x0C64F4 move.l (a1),d0 */
     r->d[0] = rd32(m, r->a[6]);                    /* 0x0C64F6 move.l (a6),d0 */
-    push_movem(m, r, 0x0CC0u);                     /* 0x0C64F8 movem.l d6-d7/a3,-(a7) */
+    push_movem(m, r, 0x08C0u);                     /* 0x0C64F8 movem.l d6-d7/a3,-(a7) */
 
     r->a[3] = r->d[0];                             /* 0x0C64FC movea.l d0,a3 */
     r->d[6] = 0x15u;                               /* 0x0C64FE moveq #$15,d6 */

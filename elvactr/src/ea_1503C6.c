@@ -35,6 +35,7 @@ int Ea_1503C6(const f3mem_t *m, f3regs_t *r)
             break;
     }
 
+    r->a[0] = a0;                                        /* A0 keeps the buffer */
     /* 0x1503F0 movem.l (a7)+,d4-d7 */
     r->d[7] = rd32(m, r->a[7] + 0u);
     r->d[6] = rd32(m, r->a[7] + 4u);

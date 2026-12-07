@@ -158,10 +158,11 @@ int Ea_00461C(const f3mem_t *m, f3regs_t *r)
     uint32_t d2, d3;
 
     /* 0x00461C movem.l d2-d4,-(a7) */
-    r->a[7] -= 12u;
-    wr32(m, r->a[7] + 0u, r->d[4]);
-    wr32(m, r->a[7] + 4u, r->d[3]);
-    wr32(m, r->a[7] + 8u, r->d[2]);
+    const uint32_t sp = r->a[7];
+    r->a[7] = sp - 12u;                                /* D2 at the lowest address */
+    wr32(m, sp - 12u, r->d[2]);
+    wr32(m, sp - 8u, r->d[3]);
+    wr32(m, sp - 4u, r->d[4]);
 
     d2 = set_word(r->d[2], rd16(m, a4 + 0x46u));       /* 0x004620 */
     d3 = set_word(r->d[3], rd16(m, a4 + 0x4Au));       /* 0x004624 */
@@ -173,23 +174,26 @@ int Ea_00461C(const f3mem_t *m, f3regs_t *r)
     r->d[1] = set_word(r->d[1], (uint16_t)d3);
     push_long(m, r, 0x004634u);                        /* 0x004630 bsr $4650 */
     h_04650(m, r);
+    r->a[7] = sp - 12u;                                /* 0x004664 rts */
 
     r->d[0] = set_word(r->d[0], (uint16_t)d2);         /* 0x004634 */
     r->d[1] = set_word(r->d[1], (uint16_t)d3);
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)d2 + 4u)); /* 0x004638 addq.w #4 */
     push_long(m, r, 0x00463Eu);                        /* 0x00463A bsr $4650 */
     h_04650(m, r);
+    r->a[7] = sp - 12u;                                /* 0x004664 rts */
 
     r->d[0] = set_word(r->d[0], (uint16_t)d2);         /* 0x00463E */
     r->d[1] = set_word(r->d[1], (uint16_t)d3);
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)d2 - 4u)); /* 0x004642 subq.w #4 */
     push_long(m, r, 0x004648u);                        /* 0x004644 bsr $4650 */
     h_04650(m, r);
+    r->a[7] = sp - 12u;                                /* 0x004664 rts */
 
     r->d[0] = set_word(r->d[0], (uint16_t)r->d[4]);    /* 0x004648 move.w d4,d0 */
-    r->d[4] = rd32(m, r->a[7] + 0u);                   /* 0x00464A movem.l (a7)+ */
-    r->d[3] = rd32(m, r->a[7] + 4u);
-    r->d[2] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 4u;                                     /* pops + rts */
+    r->d[2] = rd32(m, sp - 12u);                       /* 0x00464A movem.l (a7)+,d2-d4 */
+    r->d[3] = rd32(m, sp - 8u);
+    r->d[4] = rd32(m, sp - 4u);
+    r->a[7] = sp + 4u;                                 /* 0x00464E rts */
     return 0;
 }

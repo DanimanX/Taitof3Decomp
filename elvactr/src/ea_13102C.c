@@ -312,10 +312,12 @@ static void ea_13102C_move(const f3mem_t *m, f3regs_t *r)
     uint16_t d1 = 0x009Fu;                         /* 0x131C16 */
     uint16_t d2 = 0x0140u, d3 = 2u, d4 = 2u;       /* 0x131C1A..0x131C22 */
     uint32_t d5 = 0x00004000u;                     /* 0x131C26 */
-    uint32_t d7 = 0u;
+    uint32_t d7 = r->d[7];
+    uint16_t d6 = (uint16_t)r->d[6];
 
     do {                                           /* 0x131C2C slot scan */
-        if (rd16(m, a0) == 0u)                     /* 0x131C2C beq 0x131C6C */
+        d6 = rd16(m, a0);                          /* 0x131C2C move.w (a0),d6 */
+        if (d6 == 0u)                              /* 0x131C2E beq 0x131C6C */
             goto next;
         if (!((int16_t)d2 > (int16_t)rd16(m, a0 + 8u))) { /* 0x131C32 cmp.w ; bgt */
             wr16(m, a0, 0u);                       /* 0x131C3A clr.w (a0) */
@@ -349,6 +351,7 @@ next:
     r->d[3] = set_word(r->d[3], d3);
     r->d[4] = set_word(r->d[4], d4);
     r->d[5] = d5;
+    r->d[6] = set_word(r->d[6], d6);
     r->d[7] = d7;
     r->a[0] = a0;
 }
@@ -536,7 +539,10 @@ tick:
         ea_13102C_move(m, r);
         /* 0x1311B6 trap #5: the task yields and the capture stops here (its
          * "post" is the state at this trap, SP balanced back to the entry
-         * value, so the whole stack frame chain unwound). */
+         * value, so the whole stack frame chain unwound). The host resumes
+         * at the trap itself. */
+        r->a[7] = sp;
+        r->pc = 0x001311B6u;
         return 0;
     }
 

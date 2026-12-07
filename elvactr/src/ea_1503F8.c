@@ -69,6 +69,7 @@ static int ea_1503f8_body(const f3mem_t *m, f3regs_t *r)
     }
 
     /* 0x15045C rts */
+    r->a[7] += 4u;                              /* the rts pops the caller's PC */
     return 0;
 }
 

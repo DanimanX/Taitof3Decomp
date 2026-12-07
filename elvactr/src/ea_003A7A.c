@@ -215,12 +215,15 @@ static int tail_jump(const f3mem_t *m, f3regs_t *r, uint32_t t)
         switch (t) {
         case 0x003A9Au:                                  /* 0x003A9A jmp ([$10,a4]) */
             t = rd32(m, a4 + 0x0010u);
+            r->a[0] = t;                                      /* movea.l d(a4),a0 */
             break;
         case 0x003AA0u:                                  /* 0x003AA0 jmp ([$14,a4]) */
             t = rd32(m, a4 + 0x0014u);
+            r->a[0] = t;                                      /* movea.l d(a4),a0 */
             break;
         case 0x003AA6u:                                  /* 0x003AA6 jmp ([$18,a4]) */
             t = rd32(m, a4 + 0x0018u);
+            r->a[0] = t;                                      /* movea.l d(a4),a0 */
             break;
         case 0x0014F988u:                                /* 0x14F988 bsr $14f2e0 ; jmp $3aac */
             push_long(m, r, 0x0014F98Cu);

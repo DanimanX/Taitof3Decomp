@@ -33,7 +33,7 @@ static uint32_t s_fill(const f3mem_t *m, uint32_t up, uint32_t down, uint16_t n,
             wr16(m, up + 2u * i, v);
     else
         for (i = 0; i <= (uint32_t)n; i++)
-            wr16(m, down - 2u * i, v);
+            wr16(m, down - 2u * (i + 1u), v);
     return desc ? down - 2u * ((uint32_t)n + 1u) : up + 2u * ((uint32_t)n + 1u);
 }
 
@@ -116,5 +116,6 @@ int Ea_132D2E(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     r->d[0] = d0;
     r->d[1] = d1;
-    return 0;                              /* 0x13322A move.l #8,-(SP): trap #8 next */
+    push_long(m, r, 8u);                   /* 0x13322A move.l #$8,-(a7); stops at 0x133230 trap #$8 */
+    return 0;
 }

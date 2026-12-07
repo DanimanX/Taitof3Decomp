@@ -77,7 +77,6 @@ static void h_BD642(const f3mem_t *m, f3regs_t *r, uint32_t a5)
     a0 += 2u;
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0);
     r->a[0] = a0;
-    r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)d2;  /* 0x0BD678 move.w (a7)+,d2 */
     return;
 
 out_of_range:
@@ -177,6 +176,7 @@ int Ea_0CD960(const f3mem_t *m, f3regs_t *r)
     d2 = (uint16_t)(d2 + 1u);
     d2 = (uint16_t)(d2 << 4);
     d2 = (uint16_t)(d2 + (uint16_t)r->d[0]);
+    r->d[2] = set_word(r->d[2], (uint16_t)d2);
     if ((int16_t)d2 <= 0)                           /* 0x0CD99A ble */
         goto L_CDA10;
     /* 0x0CD99C..0x0CD9A4: (word (a1) + 1) << 4 + d1, give up when <= 0 */
@@ -184,6 +184,7 @@ int Ea_0CD960(const f3mem_t *m, f3regs_t *r)
     d2 = (uint16_t)(d2 + 1u);
     d2 = (uint16_t)(d2 << 4);
     d2 = (uint16_t)(d2 + (uint16_t)r->d[1]);
+    r->d[2] = set_word(r->d[2], (uint16_t)d2);
     if ((int16_t)d2 <= 0)                           /* 0x0CD9A4 ble */
         goto L_CDA10;
 
@@ -214,6 +215,7 @@ int Ea_0CD960(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0CD9D2 move.l ([$44,a4],$fffc),d2 = mem32[mem32[a4+0x44] - 4] */
     d2 = rd32(m, rd32(m, a4 + 0x0044u) - 4u);
+    r->d[2] = d2;
     if ((int32_t)d2 <= 0)                           /* 0x0CD9DA ble */
         goto L_CDA10;
 

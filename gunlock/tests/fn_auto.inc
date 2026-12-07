@@ -240,3 +240,4 @@
     { "Gl 0x02A494 auto", "gunlock/work/ram/fn_02A494", Gl_02A494, FULLREGS },
     { "Gl 0x09AF82 auto", "gunlock/work/ram/fn_09AF82", Gl_09AF82, FULLREGS },
     { "Gl 0x03B886 auto", "gunlock/work/ram/fn_03B886", Gl_03B886, FULLREGS },
+    { "Gl 0x03C02A auto", "gunlock/work/ram/fn_03C02A", Gl_03C02A, FULLREGS },

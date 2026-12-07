@@ -279,7 +279,7 @@ int Ea_0D0076(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t sp = r->a[7];
-    uint32_t d6 = r->d[6], d7 = r->d[7];
+    uint32_t d7 = r->d[7];
     uint16_t v;
 
     v = rd16(m, a4 + 0x10u);                       /* 0D0076 move.w 10(a4),d0 */

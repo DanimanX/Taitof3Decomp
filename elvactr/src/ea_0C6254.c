@@ -32,8 +32,7 @@ int Ea_0C6254(const f3mem_t *m, f3regs_t *r)
 
     a0 = rd32(m, a5 + 0x1BB8u);                         /* 0x0C625C movea.l */
     r->a[0] = a0;
-    d0 = (d0 & 0xFFFF0000u) |
-         (uint32_t)rd16(m, a5 + 0x1BACu);               /* 0x0C6260/0x0C6262 */
+    d0 = (uint32_t)rd16(m, a5 + 0x1BACu);               /* 0x0C6260 moveq #0 ; 0x0C6262 move.w */
     d0 <<= 2;                                           /* 0x0C6266 lsl.l #2 */
 
     if (!bf2(m, a0, d0, &n)) {                          /* 0x0C6268/0x0C626C beq */

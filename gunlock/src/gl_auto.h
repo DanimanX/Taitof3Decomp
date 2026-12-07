@@ -191,5 +191,9 @@ int Gl_02B28C(const f3mem_t *m, f3regs_t *r); /* ROM 0x02B28C */
 int Gl_02B310(const f3mem_t *m, f3regs_t *r); /* ROM 0x02B310 */
 int Gl_0284A8(const f3mem_t *m, f3regs_t *r); /* ROM 0x0284A8 */
 int Gl_028758(const f3mem_t *m, f3regs_t *r); /* ROM 0x028758 */
+int Gl_02BE42(const f3mem_t *m, f3regs_t *r); /* ROM 0x02BE42 */
+int Gl_02C0AA(const f3mem_t *m, f3regs_t *r); /* ROM 0x02C0AA */
+int Gl_02C0DE(const f3mem_t *m, f3regs_t *r); /* ROM 0x02C0DE */
+int Gl_02C1F8(const f3mem_t *m, f3regs_t *r); /* ROM 0x02C1F8 */
 /* END generated */
 #endif

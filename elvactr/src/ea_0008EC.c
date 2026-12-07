@@ -437,8 +437,8 @@ int Ea_0008EC(const f3mem_t *m, f3regs_t *r)
     if (rc)
         return rc;
 
-    r->d[1] = set_word(r->d[1], (uint16_t)rd8(m, a5 - 0x7F4Cu)); /* 0x00090A move.b */
-    r->d[3] = set_word(r->d[3], (uint16_t)rd8(m, a5 - 0x7F49u)); /* 0x00090E move.b */
+    r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, a5 - 0x7F4Cu); /* 0x00090A move.b */
+    r->d[3] = (r->d[3] & 0xFFFFFF00u) | rd8(m, a5 - 0x7F49u); /* 0x00090E move.b */
     r->d[2] = 4u;                                        /* 0x000912 moveq #$4,d2 */
     r->a[0] = a5 - 0x7F6Au;                              /* 0x000914 lea -$7f6a(a5),a0 */
     r->a[2] = a5 - 0x7F5Cu;                              /* 0x000918 lea -$7f5c(a5),a2 */

@@ -6,29 +6,6 @@
  * advances. */
 #include "ea_auto.h"
 
-/* 0x3A4A: the shared object prologue: install the four handlers, arm the
- * A4+0x34 local frame at +0x20 and the 0x3A7A script at +0. */
-static void s_3a4a(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a4 = r->a[4];
-
-    wr32(m, a4 + 0x000Cu, 0x00003A9Au);            /* 0x3A4A */
-    wr32(m, a4 + 0x0010u, 0x00003AA0u);            /* 0x3A52 */
-    wr32(m, a4 + 0x0014u, 0x00003AA6u);            /* 0x3A5A */
-    wr32(m, a4 + 0x0018u, 0x00003AACu);            /* 0x3A62 */
-    r->a[0] = a4 + 0x0034u;                        /* 0x3A6A lea.l $34(a4),a0 */
-    wr32(m, a4 + 0x0020u, r->a[0]);                /* 0x3A6E move.l a0,$20(a4) */
-    r->a[6] = 0x00003A7Au;                         /* 0x3A72 lea.l $3a7a(pc),a6 */
-    wr32(m, a4 + 0x0000u, r->a[6]);                /* 0x3A76 move.l a6,(a4) */
-}
-
-/* 0x16F126: type 0x186 initialiser: arm 0x16FB26 and run the prologue. */
-static void s_16f126(const f3mem_t *m, f3regs_t *r)
-{
-    wr32(m, r->a[4] + 0x001Cu, 0x0016FB26u);       /* 0x16F126 move.l #$16fb26,$1c(a4) */
-    s_3a4a(m, r);                                  /* 0x16F12E jmp $3a4a.w */
-}
-
 int Ea_16AEC2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4], a5 = r->a[5];
@@ -49,17 +26,8 @@ int Ea_16AEC2(const f3mem_t *m, f3regs_t *r)
     wr16(m, a5 - 0x60C4u, (uint16_t)d1);           /* 0x16AEE2 */
     wr16(m, a5 - 0x60C2u, 0x0186u);                /* 0x16AEE6 move.w #$186 */
     push_long(m, r, 0x16AEF2u);                    /* 0x16AEEC jsr $393c.l */
-    (void)Ea_00393C(m, r);
-
-    if (r->d[0] != 0u) {
-        /* 0x393C runs the type initialiser at 0xA6352[(0x186-1)&0xFF] = 0x16F126
-         * with A4 = the new object; do it here since 0x393C has no case for it. */
-        uint32_t a4save = r->a[4];
-
-        r->a[4] = r->d[0];
-        s_16f126(m, r);
-        r->a[4] = a4save;
-    }
+    if (Ea_00393C(m, r) < 0)                       /* runs the 0x16F126 initialiser */
+        return -1;
 
     if (r->d[0] == 0u) goto l_32;                  /* 0x16AEF2 tst.l d0 ; beq.b */
     a0 = r->d[0];                                  /* 0x16AEF6 movea.l d0,a0 */

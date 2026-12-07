@@ -44,6 +44,64 @@ static void s_16ac14(const f3mem_t *m, f3regs_t *r)
     s_3a4a(m, r);                                  /* 0x16AC1C jmp $3a4a.w */
 }
 
+/* ROM 0x1641B0: type-0x17 initialiser -- 0x003A4A-table entry picked by
+ * ((id - 1) & 0xFF) for the id 0x0118 this routine stages. */
+static void s_1641b0(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a4 = r->a[4], a5 = r->a[5];
+    uint32_t d0 = rd32(m, a5 + 0x4DF0u);               /* 0x1641B0 */
+    uint32_t a0;
+
+    if (d0 != 0x004077BEu)                             /* 0x1641B4 beq $1641c4 */
+        wr16(m, a4 + 0x00CCu, 1u);                     /* 0x1641BE */
+
+    if (rd16(m, a5 + 0x4DEEu) == 0u) {                 /* 0x1641C4 tst.w ; bne */
+        wr16(m, a4 + 0x0046u, (uint16_t)(rd16(m, a4 + 0x0046u) - 0x0Eu)); /* 0x1641CC */
+        wr16(m, a4 + 0x0052u, 0x001Eu);                /* 0x1641D2 */
+        wr8(m, a4 + 0x00ADu, (uint8_t)(rd8(m, a4 + 0x00ADu) | 0x01u)); /* 0x1641D8 bset */
+    } else {
+        wr16(m, a4 + 0x0046u, (uint16_t)(rd16(m, a4 + 0x0046u) + 0x0Eu)); /* 0x1641E2 */
+        wr16(m, a4 + 0x0052u, 0xFFE0u);                /* 0x1641E8 */
+        wr8(m, a4 + 0x00ADu, (uint8_t)(rd8(m, a4 + 0x00ADu) & 0xFEu)); /* 0x1641EE bclr */
+    }
+
+    wr16(m, a4 + 0x005Eu, 0u);                         /* 0x1641F4 */
+    wr16(m, a4 + 0x004Eu, 2u);                         /* 0x1641F8 */
+    push_long(m, r, 0x164204u);                        /* 0x1641FE jsr $a6954 */
+    (void)Ea_0A6954(m, r);
+    wr32(m, a4 + 0x0004u, 0u);                         /* 0x164204 */
+
+    if (rd16(m, a5 + 0x4DECu) != 0u) {                 /* 0x16420C tst.w ; beq */
+        wr16(m, a4 + 0x0054u, 0x0020u);                /* 0x164214 */
+        wr16(m, a4 + 0x004Au, (uint16_t)(rd16(m, a4 + 0x004Au) - 8u)); /* 0x16421A */
+        wr32(m, a4 + 0x001Cu, 0x0016438Au);            /* 0x164220 */
+    } else {
+        wr16(m, a4 + 0x0054u, 0u);                     /* 0x164236 */
+        wr16(m, a4 + 0x004Au, (uint16_t)(rd16(m, a4 + 0x004Au) + 0x0Au)); /* 0x16423C */
+        wr32(m, a4 + 0x001Cu, 0x00164350u);            /* 0x164242 */
+    }
+    a0 = a4 + 0x0034u;                                 /* 0x164228 / 0x16424A */
+    wr32(m, a4 + 0x0020u, a0);
+    wr16(m, a4 + 0x0044u, 0u);                         /* 0x164230 / 0x164252 */
+
+    s_3a4a(m, r);                                      /* 0x164256 jmp $3a4a.l */
+    r->a[0] = a0;
+}
+
+/* 0x16F0EA: type 0x173 initialiser. */
+static void s_16f0ea(const f3mem_t *m, f3regs_t *r)
+{
+    wr32(m, r->a[4] + 0x001Cu, 0x0016F8F2u);       /* 0x16F0EA */
+    s_3a4a(m, r);                                  /* 0x16F0F2 jmp $3a4a.w */
+}
+
+/* 0x16F126: type 0x186 initialiser. */
+static void s_16f126(const f3mem_t *m, f3regs_t *r)
+{
+    wr32(m, r->a[4] + 0x001Cu, 0x0016FB26u);       /* 0x16F126 */
+    s_3a4a(m, r);                                  /* 0x16F12E jmp $3a4a.w */
+}
+
 int Ea_00393C(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -154,7 +212,10 @@ int Ea_00393C(const f3mem_t *m, f3regs_t *r)
                 if (Ea_167C72(m, r) < 0) return -1;
                 s_3a4a(m, r);                      /* 0x167CE6 jmp $3a4a.l */
                 break;
+            case 0x1641B0u: s_1641b0(m, r); break;
             case 0x16AC14u: s_16ac14(m, r); break;
+            case 0x16F0EAu: s_16f0ea(m, r); break;
+            case 0x16F126u: s_16f126(m, r); break;
             default: return -1;
             }
             r->d[0] = rd32(m, r->a[7]);

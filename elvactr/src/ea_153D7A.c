@@ -36,42 +36,11 @@ static int cmp2_l_out(const f3mem_t *m, uint32_t ea, uint32_t v)
     return (lo <= hi) ? !(s >= lo && s <= hi) : !(s > hi || s < lo);
 }
 
-/* 0x00393C ends by picking the per-id initialiser from the 0xA6352 pointer
- * table at ((id-1)&0xFF) and calling it through A1 (D0 is saved around the
- * call). Ea_00393C's dispatch knows five of those entries but not the two this
- * routine stages: id 0x159 -> 0x15DA8A and id 0x15A -> 0x15DA7C. Both are
- * translated, so finish the dispatch here with the ROM's jsr frame (the
- * initialiser tail-jumps into 0x003A4A, whose rts pops 0x0039B2).
- *
- * A successful creation is the only case that reaches the initialiser: 0x00393C
- * links the new block at the head of the A5-0x60E2 list, so a head that moved
- * means one was built. Its movem.l epilogue restores d1/d2/a0-a2/a4 but not A6,
- * so A6 keeps whatever the initialiser leaves (0x3A7A, from 0x003A4A). */
-static void s_obj_init_393c(const f3mem_t *m, f3regs_t *r, uint32_t obj,
-                            uint32_t entry)
-{
-    uint32_t d0 = r->d[0], d1 = r->d[1];
-    uint32_t a0 = r->a[0], a1 = r->a[1], a2 = r->a[2], a4 = r->a[4];
-
-    r->a[4] = obj;
-    push_long(m, r, 0x0039B2u);                    /* 0x0039B0 jsr (a1) */
-    if (entry == 0x0015DA7Cu)
-        (void)Ea_15DA7C(m, r);
-    else
-        (void)Ea_15DA8A(m, r);
-    r->d[0] = d0;                                  /* 0x0039B2 movem.l (a7)+,d0 */
-    r->d[1] = d1;
-    r->a[0] = a0;
-    r->a[1] = a1;
-    r->a[2] = a2;
-    r->a[4] = a4;
-}
-
 int Ea_153D7A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t a5 = r->a[5];
-    uint32_t a0, head, obj, entry;
+    uint32_t a0;
     int32_t idx;
 
     /* 0x153D7A move.l $64(a4),d0 ; 0x153D7E cmp2.l $153fa8(pc),d0 ; bcs.w $153d8e.
@@ -145,34 +114,18 @@ L_153E08:
         wr16(m, a5 - 0x60C6u, rd16(m, a0 + 0x0014u));        /* 0x153E3E */
         wr16(m, a5 - 0x60C4u, (uint16_t)r->d[0]);            /* 0x153E44 */
         wr16(m, a5 - 0x60C2u, 0x0159u);                      /* 0x153E48 */
-        head = rd32(m, a5 - 0x60E2u);
         push_long(m, r, 0x153E54u);
         if (Ea_00393C(m, r) < 0)                             /* 0x153E4E jsr $393c */
             return -1;
-        obj = rd32(m, a5 - 0x60E2u);
-        if (obj != head) {
-            entry = rd32(m, 0x000A6352u +
-                (uint32_t)(((rd16(m, a5 - 0x60C2u) - 1u) & 0x00FFu) * 4u));
-            if (entry == 0x0015DA7Cu || entry == 0x0015DA8Au)
-                s_obj_init_393c(m, r, obj, entry);
-        }
         goto L_153E6C;                                       /* 0x153E54 bra.b */
     }
 
     wr16(m, a5 - 0x60C6u, rd16(m, a0 + 0x0014u));  /* 0x153E56 */
     wr16(m, a5 - 0x60C4u, (uint16_t)r->d[0]);      /* 0x153E5C */
     wr16(m, a5 - 0x60C2u, 0x015Au);                /* 0x153E60 move.w #$15a */
-    head = rd32(m, a5 - 0x60E2u);
     push_long(m, r, 0x153E6Cu);
     if (Ea_00393C(m, r) < 0)                       /* 0x153E66 jsr $393c */
         return -1;
-    obj = rd32(m, a5 - 0x60E2u);
-    if (obj != head) {
-        entry = rd32(m, 0x000A6352u +
-            (uint32_t)(((rd16(m, a5 - 0x60C2u) - 1u) & 0x00FFu) * 4u));
-        if (entry == 0x0015DA7Cu || entry == 0x0015DA8Au)
-            s_obj_init_393c(m, r, obj, entry);
-    }
 
 L_153E6C:
     /* 0x153E6C movem.l d0-d1/a0,-(a7) */

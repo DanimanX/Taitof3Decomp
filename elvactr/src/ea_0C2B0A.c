@@ -600,10 +600,10 @@ static void h_C04A2(const f3mem_t *m, uint32_t a4, uint32_t *d0p, uint32_t *d1p,
         *d0p = d0; *d1p = d1; *d2p = d2; *d3p = d3; *d4p = d4;
         return;
     }
-    d3 = rd16(m, rd32(m, a4 + 0x09Cu) + 8u);               /* 0x0C04F0 */
+    d3 = set_word(d3, rd16(m, rd32(m, a4 + 0x09Cu) + 8u)); /* 0x0C04F0 */
     if ((uint16_t)d3 <= 3u) {                              /* 0x0C04F8 bhi */
         if (rd16(m, a4 + 0x06Au) != 0u)
-            d3 = (uint16_t)(d3 ^ 1u);
+            d3 = set_word(d3, (uint16_t)(d3 ^ 1u));        /* 0x0C0504 eori.w */
     }
     h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d3, rd16(m, a4 + 0x06Au), &x, &y);
     d0 = set_word(d0, (uint16_t)x);                        /* 0x0C0518 */
@@ -620,23 +620,24 @@ static void h_C04A2(const f3mem_t *m, uint32_t a4, uint32_t *d0p, uint32_t *d1p,
         d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0544 */
     wr16(m, a4 + 0x08Eu, (uint16_t)d0);
     wr16(m, a4 + 0x090u, (uint16_t)d1);
-    if ((uint16_t)d4 <= 3u)                                /* 0x0C054E bhi */
-        d4 = (uint16_t)(d4 ^ 1u);
-    h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x, &y);
-    d0 = set_word(d0, (uint16_t)x);                        /* 0x0C056A */
-    d1 = set_word(d1, (uint16_t)y);                        /* 0x0C056C */
-    d2 = set_word(d2, rd16(m, a4 + 0x0E6u));   /* 0x0C051E move.w $e6(a4),d2 */
-    if ((int16_t)d2 > (int16_t)rd16(m, a4 + 0x0EEu))
-        d2 = set_word(d2, rd16(m, a4 + 0x0EEu));
-    if ((int16_t)d0 < (int16_t)d2)
-        d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0530 move.w d2,d0 */
-    d2 = set_word(d2, rd16(m, a4 + 0x0E8u));   /* 0x0C0532 */
-    if ((int16_t)d2 < (int16_t)rd16(m, a4 + 0x0F0u))
-        d2 = set_word(d2, rd16(m, a4 + 0x0F0u));
-    if ((int16_t)d0 > (int16_t)d2)
-        d0 = set_word(d0, (uint16_t)d2);       /* 0x0C0544 */
-    wr16(m, a4 + 0x092u, (uint16_t)d0);
-    wr16(m, a4 + 0x094u, (uint16_t)d1);
+    if ((uint16_t)d4 <= 3u) {                              /* 0x0C054E bhi $c0598 */
+        d4 = set_word(d4, (uint16_t)(d4 ^ 1u));            /* 0x0C0556 eori.w */
+        h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x, &y);
+        d0 = set_word(d0, (uint16_t)x);                    /* 0x0C056A */
+        d1 = set_word(d1, (uint16_t)y);                    /* 0x0C056C */
+        d2 = set_word(d2, rd16(m, a4 + 0x0E6u));           /* 0x0C0570 move.w $e6(a4),d2 */
+        if ((int16_t)d2 > (int16_t)rd16(m, a4 + 0x0EEu))
+            d2 = set_word(d2, rd16(m, a4 + 0x0EEu));
+        if ((int16_t)d0 < (int16_t)d2)
+            d0 = set_word(d0, (uint16_t)d2);               /* 0x0C0582 move.w d2,d0 */
+        d2 = set_word(d2, rd16(m, a4 + 0x0E8u));           /* 0x0C0584 */
+        if ((int16_t)d2 < (int16_t)rd16(m, a4 + 0x0F0u))
+            d2 = set_word(d2, rd16(m, a4 + 0x0F0u));
+        if ((int16_t)d0 > (int16_t)d2)
+            d0 = set_word(d0, (uint16_t)d2);               /* 0x0C0596 */
+    }
+    wr16(m, a4 + 0x092u, (uint16_t)d0);                    /* 0x0C0598 */
+    wr16(m, a4 + 0x094u, (uint16_t)d1);                    /* 0x0C059C */
     *d0p = d0; *d1p = d1; *d2p = d2; *d3p = d3; *d4p = d4;
 }
 
@@ -646,12 +647,16 @@ static int s_0C00A2(const f3mem_t *m, f3regs_t *r)
     uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2], d3 = r->d[3];
     uint32_t d4 = r->d[4], d5 = r->d[5];
     uint32_t a0 = r->a[0];
-    uint16_t ccr = (uint16_t)(r->sr & 0xFFu);
+    uint32_t cell;
+    uint16_t ccr;
 
     wr16(m, a4 + 0x07Eu, 0u);                            /* 0x0C00A2 clr.w $7e(a4) */
     wr16(m, a4 + 0x080u, 0u);                            /* 0x0C00A6 clr.w $80(a4) */
     wr16(m, a4 + 0x0A8u, rd16(m, a4 + 0x06Au));          /* 0x0C00AA */
-    wr32(m, a4 + 0x0AAu, rd32(m, a4 + 0x09Cu));          /* 0x0C00B0 */
+    cell = rd32(m, a4 + 0x09Cu);
+    wr32(m, a4 + 0x0AAu, cell);                          /* 0x0C00B0 */
+    ccr = (uint16_t)((r->sr & 0x10u) | ((cell & 0x80000000u) ? 0x08u : 0u) |
+                     (cell == 0u ? 0x04u : 0u));
 
     push_word(m, r, ccr);                                /* 0x0C00B6 move.w ccr,-(a7) */
 
@@ -691,7 +696,7 @@ static int s_0C00A2(const f3mem_t *m, f3regs_t *r)
             /* 0x0C012E bftst $20(a0){10:1} ; sne.b d0 ; andi.w #$1,d0 -
              * bit offset 10 from the MSB of the byte at A0+0x20: byte 1,
              * third bit -> mask 0x20 */
-            d0 = ((rd8(m, a0 + 0x21u) & 0x20u) != 0u) ? 1u : 0u;
+            d0 = set_word(d0, ((rd8(m, a0 + 0x21u) & 0x20u) != 0u) ? 1u : 0u);
             wr16(m, a4 + 0x07Cu,                          /* 0x0C013A or.w d0,$7c(a4) */
                  (uint16_t)(rd16(m, a4 + 0x07Cu) | (uint16_t)d0));
             wr16(m, a4 + 0x084u, rd16(m, a0 + 4u));      /* 0x0C013E */
@@ -710,6 +715,7 @@ static int s_0C00A2(const f3mem_t *m, f3regs_t *r)
                 d3 = r->d[3]; d4 = r->d[4]; a0 = r->a[0];
                 h_C04A2(m, a4, &d0, &d1, &d2, &d3, &d4); /* 0x0C014E bsr $c04a2 */
                 a0 = a0saved;                            /* 0x0C0152 movea.l (a7)+,a0 */
+                r->a[7] += 4u;
             }
         }
     }

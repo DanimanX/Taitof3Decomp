@@ -65,6 +65,7 @@ int Ea_13B26C(const f3mem_t *m, f3regs_t *r)
     d2 = (uint16_t)r->d[2];
     d3 = (uint16_t)r->d[3];
     d2 = (uint16_t)(d2 + rd16(m, a1));               /* 0x13B29E add.w (a1)+,d2 */
+    r->d[2] = set_word(r->d[2], d2);
     a1 += 2u;
     r->a[1] = a1;
     w = rd16(m, a1);                                 /* 0x13B2B8 move.w (a1) */
@@ -83,6 +84,7 @@ int Ea_13B26C(const f3mem_t *m, f3regs_t *r)
     d2 = (uint16_t)r->d[2];
     d3 = (uint16_t)r->d[3];
     d2 = (uint16_t)(d2 + rd16(m, a1));               /* 0x13B2E2 add.w (a1)+,d2 */
+    r->d[2] = set_word(r->d[2], d2);
     a1 += 2u;
     r->a[1] = a1;
     w = rd16(m, a1);

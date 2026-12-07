@@ -104,7 +104,8 @@ int Ea_156E5E(const f3mem_t *m, f3regs_t *r)
     wr32(m, a4 + 0x0018u, 0x00003AACu);                /* 0x003A62 */
     a0 = a4 + 0x0034u;                                 /* 0x003A6A lea.l $34(a4),a0 */
     wr32(m, a4 + 0x0020u, a0);                         /* 0x003A6E move.l a0,$20(a4) */
-    wr32(m, a4 + 0x0000u, 0x00003A7Au);                /* 0x003A72 lea ; 0x003A76 move.l a6,(a4) */
+    r->a[6] = 0x00003A7Au;                             /* 0x003A72 lea.l $3a7a(pc),a6 */
+    wr32(m, a4 + 0x0000u, r->a[6]);                    /* 0x003A76 move.l a6,(a4) */
 
     r->a[0] = a0;
     r->a[7] = sp + 4u;                                 /* 0x003A78 rts */

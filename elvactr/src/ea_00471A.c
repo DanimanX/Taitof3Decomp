@@ -34,7 +34,7 @@ int Ea_00471A(const f3mem_t *m, f3regs_t *r)
             goto l4734;                           /* 0x00472A bra.b */
         goto l4772;
     }
-    if ((int16_t)rd16(m, a1) < 0)                 /* 0x00472C tst.w (a1)/bge */
+    if ((int16_t)rd16(m, a1) >= 0)                /* 0x00472C tst.w (a1)/bge */
         goto l477c;
     a0 = a1;                                      /* 0x004730 movea.l a1,a0 */
     goto l4772;
@@ -54,13 +54,19 @@ l4734:
 l4756:
     d0 = wset(r->d[0], rd16(m, a4 + 0x0046u));    /* 0x004756 move.w $46(a4),d0 */
     d1 = wset(r->d[1], (uint16_t)d0);             /* 0x00475A move.w d0,d1 */
-    d0 = wset(d0, (uint16_t)((uint16_t)d0 - rd16(m, a0 + 0x00BAu))); /* 0x00475C */
-    if ((int16_t)(uint16_t)d0 < 0)                /* 0x004760 bge/neg.w */
-        d0 = wset(d0, (uint16_t)(0u - (uint16_t)d0)); /* 0x004762 */
-    d1 = wset(d1, (uint16_t)((uint16_t)d1 - rd16(m, a1 + 0x00BAu))); /* 0x004764 */
-    if ((int16_t)(uint16_t)d1 < 0)                /* 0x004768 bge/neg.w */
-        d1 = wset(d1, (uint16_t)(0u - (uint16_t)d1)); /* 0x00476A */
-    if ((int16_t)(uint16_t)d0 >= (int16_t)(uint16_t)d1) /* 0x00476C cmp.w/bge */
+    {
+        uint16_t s0 = rd16(m, a0 + 0x00BAu);
+        uint16_t s1 = rd16(m, a1 + 0x00BAu);
+        int16_t old0 = (int16_t)(uint16_t)d0;
+        int16_t old1 = (int16_t)(uint16_t)d1;
+        d0 = wset(d0, (uint16_t)((uint16_t)d0 - s0)); /* 0x00475C */
+        if (old0 < (int16_t)s0)                   /* 0x004760 bge/neg.w */
+            d0 = wset(d0, (uint16_t)(0u - (uint16_t)d0)); /* 0x004762 */
+        d1 = wset(d1, (uint16_t)((uint16_t)d1 - s1)); /* 0x004764 */
+        if (old1 < (int16_t)s1)                   /* 0x004768 bge/neg.w */
+            d1 = wset(d1, (uint16_t)(0u - (uint16_t)d1)); /* 0x00476A */
+    }
+    if ((int16_t)(uint16_t)d1 >= (int16_t)(uint16_t)d0) /* 0x00476C cmp.w d0,d1/bge */
         goto l4772;
     a0 = a1;                                      /* 0x004770 movea.l a1,a0 */
 

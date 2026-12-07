@@ -32,7 +32,7 @@ static uint32_t bf_get(const f3mem_t *m, uint32_t ea, int32_t off, unsigned widt
     return (uint32_t)((acc >> (n * 8u - o - width)) & ((1u << width) - 1u));
 }
 
-/* cmp2.w (d16,PC),D1 against the [0,0x140] window: C is set inside the bounds. */
+/* cmp2.w (d16,PC),D1 against the [0,0x140] window: C is set outside the bounds. */
 static int in_bounds(const f3mem_t *m, uint32_t v)
 {
     uint16_t lo = rd16(m, 0x000B99F0u), hi = rd16(m, 0x000B99F2u);
@@ -89,7 +89,7 @@ int Ea_0B983A(const f3mem_t *m, f3regs_t *r)
             if ((int16_t)(uint16_t)r->d[0] >= 0) {            /* 0x0B98AE blt.b */
                 r->d[1] = wset(r->d[1], (uint16_t)(rd16(m, r->a[1] + 2u)
                                                    - rd16(m, a5 + 0x1BC4u))); /* 0x0B98B0 */
-                if (!in_bounds(m, (uint16_t)r->d[1]))         /* 0x0B98B8 bcs.b */
+                if (in_bounds(m, (uint16_t)r->d[1]))          /* 0x0B98B8 bcs.b */
                     goto act;
             }
             r->d[0] = wset(r->d[0], (uint16_t)(0u - (uint16_t)r->d[0])); /* 0x0B98C4 neg.w */
@@ -99,7 +99,7 @@ int Ea_0B983A(const f3mem_t *m, f3regs_t *r)
             }
             r->d[1] = wset(r->d[1], (uint16_t)(rd16(m, r->a[1] + 2u)
                                                - rd16(m, a5 + 0x1BC4u))); /* 0x0B98CC */
-            if (!in_bounds(m, (uint16_t)r->d[1]))             /* 0x0B98D4 bcs.b */
+            if (in_bounds(m, (uint16_t)r->d[1]))              /* 0x0B98D4 bcs.b */
                 goto act;
             r->a[1] += 0x10u;                                 /* 0x0B98DE */
         }
@@ -121,7 +121,7 @@ int Ea_0B983A(const f3mem_t *m, f3regs_t *r)
             }
             r->d[1] = wset(r->d[1], (uint16_t)(rd16(m, r->a[1] + 2u)
                                                - rd16(m, a5 + 0x1BC4u))); /* 0x0B98FE */
-            if (!in_bounds(m, (uint16_t)r->d[1]))             /* 0x0B9906 bcs.b */
+            if (in_bounds(m, (uint16_t)r->d[1]))              /* 0x0B9906 bcs.b */
                 goto act;
             r->a[1] += 0x10u;                                 /* 0x0B9910 */
         }
@@ -141,7 +141,7 @@ int Ea_0B983A(const f3mem_t *m, f3regs_t *r)
             }
             r->d[1] = wset(r->d[1], (uint16_t)(rd16(m, r->a[1] + 2u)
                                                - rd16(m, a5 + 0x1BC4u))); /* 0x0B992A */
-            if (!in_bounds(m, (uint16_t)r->d[1]))             /* 0x0B9932 bcs.b */
+            if (in_bounds(m, (uint16_t)r->d[1]))              /* 0x0B9932 bcs.b */
                 goto act;
             r->a[1] += 0x10u;                                 /* 0x0B993C */
         }
@@ -161,8 +161,12 @@ act:
     r->d[1] = wset(r->d[1], 0u);                 /* 0x0B9952 clr.w d1 */
     /* 0x0B9954 bra.b $b9974 -> enters the dbra, which decrements first */
     for (;;) {
-        uint32_t d2 = 0x10u;                     /* 0x0B9956 move.w #$10,d2 */
+        uint32_t d2;
 
+        r->d[0] = wset(r->d[0], (uint16_t)((uint16_t)r->d[0] - 1u));   /* 0x0B9974 dbra */
+        if ((uint16_t)r->d[0] == 0xFFFFu)
+            break;
+        d2 = 0x10u;                              /* 0x0B9956 move.w #$10,d2 */
         if ((uint16_t)r->d[1] != 0u)             /* 0x0B995A tst.w d1 ; beq */
             d2 = 0xFFFFFFF0u;                    /* 0x0B995E neg.w d2 */
         r->d[2] = wset(r->d[2], (uint16_t)d2);
@@ -172,9 +176,6 @@ act:
             r->a[1] += (uint32_t)(int32_t)(int16_t)(uint16_t)d2;   /* 0x0B9970 lea (a1,d2.w),a1 */
         else
             r->d[1] = wset(r->d[1], (uint16_t)((uint16_t)r->d[1] ^ 1u)); /* 0x0B996A bchg.b #$0 */
-        r->d[0] = wset(r->d[0], (uint16_t)((uint16_t)r->d[0] - 1u));   /* 0x0B9974 dbra */
-        if ((uint16_t)r->d[0] == 0xFFFFu)
-            break;
     }
 
 at_entry:

@@ -187,6 +187,8 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
         wr32(m, a4 + 0x0030u, 0xFFFFFFFFu);
         wr32(m, a4 + 0x0034u, 0xFFFFFFFFu);
         wr32(m, a4 + 0x0038u, 0xFFFFFFFFu);
+        r->a[0] = a0;
+        r->a[7] += 4u;
         return;
     }
     if ((int16_t)rd16(m, a5 + 0x1C2Eu) <= 0x14) {          /* 0x0C289A ble */
@@ -201,6 +203,8 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
             wr32(m, a4 + 0x0038u, 0xFFFF0020u);
         else
             wr32(m, a4 + 0x0038u, 0x00200020u);            /* 0x0C2844 */
+        r->a[0] = a0;
+        r->a[7] += 4u;
         return;
     }
 
@@ -240,9 +244,11 @@ static void s_C2892(const f3mem_t *m, f3regs_t *r)
             break;
         d1--;
     }
+    r->a[0] = a0;
     r->d[0] = d0;
     r->d[1] = d1;
     r->d[2] = d2;
+    r->a[7] += 4u;
 }
 
 static void s_BEE3C(const f3mem_t *m, f3regs_t *r)
@@ -415,10 +421,13 @@ static void s_BEE60(const f3mem_t *m, f3regs_t *r)
     if ((int32_t)d0 > 0x000F423F)
         d0 = 0x000F423Fu;                               /* 0x0BEEC8 */
     r->d[0] = d0;
-    if (rd32(m, a4 + 0x084Cu) == d0)                    /* 0x0BEED2 beq */
+    if (rd32(m, a4 + 0x084Cu) == d0) {                  /* 0x0BEED2 beq */
+        r->a[7] += 4u;
         return;
+    }
     wr32(m, a4 + 0x084Cu, d0);
     s_6AA8(m, r, d0, 6u, side1 ? 0x0061C040u : 0x0061C004u, 8u);  /* 0x0BEEFE/0x0BEEE2 */
+    r->a[7] += 4u;
 }
 
 static uint32_t width_mask(unsigned bits)
@@ -7311,14 +7320,18 @@ static int s_BE522(const f3mem_t *m, f3regs_t *r)
     uint32_t a4 = r->a[4];
 
     /* 0x0BE522 move.l $836(a4),d0 ; 0x0BE526 ble.b $be538 */
-    if ((int32_t)rd32(m, a4 + 0x836u) <= 0)
+    r->d[0] = rd32(m, a4 + 0x836u);
+    if ((int32_t)r->d[0] <= 0) {
+        r->a[7] += 4u;
         return 0;
+    }
     push_long(m, r, 0x000BE52Cu);                          /* 0x0BE528 bsr */
     if (Ea_0C27E0(m, r) < 0)
         return -1;
     wr32(m, a4 + 0x62u, 0u);                               /* 0x0BE52C */
     wr16(m, a4 + 0x826u, 0u);                              /* 0x0BE530 */
     wr32(m, a4 + 0x5Au, 0u);                               /* 0x0BE534 */
+    r->a[7] += 4u;
     return 0;
 }
 
@@ -7346,14 +7359,18 @@ static int s_C1A56(const f3mem_t *m, f3regs_t *r)
     if (memory_field(m, rd32(m, a4 + 0x9Cu) + 0x20u, 14, 1) == 0u)
         return rom_0C1A1E(m, r, &cc);
     /* 0x0C1A62 move.l $42(a4),d0 ; 0x0C1A66 ble.b $c1a8a */
-    if ((int32_t)rd32(m, a4 + 0x42u) <= 0)
+    r->d[0] = rd32(m, a4 + 0x42u);
+    if ((int32_t)r->d[0] <= 0) {
+        r->a[7] += 4u;
         return 0;
-    a0 = rd32(m, a4 + 0x42u);                              /* 0x0C1A68 movea.l d0,a0 */
+    }
+    a0 = r->d[0];                                          /* 0x0C1A68 movea.l d0,a0 */
     r->a[0] = a0;
     r->d[0] = set_word(r->d[0], rd16(m, a0 + 0x18u));      /* 0x0C1A6A */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] | rd16(m, a0 + 0x1Au)));
     if ((uint16_t)r->d[0] == 0u) {                         /* 0x0C1A72 beq.b $c1a86 */
         wr32(m, a4 + 0x42u, 0u);                           /* 0x0C1A86 */
+        r->a[7] += 4u;
         return 0;
     }
     wr16(m, a4 + 0x48u, rd16(m, a0 + 0x18u));              /* 0x0C1A74 */
@@ -7361,6 +7378,7 @@ static int s_C1A56(const f3mem_t *m, f3regs_t *r)
     /* 0x0C1A80 tst.w $86(a4) ; 0x0C1A84 bpl.b $c1a8a */
     if ((int16_t)rd16(m, a4 + 0x86u) < 0)
         wr32(m, a4 + 0x42u, 0u);                           /* 0x0C1A86 */
+    r->a[7] += 4u;
     return 0;                                              /* 0x0C1A8A rts */
 }
 
@@ -7412,6 +7430,7 @@ L_bf508:
     d4 = 0x35u;
     if ((int16_t)rd16(m, a4 + 0x82Au) >= 0)
         d4 = 0x6Du;                                        /* 0x0BF510 moveq #$6d,d4 */
+    r->d[4] = d4;
     /* 0x0BF512 move.w $f4(a4),d0 ; 0x0BF516 cmp.w $ec(a4),d0 ;
      * 0x0BF51A bge.b $bf520 */
     d0 = set_word(r->d[0], rd16(m, a4 + 0xF4u));

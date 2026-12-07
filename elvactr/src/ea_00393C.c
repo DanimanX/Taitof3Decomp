@@ -24,73 +24,6 @@ static void s_3a4a(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                 /* 0x003A78 rts */
 }
 
-/* 0x0A6954: release the anim block at A4+4 onto the A5-0xAE8 free list. */
-static void s_a6954(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a4 = r->a[4], a5 = r->a[5];
-    uint32_t d0 = rd32(m, a4 + 0x04u);
-
-    r->d[0] = d0;                                  /* 0x0A6954 move.l $4(a4),d0 */
-    if (d0 != 0u) {
-        r->a[1] = d0;                              /* 0x0A695A movea.l d0,a1 */
-        r->a[0] = rd32(m, a5 - 0x0AE8u);           /* 0x0A695C */
-        r->a[0] -= 4u;                             /* 0x0A6960 move.l a1,-(a0) */
-        wr32(m, r->a[0], r->a[1]);
-        wr32(m, a5 - 0x0AE8u, r->a[0]);            /* 0x0A6962 */
-        wr8(m, r->a[1] + 0x13u, 0x00u);            /* 0x0A6966 */
-        wr32(m, a4 + 0x04u, 0u);                   /* 0x0A696C */
-    }
-    r->a[7] += 4u;                                 /* 0x0A6974 rts */
-}
-
-/* 0x0039C0: pop an object block off the A5-0x60EE pool and clear it with
- * 0x0039E0. D0 = the block (A4 points at it), 0 when the pool is exhausted. */
-static void s_39c0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-
-    r->a[0] = rd32(m, a5 - 0x60EEu);               /* 0x0039C0 */
-    if (r->a[0] < 0x00403090u) {                   /* 0x0039C4 cmpa.l #$403090,a0 */
-        r->a[4] = rd32(m, r->a[0]);                /* 0x0039CC movea.l (a0),a4 */
-        r->d[0] = r->a[4];                         /* 0x0039CE move.l a4,d0 */
-        wr32(m, r->a[0], 0u);                      /* 0x0039D0 clr.l (a0)+ */
-        r->a[0] += 4u;
-        wr32(m, a5 - 0x60EEu, r->a[0]);            /* 0x0039D2 */
-        push_long(m, r, 0x0039DAu);                /* 0x0039D6 bsr.w $39e0 */
-        (void)Ea_0039E0(m, r);
-    } else {
-        r->d[0] = 0u;                              /* 0x0039DC moveq #$0,d0 */
-    }
-    r->a[7] += 4u;                                 /* 0x0039DE rts */
-}
-
-/* 0x0A68FE: pop an anim block off the A5-0xAE8 free list, hang it on A4+4 and
- * clear it. D0 = the block, 0 when the list is exhausted. */
-static void s_a68fe(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5], a4 = r->a[4];
-
-    r->a[0] = rd32(m, a5 - 0x0AE8u);               /* 0x0A68FE */
-    if (r->a[0] < 0x00407518u) {                   /* 0x0A6902 cmpa.l #$407518,a0 */
-        r->a[1] = rd32(m, r->a[0]);                /* 0x0A690A movea.l (a0),a1 */
-        r->d[0] = r->a[1];                         /* 0x0A690C move.l a1,d0 */
-        wr32(m, r->a[0], 0u);                      /* 0x0A690E clr.l (a0)+ */
-        r->a[0] += 4u;
-        wr32(m, a5 - 0x0AE8u, r->a[0]);            /* 0x0A6910 */
-        wr32(m, a4 + 0x0004u, r->a[1]);            /* 0x0A6914 */
-        wr16(m, r->a[1] + 0x00u, 0u);              /* 0x0A6918 clr.w (a1) */
-        wr16(m, r->a[1] + 0x08u, 0u);              /* 0x0A691A */
-        wr16(m, r->a[1] + 0x04u, 0u);              /* 0x0A691E */
-        wr16(m, r->a[1] + 0x0Cu, 0u);              /* 0x0A6922 */
-        wr16(m, r->a[1] + 0x10u, 0u);              /* 0x0A6926 */
-        wr8(m, r->a[1] + 0x12u, 0xFFu);            /* 0x0A692A move.b #$ff,$12(a1) */
-        wr8(m, r->a[1] + 0x13u, 0x00u);            /* 0x0A6930 clr.b $13(a1) */
-    } else {
-        r->d[0] = 0u;                              /* 0x0A6936 moveq #$0,d0 */
-    }
-    r->a[7] += 4u;                                 /* 0x0A6938 rts */
-}
-
 /* 0x0B9E32: type 0x37 initialiser. */
 static void s_b9e32(const f3mem_t *m, f3regs_t *r)
 {
@@ -104,90 +37,11 @@ static void s_b9e32(const f3mem_t *m, f3regs_t *r)
     s_3a4a(m, r);                                  /* 0x0B9E4A jmp $3a4a.l */
 }
 
-/* 0x0BC09C: type 0x38 initialiser. */
-static void s_bc09c(const f3mem_t *m, f3regs_t *r)
+/* 0x16AC14: type 0x79 initialiser. */
+static void s_16ac14(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a4 = r->a[4];
-    uint16_t f = (uint16_t)(rd16(m, a4 + 0x005Eu) & ~0x4000u); /* bfclr $5e{1:1} */
-
-    wr16(m, a4 + 0x005Eu, f);                      /* 0x0BC09C */
-    wr16(m, a4 + 0x0090u, 0u);                     /* 0x0BC0A2 clr.w $90(a4) */
-    wr16(m, a4 + 0x0056u, 0u);                     /* 0x0BC0A6 */
-    wr32(m, a4 + 0x001Cu, 0x000BC13Cu);            /* 0x0BC0AC */
-    s_3a4a(m, r);                                  /* 0x0BC0B4 jmp $3a4a.l */
-}
-
-/* 0x0BCA58: type 0x93 initialiser. The id is split by two signed divides:
- * the second quotient picks the script and the remainder word lands in +0x90. */
-static void s_bca58(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a4 = r->a[4];
-    uint32_t d7, d0;
-    uint16_t f = (uint16_t)(rd16(m, a4 + 0x005Eu) & ~0x4000u); /* bfclr $5e{1:1} */
-
-    wr16(m, a4 + 0x005Eu, f);                      /* 0x0BCA58 */
-    wr32(m, a4 + 0x0090u, 0xFFFFFFFFu);            /* 0x0BCA5E */
-    wr16(m, a4 + 0x00D4u, 0u);                     /* 0x0BCA66 */
-    wr16(m, a4 + 0x0056u, 0u);                     /* 0x0BCA6A */
-    wr16(m, a4 + 0x0052u, 0u);                     /* 0x0BCA70 */
-    wr16(m, a4 + 0x0054u, 0u);                     /* 0x0BCA76 */
-    wr16(m, a4 + 0x0064u, 0u);                     /* 0x0BCA7C */
-    wr16(m, a4 + 0x0068u, 0u);                     /* 0x0BCA82 */
-    push_long(m, r, 0x0BCA8Eu);                    /* 0x0BCA88 jsr $a6954.l */
-    s_a6954(m, r);
-
-    d7 = rd16(m, a4 + 0x005Cu);                    /* 0x0BCA8E/0x0BCA90 */
-    wr32(m, a4 + 0x0064u, 0u);                     /* 0x0BCA94 clr.l $64(a4) */
-    /* 0x0BCA98 divs.w #$64,d7: quotient low word, remainder high word */
-    d7 = ((d7 % 100u) << 16) | (d7 / 100u);
-    d7 = (uint32_t)(int32_t)(int16_t)(uint16_t)d7; /* 0x0BCA9C ext.l d7 */
-    /* 0x0BCA9E divs.w #$a,d7 */
-    {
-        uint32_t q = (uint32_t)(int32_t)d7 / 10u;
-        uint32_t rem = (uint32_t)(int32_t)d7 % 10u;
-        d7 = (rem << 16) | (q & 0xFFFFu);
-    }
-    d0 = d7;                                       /* 0x0BCAA2 */
-    d0 = (d0 << 16) | (d0 >> 16);                  /* 0x0BCAA4 swap d0 */
-    r->d[0] = d0;
-    r->d[7] = d7;
-    if ((uint16_t)d7 != 0u) {                      /* 0x0BCAA6 tst.w d7 ; beq.b $bcab6 */
-        wr16(m, a4 + 0x005Cu, (uint16_t)d7);       /* 0x0BCAAA */
-        wr16(m, a4 + 0x0090u, (uint16_t)d0);       /* 0x0BCAAE */
-    } else {
-        wr16(m, a4 + 0x005Cu, (uint16_t)d0);       /* 0x0BCAB6 */
-    }
-    wr32(m, a4 + 0x001Cu, 0x000BCC4Cu);            /* 0x0BCABA */
-    s_3a4a(m, r);                                  /* 0x0BCAC2 jmp $3a4a.l */
-}
-
-/* 0x15F666: type 0x7D initialiser (record 0x17D & 0xFF). */
-static void s_15f666(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a4 = r->a[4], a5 = r->a[5];
-
-    wr16(m, a4 + 0x005Eu, 0u);                     /* 0x15F666 */
-    wr16(m, a4 + 0x004Eu, 2u);                     /* 0x15F66C */
-    wr16(m, a4 + 0x0052u, 0u);                     /* 0x15F672 */
-    wr16(m, a4 + 0x0054u, 3u);                     /* 0x15F678 */
-    wr16(m, a4 + 0x0096u, 0x001Au);                /* 0x15F67E */
-    if (rd16(m, a5 - 0x6104u) == 2u)               /* 0x15F684 */
-        wr16(m, a4 + 0x0096u, 0x0074u);            /* 0x15F68E */
-    if (rd16(m, a5 - 0x6104u) == 3u)               /* 0x15F694 */
-        wr16(m, a4 + 0x0096u, 0x0066u);            /* 0x15F69E */
-    r->d[1] = set_word(r->d[1], rd16(m, a4 + 0x004Au)); /* 0x15F6A4 */
-    r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x0046u)); /* 0x15F6A8 */
-    push_long(m, r, 0x15F6B2u);                    /* 0x15F6AC jsr $bd9f2.l */
-    (void)Ea_0BD9F2(m, r);
-    wr16(m, a4 + 0x004Au, (uint16_t)r->d[0]);      /* 0x15F6B2 */
-    wr32(m, a4 + 0x001Cu, 0x0015F896u);            /* 0x15F6B6 */
-    r->a[0] = a4 + 0x0034u;                        /* 0x15F6BE lea.l $34(a4),a0 */
-    wr32(m, a4 + 0x0020u, r->a[0]);                /* 0x15F6C2 */
-    wr16(m, a4 + 0x0044u, 0u);                     /* 0x15F6C6 clr.w $44(a4) */
-    push_long(m, r, 0x15F6D0u);                    /* 0x15F6CA jsr $a6954.l */
-    s_a6954(m, r);
-    wr32(m, a4 + 0x0004u, 0u);                     /* 0x15F6D0 move.l #$0,$4(a4) */
-    s_3a4a(m, r);                                  /* 0x15F6D8 jmp $3a4a.l */
+    wr32(m, r->a[4] + 0x001Cu, 0x0016AC58u);       /* 0x16AC14 */
+    s_3a4a(m, r);                                  /* 0x16AC1C jmp $3a4a.w */
 }
 
 int Ea_00393C(const f3mem_t *m, f3regs_t *r)
@@ -198,20 +52,20 @@ int Ea_00393C(const f3mem_t *m, f3regs_t *r)
 
     /* 0x00393C movem.l d1-d2/a0-a2/a4,-(a7) */
     r->a[7] -= 24u;
-    wr32(m, r->a[7] + 0u, r->a[4]);
-    wr32(m, r->a[7] + 4u, r->a[2]);
-    wr32(m, r->a[7] + 8u, r->a[1]);
-    wr32(m, r->a[7] + 12u, r->a[0]);
-    wr32(m, r->a[7] + 16u, r->d[2]);
-    wr32(m, r->a[7] + 20u, r->d[1]);
+    wr32(m, r->a[7] + 0u, r->d[1]);
+    wr32(m, r->a[7] + 4u, r->d[2]);
+    wr32(m, r->a[7] + 8u, r->a[0]);
+    wr32(m, r->a[7] + 12u, r->a[1]);
+    wr32(m, r->a[7] + 16u, r->a[2]);
+    wr32(m, r->a[7] + 20u, r->a[4]);
 
     push_long(m, r, 0x003944u);                    /* 0x003940 bsr.w $39c0 */
-    s_39c0(m, r);
+    if (Ea_0039C0(m, r) < 0) return -1;
     push_long(m, r, r->d[0]);                      /* 0x003944 movem.l d0,-(a7) */
 
     if (r->d[0] != 0u) {                           /* 0x003948 tst.l d0 ; beq.b $39b6 */
         push_long(m, r, 0x003952u);                /* 0x00394C jsr $a68fe.l */
-        s_a68fe(m, r);
+        if (Ea_0A68FE(m, r) < 0) return -1;
         if (r->d[0] != 0u) {                       /* 0x003952 tst.l d0 ; beq.b $39b6 */
             a4 = r->a[4];
             /* 0x003956 addq.w #$1,-$60f0(a5) */
@@ -219,6 +73,7 @@ int Ea_00393C(const f3mem_t *m, f3regs_t *r)
             wr32(m, a4 + 0x0038u, 0u);             /* 0x00395A */
             /* 0x003962 move.l -$60e2(a5),d1 ; 0x003966 bne.b $396c */
             d1 = rd32(m, a5 - 0x60E2u);
+            r->d[1] = d1;
             if (d1 == 0u)
                 wr32(m, a5 - 0x60E6u, a4);         /* 0x003968 */
             wr32(m, a5 - 0x60E2u, a4);             /* 0x00396C */
@@ -248,11 +103,59 @@ int Ea_00393C(const f3mem_t *m, f3regs_t *r)
             push_long(m, r, 0x0039B2u);
             switch (r->a[1]) {
             case 0x0B9E32u: s_b9e32(m, r); break;
-            case 0x0BC09Cu: s_bc09c(m, r); break;
-            case 0x0BCA58u: s_bca58(m, r); break;
-            case 0x15F666u: s_15f666(m, r); break;
-            case 0x158724u: (void)Ea_158724(m, r); break;
-            default: r->a[7] += 4u; break;
+            case 0x0BC09Cu: if (Ea_0BC09C(m, r) < 0) return -1; break;
+            case 0x0BC23Au: if (Ea_0BC23A(m, r) < 0) return -1; break;
+            case 0x0BCA58u: if (Ea_0BCA58(m, r) < 0) return -1; break;
+            case 0x15376Cu: if (Ea_15376C(m, r) < 0) return -1; break;
+            case 0x1537D8u: if (Ea_1537D8(m, r) < 0) return -1; break;
+            case 0x154374u: if (Ea_154374(m, r) < 0) return -1; break;
+            case 0x154A1Au: if (Ea_154A1A(m, r) < 0) return -1; break;
+            case 0x154A3Au: if (Ea_154A3A(m, r) < 0) return -1; break;
+            case 0x154F02u: if (Ea_154F02(m, r) < 0) return -1; break;
+            case 0x15651Au: if (Ea_15651A(m, r) < 0) return -1; break;
+            case 0x1569FCu: if (Ea_1569FC(m, r) < 0) return -1; break;
+            case 0x156E3Cu: if (Ea_156E3C(m, r) < 0) return -1; break;
+            case 0x156E5Eu: if (Ea_156E5E(m, r) < 0) return -1; break;
+            case 0x1578F6u: if (Ea_1578F6(m, r) < 0) return -1; break;
+            case 0x157952u: if (Ea_157952(m, r) < 0) return -1; break;
+            case 0x157C56u: if (Ea_157C56(m, r) < 0) return -1; break;
+            case 0x157FFCu:
+                if (Ea_157FFC(m, r) < 0) return -1;
+                s_3a4a(m, r);                      /* 0x15803C jmp $3a4a.l */
+                break;
+            case 0x158724u: if (Ea_158724(m, r) < 0) return -1; break;
+            case 0x15AC68u: if (Ea_15AC68(m, r) < 0) return -1; break;
+            case 0x15BD08u: if (Ea_15BD08(m, r) < 0) return -1; break;
+            case 0x15C126u:
+                if (Ea_15C126(m, r) < 0) return -1;
+                /* 0x15C13A bra.b $15c166 .. 0x15C182 jmp $3a4a.l */
+                wr16(m, r->a[4] + 0x5Eu, 0u);
+                wr16(m, r->a[4] + 0x4Eu, 3u);
+                wr16(m, r->a[4] + 0x56u, 1u);
+                wr16(m, r->a[4] + 0x52u, 0u);
+                wr16(m, r->a[4] + 0x54u, 2u);
+                s_3a4a(m, r);
+                break;
+            case 0x15C13Cu: if (Ea_15C13C(m, r) < 0) return -1; break;
+            case 0x15CE4Au: if (Ea_15CE4A(m, r) < 0) return -1; break;
+            case 0x15CE84u: if (Ea_15CE84(m, r) < 0) return -1; break;
+            case 0x15CEF8u: if (Ea_15CEF8(m, r) < 0) return -1; break;
+            case 0x15D904u: if (Ea_15D904(m, r) < 0) return -1; break;
+            case 0x15DA7Cu: if (Ea_15DA7C(m, r) < 0) return -1; break;
+            case 0x15DA8Au: if (Ea_15DA8A(m, r) < 0) return -1; break;
+            case 0x15F666u: if (Ea_15F666(m, r) < 0) return -1; break;
+            case 0x15F6DEu: if (Ea_15F6DE(m, r) < 0) return -1; break;
+            case 0x15F76Cu: if (Ea_15F76C(m, r) < 0) return -1; break;
+            case 0x15F808u: if (Ea_15F808(m, r) < 0) return -1; break;
+            case 0x167C42u: if (Ea_167C42(m, r) < 0) return -1; break;
+            case 0x167C48u: if (Ea_167C48(m, r) < 0) return -1; break;
+            case 0x167C6Cu: if (Ea_167C6C(m, r) < 0) return -1; break;
+            case 0x167C72u:
+                if (Ea_167C72(m, r) < 0) return -1;
+                s_3a4a(m, r);                      /* 0x167CE6 jmp $3a4a.l */
+                break;
+            case 0x16AC14u: s_16ac14(m, r); break;
+            default: return -1;
             }
             r->d[0] = rd32(m, r->a[7]);
             r->a[7] += 4u;
@@ -262,12 +165,12 @@ int Ea_00393C(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, r->a[7]);                    /* 0x0039B6 movem.l (a7)+,d0 */
     r->a[7] += 4u;
     /* 0x0039BA movem.l (a7)+,d1-d2/a0-a2/a4 */
-    r->a[4] = rd32(m, r->a[7] + 0u);
-    r->a[2] = rd32(m, r->a[7] + 4u);
-    r->a[1] = rd32(m, r->a[7] + 8u);
-    r->a[0] = rd32(m, r->a[7] + 12u);
-    r->d[2] = rd32(m, r->a[7] + 16u);
-    r->d[1] = rd32(m, r->a[7] + 20u);
+    r->d[1] = rd32(m, r->a[7] + 0u);
+    r->d[2] = rd32(m, r->a[7] + 4u);
+    r->a[0] = rd32(m, r->a[7] + 8u);
+    r->a[1] = rd32(m, r->a[7] + 12u);
+    r->a[2] = rd32(m, r->a[7] + 16u);
+    r->a[4] = rd32(m, r->a[7] + 20u);
     r->a[7] += 28u;                                /* 0x0039BE rts */
     return 0;
 }

@@ -295,12 +295,15 @@ int Ea_003E90(const f3mem_t *m, f3regs_t *r)
     r->d[0] = a4;
     push_long(m, r, r->d[0]);
     push_long(m, r, 0x00003EFCu);
-    if ((uint16_t)d1 == 0x0004u) {                   /* id 2 -> 0x0A7F5A */
-        if (h_0A7F5A(m, r, &cc) < 0)
-            return -1;
-    } else {
-        /* Any other id would need its own start script from 0x0A62A2. */
-        return -1;
+    switch (r->a[1]) {
+    case 0x0A7F48u: if (Ea_0A7F48(m, r) < 0) return -1; break;
+    case 0x0A7F4Eu: if (Ea_0A7F4E(m, r) < 0) return -1; break;
+    case 0x0A7F5Au: if (h_0A7F5A(m, r, &cc) < 0) return -1; break;
+    case 0x0AECA4u: if (Ea_0AECA4(m, r) < 0) return -1; break;
+    case 0x0AECB0u: if (Ea_0AECB0(m, r) < 0) return -1; break;
+    case 0x0AFF7Cu: if (Ea_0AFF7C(m, r) < 0) return -1; break;
+    case 0x0AFF88u: if (Ea_0AFF88(m, r) < 0) return -1; break;
+    default: return -1;
     }
     r->d[0] = rd32(m, r->a[7]);                      /* 003EFC movem.l (a7)+,d0 */
     r->a[7] += 4u;

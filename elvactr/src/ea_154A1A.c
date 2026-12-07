@@ -77,6 +77,7 @@ static int s_0BD546(const f3mem_t *m, f3regs_t *r)
                 r->a[7] += 8u;
                 r->d[0] = 1u;                           /* moveq #1,d0 */
                 r->a[0] = a0;
+                r->a[7] += 4u;                          /* rts */
                 return 0;
             }
         }
@@ -91,6 +92,7 @@ static int s_0BD546(const f3mem_t *m, f3regs_t *r)
                     r->a[7] += 8u;
                     r->d[0] = 2u;                       /* moveq #2,d0 */
                     r->a[0] = a0;
+                    r->a[7] += 4u;                      /* rts */
                     return 0;
                 }
             }
@@ -134,6 +136,7 @@ static void s_14F550(const f3mem_t *m, f3regs_t *r)
         wr32(m, a4 + 0x00C6u, 0u);                       /* 0x14F58E move.l #$0,$c6(a4) */
     else
         wr32(m, a4 + 0x00C6u, r->a[0]);                  /* 0x14F588 move.l a0,$c6(a4) */
+    r->a[7] += 4u;                                       /* 0x14F596 rts */
 }
 
 /* ROM 0x000A6954: hand the sub-record at A4+4 back to the free list at

@@ -19,8 +19,11 @@ static void s_A6954(const f3mem_t *m, f3regs_t *r)
     uint32_t d0 = rd32(m, a4 + 0x04u);                 /* 0x0A6954 */
     uint32_t a1, a0;
 
-    if (d0 == 0u)                                      /* 0x0A6958 beq */
+    r->d[0] = d0;
+    if (d0 == 0u) {                                    /* 0x0A6958 beq */
+        r->a[7] += 4u;                                 /* 0x0A6974 rts */
         return;
+    }
     a1 = d0;                                           /* 0x0A695A */
     a0 = rd32(m, a5 - 0x0AE8u);                        /* 0x0A695C */
     a0 -= 4u;                                          /* 0x0A6960 move.l a1,-(a0) */
@@ -30,6 +33,7 @@ static void s_A6954(const f3mem_t *m, f3regs_t *r)
     wr32(m, a4 + 0x04u, 0u);                           /* 0x0A696C */
     r->a[0] = a0;
     r->a[1] = a1;
+    r->a[7] += 4u;                                     /* 0x0A6974 rts */
 }
 
 /* 0x003A4A: fill the object's four dispatch slots at +0x0C..+0x18, point

@@ -20,8 +20,11 @@ static int s_456e(const f3mem_t *m, f3regs_t *r)
 
     d0 = (r->d[0] & 0xFFFF0000u) | rd16(m, a4 + 0x46u);   /* 0x0456E */
     d1 = (r->d[1] & 0xFFFF0000u) | rd16(m, a4 + 0x4Au);   /* 0x04572 */
-    d2 = (d1 & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 - 0x0002u); /* 0x04576/0x0457C */
+    d2 = (r->d[2] & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 - 0x0002u); /* 0x04576/0x0457C */
     d1 = (d1 & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 - 0x0028u); /* 0x04578 subi.w #$28 */
+    r->d[0] = d0;
+    r->d[1] = d1;
+    r->d[2] = d2;
     push_word(m, r, (uint16_t)d2);                        /* 0x0457E */
     push_word(m, r, (uint16_t)d1);                        /* 0x04580 */
     push_word(m, r, (uint16_t)d0);                        /* 0x04582 */
@@ -46,8 +49,11 @@ static int s_4590(const f3mem_t *m, f3regs_t *r)
 
     d0 = (r->d[0] & 0xFFFF0000u) | rd16(m, a4 + 0x46u);   /* 0x04590 */
     d1 = (r->d[1] & 0xFFFF0000u) | rd16(m, a4 + 0x4Au);   /* 0x04594 */
-    d2 = (d1 & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 - 0x0002u); /* 0x04598/0x0459E */
+    d2 = (r->d[2] & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 - 0x0002u); /* 0x04598/0x0459E */
     d1 = (d1 & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 - 0x0028u); /* 0x0459A */
+    r->d[0] = d0;
+    r->d[1] = d1;
+    r->d[2] = d2;
     push_word(m, r, (uint16_t)d2);                        /* 0x045A0 */
     push_word(m, r, (uint16_t)d1);                        /* 0x045A2 */
     push_word(m, r, (uint16_t)d0);                        /* 0x045A4 */

@@ -49,7 +49,7 @@ static int cmp2_out_w(const f3mem_t *m, uint32_t addr, uint16_t v)
 /* cmp2.l bounds at addr: carry (bcs) means "outside". */
 static int cmp2_out_l(const f3mem_t *m, uint32_t addr, uint32_t v)
 {
-    return v < rd32(m, addr) || v > rd32(m, addr + 2u);
+    return v < rd32(m, addr) || v > rd32(m, addr + 4u);
 }
 
 /* move.w X,d0 ; sub.w $8a(a4),d0 ; cmpi.w #$c,d0 ; bcc L (d0 = X) : d0 = $8a(a4) */
@@ -192,13 +192,14 @@ static void ea_stand(const f3mem_t *m, f3regs_t *r, uint32_t a4)
 
             d1 = r->a[0] - 0x24u;                         /* move.l a0,d1 ; subi.l #$24 */
             wr16(m, a4 + 0x046u, 0u);
-            d2 = d1 - 0x41B920u;
-            if ((uint16_t)(d2 & 0x007Fu) != 0u) {         /* andi.w #$7f,d2 ; beq */
+            d2 = d1 - 0x41B920u;                          /* move.l d1,d2 ; subi.l #$41b920,d2 */
+            d2 = set_word(d2, (uint16_t)(d2 & 0x007Fu));  /* andi.w #$7f,d2 */
+            if ((uint16_t)d2 != 0u) {                     /* beq */
                 d1 -= 0x10u;
                 wr16(m, a4 + 0x046u, 0xFFFFu);
             }
             wr32(m, a4 + 0x042u, d1);
-            r->d[2] = set_word(r->d[2], (uint16_t)d2);
+            r->d[2] = d2;
         }
         r->d[1] = d1;                     /* whichever address the ROM left in D1 */
     }
@@ -337,17 +338,17 @@ int Ea_0C0E92(const f3mem_t *m, f3regs_t *r)
          * is at 0x0C0F84 so the {2,3} pair at 0x0C0E84 is the range. */
         if (cmp2_out_w(m, 0x0C0E84u, (uint16_t)r->d[0])) {
             /* 0x0C1456: state 3, A4+0xE2/0xE4 with no sign clamp */
-            ea_block(m, r, a4, 0x0E2, 0x0E4, 0, 0x0C148Cu, 0x0C14B6u);
-            ea_block(m, r, a4, 0x0DA, 0x0DC, 2, 0x0C15AAu, 0x0C15D4u);
-            ea_block(m, r, a4, 0x0DE, 0x0E0, 2, 0x0C16C8u, 0x0C16F2u);
+            ea_block(m, r, a4, 0x0E2, 0x0E4, 0, 0x0C148Cu, 0x0C14BCu);
+            ea_block(m, r, a4, 0x0DA, 0x0DC, 2, 0x0C15AAu, 0x0C15DAu);
+            ea_block(m, r, a4, 0x0DE, 0x0E0, 2, 0x0C16C8u, 0x0C16F8u);
         } else if ((uint16_t)r->d[0] == 2u) {               /* cmpi.w #$2,d0 ; bne */
             /* 0x0C0F92: state 2, A4+0xDA/0xDC then A4+0xDE/0xE0 */
-            ea_block(m, r, a4, 0x0DA, 0x0DC, 1, 0x0C100Cu, 0x0C103Cu);
-            ea_block(m, r, a4, 0x0DE, 0x0E0, 1, 0x0C113Cu, 0x0C116Cu);
+            ea_block(m, r, a4, 0x0DA, 0x0DC, 1, 0x0C1012u, 0x0C1042u);
+            ea_block(m, r, a4, 0x0DE, 0x0E0, 1, 0x0C1142u, 0x0C1172u);
         } else {
             /* 0x0C11F4: states -1/0/1, A4+0xDE/0xE0 then A4+0xDA/0xDC */
-            ea_block(m, r, a4, 0x0DE, 0x0E0, 1, 0x0C126Eu, 0x0C129Eu);
-            ea_block(m, r, a4, 0x0DA, 0x0DC, 1, 0x0C139Eu, 0x0C13CEu);
+            ea_block(m, r, a4, 0x0DE, 0x0E0, 1, 0x0C1274u, 0x0C12A4u);
+            ea_block(m, r, a4, 0x0DA, 0x0DC, 1, 0x0C13A4u, 0x0C13D4u);
         }
     }
 

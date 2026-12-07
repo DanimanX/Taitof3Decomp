@@ -143,7 +143,7 @@ static void h_BFA46(const f3mem_t *m, uint32_t tbl, uint16_t side, uint16_t attr
 }
 
 /* 0x0BFA96: refresh the five cell corner pairs A4+0xD2..0xE4 from A4+0x9C. */
-static void h_BFA96(const f3mem_t *m, uint32_t a4)
+static void h_BFA96(const f3mem_t *m, uint32_t a4, uint32_t *d3p, uint32_t *d4p)
 {
     uint32_t tbl, attr;
     uint32_t side, x, y;
@@ -152,6 +152,8 @@ static void h_BFA96(const f3mem_t *m, uint32_t a4)
         return;
     tbl = rd32(m, a4 + 0x09Cu);
     attr = rd16(m, a4 + 0x06Au);
+    *d3p = tbl;                                    /* 0x0BFA9E move.l $9c(a4),d3 */
+    *d4p = set_word(*d4p, (uint16_t)attr);         /* 0x0BFAA2 move.w $6a(a4),d4 */
     for (side = 0u; side < 5u; ++side) {          /* 0x0BFAA6..0x0BFB18 */
         h_BFA46(m, tbl, (uint16_t)side, (uint16_t)attr, &x, &y);
         wr16(m, a4 + 0x0D2u + side * 4u, (uint16_t)x);
@@ -378,21 +380,22 @@ static void h_C04A2(const f3mem_t *m, uint32_t a4, uint32_t *d4p)
         d0 = d2;
     wr16(m, a4 + 0x08Eu, (uint16_t)d0);
     wr16(m, a4 + 0x090u, (uint16_t)d1);
-    if ((uint16_t)d4 <= 3u)                                /* 0x0C054E bhi */
+    if ((uint16_t)d4 <= 3u) {                              /* 0x0C054E bhi $c0598 */
         d4 = (uint16_t)(d4 ^ 1u);
-    h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x, &y);
-    d0 = (uint16_t)x;
-    d1 = (uint16_t)y;
-    d2 = rd16(m, a4 + 0x0E6u);
-    if ((int16_t)d2 > (int16_t)rd16(m, a4 + 0x0EEu))
-        d2 = rd16(m, a4 + 0x0EEu);
-    if ((int16_t)d0 < (int16_t)d2)
-        d0 = d2;
-    d2 = rd16(m, a4 + 0x0E8u);
-    if ((int16_t)d2 < (int16_t)rd16(m, a4 + 0x0F0u))
-        d2 = rd16(m, a4 + 0x0F0u);
-    if ((int16_t)d0 > (int16_t)d2)
-        d0 = d2;
+        h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x, &y);
+        d0 = (uint16_t)x;
+        d1 = (uint16_t)y;
+        d2 = rd16(m, a4 + 0x0E6u);
+        if ((int16_t)d2 > (int16_t)rd16(m, a4 + 0x0EEu))
+            d2 = rd16(m, a4 + 0x0EEu);
+        if ((int16_t)d0 < (int16_t)d2)
+            d0 = d2;
+        d2 = rd16(m, a4 + 0x0E8u);
+        if ((int16_t)d2 < (int16_t)rd16(m, a4 + 0x0F0u))
+            d2 = rd16(m, a4 + 0x0F0u);
+        if ((int16_t)d0 > (int16_t)d2)
+            d0 = d2;
+    }
     wr16(m, a4 + 0x092u, (uint16_t)d0);
     wr16(m, a4 + 0x094u, (uint16_t)d1);
     *d4p = d4;
@@ -413,12 +416,12 @@ static int h_C2904(const f3mem_t *m, uint32_t a4)
     return (int16_t)rd16(m, a4 + 0x030u) < 0;
 }
 
-/* 0x0C29C0: tst.w $6a(a4) ; sne ; tst.w $36(a4,d0) ; smi ; ext.w */
+/* 0x0C29C0: tst.w $6a(a4) ; sne ; tst.w $36(a4,d0.w*2) ; smi ; ext.w */
 static int h_C29C0(const f3mem_t *m, uint32_t a4)
 {
     uint32_t sel = (rd16(m, a4 + 0x06Au) != 0u) ? 0xFFFFu : 0u;
 
-    return (int16_t)rd16(m, a4 + 0x036u + (uint32_t)(int32_t)(int16_t)sel) >= 0;
+    return (int16_t)rd16(m, a4 + 0x036u + (uint32_t)(int32_t)(int16_t)sel * 2u) >= 0;
 }
 
 /* 0x0C2A0C: tst.w $38(a4) ; seq.b d0 ; ext.w d0 */
@@ -440,7 +443,7 @@ static int h_C29D8(const f3mem_t *m, uint32_t a4)
     uint32_t d2 = 3u + (uint16_t)sel;
     uint16_t d0, d1 = 0x0000u;
 
-    if (rd16(m, a4 + 0x036u + (uint32_t)(int32_t)(int16_t)sel) != 0u)
+    if (rd16(m, a4 + 0x036u + (uint32_t)(int32_t)(int16_t)sel * 2u) != 0u)
         return 1;                                  /* 0x0C29E4 bne $c28e4 (d0 = 0) */
     d1 = (uint16_t)(0u - 24u);                     /* 0x0C29EC moveq #$e8,d1 */
     d0 = (uint16_t)(rd16(m, a4 + 0x00Cu) + d1);    /* 0x0C29EE..0x0C29F2 */
@@ -634,7 +637,7 @@ static int chain_step(const f3mem_t *m, uint32_t a4, uint32_t a5, uint32_t addr)
     case 0x000BFF1Au: return h_BFF1A(m, a4);
     case 0x000BFF6Cu: return h_BFF6C(m, a4);
     case 0x000BFF7Eu: return h_BFF7E(m, a4);
-    case 0x000BFF74u: return h_C2904(m, a4);       /* jsr $c2904 ; beq ; bra $bff86 */
+    case 0x000BFF74u: return h_C2904(m, a4) ? 1 : h_BFF86(m, a4); /* jsr $c2904 ; beq ; bra $bff86 */
     case 0x000BFF86u: return h_BFF86(m, a4);
     case 0x000C0080u: return h_C0080(m, a4);
     default: return -1;
@@ -732,7 +735,7 @@ LFCB0:
     a0 = rd32(m, a0 + (uint32_t)(int32_t)(int16_t)d1);  /* 0x0BFD32 movea.l (a0,d1.w),a0 */
     wr32(m, a4 + 0x09Cu, a0);                       /* 0x0BFD36 */
     /* 0x0BFD3A bftst $20(a0){10:1} ; sne.b d0 ; andi.w #$1,d0 ; or.w d0,$7c(a4) */
-    d0 = ((rd8(m, a0 + 0x21u) & 0x08u) != 0u) ? 1u : 0u;
+    d0 = ((rd8(m, a0 + 0x21u) & 0x20u) != 0u) ? 1u : 0u;
     wr16(m, a4 + 0x07Cu, (uint16_t)(rd16(m, a4 + 0x07Cu) | (uint16_t)d0));
     wr16(m, a4 + 0x084u, rd16(m, a0 + 4u));         /* 0x0BFD4A */
     d4 = (uint16_t)rd16(m, rd32(m, a4 + 0x09Cu) + 8u); /* 0x0BFD50 */
@@ -746,8 +749,10 @@ LFCB0:
 
         h_BFA46(m, rd32(m, a4 + 0x0AAu), (uint16_t)d4, rd16(m, a4 + 0x0A8u), &x1, &y1);
         h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x2, &y2);
-        d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)((uint16_t)x1 - (uint16_t)x2);
-        d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)((uint16_t)y1 - (uint16_t)y2);
+        d2 = (uint16_t)x2;
+        d3 = (uint16_t)y2;
+        d0 = (uint32_t)(int32_t)(int16_t)(uint16_t)((uint16_t)x1 - (uint16_t)d2);
+        d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)((uint16_t)y1 - (uint16_t)d3);
     }
     wr16(m, a4 + 0x0A0u, (uint16_t)(rd16(m, a4 + 0x0A0u) + (uint16_t)d0)); /* 0x0BFD98 */
     wr16(m, a4 + 0x0A4u, (uint16_t)(rd16(m, a4 + 0x0A4u) + (uint16_t)d1)); /* 0x0BFD9C */
@@ -760,9 +765,8 @@ LFCB0:
         uint32_t x, y;
 
         h_BFA46(m, rd32(m, a4 + 0x09Cu), (uint16_t)d4, rd16(m, a4 + 0x06Au), &x, &y);
-        d2 = (uint16_t)((uint16_t)x - 1u);          /* 0x0BFDCA subq.w #1,d3 */
-        d2 = (uint16_t)(d2 + rd16(m, a4 + 0x0A0u)); /* 0x0BFDCC */
-        d3 = (uint16_t)((uint16_t)y - 1u);
+        d2 = (uint16_t)((uint16_t)x + rd16(m, a4 + 0x0A0u)); /* 0x0BFDCC */
+        d3 = (uint16_t)((uint16_t)y - 1u);          /* 0x0BFDCA subq.w #1,d3 */
         d3 = (uint16_t)(d3 + rd16(m, a4 + 0x0A4u)); /* 0x0BFDD0 */
     }
     d1 = d5;                                        /* 0x0BFDD4 */
@@ -829,7 +833,7 @@ LFEA0:
         wr16(m, a4 + 0x0A4u, (uint16_t)(rd16(m, a4 + 0x0A4u) + (uint16_t)d0));
 LFEAE:
     /* 0x0BFEAE bsr.w $bfa96 ; 0x0BFEB2 bsr.w $c019e ; 0x0BFEB6 bsr.w $c04a2 */
-    h_BFA96(m, a4);
+    h_BFA96(m, a4, &d3, &d4);
     h_C019E(m, a4, &d0, &d1, &d2, &d3, &d4, &a0);
     h_C04A2(m, a4, &d4);
     d0 = 0xFFFFFFFFu;                               /* 0x0BFEBA moveq #$ff,d0 */

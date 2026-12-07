@@ -225,131 +225,6 @@ out:
     return 0;
 }
 
-/* ROM 0x0C18F2: floor-contact handler -- unless A4+0x42 already points at a
- * hit, probe the map/object list at the A4+0x8E/+0x90 box corner (or at the
- * three clamped A4+0xDA../+0xE0 points) and publish the record in A4+0x42 with
- * its +0x18/+0x1A pair in +0x48/+0x4A.  A box code of 1 then arms 0x0CEDF6
- * through 0x0C2904/0x0C2922.
- *
- * Every probe's bgt/ble accepts only a real record (class 1 = body box or
- * 2 = extra box); the third one, 0x0C19AA `ble`, also rejects the solid-grid
- * exit, because 0x0BD516 leaves N set when it returns 0xFFFF.  (The accepted
- * Ea_0C18F2 models that `ble` as "class == 0" and so publishes a target from
- * the solid-grid exit, which this routine's capture contradicts.) */
-static int s_0C18F2(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a4 = r->a[4], a5 = r->a[5], sp = r->a[7];
-    uint32_t d0 = r->d[0], d1 = r->d[1], d5 = r->d[5];
-    uint32_t a0 = r->a[0];
-    int probe;
-
-    if ((int32_t)rd32(m, a4 + 0x009Cu) <= 0)        /* 0x0C18F2 ble.w */
-        goto ret;
-    if ((int32_t)rd32(m, a4 + 0x0042u) > 0)         /* 0x0C18FA bgt.w */
-        goto have_record;
-
-    if (rd16(m, rd32(m, a4 + 0x0072u) + 0x000Cu) != 0u) { /* 0x0C1902 */
-        /* 0x0C190E..0x0C191A: position + the A4+0x8E/+0x90 box corner */
-        d1 = set_word(d1, rd16(m, a4 + 0x00A4u));
-        d0 = set_word(d0, rd16(m, a4 + 0x00A0u));
-        d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, a4 + 0x008Eu)));
-        d1 = set_word(d1, (uint16_t)((uint16_t)d1 + rd16(m, a4 + 0x0090u)));
-        push_long(m, r, 0x000C1924u);               /* 0x0C191E jsr 0x0BD546 */
-        probe = h_BD546(m, a5, &d0, &d1, &a0);
-        if (probe == 0 || probe == 3)               /* 0x0C1924 bgt */
-            goto ret;
-        goto hit;                                   /* 0x0C1928 bra */
-    }
-
-    /* 0x0C192C..0x0C1960: first clamped probe (A4+0xDA/+0xDC) */
-    d0 = set_word(d0, rd16(m, a4 + 0x00DAu));
-    d1 = set_word(d1, rd16(m, a4 + 0x00DCu));
-    d5 = set_word(d5, rd16(m, a4 + 0x00E6u));
-    if ((int16_t)(uint16_t)d5 > (int16_t)rd16(m, a4 + 0x00EEu))
-        d5 = set_word(d5, rd16(m, a4 + 0x00EEu));
-    if ((int16_t)(uint16_t)d0 < (int16_t)(uint16_t)d5)
-        d0 = set_word(d0, (uint16_t)d5);
-    d5 = set_word(d5, rd16(m, a4 + 0x00E8u));
-    if ((int16_t)(uint16_t)d5 < (int16_t)rd16(m, a4 + 0x00F0u))
-        d5 = set_word(d5, rd16(m, a4 + 0x00F0u));
-    if ((int16_t)(uint16_t)d0 > (int16_t)(uint16_t)d5)
-        d0 = set_word(d0, (uint16_t)d5);
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, a4 + 0x00A0u)));
-    d1 = set_word(d1, (uint16_t)((uint16_t)d1 + rd16(m, a4 + 0x00A4u)));
-    push_long(m, r, 0x000C196Au);                   /* 0x0C1964 jsr 0x0BD546 */
-    probe = h_BD546(m, a5, &d0, &d1, &a0);
-    if (probe == 0 || probe == 3)                   /* 0x0C196A bgt */
-        goto ret;
-
-    /* 0x0C196C..0x0C19A0: second clamped probe (A4+0xDE/+0xE0) */
-    d0 = set_word(d0, rd16(m, a4 + 0x00DEu));
-    d1 = set_word(d1, rd16(m, a4 + 0x00E0u));
-    d5 = set_word(d5, rd16(m, a4 + 0x00E6u));
-    if ((int16_t)(uint16_t)d5 > (int16_t)rd16(m, a4 + 0x00EEu))
-        d5 = set_word(d5, rd16(m, a4 + 0x00EEu));
-    if ((int16_t)(uint16_t)d0 < (int16_t)(uint16_t)d5)
-        d0 = set_word(d0, (uint16_t)d5);
-    d5 = set_word(d5, rd16(m, a4 + 0x00E8u));
-    if ((int16_t)(uint16_t)d5 < (int16_t)rd16(m, a4 + 0x00F0u))
-        d5 = set_word(d5, rd16(m, a4 + 0x00F0u));
-    if ((int16_t)(uint16_t)d0 > (int16_t)(uint16_t)d5)
-        d0 = set_word(d0, (uint16_t)d5);
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 + rd16(m, a4 + 0x00A0u)));
-    d1 = set_word(d1, (uint16_t)((uint16_t)d1 + rd16(m, a4 + 0x00A4u)));
-    push_long(m, r, 0x000C19AAu);                   /* 0x0C19A4 jsr 0x0BD546 */
-    probe = h_BD546(m, a5, &d0, &d1, &a0);
-    if (probe == 0 || probe == 3)                   /* 0x0C19AA ble */
-        goto ret;
-
-hit:                                                /* 0x0C19AC */
-    wr16(m, a4 + 0x0046u, 0u);                      /* 0x0C19AC clr.w */
-    wr32(m, a4 + 0x0042u, a0);                      /* 0x0C19B0 move.l a0 */
-    wr16(m, a4 + 0x0048u, rd16(m, a0 + 0x0018u));   /* 0x0C19B4 */
-    wr16(m, a4 + 0x004Au, rd16(m, a0 + 0x001Au));   /* 0x0C19BA */
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 - 1u)); /* 0x0C19C0 subq.w #1 */
-    if ((uint16_t)d0 != 0u)                         /* 0x0C19C2 bne */
-        goto ret;
-    wr16(m, a4 + 0x0046u, 0xFFFFu);                 /* 0x0C19C4 */
-    if (rd16(m, rd32(m, a4 + 0x0072u) + 0x000Cu) == 0u) /* 0x0C19CA beq */
-        goto ret;
-
-    push_long(m, r, 0x000C19DCu);                   /* 0x0C19D6 jsr 0x0C2904 */
-    Ea_0C2904(m, r);
-    d0 = r->d[0];
-    if (d0 != 0u) {                                 /* 0x0C19DC bne 0x0C19FA */
-        push_word(m, r, 0xFFFFu);
-        push_word(m, r, rd16(m, a4 + 0x0004u));
-        push_long(m, r, 0x000C1A08u);               /* 0x0C1A02 jsr 0x0CEDF6 */
-        Ea_0CEDF6(m, r);
-        r->a[7] += 4u;                              /* 0x0C1A08 addq.w #4,a7 */
-        goto ret;
-    }
-    push_long(m, r, 0x000C19E4u);                   /* 0x0C19DE jsr 0x0C2922 */
-    Ea_0C2922(m, r);
-    d0 = r->d[0];
-    if (d0 != 0u) {                                 /* 0x0C19E4 bne 0x0C1A0C */
-        push_word(m, r, 0x0001u);
-        push_word(m, r, rd16(m, a4 + 0x0004u));
-        push_long(m, r, 0x000C1A1Au);               /* 0x0C1A14 jsr 0x0CEDF6 */
-        Ea_0CEDF6(m, r);
-        r->a[7] += 4u;
-    }
-    goto ret;
-
-have_record:                                        /* 0x0C19E8 */
-    a0 = rd32(m, a4 + 0x0042u);
-    wr16(m, a4 + 0x0048u, rd16(m, a0 + 0x0018u));   /* 0x0C19EC */
-    wr16(m, a4 + 0x004Au, rd16(m, a0 + 0x001Au));   /* 0x0C19F2 */
-
-ret:                                                /* 0x0C19E6 / 0x0C19F8 */
-    r->d[0] = d0;
-    r->d[1] = d1;
-    r->d[5] = d5;
-    r->a[0] = a0;
-    r->a[7] = sp + 4u;                              /* the rts pops the PC */
-    return 0;
-}
-
 /* ROM 0x0C00A2 / 0x0C019E / 0x0C0196: the per-frame step of the object at A4,
  * carried here because the accepted Ea_0C0196/Ea_0C019E read 0x0C01DC
  * `movea.l ([$9c,a4]),a0` as a SINGLE load; it is a memory-indirect double
@@ -802,7 +677,7 @@ L_C2B24:
     push_long(m, r, 0x000C2B3Cu);
     Ea_0C1A1E(m, r);
     push_long(m, r, 0x000C2B42u);
-    s_0C18F2(m, r);
+    (void)Ea_0C18F2(m, r);                             /* the verified routine */
     push_long(m, r, 0x000C2B48u);
     s_0C00A2(m, r);
 

@@ -338,89 +338,6 @@ out:
     r->a[7] += 4u;                                   /* 0x0C216C rts */
 }
 
-/* 0x0C2416: HUD strip (0x0C25A6), the A4+0x70 frame timer and the sprite
- * emission for the current animation frame (0x0BDE8C, 0x2F3A, 0x34A0). */
-static void h_0C2416(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a4 = r->a[4], a5 = r->a[5];
-    uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2], d3 = r->d[3];
-    uint32_t a1, rec;
-    uint16_t w;
-
-    push_long(m, r, 0x0C241Au);                      /* 0x0C2416 bsr.w $c25a6 */
-    (void)Ea_0C25A6(m, r);
-    d0 = r->d[0];
-    d1 = r->d[1];
-    d2 = r->d[2];
-    d3 = r->d[3];
-
-    wr16(m, a4 + 0x0846u, 0u);                       /* 0x0C241A clr.w */
-    w = rd16(m, a4 + 0x0070u);                       /* 0x0C241E tst.w $70(a4) */
-    if ((int16_t)w >= 0)                             /* 0x0C2422 bmi */
-        wr16(m, a4 + 0x0070u, (uint16_t)(w - 1u));   /* 0x0C2424 subq.w #1 */
-
-    if (rd16(m, a4 + 0x0080u) == 0u)                 /* 0x0C2428 beq.w 0x0C24CC */
-        goto l24cc;
-    rec = rd32(m, a4 + 0x009Cu);
-    if ((rd32(m, rec + 0x0020u) & 0x00400000u) == 0u) /* 0x0C2430 bftst {9:1} */
-        goto l24cc;
-    if ((int16_t)rd16(m, rec + 0x002Eu) < 0) {       /* 0x0C2446 bpl 0x0C2462 */
-        if ((int16_t)rd16(m, a4 + 0x0070u) < 0)      /* 0x0C244C bmi.w */
-            goto l24cc;
-        wr16(m, a4 + 0x082Cu, rd16(m, a4 + 0x00BAu));   /* 0x0C2450 */
-        wr16(m, a4 + 0x082Eu, rd16(m, a4 + 0x00BEu));   /* 0x0C2456 */
-        wr16(m, a4 + 0x0070u, 0xFFFFu);                 /* 0x0C245C */
-    }
-    a1 = rd32(m, rec + 0x002Au);                     /* 0x0C2462 movea.l ([$9c,a4],$2a),a1 */
-    d1 = set_word(d1, rd16(m, a1));                  /* 0x0C246A move.w (a1)+,d1 */
-    a1 += 2u;
-    if ((uint16_t)d1 != 0u) {                        /* 0x0C246C beq 0x0C2484 */
-        uint32_t t = (uint16_t)rd16(m, a5 - 0x785Eu);   /* 0x0C246E */
-
-        t = (uint16_t)((t << 8) | (t >> 8));             /* 0x0C2472 rol.w #8 */
-        t = (uint16_t)t * (uint16_t)d1;                  /* 0x0C2474 mulu.w d1,d0 */
-        t = (t << 16) | (t >> 16);                       /* 0x0C2476 swap d0 */
-        d0 = set_word(d0, (uint16_t)(t << 3));           /* 0x0C2478 lsl.w #3 */
-        if ((int32_t)rd32(m, a1 + (uint32_t)(int32_t)(int16_t)(uint16_t)d0) <= 0)
-            goto l24cc;                                  /* 0x0C247A ble.w */
-        a1 += (uint32_t)(int32_t)(int16_t)(uint16_t)d0;  /* 0x0C2482 adda.w d0,a1 */
-    }
-    d0 = set_word(d0, rd16(m, a4 + 0x0004u));            /* 0x0C2484 move.w $4(a4),d0 */
-    a1 = rd32(m, a1 + 4u * (uint32_t)(int32_t)(int16_t)(uint16_t)d0); /* 0x0C2488 */
-    r->a[1] = a1;
-    d1 = set_word(d1, rd16(m, a4 + 0x082Eu));            /* 0x0C248C */
-    d0 = set_word(d0, rd16(m, a4 + 0x082Cu));            /* 0x0C2490 */
-    r->d[0] = d0;
-    r->d[1] = d1;
-    push_long(m, r, 0x0C249Au);                          /* 0x0C2494 jsr $bde8c */
-    (void)Ea_0BDE8C(m, r);
-    d0 = r->d[0];
-
-    d3 = set_word(d3, rd16(m, a1 + 2u * (uint32_t)(int32_t)(int16_t)(uint16_t)d0)); /* 0x0C249A */
-    d2 = set_word(d2, (uint16_t)(rd16(m, a4 + 0x082Cu) - rd16(m, a5 + 0x1BC8u)));  /* 0x0C249E */
-    d2 = set_word(d2, (uint16_t)((uint16_t)d2 - 0x00A0u));  /* 0x0C24A6 subi.w #$a0 */
-    d2 = set_word(d2, (uint16_t)((int16_t)(uint16_t)d2 >> 1)); /* 0x0C24AA asr.w #1 */
-    push_word(m, r, (uint16_t)d3);                       /* 0x0C24AC move.w d3,-(a7) */
-    push_long(m, r, 0x0C24B4u);                          /* 0x0C24AE jsr $2f3a */
-    (void)Ea_002F3A(m, r);
-    r->a[7] += 2u;                                       /* 0x0C24B4 addq.l #2,a7 */
-    if ((int16_t)rd16(m, rec + 0x0030u) < 0) {           /* 0x0C24B6 bpl 0x0C24CC */
-        push_word(m, r, (uint16_t)d2);                   /* 0x0C24C0 */
-        push_word(m, r, (uint16_t)d3);                   /* 0x0C24C2 */
-        push_long(m, r, 0x0C24CAu);                      /* 0x0C24C4 jsr $34a0 */
-        (void)Ea_0034A0(m, r);
-        r->a[7] += 4u;                                   /* 0x0C24CA addq.l #4,a7 */
-    }
-
-l24cc:
-    wr16(m, a4 + 0x0830u, rd16(m, a4 + 0x0080u));    /* 0x0C24CC */
-    r->d[0] = d0;
-    r->d[1] = d1;
-    r->d[2] = d2;
-    r->d[3] = d3;
-    r->a[7] += 4u;                                   /* 0x0C24D2 rts */
-}
-
 /* 0x0C2226: the shared state-entry body of 0x0C2204 / 0x0C2216 for the
  * descriptor A0 selected from the table. */
 static void h_0C2226(const f3mem_t *m, f3regs_t *r, uint32_t a0)
@@ -617,7 +534,7 @@ update:
     return -1;
 
 common:
-    push_long(m, r, 0x0C35AAu); h_0C2416(m, r);          /* 0x0C35A4 jsr $c2416 */
+    push_long(m, r, 0x0C35AAu); (void)Ea_0C2416(m, r);    /* 0x0C35A4 jsr $c2416 */
     push_long(m, r, 0x0C35B0u); (void)Ea_0C2706(m, r);   /* 0x0C35AA jsr $c2706 */
     return Ea_0C24D4(m, r);                              /* 0x0C35B0 jmp $c24d4 */
 }

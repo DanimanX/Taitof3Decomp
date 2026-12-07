@@ -13,7 +13,7 @@
  * enters with the word type in D6 and d5 cleared, so the index is always 0.
  * The epilogue's movem omits D7, which is left clobbered. */
 static uint16_t h_132902(const f3mem_t *m, uint32_t src, uint32_t dst,
-                         uint16_t xbase, uint16_t type)
+                         uint16_t xbase, uint16_t type, uint16_t flags)
 {
     uint32_t a0 = src, a1 = dst;
     uint32_t d0, d1, d4, d5, d6, d7;
@@ -26,7 +26,8 @@ static uint16_t h_132902(const f3mem_t *m, uint32_t src, uint32_t dst,
     a0 += 2u;
     d0 = (uint16_t)(d0 - 1u);                        /* 0x13291E subq.w #1,d0 */
     d1 = (uint16_t)(d1 - 1u);                        /* 0x132920 subq.w #1,d1 */
-    d5 = (uint16_t)((d6 & 0x01FFu) << 16);           /* 0x132922 clr.w d5 + bfins */
+    d5 = (uint32_t)flags << 16;                      /* 0x132916 move.l $14(a6),d5 + 0x132922 clr.w d5 */
+    d5 = (d5 & ~0x01FF0000u) | ((d6 & 0x01FFu) << 16); /* 0x132932 bfins d6,d5{7:9} */
 
     d7 = (uint16_t)xbase;                            /* 0x132936 movea.w $10(a6),a2 */
     do {
@@ -48,11 +49,11 @@ static uint16_t h_132902(const f3mem_t *m, uint32_t src, uint32_t dst,
     return (uint16_t)d7;                             /* D7 is not restored */
 }
 
-/* 0x132902 call: (src.l, dst.l, xbase.w, type.w); only D7 survives. */
+/* 0x132902 call: (src.l, dst.l, xbase.w, type.w, flags.w); only D7 survives. */
 static void call_132902(const f3mem_t *m, f3regs_t *r, uint32_t src, uint32_t dst,
-                        uint16_t xbase, uint16_t type)
+                        uint16_t xbase, uint16_t type, uint16_t flags)
 {
-    uint16_t d7 = h_132902(m, src, dst, xbase, type);
+    uint16_t d7 = h_132902(m, src, dst, xbase, type, flags);
 
     r->d[7] = (r->d[7] & 0xFFFF0000u) | d7;
 }
@@ -346,7 +347,8 @@ static void h_137FCA(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t a5)
     if ((int16_t)d0 > (int16_t)rd16(m, a4 + 0x2Eu))
         return;                                      /* rts at 0x138064 */
     idx = rd16(m, a4 + 0x2Cu);                       /* 0x138018 move.w $2c(a4),d0 */
-    a0 = rd32(m, 0x00138066u + (uint32_t)(int32_t)(int16_t)idx); /* 0x13801C/0x138028 */
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | idx;
+    a0 = rd32(m, 0x00138066u + (uint32_t)(int32_t)(int16_t)idx * 4u); /* 0x13801C/0x138028 */
     if (a0 == 0u)                                    /* 0x138024 beq 0x138064 */
         return;
     r->a[0] = a0;                                    /* 0x138028 movea.l ...,a0 */
@@ -358,7 +360,7 @@ static void h_137FCA(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint32_t a5)
     w = (uint16_t)(w & 0x001Fu);                     /* 0x13803E andi.w #$1f,d0 */
     w = (uint16_t)(w << 8);                          /* 0x138042 lsl.w #$8,d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
-    call_132902(m, r, a0, 0x00612000u, w, 0x00E8u);  /* 0x138044..0x138056 */
+    call_132902(m, r, a0, 0x00612000u, w, 0x00E8u, 0x0200u); /* 0x138044..0x138056 */
     wr16(m, a4 + 0x2Cu, (uint16_t)(rd16(m, a4 + 0x2Cu) + 1u)); /* 0x138060 */
 }
 
@@ -524,7 +526,7 @@ int Ea_1370BA(const f3mem_t *m, f3regs_t *r)
             r->a[0] = a0;
         }
         r->d[0] = d0;
-        r->d[1] = (r->d[1] & 0xFFFF0000u) | 0x0000u; /* 0x13726C move.w #$0,d1 */
+        r->d[1] = (r->d[1] & 0xFFFF0000u) | 0xFFFFu; /* 0x137274 dbra d1 leaves -1 */
         r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)d0;
     }
 

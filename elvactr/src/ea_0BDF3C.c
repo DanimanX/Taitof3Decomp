@@ -7,10 +7,9 @@
  *
  * Object layout used here: +0x00 long hook / live flag, +0x04 long update
  * entry, +0x16 word flag (bit7 = skip the pre-call bookkeeping).
- * The byte at A5-0x84E (0x4077B2) is the slot bitmap; this routine clears
- * bit {1:1} (0x02) and sets bit {0:1} (0x01) of it, bit 0 = LSB of the byte
- * (the captured byte is 0xFD, whose bit 1 is already clear, so the clear is
- * not observable there). */
+ * The byte array at A5-0x84E (0x4077B2) is the slot bitmap; this routine
+ * clears bit {d1:1} (before calling an active object's update) and sets bit
+ * {d0:1} (when clearing a dead slot), counting from the MSB of each byte. */
 #include "ea_auto.h"
 
 /* 0x0BDF5C jsr ([a4]) / 0x0BDFE0 jsr (d0.l): the object supplies its own
@@ -127,8 +126,12 @@ l_bdfb6:
     r->d[1] = 0u;                                  /* 0x0BDFD4 moveq #0,d1 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) |
               (uint16_t)rd16(m, r->a[4] + 0x16u);  /* 0x0BDFD6 move.w 0x16(a4),d1 */
-    bm = (uint8_t)(rd8(m, 0x4077B2u) & ~0x02u);    /* 0x0BDFDA bfclr -$84e(a5){1:1} */
-    wr8(m, 0x4077B2u, bm);
+    {                                              /* 0x0BDFDA bfclr -$84e(a5){d1:1} */
+        uint32_t bit = r->d[1];
+        uint32_t addr = (r->a[5] - 0x084Eu) + (bit >> 3);
+        bm = (uint8_t)(rd8(m, addr) & ~(0x80u >> (bit & 7u)));
+        wr8(m, addr, bm);
+    }
 l_bdfe0:
     if (call_target(m, r, r->d[0], 0x0BDFE4u) < 0)
         return -1;                                 /* update entry not decompiled */
@@ -146,8 +149,12 @@ l_bdfee:
     r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
     if ((int16_t)w >= 0) {                         /* 0x0BDFF6 bmi */
         r->d[0] = (uint32_t)(int32_t)(int16_t)w;   /* 0x0BDFF8 ext.l d0 */
-        bm = (uint8_t)(rd8(m, 0x4077B2u) | 0x01u); /* 0x0BDFFA bfset -$84e(a5){0:1} */
-        wr8(m, 0x4077B2u, bm);
+        {                                          /* 0x0BDFFA bfset -$84e(a5){d0:1} */
+            uint32_t bit = r->d[0];
+            uint32_t addr = (r->a[5] - 0x084Eu) + (bit >> 3);
+            bm = (uint8_t)(rd8(m, addr) | (0x80u >> (bit & 7u)));
+            wr8(m, addr, bm);
+        }
     }
 l_be000:
     r->d[7] = (r->d[7] & 0xFFFF0000u) | ((r->d[7] - 1u) & 0xFFFFu);

@@ -59,7 +59,7 @@ static void k_bd642(const f3mem_t *m, f3regs_t *r, uint32_t a5)
     a0 += 2u;
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0);
     r->a[0] = a0;
-    r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)d2;           /* 0x0BD678 */
+    /* 0x0BD678 move.w (a7)+,d2 restores D2.w to its entry value */
     return;
 
 out_of_range:

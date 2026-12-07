@@ -54,8 +54,8 @@ static void ea_bd642(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, a5 + 0x0988u);                             /* 0x0BD65E */
     d0w = rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d0w * 2u); /* 0x0BD662 move.w (a0,d0.w*2),d0 */
     d0w = (uint16_t)(-(int16_t)d0w);                        /* 0x0BD666 neg.w d0 */
-    a0 += (uint32_t)(int32_t)(int16_t)                      /* 0x0BD668 adda.w -2(a0,d0.w),a0 */
-          rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d0w - 2u);
+    a0 += (uint32_t)(int32_t)(int16_t)                      /* 0x0BD668 adda.w -2(a0,d0.w*2),a0 */
+          rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d0w * 2u - 2u);
     a0 -= 4u;                                               /* 0x0BD66C subq.w #4,a0 */
     a0 += 4u;                                               /* 0x0BD66E addq.w #4,a0 */
     while ((int16_t)d1w > (int16_t)rd16(m, a0))             /* 0x0BD670 cmp.w (a0),d1 ; 0x0BD672 bgt */
@@ -65,14 +65,14 @@ static void ea_bd642(const f3mem_t *m, f3regs_t *r)
     a0 += 2u;
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0);          /* 0x0BD676 adda.w (a0),a0 */
     r->d[0] = d0;
-    r->d[2] = (r->d[2] & 0xFFFF0000u) | d2w;               /* 0x0BD678 move.w (a7)+,d2 */
+    /* 0x0BD678 move.w (a7)+,d2 restores D2.w to its entry value */
     r->a[0] = a0;
     r->a[7] = sp + 4u;                                      /* 0x0BD67A rts */
     return;
 
 out:
     r->d[0] = set_word(r->d[0], 0x7FFFu);                   /* 0x0BD67C */
-    r->d[2] = (r->d[2] & 0xFFFF0000u) | d2w;               /* 0x0BD686 */
+    /* 0x0BD686 move.w (a7)+,d2 restores D2.w to its entry value */
     r->a[0] = 0x000BD5AEu;                                  /* 0x0BD680 movea.l #$bd5ae,a0 */
     r->a[7] = sp + 4u;                                      /* 0x0BD688 rts */
 }
@@ -323,8 +323,10 @@ static int ea_ce028(const f3mem_t *m, f3regs_t *r)
         r->a[7] = sp + 4u;
         return 0;
     }
-    /* 0x0CEBDE: per-player arms own this object -> 0xCEC04 jump table. */
-    if (rd32(m, a5 - 0x800u) == a4 || rd32(m, a5 + 0x0DCu) == a4) {
+    r->a[0] = a5 - 0x842u;                               /* 0x0CEBDE lea -$842(a5),a0 */
+    r->a[1] = a5 + 0x09Au;                               /* 0x0CEBE2 lea $9a(a5),a1 */
+    /* 0x0CEBE6..0x0CEBF0: per-player arms own this object -> 0xCEC04 jump table. */
+    if (rd32(m, r->a[0] + 0x42u) == a4 || rd32(m, r->a[1] + 0x42u) == a4) {
         r->a[7] = sp + 4u;
         return -1;
     }

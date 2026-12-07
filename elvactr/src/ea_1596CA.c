@@ -146,55 +146,51 @@ int Ea_1596CA(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t a4 = r->a[4];
     uint32_t sp = r->a[7];
-    uint32_t d0 = r->d[0], d2 = r->d[2];
+    uint32_t d0 = r->d[0];
     uint16_t d3, tile;
     uint32_t ea;
 
     /* 0x1596CA subq.w #$1,d0 ; 0x1596CC move.w d0,$d8(a4) */
     d0 = wset(d0, (uint16_t)((uint16_t)d0 - 1u));
+    r->d[0] = d0;
     wr16(m, a4 + 0xD8u, (uint16_t)d0);
 
     /* 0x1596D0 lea.l $626200,a0 ; 0x1596D6..0x1596DC adda.l ext.l w[A5-0x7EC0] */
-    ea = 0x00626200u + (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EC0u);
+    r->d[1] = (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EC0u);
+    r->a[0] = 0x00626200u + r->d[1];
 
     /* 0x1596DE move.w d0,d3 ; 0x1596E0 addi.w #$10,d3 */
     d3 = (uint16_t)((uint16_t)d0 + 0x10u);
-    ea += (uint32_t)((int32_t)(int16_t)d3 * 2);          /* 0x1596E4 (a0,d3.w*2) */
+    r->d[3] = wset(r->d[3], d3);
+    ea = r->a[0] + (uint32_t)((int32_t)(int16_t)d3 * 2); /* 0x1596E4 (a0,d3.w*2) */
     tile = rd16(m, ea);
 
-    if (tile != 0x0B0Bu) {
-        if (tile == 0xBBBBu || tile == 0xCBFBu) {        /* 0x1596F4 / 0x1596FE */
-            /* 0x159706..0x159716: push d2, d0, 0x626200 ; jsr $150f1c ; lea $8 */
-            push_word(m, r, (uint16_t)d2);
-            push_word(m, r, (uint16_t)d0);
-            push_long(m, r, 0x00626200u);
-            push_long(m, r, 0x159716u);
-            Ea_150F1C(m, r);
-            r->a[7] += 8u;
-            /* 0x15971A..0x15972E: push 0xB0B, d2, d0, 0x626200 ;
-             * jsr $150df0 ; lea $a */
-            push_word(m, r, 0x0B0Bu);
-            push_word(m, r, (uint16_t)d2);
-            push_word(m, r, (uint16_t)d0);
-            push_long(m, r, 0x00626200u);
-            push_long(m, r, 0x15972Eu);
-            Ea_150DF0(m, r);
-            r->a[7] += 10u;
-            wr16(m, a5 + 0x4DC8u, 0xFFFFu);              /* 0x159732 */
-            wr16(m, a4 + 0x56u, 0x003Cu);                /* 0x159738 */
-        } else {
-            /* 0x159742: restart the script */
-            wr16(m, a4 + 0x56u, 0x003Cu);
-            wr32(m, a4 + 0x1Cu, 0x00158F7Eu);
-            wr32(m, a4 + 0x20u, a4 + 0x34u);             /* 0x159750 lea $34(a4),a0 */
-            wr16(m, a4 + 0x44u, 0u);                     /* 0x159758 clr.w */
-        }
+    if (tile != 0x0B0Bu && (tile == 0xBBBBu || tile == 0xCBFBu)) {
+        /* 0x159706..0x159716: push d2, d0, 0x626200 ; jsr $150f1c ; lea $8 */
+        push_word(m, r, (uint16_t)r->d[2]);
+        push_word(m, r, (uint16_t)r->d[0]);
+        push_long(m, r, 0x00626200u);
+        push_long(m, r, 0x159716u);
+        Ea_150F1C(m, r);
+        r->a[7] += 8u;
+        /* 0x15971A..0x15972E: push 0xB0B, d2, d0, 0x626200 ;
+         * jsr $150df0 ; lea $a */
+        push_word(m, r, 0x0B0Bu);
+        push_word(m, r, (uint16_t)r->d[2]);
+        push_word(m, r, (uint16_t)r->d[0]);
+        push_long(m, r, 0x00626200u);
+        push_long(m, r, 0x15972Eu);
+        Ea_150DF0(m, r);
+        r->a[7] += 10u;
+        wr16(m, a5 + 0x4DC8u, 0xFFFFu);                  /* 0x159732 */
+        wr16(m, a4 + 0x56u, 0x003Cu);                    /* 0x159738 */
     } else {
-        /* 0x159742 (the 0x0B0B arm) */
+        /* 0x159742: restart the script */
         wr16(m, a4 + 0x56u, 0x003Cu);
         wr32(m, a4 + 0x1Cu, 0x00158F7Eu);
-        wr32(m, a4 + 0x20u, a4 + 0x34u);
-        wr16(m, a4 + 0x44u, 0u);
+        r->a[0] = a4 + 0x34u;                            /* 0x159750 lea $34(a4),a0 */
+        wr32(m, a4 + 0x20u, r->a[0]);
+        wr16(m, a4 + 0x44u, 0u);                         /* 0x159758 clr.w */
     }
 
     /* 0x15975C..0x15976A */

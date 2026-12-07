@@ -351,6 +351,7 @@ out:
     r->a[0] = a0_save;
     r->a[1] = a1_save;
     r->a[2] = a2_save;
+    r->a[7] += 4u;                                   /* 0x0034FC rts */
 }
 
 /* The 0x002E8C calls of the 0x002F3A handlers: A1 = the DPRAM base, D1 = the
@@ -535,6 +536,7 @@ out:
     r->a[0] = a0_save;
     r->a[1] = a1_save;
     r->a[2] = a2_save;
+    r->a[7] += 4u;                                   /* 0x002F82 rts */
 }
 
 /* 0x0C4038: shared re-arm tail of the 0x0C3EF0/0x0C408A state: emit the step

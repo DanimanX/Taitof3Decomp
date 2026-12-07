@@ -76,14 +76,14 @@ static int ea_0C3A08(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, sp - 12u);                   /* 0x0C3A82 movem.l (A7)+ */
     r->d[1] = rd32(m, sp - 8u);
     r->a[1] = rd32(m, sp - 4u);
-    r->a[7] = sp;
+    r->a[7] = sp + 4u;                              /* 0x0C3A82 movem.l (A7)+ ; rts pops the bsr return address */
     return 1;
 
 full:
     r->d[0] = rd32(m, sp - 12u);                   /* 0x0C3A88 moveq #0 then movem */
     r->d[1] = rd32(m, sp - 8u);
     r->a[1] = rd32(m, sp - 4u);
-    r->a[7] = sp;
+    r->a[7] = sp + 4u;                              /* rts pops the bsr return address */
     return 0;
 }
 

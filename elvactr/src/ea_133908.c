@@ -32,9 +32,8 @@ static void s_001606(const f3mem_t *m, uint32_t mask)
 
     if (id > 15u)
         return;                                 /* 0x001612 cmpi.w #$F */
-    d0 = mask;
-    d0 = (d0 & ~0x1u) | 0u;                     /* 0x00161E bclr.b id,D0 (id = 0) */
-    d1 = 0x40000001u;                           /* 0x001620/0x001622/0x001624 */
+    d0 = mask & ~(1u << id);                    /* 0x00161E bclr.b d2,d0 */
+    d1 = 0x40000000u | (1u << id);              /* 0x001620/0x001622/0x001624 */
     for (;;) {
         int carry = (d0 & 0x1u) != 0u;          /* 0x001630 lsr.l #1,D0 */
 

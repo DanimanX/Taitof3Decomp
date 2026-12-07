@@ -151,7 +151,6 @@ static void s_A66FE(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
-    r->d[5] = (r->d[5] & 0xFFFF0000u) | d5;
     r->a[0] = a0;
     /* 0x0A6740 movem.l (a7)+,d2-d5/d7 ; 0x0A6744 rts */
 }

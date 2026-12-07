@@ -174,6 +174,8 @@ int Ea_005924(const f3mem_t *m, f3regs_t *r)
     uint16_t d0, d1, d2, d3;
     uint16_t d7 = 4u;                              /* 0x005924 moveq #$4,d7 */
 
+    r->d[7] = 4u;
+
     /* 0x005926 bra.b $592a (the 0x005928 moveq #$20,d7 belongs to another
      * entry point, not reachable from here). */
     h_471A(m, r);                                  /* 0x00592A jsr $471a.w */

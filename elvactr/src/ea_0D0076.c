@@ -319,8 +319,7 @@ tail:                                              /* 0D00D0 */
     else
         wr32(m, a4 + 4u, 0x000D00F0u);             /* 0D00E6 */
 
-    r->d[7] = d7;
-    r->d[6] = d6 | (r->d[6] & 0xFFFF0000u);
+    r->d[7] = d7;                                  /* D6 is the callee's spent dbra counter */
     r->a[7] = sp + 4u;                             /* 0D00EA rts */
     return 0;
 }

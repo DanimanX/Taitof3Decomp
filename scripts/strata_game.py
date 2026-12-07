@@ -13,7 +13,8 @@ Differences from scripts/strata_fn.py (dariusg):
   base to port (same code at other addresses).
 A capture that an empty function also passes is 'weak' and never accepted.
 Usage: scripts/strata_game.py [--game elvactr] [--limit N] [--max-size N] [ADDR ...]
-Results: <game>/work/strata_results.tsv. Nothing is committed."""
+Results: <game>/work/strata_results.tsv. Nothing is committed.
+DRAFT_DIR=dir: write bit-exact drafts there instead of accepting them."""
 import argparse, glob, json, os, re, subprocess, time, urllib.request, capstone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -311,7 +312,11 @@ def main():
             open(src, "w").write(code)
             res, out = build_run(G, a, src)
             if res and res[1] >= o.min_pairs and res[0] == res[1] and res[2] == 0:
-                accept(G, a, src); verdict = "accepted"; detail = f"{res[0]}/{res[1]} try={attempt}"; break
+                if os.environ.get("DRAFT_DIR"):   # orchestrators verify + accept themselves
+                    import shutil; shutil.copy(src, f"{os.environ['DRAFT_DIR']}/{G.p}_{A}.c"); verdict = "drafted"
+                else:
+                    accept(G, a, src); verdict = "accepted"
+                detail = f"{res[0]}/{res[1]} try={attempt}"; break
             detail = (f"{res[0]}/{res[1]} undec={res[2]}" if res else (out.strip().splitlines() or ["no output"])[0][:80]) + f" try={attempt}"
             msgs += [{"role": "assistant", "content": "```c\n" + code + "```"},
                      {"role": "user", "content": "The test against the MAME capture says:\n" + out +

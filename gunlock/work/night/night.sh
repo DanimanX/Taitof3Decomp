@@ -27,7 +27,9 @@ requeue() { ( flock 9; { printf '%s\n' "$@"; cat $N/queue.txt; } > $N/.q2; mv $N
 
 # --- quota pauses ------------------------------------------------------------
 paused() { [ -f $N/pause_$1 ] && [ "$(cat $N/pause_$1)" -gt "$(date +%s)" ]; }
-pick() { paused agy || echo agy; }   # gunlock: agy only (user request)
+pick() { # gunlock: agy first; codex when agy has no quota (user, 12-07)
+  if ! paused agy; then echo agy; elif ! paused codex; then echo codex; fi
+}
 quota_check() { # tool log -> sets pause file, returns 0 if quota was hit
   local t=$1 log=$2 until now; now=$(date +%s)
   if [ "$t" = codex ]; then
@@ -103,12 +105,12 @@ backup_ram() { # one tar.zst of gunlock/work/ram per hour at most
   ) 7>$N/.block
 }
 # --- lanes -------------------------------------------------------------------
-PROMPT_TAIL='No recapturar funciones que ya existen en gunlock/src (sus capturas son las pruebas del repo). Si una es imposible (Line-A $Axxx, puertos 0x4A0000, espera de VBlank, tabla de datos), sigue con la siguiente. Al final, reporte corto con la línea RESULT de cada una.'
+PROMPT_TAIL='No ejecutes git. PROHIBIDO borrar o mover archivos de gunlock/work/ram/ salvo las capturas de tus propias funciones (cap.py/inj.py); nunca uses rm con comodines ni rm -r. No recapturar funciones que ya existen en gunlock/src (sus capturas son las pruebas del repo). Si una es imposible (Line-A $Axxx, puertos 0x4A0000, espera de VBlank, tabla de datos), sigue con la siguiente. Al final, reporte corto con la línea RESULT de cada una.'
 run_tool() { # tool dir log addrs...
   local t=$1 d=$2 log=$3; shift 3
   if [ "$t" = codex ]; then
     timeout 10800 codex exec -s workspace-write -m gpt-6.2-sol -c model_reasoning_effort=medium -C "$ROOT" \
-      "Lee gunlock/work/CAPTURE_BRIEF.md y gunlock/work/AGENT_BRIEF.md y síguelos (recetas de ejemplo en gunlock/work/capture_recipes.tsv; traducciones en gunlock/src/; puedes llamar a lo declarado en gunlock/src/gl_auto.h). Primero intenta captura normal (cap.py); si no hay pares o la captura es débil (una función vacía la pasaría), usa inyección (inj.py) con entradas que hagan trabajo real. Funciones a capturar y traducir hasta BIT-EXACT, una por una: $*. Escribe los drafts SOLO en $d/ (no en drafts/codex). $PROMPT_TAIL" > "$log" 2>&1
+      "Lee gunlock/work/CAPTURE_BRIEF.md y gunlock/work/AGENT_BRIEF.md y síguelos (recetas de ejemplo en gunlock/work/capture_recipes.tsv; traducciones en gunlock/src/; puedes llamar a lo declarado en gunlock/src/gl_auto.h). Primero intenta captura normal (cap.py); si no hay pares o la captura es débil (una función vacía la pasaría), usa inyección (inj.py) con entradas que hagan trabajo real. Funciones a capturar y traducir hasta BIT-EXACT, una por una: $*. Escribe los drafts SOLO en $d/ (no en drafts/codex). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   else
     timeout 10800 agy --model "Gemini 4 Hydrogen (High)" --mode accept-edits --sandbox --settings gunlock/work/agy_settings.json -p \
       "Lee gunlock/work/AGENT_BRIEF.md (reglas) y gunlock/work/CAPTURE_BRIEF.md (cómo capturar con python3 gunlock/work/tools/cap.py y python3 gunlock/work/tools/inj.py; recetas de ejemplo en gunlock/work/capture_recipes.tsv). Para cada función: si chk.py listing no muestra pares, captura con cap.py (si da 0 pares o la captura es débil, con inj.py) y traduce hasta BIT-EXACT; la captura debe hacer trabajo real. Funciones: $*. Escribe los drafts SOLO en $d/ (no en drafts/agy). $PROMPT_TAIL" > "$log" 2>&1
@@ -134,10 +136,28 @@ lane() { # name preferred-tool
   done
 }
 
+strata_lane() { # local Qwen (free): drafts only, verified like the others
+  local d=gunlock/work/drafts/night/S1 chunk; mkdir -p $d
+  while [ ! -f $N/STOP ]; do
+    if ! curl -s -m 5 http://192.168.10.8:8080/v1/models >/dev/null; then sleep 600; continue; fi
+    chunk=$(take 5 | tr '\n' ' ')
+    [ -z "${chunk// }" ] && { sleep 300; continue; }
+    say "S1: strata: $chunk"
+    DRAFT_DIR=$d STRATA_URL=http://192.168.10.8:8080 STRATA_ALIAS=qwen4-35b-a3b timeout 7200 \
+      python3 scripts/strata_game.py --game gunlock --max-size 2500 --min-pairs 3 $chunk >> $N/logs/S1.log 2>&1
+    local a left=(); for a in $chunk; do [ -f $d/gl_$a.c ] || left+=($a); done
+    [ ${#left[@]} -gt 0 ] && echo "${left[@]}" | tr ' ' '\n' >> $N/strata_left.txt   # for agy/codex later
+    [ ${#left[@]} -gt 0 ] && requeue_tail "${left[@]}"
+    locked verify_commit $d
+  done
+}
+requeue_tail() { ( flock 9; printf '%s\n' "$@" >> $N/queue.txt ) 9>$N/.qlock; }
+
 say "start: goal $GOAL%, queue $(wc -l < $N/queue.txt)"
 i=0
 for x in $(seq ${CODEX_LANES:-0}); do lane ${LP:-}C$x codex & sleep 20; done
 for x in $(seq ${AGY_LANES:-3}); do lane ${LP:-}A$x agy & sleep 20; done
+[ "${STRATA_LANES:-1}" -gt 0 ] && { strata_lane & }
 # stray drafts from earlier manual runs
 while [ ! -f $N/STOP ]; do
   sleep 1200

@@ -57,35 +57,6 @@ static uint32_t Sub_172698(const f3mem_t *m, f3regs_t *r)
     return d0;
 }
 
-/* 0x174478 (not in ea_auto.h yet): format 0xE(a6) with the varargs at 0x12(a6)
- * into a 0x40-byte buffer and draw it with 0x69F4 at ($8(a6), $C(a6)).
- * Args: 4(SP) x/dst, 8(SP) x, 0xC(SP) y word, 0xE(SP) format, 0x12(SP) args. */
-static void Sub_174478(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t sp = r->a[7];
-    uint32_t a6 = sp - 4u;                           /* 0x174478 link.w a6,#$ffc0 */
-    uint32_t buf = a6 - 0x40u;                       /* the local buffer at -$40(a6) */
-
-    wr32(m, a6, r->a[6]);                            /* the link saves A6 at (A6) */
-
-    /* 0x17447C..0x174488: vsprintf(buf, 0xE(a6), 0x12(a6)) */
-    push_long(m, r, rd32(m, a6 + 0x12u));
-    push_long(m, r, rd32(m, a6 + 0x0Eu));
-    push_long(m, r, buf);
-    push_long(m, r, 0x017448Eu);
-    Ea_006FB4(m, r);
-
-    /* 0x17448E..0x17449A: draw(buf, 8(a6), 0xC(a6)) */
-    push_word(m, r, rd16(m, a6 + 0x0Cu));
-    push_long(m, r, rd32(m, a6 + 0x08u));
-    push_long(m, r, buf);
-    push_long(m, r, 0x01744A0u);
-    Ea_0069F4(m, r);
-
-    r->a[7] = sp + 4u;                               /* 0x1744A0 lea/unlk/rts */
-    r->a[6] = rd32(m, a6);                           /* unlk a6 */
-}
-
 int Ea_173E34(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
@@ -119,7 +90,7 @@ int Ea_173E34(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00174CB1u);                    /* 0x173E66 pea.l $174cb1.l */
     push_long(m, r, 0x01736Eu);                      /* 0x173E6C jsr (a3) */
     if (a3 == 0x00174478u)
-        Sub_174478(m, r);
+        (void)Ea_174478(m, r);
     else
         return -1;                                   /* a target we do not have */
     a2 = r->d[0];                                    /* 0x173E6E movea.l d0,a2 */
@@ -142,5 +113,6 @@ int Ea_173E34(const f3mem_t *m, f3regs_t *r)
      * (MAME returns 0 there, the model returns the ROM's initial SSP), and the
      * drawn length lands in D0/A0. */
     a2 = r->d[0];                                    /* 0x173E84 movea.l d0,a2 */
+    r->a[2] = a2;
     return 0;
 }

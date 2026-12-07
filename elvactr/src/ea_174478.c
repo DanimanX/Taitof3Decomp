@@ -13,9 +13,12 @@
 
 int Ea_174478(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t fp;
+
     /* 0x174478 link.w a6,#-$40 */
     push_long(m, r, r->a[6]);
     r->a[6] = r->a[7];
+    fp = r->a[6];
     r->a[7] -= 0x40u;
 
     /* 0x17447C..0x174488: 0x6FB4(a6-$40, $E(a6), $12(a6)) */
@@ -32,13 +35,11 @@ int Ea_174478(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x1744A0u);
     Ea_0069F4(m, r);
 
-    /* 0x1744A0 lea.l $16(a7),a7 */
-    r->a[7] += 0x16u;
+    /* 0x1744A0 lea.l $16(a7),a7 ; 0x1744A4 unlk a6: A7 = A6 (the frame
+     * pointer both callees preserve), then A6 comes back off the frame. */
+    r->a[6] = rd32(m, fp);
+    r->a[7] = fp + 4u;
 
-    /* 0x1744A4 unlk a6 */
-    r->a[6] = rd32(m, r->a[7]);
-    r->a[7] += 4u;
-
-    /* 0x1744A6 rts */
+    r->a[7] += 4u;                               /* 0x1744A6 rts */
     return 0;
 }

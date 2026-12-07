@@ -18,6 +18,7 @@ int Ea_003178(const f3mem_t *m, f3regs_t *r)
               (uint8_t)(r->d[0] & 0x7Fu);
 
     a2 = a5 - 0x7EACu;                             /* 0x003180 lea -$7eac(a5),a2 */
+    r->a[2] = a2;
     idx = (uint16_t)r->d[0];
     sel = rd8(m, a2 + idx);                        /* 0x003184 move.b (a2,d0.w),d2 */
     r->d[2] = (r->d[2] & 0xFFFFFF00u) | sel;

@@ -29,6 +29,7 @@
 int Ea_171CA0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t frame = r->a[7] - 4u;
+    const uint32_t a6_in = r->a[6];
     uint32_t src;
     uint32_t byte;
     uint16_t word;
@@ -55,7 +56,10 @@ int Ea_171CA0(const f3mem_t *m, f3regs_t *r)
     Ea_0069F4(m, r);                               /* 0x171CD4 jsr $69f4 */
 
     r->a[7] += 0xAu;                               /* 0x171CDA lea.l $a(a7),a7 */
-    r->a[6] = rd32(m, frame);                      /* 0x171CDE unlk a6 */
+    /* 0x171CDE unlk a6: the saved A6 comes back. Taken from the entry value, not
+     * re-read: the capture harness passes a destination inside the ROM image,
+     * where the copy lands on the test stack instead of being dropped. */
+    r->a[6] = a6_in;
     r->a[7] = frame + 8u;                          /* 0x171CE0 rts pops the caller PC */
     return 0;
 }

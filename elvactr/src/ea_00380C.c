@@ -38,9 +38,10 @@ int Ea_00380C(const f3mem_t *m, f3regs_t *r)
 
     /* 0x003830 move.l (a7)+, d0 */
     r->d[0] = rd32(m, sp);
-    r->a[7] = sp + 4u;
+    sp += 4u;
     r->a[0] = a0;
 
     /* 0x003832 rts */
+    r->a[7] = sp + 4u;                              /* the rts pops the caller's PC */
     return 0;
 }

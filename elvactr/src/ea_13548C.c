@@ -15,6 +15,7 @@
 int Ea_13548C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
+    uint32_t sp = r->a[7];
     uint32_t a0 = rd32(m, a5 + 0x3702u);               /* 0x13548C */
     uint16_t w = rd16(m, a0);                          /* 0x135490 move.w (a0),$3628(a5) */
 
@@ -23,7 +24,8 @@ int Ea_13548C(const f3mem_t *m, f3regs_t *r)
     if ((int16_t)w <= 0) {                             /* 0x135494 ble.w */
         wr16(m, a5 + 0x3626u, 0x000Bu);                /* 0x1354B6 */
         wr16(m, a5 + 0x3628u, 0u);                     /* 0x1354BC */
-        return 0;                                      /* 0x1354C2 rts */
+        r->a[7] = sp + 4u;                             /* 0x1354C2 rts pops the caller's PC */
+        return 0;
     }
     wr32(m, a5 + 0x3702u, rd32(m, a5 + 0x3702u) + 10u); /* 0x135498 addi.l #$a */
     a0 = rd32(m, a5 + 0x3702u);                        /* 0x1354A0 */
@@ -34,5 +36,6 @@ int Ea_13548C(const f3mem_t *m, f3regs_t *r)
          rd32(m, a5 + 0x36E0u) + r->d[0]);
     wr32(m, a5 + 0x36E4u,                              /* 0x1354B0 add.l d1,$36e4(a5) */
          rd32(m, a5 + 0x36E4u) + r->d[1]);
-    return 0;                                          /* 0x1354B4 rts */
+    r->a[7] = sp + 4u;                                 /* 0x1354B4 rts pops the caller's PC */
+    return 0;
 }

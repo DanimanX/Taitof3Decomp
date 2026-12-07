@@ -11,5 +11,7 @@
 #include "../../src/common/f3regs.h"
 #include "../../src/auto/fn_call_frames.h"   /* push_long, push_word, set_word */
 /* BEGIN generated */
+int Gl_00252A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00252A */
+int Gl_0027DE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0027DE */
 /* END generated */
 #endif

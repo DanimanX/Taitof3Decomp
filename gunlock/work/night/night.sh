@@ -140,16 +140,25 @@ strata_lane() { # local Qwen (free): drafts only, verified like the others
   local d=gunlock/work/drafts/night/S1 chunk; mkdir -p $d
   while [ ! -f $N/STOP ]; do
     if ! curl -s -m 5 http://192.168.10.8:8080/v1/models >/dev/null; then sleep 600; continue; fi
-    chunk=$(take 5 | tr '\n' ' ')
+    chunk=$(take_small 5 | tr '\n' ' ')
     [ -z "${chunk// }" ] && { sleep 300; continue; }
     say "S1: strata: $chunk"
-    DRAFT_DIR=$d STRATA_URL=http://192.168.10.8:8080 STRATA_ALIAS=qwen4-35b-a3b timeout 7200 \
+    DRAFT_DIR=$d STRATA_URL=http://192.168.10.8:8080 STRATA_ALIAS=qwen4-35b-a3b STRATA_EFFORTS=low,high,xhigh timeout 21600 \
       python3 scripts/strata_game.py --game gunlock --max-size 2500 --min-pairs 3 $chunk >> $N/logs/S1.log 2>&1
     local a left=(); for a in $chunk; do [ -f $d/gl_$a.c ] || left+=($a); done
     [ ${#left[@]} -gt 0 ] && echo "${left[@]}" | tr ' ' '\n' >> $N/strata_left.txt   # for agy/codex later
     [ ${#left[@]} -gt 0 ] && requeue_tail "${left[@]}"
     locked verify_commit $d
   done
+}
+take_small() { # n smallest queued functions (Strata does best on short ones)
+  python3 gunlock/work/tools/leafs.py > /dev/null 2>&1
+  ( flock 9
+    annotated > $N/.ann
+    grep -vxFf $N/.ann $N/queue.txt | grep -vxFf <(cat $N/strata_left.txt 2>/dev/null; echo none) | grep -xFf $N/leafs.txt > $N/.qs || true
+    awk -F'\t' 'NR==FNR{q[$1]=1;next} ($1 in q){print $2"\t"$1}' $N/.qs gunlock/work/functions.tsv | sort -n | head -n "$1" | cut -f2 > $N/.pick
+    cat $N/.pick; grep -vxFf <(cat $N/.pick; echo none) $N/queue.txt > $N/.q4; mv $N/.q4 $N/queue.txt
+  ) 9>$N/.qlock
 }
 requeue_tail() { ( flock 9; printf '%s\n' "$@" >> $N/queue.txt ) 9>$N/.qlock; }
 

@@ -171,13 +171,18 @@ Disassembly:
 ```"""
 
 
-def ask(msgs, think=None):
+# reasoning effort per attempt (env STRATA_EFFORTS, e.g. "low,high,xhigh"):
+# the first try is cheap, retries of a failing routine think harder
+EFFORTS = [e for e in os.environ.get("STRATA_EFFORTS", "").split(",") if e]
+
+
+def ask(msgs, think=None, effort=None):
     think = THINK if think is None else think
     body = {"model": os.environ.get("STRATA_ALIAS", "qwen3.6-35b-a3b"), "messages": msgs, "temperature": 0.2, "max_tokens": 32000,
             "stream": False, "chat_template_kwargs": {"enable_thinking": think},
-            "reasoning_effort": "medium" if think else "none"}
+            "reasoning_effort": (effort or "medium") if think else "none"}
     req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=1200) as f:
+    with urllib.request.urlopen(req, timeout=3600 if effort == "xhigh" else 1800) as f:
         out = json.load(f)["choices"][0]["message"]["content"] or ""
     return re.sub(r"<think>.*?</think>\s*", "", out, flags=re.S)
 
@@ -298,11 +303,12 @@ def main():
             log(G, [A, size, "weak", "empty function passes the capture"]); continue
         msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt(G, a)}]
         verdict, detail, nothink = "fail", "", False
-        for attempt in range(2 + o.retries):
-            if attempt == 1 + o.retries and not nothink:
+        for attempt in range(max(2 + o.retries, len(EFFORTS))):
+            if attempt == 1 + o.retries and not nothink and not EFFORTS:
                 break
+            eff = EFFORTS[min(attempt, len(EFFORTS) - 1)] if EFFORTS else None
             try:
-                reply = ask(msgs, think=False if nothink else None)
+                reply = ask(msgs, think=False if (nothink and not EFFORTS) else (True if EFFORTS else None), effort=eff)
             except Exception as e:
                 verdict, detail = "error", repr(e)[:200]; break
             code = code_of(reply)
@@ -316,7 +322,7 @@ def main():
                     import shutil; shutil.copy(src, f"{os.environ['DRAFT_DIR']}/{G.p}_{A}.c"); verdict = "drafted"
                 else:
                     accept(G, a, src); verdict = "accepted"
-                detail = f"{res[0]}/{res[1]} try={attempt}"; break
+                detail = f"{res[0]}/{res[1]} try={attempt}" + (f" eff={eff}" if eff else ""); break
             detail = (f"{res[0]}/{res[1]} undec={res[2]}" if res else (out.strip().splitlines() or ["no output"])[0][:80]) + f" try={attempt}"
             msgs += [{"role": "assistant", "content": "```c\n" + code + "```"},
                      {"role": "user", "content": "The test against the MAME capture says:\n" + out +

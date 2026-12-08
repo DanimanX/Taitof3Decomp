@@ -267,3 +267,5 @@
     { "Gl 0x0A62B0 auto", "gunlock/work/ram/fn_0A62B0", Gl_0A62B0, FULLREGS },
     { "Gl 0x0A62E0 auto", "gunlock/work/ram/fn_0A62E0", Gl_0A62E0, FULLREGS },
     { "Gl 0x0A9754 auto", "gunlock/work/ram/fn_0A9754", Gl_0A9754, FULLREGS },
+    { "Gl 0x03B418 auto", "gunlock/work/ram/fn_03B418", Gl_03B418, FULLREGS },
+    { "Gl 0x0A65B2 auto", "gunlock/work/ram/fn_0A65B2", Gl_0A65B2, FULLREGS },

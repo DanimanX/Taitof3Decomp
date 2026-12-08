@@ -27,8 +27,20 @@ requeue() { ( flock 9; { printf '%s\n' "$@"; cat $N/queue.txt; } > $N/.q2; mv $N
 
 # --- quota pauses ------------------------------------------------------------
 paused() { [ -f $N/pause_$1 ] && [ "$(cat $N/pause_$1)" -gt "$(date +%s)" ]; }
-pick() { # gunlock: agy first; codex when agy has no quota (user, 12-07)
-  if ! paused agy; then echo agy; elif ! paused codex; then echo codex; fi
+# DeepSeek peak pricing (2x): Mon-Fri 01:00-04:00 and 06:00-10:00 UTC. The user
+# wants codewhale only off-peak: whale_secs = seconds left before the next peak
+# window (0 while in one); a whale run is capped to that.
+whale_secs() {
+  local now t d h; now=$(date -u +%s)
+  for t in $(seq 0 300 86400); do
+    d=$(date -u -d @$((now + t)) +%u); h=$((10#$(date -u -d @$((now + t)) +%H)))
+    if [ "$d" -le 5 ] && { [ $h -ge 1 -a $h -lt 4 ] || [ $h -ge 6 -a $h -lt 10 ]; }; then echo $t; return; fi
+  done
+  echo 86400
+}
+pick() { # gunlock: agy first; codex when agy has no quota (user, 12-07); codewhale off-peak only (user, 12-08)
+  if ! paused agy; then echo agy; elif ! paused codex; then echo codex
+  elif ! paused whale && [ "$(whale_secs)" -ge 2400 ]; then echo whale; fi
 }
 quota_check() { # tool log -> sets pause file, returns 0 if quota was hit
   local t=$1 log=$2 until now; now=$(date +%s)
@@ -38,6 +50,9 @@ quota_check() { # tool log -> sets pause file, returns 0 if quota was hit
     at=$(grep -o 'try again at [^.]*' "$log" | head -1 | sed 's/try again at //; s/\([0-9]\)\(st\|nd\|rd\|th\),/\1/')
     until=$(date -d "$at" +%s 2>/dev/null || echo $((now + 3600)))
     [ "$until" -le "$now" ] && until=$((until + 86400))
+  elif [ "$t" = whale ]; then
+    grep -qiE "insufficient.?balance|402 Payment|quota exceeded" "$log" || return 1
+    until=$((now + 3600))
   else
     grep -qiE "^(jetski|error).*(quota|RESOURCE_EXHAUSTED|Resets in)" "$log" || return 1
     local q h m; q=$(grep -o 'Resets in [0-9hms]*' "$log" | head -1)
@@ -98,10 +113,11 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 locked() { ( flock 8; "$@" ) 8>$N/.vlock; }
 verify_commit() { verify_dir "$@"; commit_push; }
 
-backup_ram() { # one tar.zst of gunlock/work/ram per hour at most
+backup_ram() { # one tar.zst of gunlock/work/ram per hour at most; keep the last 6
   ( flock 7
     local f=~/backups/gunlock_ram_$(date +%m%d_%H).tar.zst
-    [ -f "$f" ] || tar -C gunlock/work -I zstd -cf "$f" ram 2>/dev/null
+    [ -f "$f" ] || tar -C gunlock/work -I "zstd -T4" -cf "$f" ram 2>/dev/null
+    ls -1t ~/backups/gunlock_ram_*.tar.zst | tail -n +7 | xargs -r rm -f
   ) 7>$N/.block
 }
 # --- lanes -------------------------------------------------------------------
@@ -111,6 +127,10 @@ run_tool() { # tool dir log addrs...
   if [ "$t" = codex ]; then
     timeout 10800 codex exec -s workspace-write -m gpt-6.2-sol -c model_reasoning_effort=medium -C "$ROOT" \
       "Lee gunlock/work/CAPTURE_BRIEF.md y gunlock/work/AGENT_BRIEF.md y síguelos (recetas de ejemplo en gunlock/work/capture_recipes.tsv; traducciones en gunlock/src/; puedes llamar a lo declarado en gunlock/src/gl_auto.h). Primero intenta captura normal (cap.py); si no hay pares o la captura es débil (una función vacía la pasaría), usa inyección (inj.py) con entradas que hagan trabajo real. Funciones a capturar y traducir hasta BIT-EXACT, una por una: $*. Escribe los drafts SOLO en $d/ (no en drafts/codex). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
+  elif [ "$t" = whale ]; then
+    local lim; lim=$(whale_secs); [ "$lim" -gt 10800 ] && lim=10800
+    timeout $((lim - 120)) codewhale -C "$ROOT" exec --auto --sandbox workspace-write \
+      "Lee gunlock/work/AGENT_BRIEF.md (reglas, herramientas, ejemplos) y síguelo. Las funciones ya están capturadas: mira python3 gunlock/work/tools/chk.py listing ADDR y traduce hasta BIT-EXACT con chk.py check. NO captures (no uses cap.py, inj.py ni MAME): si una función no tiene pares o la captura es débil, sáltala. Puedes llamar a lo declarado en gunlock/src/gl_auto.h. Funciones, una por una: $*. Escribe los drafts SOLO en $d/. No ejecutes git. PROHIBIDO borrar, mover o escribir archivos de gunlock/work/ram/ (son las pruebas del repo); nunca uses rm con comodines (*) ni rm -r. $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   else
     timeout 10800 agy --model "Gemini 4 Hydrogen (High)" --mode accept-edits --sandbox --settings gunlock/work/agy_settings.json -p \
       "Lee gunlock/work/AGENT_BRIEF.md (reglas) y gunlock/work/CAPTURE_BRIEF.md (cómo capturar con python3 gunlock/work/tools/cap.py y python3 gunlock/work/tools/inj.py; recetas de ejemplo en gunlock/work/capture_recipes.tsv). Para cada función: si chk.py listing no muestra pares, captura con cap.py (si da 0 pares o la captura es débil, con inj.py) y traduce hasta BIT-EXACT; la captura debe hacer trabajo real. Funciones: $*. Escribe los drafts SOLO en $d/ (no en drafts/agy). $PROMPT_TAIL" > "$log" 2>&1
@@ -166,6 +186,7 @@ say "start: goal $GOAL%, queue $(wc -l < $N/queue.txt)"
 i=0
 for x in $(seq ${CODEX_LANES:-0}); do lane ${LP:-}C$x codex & sleep 20; done
 for x in $(seq ${AGY_LANES:-3}); do lane ${LP:-}A$x agy & sleep 20; done
+for x in $(seq ${WHALE_LANES:-0}); do lane ${LP:-}W$x whale & sleep 20; done
 [ "${STRATA_LANES:-1}" -gt 0 ] && { strata_lane & }
 # stray drafts from earlier manual runs
 while [ ! -f $N/STOP ]; do

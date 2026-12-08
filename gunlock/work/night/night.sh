@@ -85,7 +85,7 @@ commit_push() {
   fi
   local n; n=$(git status --short gunlock/src | grep -c '^??')
   git add README.md gunlock/docs gunlock/src gunlock/tests gunlock/work/capture_recipes.tsv
-  git -c user.name=DanimanX -c user.email=danimanx@protonmail.ch commit -qm "gunlock: ${pct}%: $n more routines (drafted by agy, verified bit-exact)
+  git -c user.name=DanimanX -c user.email=danimanx@protonmail.ch commit -qm "gunlock: ${pct}%: $n more routines (drafted by agy/codex/Strata lanes, verified bit-exact)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   local ap; ap=$(mktemp); printf '#!/bin/sh\ncase "$1" in *Username*) echo DanimanX;; *) cat ~/.token;; esac\n' > $ap; chmod +x $ap

@@ -178,10 +178,18 @@ EFFORTS = [e for e in os.environ.get("STRATA_EFFORTS", "").split(",") if e]
 
 def ask(msgs, think=None, effort=None):
     think = THINK if think is None else think
-    body = {"model": os.environ.get("STRATA_ALIAS", "qwen3.6-35b-a3b"), "messages": msgs, "temperature": 0.2, "max_tokens": 32000,
+    body = {"model": os.environ.get("STRATA_ALIAS", "qwen3.6-35b-a3b"), "messages": msgs, "temperature": 0.2, "max_tokens": 90000 if effort in ("high", "xhigh") else 32000,
             "stream": False, "chat_template_kwargs": {"enable_thinking": think},
             "reasoning_effort": (effort or "medium") if think else "none"}
-    req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    # other servers (vLLM on Colab): STRATA_MAXTOK=N caps the answer (0: let the server use the context left),
+    # STRATA_NOEFFORT=1 drops the Strata-only reasoning_effort field
+    if "STRATA_MAXTOK" in os.environ:
+        body.pop("max_tokens")
+        if int(os.environ["STRATA_MAXTOK"]): body["max_tokens"] = int(os.environ["STRATA_MAXTOK"])
+    if os.environ.get("STRATA_NOEFFORT") == "1": body.pop("reasoning_effort")
+    hdr = {"Content-Type": "application/json"}
+    if os.environ.get("STRATA_API_KEY"): hdr["Authorization"] = "Bearer " + os.environ["STRATA_API_KEY"]
+    req = urllib.request.Request(URL, json.dumps(body).encode(), hdr)
     with urllib.request.urlopen(req, timeout=3600 if effort == "xhigh" else 1800) as f:
         out = json.load(f)["choices"][0]["message"]["content"] or ""
     return re.sub(r"<think>.*?</think>\s*", "", out, flags=re.S)

@@ -40,7 +40,7 @@ whale_secs() {
 }
 pick() { # gunlock: agy first; codex when agy has no quota (user, 12-07); codewhale off-peak only (user, 12-08)
   if ! paused agy; then echo agy; elif ! paused codex; then echo codex
-  elif ! paused whale && [ "$(whale_secs)" -ge 2400 ]; then echo whale; fi
+  elif [ "${USE_WHALE:-0}" = 1 ] && ! paused whale && [ "$(whale_secs)" -ge 2400 ]; then echo whale; fi   # user 12-09: no codewhale unless asked (USE_WHALE=1)
 }
 quota_check() { # tool log -> sets pause file, returns 0 if quota was hit
   local t=$1 log=$2 until now; now=$(date +%s)

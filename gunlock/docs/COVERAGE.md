@@ -5,9 +5,9 @@
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1041 / 2429 | 151,786 / 387,104 | **39.2%** |
-| …of which verified bit-exact vs MAME | 942 | 143,506 | 37.1% |
-| **Remaining** | 1388 | 235,318 | **60.8%** |
+| Decompiled to C | 1042 / 2429 | 151,900 / 387,104 | **39.2%** |
+| …of which verified bit-exact vs MAME | 943 | 143,620 | 37.1% |
+| **Remaining** | 1387 | 235,204 | **60.8%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -26,6 +26,6 @@
 | `0x080000` | 62/111 | 40,984 |  64.1% | `█████████████░░░░░░░` |
 | `0x090000` | 61/211 | 43,256 |  16.1% | `███░░░░░░░░░░░░░░░░░` |
 | `0x0A0000` | 32/185 | 28,622 |  11.2% | `██░░░░░░░░░░░░░░░░░░` |
-| `0x0B0000` | 17/56 | 4,786 |  18.8% | `████░░░░░░░░░░░░░░░░` |
+| `0x0B0000` | 18/56 | 4,786 |  21.2% | `████░░░░░░░░░░░░░░░░` |
 
 Code bytes = instruction bytes of the 2429 Ghidra functions in maincpu (387,104 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `gunlock/src/`. Regenerate with `make coverage-gunlock`.

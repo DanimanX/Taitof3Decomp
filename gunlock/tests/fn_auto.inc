@@ -859,3 +859,4 @@
     { "Gl 0x07D986 auto", "gunlock/work/ram/fn_07D986", Gl_07D986, FULLREGS },
     { "Gl 0x02DEC4 auto", "gunlock/work/ram/fn_02DEC4", Gl_02DEC4, FULLREGS },
     { "Gl 0x08D678 auto", "gunlock/work/ram/fn_08D678", Gl_08D678, FULLREGS },
+    { "Gl 0x09EFB2 auto", "gunlock/work/ram/fn_09EFB2", Gl_09EFB2, FULLREGS },

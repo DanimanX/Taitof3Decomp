@@ -954,5 +954,6 @@ int Gl_091C6E(const f3mem_t *m, f3regs_t *r); /* ROM 0x091C6E */
 int Gl_091E94(const f3mem_t *m, f3regs_t *r); /* ROM 0x091E94 */
 int Gl_092064(const f3mem_t *m, f3regs_t *r); /* ROM 0x092064 */
 int Gl_0B5698(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B5698 */
+int Gl_092C92(const f3mem_t *m, f3regs_t *r); /* ROM 0x092C92 */
 /* END generated */
 #endif

@@ -881,5 +881,17 @@ int Gl_0845F6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0845F6 */
 int Gl_08DA52(const f3mem_t *m, f3regs_t *r); /* ROM 0x08DA52 */
 int Gl_09A5D2(const f3mem_t *m, f3regs_t *r); /* ROM 0x09A5D2 */
 int Gl_06CE44(const f3mem_t *m, f3regs_t *r); /* ROM 0x06CE44 */
+int Gl_07D9A2(const f3mem_t *m, f3regs_t *r); /* ROM 0x07D9A2 */
+int Gl_07EB22(const f3mem_t *m, f3regs_t *r); /* ROM 0x07EB22 */
+int Gl_07F31E(const f3mem_t *m, f3regs_t *r); /* ROM 0x07F31E */
+int Gl_07F38E(const f3mem_t *m, f3regs_t *r); /* ROM 0x07F38E */
+int Gl_07F470(const f3mem_t *m, f3regs_t *r); /* ROM 0x07F470 */
+int Gl_07F662(const f3mem_t *m, f3regs_t *r); /* ROM 0x07F662 */
+int Gl_07F752(const f3mem_t *m, f3regs_t *r); /* ROM 0x07F752 */
+int Gl_07FC1E(const f3mem_t *m, f3regs_t *r); /* ROM 0x07FC1E */
+int Gl_07FDDE(const f3mem_t *m, f3regs_t *r); /* ROM 0x07FDDE */
+int Gl_07FE92(const f3mem_t *m, f3regs_t *r); /* ROM 0x07FE92 */
+int Gl_080270(const f3mem_t *m, f3regs_t *r); /* ROM 0x080270 */
+int Gl_08064E(const f3mem_t *m, f3regs_t *r); /* ROM 0x08064E */
 /* END generated */
 #endif

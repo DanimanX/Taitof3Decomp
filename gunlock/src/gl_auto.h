@@ -2012,5 +2012,7 @@ int Gl_0142E8(const f3mem_t *m, f3regs_t *r); /* ROM 0x0142E8 */
 int Gl_05BB42(const f3mem_t *m, f3regs_t *r); /* ROM 0x05BB42 */
 int Gl_07C9A4(const f3mem_t *m, f3regs_t *r); /* ROM 0x07C9A4 */
 int Gl_04B30C(const f3mem_t *m, f3regs_t *r); /* ROM 0x04B30C */
+int Gl_043D9E(const f3mem_t *m, f3regs_t *r); /* ROM 0x043D9E */
+int Gl_0A86D4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A86D4 */
 /* END generated */
 #endif

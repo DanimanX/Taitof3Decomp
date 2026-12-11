@@ -1,13 +1,13 @@
 # Decompilation coverage — Rayforce (maincpu)
 
-**48.1% decompiled · 51.9% remaining**  
+**48.3% decompiled · 51.7% remaining**  
 `███████████████████░░░░░░░░░░░░░░░░░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1229 / 2429 | 186,374 / 387,104 | **48.1%** |
-| …of which verified bit-exact vs MAME | 1082 | 172,688 | 44.6% |
-| **Remaining** | 1200 | 200,730 | **51.9%** |
+| Decompiled to C | 1233 / 2429 | 186,786 / 387,104 | **48.3%** |
+| …of which verified bit-exact vs MAME | 1085 | 173,090 | 44.7% |
+| **Remaining** | 1196 | 200,318 | **51.7%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,7 +15,7 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 154/357 | 30,212 |  39.7% | `████████░░░░░░░░░░░░` |
+| `0x000000` | 158/357 | 30,212 |  41.0% | `████████░░░░░░░░░░░░` |
 | `0x010000` | 40/105 | 21,958 |  14.8% | `███░░░░░░░░░░░░░░░░░` |
 | `0x020000` | 198/275 | 28,342 |  74.5% | `███████████████░░░░░` |
 | `0x030000` | 197/351 | 37,336 |  61.4% | `████████████░░░░░░░░` |

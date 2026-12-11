@@ -2019,3 +2019,7 @@
     { "Gl 0x0436DC auto", "gunlock/work/ram/fn_0436DC", Gl_0436DC, FULLREGS },
     { "Gl 0x01A3B6 auto", "gunlock/work/ram/fn_01A3B6", Gl_01A3B6, FULLREGS },
     { "Gl 0x043968 auto", "gunlock/work/ram/fn_043968", Gl_043968, FULLREGS },
+    { "Gl 0x050132 auto", "gunlock/work/ram/fn_050132", Gl_050132, FULLREGS },
+    { "Gl 0x050276 auto", "gunlock/work/ram/fn_050276", Gl_050276, FULLREGS },
+    { "Gl 0x0503BA auto", "gunlock/work/ram/fn_0503BA", Gl_0503BA, FULLREGS },
+    { "Gl 0x0504FE auto", "gunlock/work/ram/fn_0504FE", Gl_0504FE, FULLREGS },

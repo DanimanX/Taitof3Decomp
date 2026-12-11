@@ -1,0 +1,21 @@
+/* ROM 0x04BE8E: negate D0.w, add 0x2000, and mask to 14 bits (atan2 octant 2 adjustment) */
+#include "gl_auto.h"
+
+int Gl_04BE8E(const f3mem_t *m, f3regs_t *r)
+{
+    uint16_t d0 = (uint16_t)r->d[0];
+
+    (void)m;
+    /* 0x04BE8E  neg.w d0 */
+    d0 = (uint16_t)(0u - d0);
+    /* 0x04BE90  addi.w #$2000, d0 */
+    d0 = (uint16_t)(d0 + 0x2000u);
+    /* 0x04BE94  bra.b $4beb6 */
+    /* 0x04BEB6  andi.w #$3fff, d0 */
+    d0 &= 0x3FFFu;
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
+
+    /* 0x04BEBA  rts */
+    r->a[7] += 4u;
+    return 0;
+}

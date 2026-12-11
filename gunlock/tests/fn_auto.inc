@@ -1996,3 +1996,6 @@
     { "Gl 0x050978 auto", "gunlock/work/ram/fn_050978", Gl_050978, FULLREGS },
     { "Gl 0x050A8E auto", "gunlock/work/ram/fn_050A8E", Gl_050A8E, FULLREGS },
     { "Gl 0x08E0CA auto", "gunlock/work/ram/fn_08E0CA", Gl_08E0CA, FULLREGS },
+    { "Gl 0x0142E8 auto", "gunlock/work/ram/fn_0142E8", Gl_0142E8, FULLREGS },
+    { "Gl 0x05BB42 auto", "gunlock/work/ram/fn_05BB42", Gl_05BB42, FULLREGS },
+    { "Gl 0x07C9A4 auto", "gunlock/work/ram/fn_07C9A4", Gl_07C9A4, FULLREGS },

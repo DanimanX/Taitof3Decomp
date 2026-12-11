@@ -1,13 +1,13 @@
 # Decompilation coverage — Rayforce (maincpu)
 
-**75.6% decompiled · 24.4% remaining**  
+**76.1% decompiled · 23.9% remaining**  
 `██████████████████████████████░░░░░░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1884 / 2429 | 292,560 / 387,104 | **75.6%** |
-| …of which verified bit-exact vs MAME | 1657 | 268,200 | 69.3% |
-| **Remaining** | 545 | 94,544 | **24.4%** |
+| Decompiled to C | 1892 / 2429 | 294,598 / 387,104 | **76.1%** |
+| …of which verified bit-exact vs MAME | 1665 | 270,238 | 69.8% |
+| **Remaining** | 537 | 92,506 | **23.9%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,17 +15,17 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 215/357 | 30,212 |  55.4% | `███████████░░░░░░░░░` |
+| `0x000000` | 218/357 | 30,212 |  58.0% | `████████████░░░░░░░░` |
 | `0x010000` | 74/105 | 21,958 |  24.2% | `█████░░░░░░░░░░░░░░░` |
 | `0x020000` | 242/275 | 28,342 |  89.9% | `██████████████████░░` |
 | `0x030000` | 251/351 | 37,336 |  78.8% | `████████████████░░░░` |
 | `0x040000` | 294/388 | 41,172 |  86.5% | `█████████████████░░░` |
-| `0x050000` | 116/146 | 39,004 |  81.0% | `████████████████░░░░` |
+| `0x050000` | 118/146 | 39,004 |  82.3% | `████████████████░░░░` |
 | `0x060000` | 124/152 | 37,956 |  91.5% | `██████████████████░░` |
 | `0x070000` | 81/92 | 33,476 |  60.2% | `████████████░░░░░░░░` |
-| `0x080000` | 91/111 | 40,984 |  74.5% | `███████████████░░░░░` |
+| `0x080000` | 92/111 | 40,984 |  75.1% | `███████████████░░░░░` |
 | `0x090000` | 194/211 | 43,256 |  80.2% | `████████████████░░░░` |
-| `0x0A0000` | 153/185 | 28,622 |  82.9% | `█████████████████░░░` |
+| `0x0A0000` | 155/185 | 28,622 |  84.6% | `█████████████████░░░` |
 | `0x0B0000` | 49/56 | 4,786 |  96.5% | `███████████████████░` |
 
 Code bytes = instruction bytes of the 2429 Ghidra functions in maincpu (387,104 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `gunlock/src/`. Regenerate with `make coverage-gunlock`.

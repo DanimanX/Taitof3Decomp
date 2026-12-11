@@ -1548,5 +1548,6 @@ int Gl_04ADAA(const f3mem_t *m, f3regs_t *r); /* ROM 0x04ADAA */
 int Gl_09E204(const f3mem_t *m, f3regs_t *r); /* ROM 0x09E204 */
 int Gl_09E230(const f3mem_t *m, f3regs_t *r); /* ROM 0x09E230 */
 int Gl_0B2178(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B2178 */
+int Gl_03E562(const f3mem_t *m, f3regs_t *r); /* ROM 0x03E562 */
 /* END generated */
 #endif

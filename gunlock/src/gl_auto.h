@@ -2018,5 +2018,12 @@ int Gl_013D9E(const f3mem_t *m, f3regs_t *r); /* ROM 0x013D9E */
 int Gl_0269AE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0269AE */
 int Gl_043C6C(const f3mem_t *m, f3regs_t *r); /* ROM 0x043C6C */
 int Gl_043C8C(const f3mem_t *m, f3regs_t *r); /* ROM 0x043C8C */
+int Gl_0055B6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0055B6 */
+int Gl_00A800(const f3mem_t *m, f3regs_t *r); /* ROM 0x00A800 */
+int Gl_031346(const f3mem_t *m, f3regs_t *r); /* ROM 0x031346 */
+int Gl_031374(const f3mem_t *m, f3regs_t *r); /* ROM 0x031374 */
+int Gl_0313A2(const f3mem_t *m, f3regs_t *r); /* ROM 0x0313A2 */
+int Gl_0313D0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0313D0 */
+int Gl_043516(const f3mem_t *m, f3regs_t *r); /* ROM 0x043516 */
 /* END generated */
 #endif

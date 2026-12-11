@@ -1,13 +1,13 @@
 # Decompilation coverage — Rayforce (maincpu)
 
-**70.9% decompiled · 29.1% remaining**  
+**71.0% decompiled · 29.0% remaining**  
 `████████████████████████████░░░░░░░░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1720 / 2429 | 274,616 / 387,104 | **70.9%** |
-| …of which verified bit-exact vs MAME | 1507 | 251,588 | 65.0% |
-| **Remaining** | 709 | 112,488 | **29.1%** |
+| Decompiled to C | 1726 / 2429 | 274,842 / 387,104 | **71.0%** |
+| …of which verified bit-exact vs MAME | 1513 | 251,814 | 65.1% |
+| **Remaining** | 703 | 112,262 | **29.0%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,7 +15,7 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 192/357 | 30,212 |  46.2% | `█████████░░░░░░░░░░░` |
+| `0x000000` | 194/357 | 30,212 |  46.4% | `█████████░░░░░░░░░░░` |
 | `0x010000` | 66/105 | 21,958 |  20.6% | `████░░░░░░░░░░░░░░░░` |
 | `0x020000` | 237/275 | 28,342 |  87.2% | `█████████████████░░░` |
 | `0x030000` | 234/351 | 37,336 |  74.0% | `███████████████░░░░░` |
@@ -24,8 +24,8 @@
 | `0x060000` | 118/152 | 37,956 |  89.1% | `██████████████████░░` |
 | `0x070000` | 78/92 | 33,476 |  58.8% | `████████████░░░░░░░░` |
 | `0x080000` | 87/111 | 40,984 |  72.8% | `███████████████░░░░░` |
-| `0x090000` | 182/211 | 43,256 |  77.6% | `████████████████░░░░` |
-| `0x0A0000` | 122/185 | 28,622 |  69.1% | `██████████████░░░░░░` |
-| `0x0B0000` | 47/56 | 4,786 |  95.2% | `███████████████████░` |
+| `0x090000` | 183/211 | 43,256 |  77.7% | `████████████████░░░░` |
+| `0x0A0000` | 124/185 | 28,622 |  69.4% | `██████████████░░░░░░` |
+| `0x0B0000` | 48/56 | 4,786 |  96.0% | `███████████████████░` |
 
 Code bytes = instruction bytes of the 2429 Ghidra functions in maincpu (387,104 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `gunlock/src/`. Regenerate with `make coverage-gunlock`.

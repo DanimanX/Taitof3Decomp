@@ -2018,3 +2018,4 @@
     { "Gl 0x03AD90 auto", "gunlock/work/ram/fn_03AD90", Gl_03AD90, FULLREGS },
     { "Gl 0x0436DC auto", "gunlock/work/ram/fn_0436DC", Gl_0436DC, FULLREGS },
     { "Gl 0x01A3B6 auto", "gunlock/work/ram/fn_01A3B6", Gl_01A3B6, FULLREGS },
+    { "Gl 0x043968 auto", "gunlock/work/ram/fn_043968", Gl_043968, FULLREGS },

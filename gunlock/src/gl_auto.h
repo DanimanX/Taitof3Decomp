@@ -2014,5 +2014,9 @@ int Gl_07C9A4(const f3mem_t *m, f3regs_t *r); /* ROM 0x07C9A4 */
 int Gl_04B30C(const f3mem_t *m, f3regs_t *r); /* ROM 0x04B30C */
 int Gl_043D9E(const f3mem_t *m, f3regs_t *r); /* ROM 0x043D9E */
 int Gl_0A86D4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A86D4 */
+int Gl_013D9E(const f3mem_t *m, f3regs_t *r); /* ROM 0x013D9E */
+int Gl_0269AE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0269AE */
+int Gl_043C6C(const f3mem_t *m, f3regs_t *r); /* ROM 0x043C6C */
+int Gl_043C8C(const f3mem_t *m, f3regs_t *r); /* ROM 0x043C8C */
 /* END generated */
 #endif

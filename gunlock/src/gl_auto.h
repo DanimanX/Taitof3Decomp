@@ -1134,5 +1134,14 @@ int Gl_0333AC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0333AC */
 int Gl_034748(const f3mem_t *m, f3regs_t *r); /* ROM 0x034748 */
 int Gl_034C64(const f3mem_t *m, f3regs_t *r); /* ROM 0x034C64 */
 int Gl_03A42E(const f3mem_t *m, f3regs_t *r); /* ROM 0x03A42E */
+int Gl_0263FE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0263FE */
+int Gl_0266E8(const f3mem_t *m, f3regs_t *r); /* ROM 0x0266E8 */
+int Gl_026704(const f3mem_t *m, f3regs_t *r); /* ROM 0x026704 */
+int Gl_02693E(const f3mem_t *m, f3regs_t *r); /* ROM 0x02693E */
+int Gl_027E04(const f3mem_t *m, f3regs_t *r); /* ROM 0x027E04 */
+int Gl_028200(const f3mem_t *m, f3regs_t *r); /* ROM 0x028200 */
+int Gl_02825C(const f3mem_t *m, f3regs_t *r); /* ROM 0x02825C */
+int Gl_0282B6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0282B6 */
+int Gl_028686(const f3mem_t *m, f3regs_t *r); /* ROM 0x028686 */
 /* END generated */
 #endif

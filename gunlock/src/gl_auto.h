@@ -1956,5 +1956,6 @@ int Gl_0AC5D4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AC5D4 */
 int Gl_0AEBE0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AEBE0 */
 int Gl_0AFE9C(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AFE9C */
 int Gl_0B06C4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B06C4 */
+int Gl_0B587E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B587E */
 /* END generated */
 #endif

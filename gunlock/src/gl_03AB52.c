@@ -1,0 +1,58 @@
+/* ROM 0x03AB52: advance X/Y-axis movement script at A4+0x50 (0x80 branch, 0x81 write byte to A4+off, else read X/Y velocities + duration). */
+#include "gl_auto.h"
+
+int Gl_03AB52(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t sp = r->a[7];
+    uint32_t a4 = r->a[4];
+    uint32_t a6;
+    uint8_t op;
+    int16_t disp;
+    uint32_t d0;
+
+    wr32(m, sp - 8u, r->d[0]);                         /* 0x03AB52 movem.l d0/a6,-(a7) */
+    wr32(m, sp - 4u, r->a[6]);
+    r->a[7] = sp - 8u;
+
+    a6 = rd32(m, a4 + 0x50u);                          /* 0x03AB56 movea.l $50(a4),a6 */
+    for (;;) {
+        op = rd8(m, a6);                               /* 0x03AB5A cmpi.b #$8f,(a6) */
+        if ((int8_t)op > (int8_t)0x8Fu) {              /* 0x03AB5E ble.b $3ab86 */
+            break;
+        }
+        a6 += 1u;                                      /* 0x03AB86 move.b (a6)+,d0 */
+        op &= 0x7Fu;                                   /* 0x03AB88 andi.b #$7f,d0 */
+        if (op == 0u) {                                /* 0x03AB8C beq.b $3aba2 */
+            a6 += 1u;                                  /* 0x03ABA2 addq.l #$1,a6 */
+            disp = (int16_t)rd16(m, a6);               /* 0x03ABA4 move.w (a6)+,d0 */
+            a6 += 2u;
+            a6 += (uint32_t)(int32_t)disp;             /* 0x03ABA6 adda.w d0,a6 */
+        } else if (op == 1u) {                         /* 0x03AB8E..0x03AB92 cmpi.b #$1,d0 ; beq $3abaa */
+            a6 += 1u;                                  /* 0x03ABAA addq.l #$1,a6 */
+            disp = (int16_t)rd16(m, a6);               /* 0x03ABAC move.w (a6)+,d0 */
+            a6 += 2u;
+            wr8(m, a4 + (uint32_t)(int32_t)disp, rd8(m, a6 - 3u));
+                                                       /* 0x03ABAE move.b -$3(a6),(a4,d0.w) */
+        } else {
+            /* 0x03AB94..0x03ABA0 (no capture reaches it yet, not counted) */
+            return -1;
+        }
+    }
+
+    d0 = (uint32_t)(int32_t)(int16_t)rd16(m, a6);      /* 0x03AB60..0x03AB62 move.w (a6)+,d0 ; ext.l d0 */
+    a6 += 2u;
+    wr32(m, a4 + 0x18u, d0);                           /* 0x03AB64 move.l d0,$18(a4) */
+    wr32(m, a4 + 0x08u, rd32(m, a4 + 0x08u) + d0);     /* 0x03AB68 add.l d0,$8(a4) */
+    d0 = (uint32_t)(int32_t)(int16_t)rd16(m, a6);      /* 0x03AB6C..0x03AB6E move.w (a6)+,d0 ; ext.l d0 */
+    a6 += 2u;
+    wr32(m, a4 + 0x1Cu, d0);                           /* 0x03AB70 move.l d0,$1c(a4) */
+    wr32(m, a4 + 0x0Cu, rd32(m, a4 + 0x0Cu) + d0);     /* 0x03AB74 add.l d0,$c(a4) */
+    wr16(m, a4 + 0x54u, rd16(m, a6));                  /* 0x03AB78 move.w (a6)+,$54(a4) */
+    a6 += 2u;
+    wr32(m, a4 + 0x50u, a6);                           /* 0x03AB7C move.l a6,$50(a4) */
+
+    r->d[0] = rd32(m, r->a[7]);                        /* 0x03AB80 movem.l (a7)+,d0/a6 */
+    r->a[6] = rd32(m, r->a[7] + 4u);
+    r->a[7] = sp + 4u;                                 /* 0x03AB84 rts */
+    return 0;
+}

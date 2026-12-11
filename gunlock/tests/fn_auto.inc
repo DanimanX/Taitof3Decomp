@@ -2015,3 +2015,4 @@
     { "Gl 0x043516 auto", "gunlock/work/ram/fn_043516", Gl_043516, FULLREGS },
     { "Gl 0x04418A auto", "gunlock/work/ram/fn_04418A", Gl_04418A, FULLREGS },
     { "Gl 0x031260 auto", "gunlock/work/ram/fn_031260", Gl_031260, FULLREGS },
+    { "Gl 0x03AD90 auto", "gunlock/work/ram/fn_03AD90", Gl_03AD90, FULLREGS },

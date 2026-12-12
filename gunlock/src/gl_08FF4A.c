@@ -7,7 +7,9 @@ static uint32_t set_byte(uint32_t reg, uint8_t value)
 
 /* ROM 0x08FF4A: Draw the two rows of boss attachment sprites.
  * The instruction at 0x08FFFE spans 0x090000 and execution continues
- * through the final jump at 0x090232. */
+ * through the final jump at 0x090232.
+ * ROM 0x090000: Ghidra's separate entry for that tail (0x090000-0x090231,
+ * not an instruction start) is translated here, inline. */
 int Gl_08FF4A(const f3mem_t *m, f3regs_t *r)
 {
     /* 0x08FF4A move.l (a7)+, $178(a4) */

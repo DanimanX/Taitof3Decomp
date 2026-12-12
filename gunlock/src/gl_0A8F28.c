@@ -1,4 +1,6 @@
-/* ROM 0x0A8F28: ending/credits screen setup, HUD update loop across yields, and exit fade. */
+/* ROM 0x0A8F28: ending/credits screen setup, HUD update loop across yields, and exit fade.
+ * ROM 0x0A8F94: Ghidra's separate entry at the return point of the jsr $b562a
+ * (addq.l #$2,a7 and the HUD loop) is translated here, inline. */
 #include "gl_auto.h"
 
 /* ROM 0x0B55EA: copy (A5+0x7122)[0] bytes from A5+0x7122 into sound DPRAM ring buffer A1+D1 (mod 0x400). */

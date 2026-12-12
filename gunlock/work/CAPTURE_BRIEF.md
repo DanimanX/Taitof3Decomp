@@ -39,3 +39,13 @@ You make captures yourself, then translate until BIT-EXACT.
 
 For each ADDR, one line: `ADDR RESULT-line | recipe (inj.py/cap.py args used)`.
 Also keep every successful recipe (inj.py logs it to gunlock/work/inj_recipes.tsv).
+
+## Inline-string print helper 0x001D58
+
+`jsr $1d58` is followed by string DATA (not code): 1D58 writes the bytes at its
+return address to (A0), A0 += 0x80 per char, then returns past the string
+(word-aligned). The listing stops at such a jsr; dump the string bytes from
+gunlock/work/maincpu.bin and continue disassembling after it. Routines like
+00514A (text screens) are hit by the survey (state P_play2500, frame ~957, with
+F3_INPUT=fire) yet cap.py gives pairs=0: try `F3_INPUT=fire` and a larger MAXF,
+or an injected capture.

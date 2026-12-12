@@ -71,3 +71,11 @@ Only: `python3 gunlock/work/tools/{chk,pcrel,cases,bytes}.py ...`, `cat`,
 or tables use `python3 gunlock/work/tools/bytes.py ADDR LEN_HEX [longs|words]`.
 If a command is denied, do not stop: continue with the allowed ones, and keep
 going with the next function if one is impossible.
+
+## Translate the whole span
+
+A routine counts as decompiled for its whole functions.tsv size, so translate
+every instruction in that range, not only the paths the capture reaches.
+Check with `python3 gunlock/work/tools/span_cov.py ADDR draft.c` (wants 100%:
+one /* 0xADDR */ comment per instruction, a 0xA..0xB range for repeated
+blocks, /* DATA 0xA-0xB: why */ for inline strings/tables inside the range).

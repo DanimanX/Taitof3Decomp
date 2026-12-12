@@ -1,4 +1,6 @@
-/* ROM 0x00467A: draw the credit count and, when credits are available, the start prompt. */
+/* ROM 0x00467A: draw the credit count and, when credits are available, the start prompt. 
+ * ROM 0x0046C4: Ghidra's thunk entry (bra.w $475a) after the second inline text
+ * is translated here, inline (r->pc = 0x00475A). */
 #include "gl_auto.h"
 
 /* ROM 0x001E50: draw the two hexadecimal digits in D0.b. */

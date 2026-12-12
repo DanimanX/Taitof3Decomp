@@ -79,3 +79,17 @@ every instruction in that range, not only the paths the capture reaches.
 Check with `python3 gunlock/work/tools/span_cov.py ADDR draft.c` (wants 100%:
 one /* 0xADDR */ comment per instruction, a 0xA..0xB range for repeated
 blocks, /* DATA 0xA-0xB: why */ for inline strings/tables inside the range).
+
+## Notes on the last routines (2026-12-12)
+
+- 065090: bytes 0x065090-0x0650AF are a byte table (lea $65090(pc),a0 at
+  0x064C80, read with move.b (a0,d5.w)); real code starts at 0x0650B0.
+  095686: word table 0x095686-0x0956AF, code from 0x0956B0 (tst.w -$5ce4(a5)).
+  04F7D4: long table (lea $4f7d4(pc),a0 ; move.l (a0,d0.w),$68(a4) at 0x04F55C)
+  followed by code. Translate the code part, mark the table /* DATA 0x..-0x..: why */.
+- 01FF86 is data (now in gunlock/work/not_code.tsv). 020000 starts with the same
+  records (200D 63xx 00A8 ...) but 0x0201D6 is code: 0x0202F4 does bra.w $201d6.
+  Find where the code starts in the span, translate it, mark the records as DATA.
+- 000AAC is the level-2 IRQ handler (vector 0x68): strong capture in
+  gunlock/work/ram/fn_000AAC (exits at its two rte, 0x000BB0 and 0x000C12, PC/SR columns).
+- 00426A now has a strong injected capture (20 pairs).

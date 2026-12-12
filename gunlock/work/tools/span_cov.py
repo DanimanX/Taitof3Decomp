@@ -9,13 +9,15 @@ in it (unrolled loops, repeated blocks). (DATA ranges: use that only for real da
 jsr $1d58, with evidence). Prints the covered % and the uncovered runs.
 A big routine is accepted only at 100%."""
 import re, sys, capstone
-a = int(sys.argv[1], 16); src = open(sys.argv[2]).read()
+a = int(sys.argv[1], 16); raw = open(sys.argv[2]).read()
+# Lines that only list an instruction as not translated do not count.
+src = "\n".join(l for l in raw.split("\n") if not re.search(r"not counted|not translated|no capture reach|untranslated", l))
 n = next(int(l.split("\t")[1]) for l in open("gunlock/work/functions.tsv") if l.startswith(f"{a:06X}\t"))
 rom = open("gunlock/work/maincpu.bin", "rb").read()
 md = capstone.Cs(capstone.CS_ARCH_M68K, capstone.CS_MODE_BIG_ENDIAN | capstone.CS_MODE_M68K_020); md.skipdata = True
 ment = {int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6})", src)}
 rng = [(int(s, 16), int(e, 16)) for s, e in re.findall(r"0x([0-9A-Fa-f]{6})\s*(?:\.\.|-)\s*0x([0-9A-Fa-f]{6})", src)]
-data = [(int(s, 16), int(e, 16)) for s, e in re.findall(r"DATA 0x([0-9A-Fa-f]{6})-0x([0-9A-Fa-f]{6})", src)]
+data = [(int(s, 16), int(e, 16)) for s, e in re.findall(r"DATA 0x([0-9A-Fa-f]{6})-0x([0-9A-Fa-f]{6})", raw)]
 covered = lambda x: x in ment or any(s <= x <= e for s, e in rng)
 ins = [i for i in md.disasm(rom[a:a + n], a) if not i.mnemonic.startswith(".")
        and not any(s <= i.address <= e for s, e in data)]

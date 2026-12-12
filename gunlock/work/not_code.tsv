@@ -7,3 +7,6 @@
 074B2C	data: third word array of the table 0x0749E0 (000749EC 00074A8C 00074B2C 00000003 00020001): words 0000 002B 002A 0029 0028 ...; never executed
 0B1BB8	data: block passed in A0 to 0x002C50 by 0x0ACDD4 (lea $B1BB8.l,a0 ; jsr $2c50.w); decodes as move.b -(a7),(a2) / memory-indirect garbage, never executed
 002B22	data: bytes 00FC 0000 00FF (0x00FC is not a valid opcode); the longs 00002B22 at 0x049A20/0x049A24 sit in a table of numbers (000032B8 000021E3 00002B22 00002B22 00003E00), not code pointers; never executed
+03C56C	data: frame-index byte table 00 00 01 01 01 02 02 02 02 03 03 03 03 04 04 04 04 05 05 05 06 06 06 FF (FF-terminated) whose address 0x03C404 stores as the first long of each fragment slot (move.l #$3c56c,(a3), see gl_03C3A8.c); the code after it starts at 0x03C584; never executed in traces or surveys (only by a synthetic injection)
+03041A	data: word table 0000 0001 0001 0002 0001 0002 0002 0003 ... (bit counts) read by add.w $3041a(pc,d4.w),d0 at 0x0303A0 and 0x0303AE; never executed in traces or surveys (only by a synthetic injection)
+026700	not an instruction start: 0x026700 is the operand word ($2922) of jsr $2922.w at 0x0266FE (bytes 4EB8 2922); the longs 00026700 elsewhere are unrelated table values; never executed in traces or surveys (only by a synthetic injection)

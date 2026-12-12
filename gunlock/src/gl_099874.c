@@ -1,4 +1,5 @@
 /* ROM 0x099874: Project and draw the shrinking effect at its current age. */
+/* ROM 0x0998BE: Ghidra entry inside the btst.b #0,$1d(a3) at 0x0998BA (its operand word 001D); the code it spans (0x0998C2-0x099AD5) is translated inline here. */
 #include "gl_auto.h"
 
 static void set_nz(f3regs_t *r, uint32_t value, uint32_t sign_bit)

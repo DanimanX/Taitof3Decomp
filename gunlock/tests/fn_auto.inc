@@ -2099,3 +2099,4 @@
     { "Gl 0x05FCEA auto", "gunlock/work/ram/fn_05FCEA", Gl_05FCEA, FULLREGS },
     { "Gl 0x06986A auto", "gunlock/work/ram/fn_06986A", Gl_06986A, FULLREGS },
     { "Gl 0x08729A auto", "gunlock/work/ram/fn_08729A", Gl_08729A, FULLREGS },
+    { "Gl 0x03967A auto", "gunlock/work/ram/fn_03967A", Gl_03967A, FULLREGS },

@@ -86,14 +86,14 @@ Per-bank map: [`bublbob2/docs/COVERAGE.md`](bublbob2/docs/COVERAGE.md). Code byt
 <!-- coverage:gunlock:start -->
 ### Decompilation progress — Rayforce (`gunlock`)
 
-**89.7% decompiled · 10.3% remaining**  
+**89.8% decompiled · 10.2% remaining**  
 `████████████████████████████████████░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 2270 / 2429 | 347,372 / 387,104 | **89.7%** |
-| …of which verified bit-exact vs MAME | 2033 | 322,578 | 83.3% |
-| **Remaining** | 159 | 39,732 | **10.3%** |
+| Decompiled to C | 2271 / 2429 | 347,638 / 387,104 | **89.8%** |
+| …of which verified bit-exact vs MAME | 2034 | 322,844 | 83.4% |
+| **Remaining** | 158 | 39,466 | **10.2%** |
 
 Per-bank map: [`gunlock/docs/COVERAGE.md`](gunlock/docs/COVERAGE.md). Code bytes = instruction bytes of the 2429 Ghidra functions in maincpu (387,104 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `gunlock/src/`. Regenerate with `make coverage-gunlock`.
 <!-- coverage:gunlock:end -->

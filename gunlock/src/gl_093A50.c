@@ -568,3 +568,15 @@ loc_093B48:
     r->a[7] += 4u;
     return 0;
 }
+
+/* Exported entry for the differential test of 0x03035C (its own capture). */
+int Gl_03035C(const f3mem_t *m, f3regs_t *r)
+{
+    return sGl_03035C(m, r);
+}
+
+/* Exported entry for the differential test of 0x03034C (its own capture). */
+int Gl_03034C(const f3mem_t *m, f3regs_t *r)
+{
+    return sGl_03034C(m, r);
+}

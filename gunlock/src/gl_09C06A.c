@@ -373,3 +373,9 @@ int Gl_09C06A(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                             /* 0x09C18C rts */
     return 0;
 }
+
+/* Exported entry for the differential test of 0x09C37E (its own capture). */
+int Gl_09C37E(const f3mem_t *m, f3regs_t *r)
+{
+    return sGl_09C37E(m, r);
+}

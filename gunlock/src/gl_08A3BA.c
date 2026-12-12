@@ -359,3 +359,9 @@ int Gl_08A3BA(const f3mem_t *m, f3regs_t *r)
     wr16(m, object + 0x26u, (uint16_t)r->d[1]);
     return finish_tick(m, r);
 }
+
+/* Exported entry for the differential test of 0x08B162 (its own capture). */
+int Gl_08B162(const f3mem_t *m, f3regs_t *r)
+{
+    return select_horizontal_player(m, r);
+}

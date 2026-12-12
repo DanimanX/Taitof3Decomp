@@ -398,3 +398,9 @@ int Gl_05F5EE(const f3mem_t *m, f3regs_t *r)
     r->a[7] = sp + 4u;                                  /* 0x05F68E rts */
     return 0;
 }
+
+/* Exported entry for the differential test of 0x062B30 (its own capture). */
+int Gl_062B30(const f3mem_t *m, f3regs_t *r)
+{
+    return Gl_062B30_(m, r);
+}

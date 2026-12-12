@@ -1,0 +1,9 @@
+# entry	reason
+06DEF4	data: record (0000 0002 00A0 0370 0780 06C0 ...) of the pointer table 0x06D540 (0006D6C0 0006D5CC 0006D590 0006D590 0006DEF2 0006DEF4 0006DF3E 0006DF6A 0006DFA0 0006DFF4 0006E02A ...); decodes as ori/rtm garbage, never executed in traces or surveys
+06DF6A	data: record (0000 0012 FF6C 0B00 ...) of the pointer table 0x06D540 (long at 0x06D55C); decodes as ori/frestore/bclr garbage, never executed
+06DFA0	data: record (0000 0002 0098 12B0 0780 06C0) of the pointer table 0x06D540 (long at 0x06D560); decodes as ori/rtm, never executed
+06E02A	data: record (0000 0002 0054 167C 0780 06C0) of the pointer table 0x06D540 (long at 0x06D568); decodes as ori/bclr/rtm, never executed
+0B07B6	data: middle of the (word, long) table at 0x0B07AC.. (0028 000B06C4, 0029 000B06CE, 0050 000B06F6, 0051 000B06CE, 006E 000B0722 ...); no reference, decodes as ori/callm/rtm, never executed
+074B2C	data: third word array of the table 0x0749E0 (000749EC 00074A8C 00074B2C 00000003 00020001): words 0000 002B 002A 0029 0028 ...; never executed
+0B1BB8	data: block passed in A0 to 0x002C50 by 0x0ACDD4 (lea $B1BB8.l,a0 ; jsr $2c50.w); decodes as move.b -(a7),(a2) / memory-indirect garbage, never executed
+002B22	data: bytes 00FC 0000 00FF (0x00FC is not a valid opcode); the longs 00002B22 at 0x049A20/0x049A24 sit in a table of numbers (000032B8 000021E3 00002B22 00002B22 00003E00), not code pointers; never executed

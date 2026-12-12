@@ -2035,5 +2035,6 @@ int Gl_050132(const f3mem_t *m, f3regs_t *r); /* ROM 0x050132 */
 int Gl_050276(const f3mem_t *m, f3regs_t *r); /* ROM 0x050276 */
 int Gl_0503BA(const f3mem_t *m, f3regs_t *r); /* ROM 0x0503BA */
 int Gl_0504FE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0504FE */
+int Gl_0A6642(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A6642 */
 /* END generated */
 #endif

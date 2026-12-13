@@ -572,6 +572,7 @@ int Gl_043AB8(const f3mem_t *m, f3regs_t *r)
     uint32_t a4 = r->a[4], a5 = r->a[5];
 
     wr32(m, a4 + 0x088u, 0x00000380u);              /* 0x043AB8 move.l #$380,$88(a4) */
+    /* 0x043AC0 bra.b $43aca */
     r->d[1] = (uint32_t)(int32_t)(int8_t)rd8(m, a5 - 0x7F0Au); /* 0x043ACA..0x043AD0 */
     wr32(m, a4 + 0x08Cu, r->d[1]);                  /* 0x043AD2 move.l d1,$8c(a4) */
     wr32(m, a4 + 0x004u, 0x00043B1Cu);              /* 0x043AEC */

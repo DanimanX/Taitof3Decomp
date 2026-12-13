@@ -47,8 +47,9 @@ int Gl_0312C4(const f3mem_t *m, f3regs_t *r)
     uint16_t loop_cnt;
     uint32_t a6;
 
-    /* 0x0312C4 sub.w $460(pc, d0.w * 2), d3 ; bra.b $312d8 */
+    /* 0x0312C4 sub.w $460(pc, d0.w * 2), d3 */
     d3w = (uint16_t)(d3w - rd16(m, (uint32_t)(0x00031726 + (int32_t)(int16_t)d0w * 2)));
+    /* 0x0312CA bra.b $312d8 */
     d3w &= 0x0FFFu;                                     /* 0x0312D8 */
     d3 = set_word(d3, d3w);
     wr16(m, a0 + 4u, d3w);                              /* 0x0312DC */

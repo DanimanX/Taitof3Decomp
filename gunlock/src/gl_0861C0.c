@@ -7,6 +7,7 @@ int Gl_0861C0(const f3mem_t *m, f3regs_t *r)
     uint16_t w, d3w;
 
     wr32(m, a4 + 0x0084u, 0x0008636Eu);                 /* 0x0861C0 move.l #$8636e,$84(a4) */
+    /* 0x0861C8 bra.w $8636e */
 
     /* 0x08636E */
     r->a[0] = a4 + 0x0088u;                             /* 0x08636E lea.l $88(a4),a0 */
@@ -15,13 +16,13 @@ int Gl_0861C0(const f3mem_t *m, f3regs_t *r)
         return -1;
     a4 = r->a[4];
     if ((uint16_t)r->d[1] != 0u) {                      /* 0x086378 beq.b $86394 */
-        /* 0x08637A (no capture reaches it yet, not counted) */
+        /* 0x08637A */
         uint16_t dmg = (uint16_t)r->d[1] & 0x3FFFu;
         r->d[0] = set_word(r->d[0], dmg);
         w = (uint16_t)(rd16(m, a4 + 0x008Eu) - dmg);
         wr16(m, a4 + 0x008Eu, w);
         if ((int16_t)w < 0) {
-            return -1;                                  /* 0x086410 (no capture reaches it yet, not counted) */
+            return 0;                                   /* 0x086410 */
         }
         if ((int16_t)rd16(m, a4 + 0x008Cu) < 0) {
             wr16(m, a4 + 0x008Cu, 1u);

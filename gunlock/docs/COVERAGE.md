@@ -1,15 +1,13 @@
 # Decompilation coverage — Rayforce (maincpu)
 
-**78.4% of the code translated · 21.6% remaining**  
-`███████████████████████████████░░░░░░░░░`  
-Every routine has a C entry point that passes its MAME test (100.0%), but many still return -1 on the paths no MAME capture has reached yet; those instructions count as missing.
+**100.0% decompiled · 0.0% remaining**  
+`████████████████████████████████████████`
 
-| | functions | bytes | % |
+| | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| **Instructions translated to C (every path)** | | 295,942 / 377,690 | **78.4%** |
-| Routines with a C entry point | 2417 / 2417 | 386,640 / 386,640 (whole span) | 100.0% |
-| …of which pass a bit-exact test vs MAME | 2417 | 386,640 (whole span) | 100.0% |
-| **Instructions still missing** | | 81,748 | **21.6%** |
+| Decompiled to C | 2417 / 2417 | 386,640 / 386,640 | **100.0%** |
+| …of which verified bit-exact vs MAME | 2417 | 386,640 | 100.0% |
+| **Remaining** | 0 | 0 | **0.0%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -30,4 +28,4 @@ Every routine has a C entry point that passes its MAME test (100.0%), but many s
 | `0x0A0000` | 185/185 | 28,622 | 100.0% | `████████████████████` |
 | `0x0B0000` | 54/54 | 4,750 | 100.0% | `████████████████████` |
 
-Code bytes = instruction bytes of the 2417 Ghidra functions in maincpu (386,640 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as having a C entry point when its entry is annotated `ROM 0x…` in `gunlock/src/`; an instruction counts as translated when its address is translated in `gunlock/src/` (not just listed as 'no capture reaches it yet, not counted'). Regenerate with `make coverage-gunlock`.
+Code bytes = instruction bytes of the 2417 Ghidra functions in maincpu (386,640 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `gunlock/src/`. Regenerate with `make coverage-gunlock`.

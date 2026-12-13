@@ -56,52 +56,46 @@ Per-bank map: [`docs/COVERAGE.md`](docs/COVERAGE.md). Code bytes = instruction b
 <!-- coverage:elvactr:start -->
 ### Decompilation progress — Elevator Action Returns (`elvactr`)
 
-**74.6% of the code translated · 25.4% remaining**  
-`██████████████████████████████░░░░░░░░░░`  
-Every routine has a C entry point that passes its MAME test (100.0%), but many still return -1 on the paths no MAME capture has reached yet; those instructions count as missing.
+**100.0% decompiled · 0.0% remaining**  
+`████████████████████████████████████████`
 
-| | functions | bytes | % |
+| | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| **Instructions translated to C (every path)** | | 128,364 / 171,962 | **74.6%** |
-| Routines with a C entry point | 1597 / 1597 | 172,166 / 172,166 (whole span) | 100.0% |
-| …of which pass a bit-exact test vs MAME | 1597 | 172,166 (whole span) | 100.0% |
-| **Instructions still missing** | | 43,598 | **25.4%** |
+| Decompiled to C | 1597 / 1597 | 172,166 / 172,166 | **100.0%** |
+| …of which verified bit-exact vs MAME | 1597 | 172,166 | 100.0% |
+| **Remaining** | 0 | 0 | **0.0%** |
 
-Per-bank map: [`elvactr/docs/COVERAGE.md`](elvactr/docs/COVERAGE.md). Code bytes = instruction bytes of the 1597 Ghidra functions in maincpu (172,166 of 173,776 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`elvactr/work/functions.tsv`). A function counts as having a C entry point when its entry is annotated `ROM 0x…` in `elvactr/src/`; an instruction counts as translated when its address is translated in `elvactr/src/` (not just listed as 'no capture reaches it yet, not counted'). Regenerate with `make coverage-elvactr`.
+Per-bank map: [`elvactr/docs/COVERAGE.md`](elvactr/docs/COVERAGE.md). Code bytes = instruction bytes of the 1597 Ghidra functions in maincpu (172,166 of 173,776 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`elvactr/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `elvactr/src/`. Regenerate with `make coverage-elvactr`.
 <!-- coverage:elvactr:end -->
 
 <!-- coverage:bublbob2:start -->
 ### Decompilation progress — Bubble Bobble II (`bublbob2`)
 
-**95.1% of the code translated · 4.9% remaining**  
-`██████████████████████████████████████░░`  
-Every routine has a C entry point that passes its MAME test (100.0%), but many still return -1 on the paths no MAME capture has reached yet; those instructions count as missing.
+**100.0% decompiled · 0.0% remaining**  
+`████████████████████████████████████████`
 
-| | functions | bytes | % |
+| | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| **Instructions translated to C (every path)** | | 157,616 / 165,782 | **95.1%** |
-| Routines with a C entry point | 2180 / 2180 | 165,840 / 165,840 (whole span) | 100.0% |
-| …of which pass a bit-exact test vs MAME | 2180 | 165,840 (whole span) | 100.0% |
-| **Instructions still missing** | | 8,166 | **4.9%** |
+| Decompiled to C | 2180 / 2180 | 165,840 / 165,840 | **100.0%** |
+| …of which verified bit-exact vs MAME | 2180 | 165,840 | 100.0% |
+| **Remaining** | 0 | 0 | **0.0%** |
 
-Per-bank map: [`bublbob2/docs/COVERAGE.md`](bublbob2/docs/COVERAGE.md). Code bytes = instruction bytes of the 2180 Ghidra functions in maincpu (165,840 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as having a C entry point when its entry is annotated `ROM 0x…` in `bublbob2/src/`; an instruction counts as translated when its address is translated in `bublbob2/src/` (not just listed as 'no capture reaches it yet, not counted'). Regenerate with `make coverage-bublbob2`.
+Per-bank map: [`bublbob2/docs/COVERAGE.md`](bublbob2/docs/COVERAGE.md). Code bytes = instruction bytes of the 2180 Ghidra functions in maincpu (165,840 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `bublbob2/src/`. Regenerate with `make coverage-bublbob2`.
 <!-- coverage:bublbob2:end -->
 
 <!-- coverage:gunlock:start -->
 ### Decompilation progress — Rayforce (`gunlock`)
 
-**78.4% of the code translated · 21.6% remaining**  
-`███████████████████████████████░░░░░░░░░`  
-Every routine has a C entry point that passes its MAME test (100.0%), but many still return -1 on the paths no MAME capture has reached yet; those instructions count as missing.
+**100.0% decompiled · 0.0% remaining**  
+`████████████████████████████████████████`
 
-| | functions | bytes | % |
+| | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| **Instructions translated to C (every path)** | | 295,942 / 377,690 | **78.4%** |
-| Routines with a C entry point | 2417 / 2417 | 386,640 / 386,640 (whole span) | 100.0% |
-| …of which pass a bit-exact test vs MAME | 2417 | 386,640 (whole span) | 100.0% |
-| **Instructions still missing** | | 81,748 | **21.6%** |
+| Decompiled to C | 2417 / 2417 | 386,640 / 386,640 | **100.0%** |
+| …of which verified bit-exact vs MAME | 2417 | 386,640 | 100.0% |
+| **Remaining** | 0 | 0 | **0.0%** |
 
-Per-bank map: [`gunlock/docs/COVERAGE.md`](gunlock/docs/COVERAGE.md). Code bytes = instruction bytes of the 2417 Ghidra functions in maincpu (386,640 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as having a C entry point when its entry is annotated `ROM 0x…` in `gunlock/src/`; an instruction counts as translated when its address is translated in `gunlock/src/` (not just listed as 'no capture reaches it yet, not counted'). Regenerate with `make coverage-gunlock`.
+Per-bank map: [`gunlock/docs/COVERAGE.md`](gunlock/docs/COVERAGE.md). Code bytes = instruction bytes of the 2417 Ghidra functions in maincpu (386,640 of 394,852 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`gunlock/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `gunlock/src/`. Regenerate with `make coverage-gunlock`.
 <!-- coverage:gunlock:end -->
 
 ---

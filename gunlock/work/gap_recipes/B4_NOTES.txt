@@ -1,0 +1,48 @@
+Verificación de los cuatro borradores de B4
+
+Partí de las copias de B2 y verifiqué las traducciones con capturas nuevas
+de MAME. En 071502 completé la actualización de los emisores, el dibujo de
+las copias laterales y el regreso a la fase 5. En 0796C8 incorporé las
+entradas de los fotogramas posteriores del lanzador.
+
+Rutina   Pares previos + nuevos    Instrucciones visitadas   Salidas condicionales
+071502          2 + 87 = 89             551/551                   148/148
+066624          2 + 55 = 57             536/536                   116/116
+0796C8         12 + 68 = 80             551/551                   168/168
+06C654         12 + 58 = 70             385/385                    96/96
+
+Los totales de instrucciones excluyen las tablas y los guiones de la ROM
+marcados DATA. Las salidas cuentan por separado el salto tomado y la
+continuación secuencial de cada condición dentro del rango. Los recuentos
+no miden todas las combinaciones posibles de condiciones ni las rutinas
+externas completas.
+
+Las capturas originales están en gunlock/work/ram_prev_gaps/B4/. Sus pares
+ocupan los primeros índices de cada captura combinada. Se conservaron los
+binarios y las columnas originales. Para unificar el formato se añadió el
+PC de entrada y el PC de retorno guardado en la pila de entrada de los
+pares antiguos. Los nuevos pares contienen los PC registrados por MAME.
+
+MAME.tsv relaciona cada par nuevo con la línea de gunlock/work/inj_recipes.tsv
+y su índice en la ejecución de inj.py. Los índices de pares empiezan en cero
+y las líneas de recetas en uno. pre_pc es la entrada efectiva y F3_LOG
+enumera en orden los puntos observados entre pre y post. El estado fue
+P_play2500 y el gancho 000B02. Las recetas se ejecutaron en un directorio
+temporal aislado antes de combinar los pares. Repetirlas en el árbol de
+trabajo puede sobrescribir la captura del PC indicado en la receta.
+
+Los objetos guardan en A4+4 el código que ejecutarán en el siguiente
+fotograma. El borrador distingue esas entradas por r->pc. Por ejemplo,
+066624 inicializa el contador a 0x20 y vuelve tras decrementarlo. Los
+pares 4 a 7 entran por 06666E y llegan a 066676. En 071502 los pares
+14, 15 y 17 llegan a 071618 y los pares 53, 87 y 88 llegan a 072E30.
+En 0796C8 se observaron 079CF6 en los pares 36, 37, 72 y 73, 07A224
+en el 46 y 07A696 en el 58 y el 59 a través de la fase 07A5BE.
+
+06C654 tiene una excepción de alcanzabilidad desde la entrada habitual.
+El par 28 llega a 06CA7A desde 06CA28 y continúa por 06CA84. El par 68
+entra directamente en 06CA7A con el padre inactivo y toma el salto de
+06CA80 a 06CC26. Desde 06CA28, 06CA38 ya comprueba la misma palabra del
+padre y 06CA3E sale si vale cero. No hay escrituras entre las dos lecturas
+y las interrupciones están enmascaradas. La segunda salida se verificó
+por inyección directa, sin atribuirla al recorrido desde 06CA28.

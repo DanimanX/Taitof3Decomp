@@ -159,8 +159,8 @@ static void sub_095040(const f3mem_t *m, f3regs_t *r)
     wr32(m, a4 + 0x08u, d0);                       /* 0x095058 move.l d0,$8(a4) */
     wr32(m, a4 + 0x0Cu, d1);                       /* 0x09505C move.l d1,$c(a4) */
 
-    d2 -= (int32_t)rd32(m, a4 + 0x6Cu);            /* 0x095060 sub.l $6c(a4),d2 */
-    d3 -= (int32_t)rd32(m, a4 + 0x70u);            /* 0x095064 sub.l $70(a4),d3 */
+    d2 = (int32_t)((uint32_t)d2 - rd32(m, a4 + 0x6Cu));            /* 0x095060 sub.l $6c(a4),d2 */
+    d3 = (int32_t)((uint32_t)d3 - rd32(m, a4 + 0x70u));            /* 0x095064 sub.l $70(a4),d3 */
     d2 >>= 4;                                      /* 0x095068 asr.l #$4,d2 */
     d3 >>= 4;                                      /* 0x09506A asr.l #$4,d3 */
     wr32(m, a4 + 0x6Cu, rd32(m, a4 + 0x6Cu) + (uint32_t)d2); /* 0x09506C add.l d2,$6c(a4) */
@@ -206,7 +206,7 @@ static int run_petal_hit_check(const f3mem_t *m, f3regs_t *r, uint32_t a4, uint3
         if (hp < 0) {
             r->d[0] = 0x00000500u;
             push_long(m, r, ret_1f24);             /* jsr $1f24.l */
-            Gl_001F24(m, r);
+            if (Gl_001F24(m, r) < 0) return -1;
             wr16(m, a5 - 0x4732u, (uint16_t)(rd16(m, a5 - 0x4732u) + 3u));
             wr16(m, a3, 4u);
         }
@@ -224,13 +224,24 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t a1;
     uint16_t d6w, d7w;
+    uint32_t phase, ret;
+    switch (r->pc) {
+    case 0x09476Eu: goto formation;
+    case 0x09496Au: goto hold;
+    case 0x094AB4u: goto resize;
+    case 0x094C16u: goto slow;
+    case 0x094D74u: goto release;
+    }
+    /* DATA 0x09470C-0x09471F: default parent record selected by 0x094702.
+       0x09470A jumps over the record. */
 
-    if ((int16_t)rd16(m, a5 - 0x5CE4u) != 0) {     /* 0x0946F4 tst.w -$5ce4(a5) ; bne $94958 */
+    if ((int16_t)rd16(m, a5 - 0x5CE4u) != 0) {     /* 0x0946F4..0x0946F8 tst.w -$5ce4(a5) ; bne $94958 */
         wr16(m, a4, 0u);                           /* 0x094958 clr.w (a4) */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;                             /* 0x09495A rts */
         return 0;
     }
-    if (rd8(m, a4 + 0x40u) != 0u) {                /* 0x0946FC tst.b $40(a4) ; beq $94720 */
+    if (rd8(m, a4 + 0x40u) != 0u) {                /* 0x0946FC..0x094700 tst.b $40(a4) ; beq $94720 */
         wr32(m, a4 + 0x60u, 0x0009470Cu);          /* 0x094702 move.l #$9470c,$60(a4) */
     }
     a1 = rd32(m, a4 + 0x60u);                      /* 0x094720 movea.l $60(a4),a1 */
@@ -248,24 +259,31 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x90u, 0x0032u);                  /* 0x09475C move.w #$32,$90(a4) */
 
     push_long(m, r, 0x00094766u);                  /* 0x094762 jsr $9538c(pc) */
-    Gl_09538C(m, r);
+    if (Gl_09538C(m, r) < 0) return -1;
     wr32(m, a4 + 0x04u, 0x0009476Eu);              /* 0x094766 move.l #$9476e,$4(a4) */
 
-    /* 0x09476E */
-    if ((int16_t)rd16(m, a5 - 0x5CE4u) != 0) {     /* 0x09476E tst.w -$5ce4(a5) ; bne $94958 */
+formation:
+    if ((int16_t)rd16(m, a5 - 0x5CE4u) != 0) {     /* 0x09476E..0x094772 tst.w -$5ce4(a5) ; bne $94958 */
         wr16(m, a4, 0u);                           /* 0x094958 */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;
         return 0;
     }
     push_long(m, r, 0x0009477Au);                  /* 0x094776 jsr $95092(pc) */
-    Gl_095092(m, r);
+    if (Gl_095092(m, r) < 0) return -1;
     if ((uint16_t)r->d[0] == 0u) {                 /* 0x09477A beq $94958 */
         wr16(m, a4, 0u);
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;
         return 0;
     }
     push_long(m, r, 0x00094782u);                  /* 0x09477E jsr $95076(pc) */
-    Gl_095076(m, r);
+    /* 0x095076..0x095090 counts all twelve states equal to 2.
+       The standalone helper currently scans only eleven. */
+    for (unsigned i = 0; i < 12; ++i)
+        if (rd16(m, a4 + 0xA0u + 30u * i) == 2u)
+            r->d[0] = set_word(r->d[0], r->d[0] - 1u);
+    r->a[7] += 4u;
     if ((uint16_t)r->d[0] == 0u) {                 /* 0x094782 beq $9495c */
         goto L_09495C;
     }
@@ -274,12 +292,12 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x7Eu)); /* 0x09478A */
     wr16(m, a4 + 0x38u, (uint16_t)((rd16(m, a4 + 0x38u) + (uint16_t)r->d[0]) & 0x3FFFu)); /* 0x09478E..0x094792 */
-    if ((int16_t)rd16(m, a4 + 0x7Au) >= 0) {       /* 0x094798 tst.w $7a(a4) ; bmi $947b2 */
+    if ((int16_t)rd16(m, a4 + 0x7Au) >= 0) {       /* 0x094798..0x09479C tst.w $7a(a4) ; bmi $947b2 */
         int16_t c7c = (int16_t)(rd16(m, a4 + 0x7Cu) - 1u); /* 0x09479E subq.w #$1,$7c(a4) */
         wr16(m, a4 + 0x7Cu, (uint16_t)c7c);
         if (c7c < 0) {                             /* 0x0947A2 bpl $947b2 */
             push_long(m, r, 0x000947A8u);          /* 0x0947A4 jsr $95102(pc) */
-            Gl_095102(m, r);
+            if (Gl_095102(m, r) < 0) return -1;
             wr16(m, a4 + 0x7Au, (uint16_t)(rd16(m, a4 + 0x7Au) - 1u)); /* 0x0947A8 */
             wr16(m, a4 + 0x7Cu, rd16(m, a4 + 0x84u)); /* 0x0947AC */
         }
@@ -290,28 +308,31 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
     d7w = 0x000Bu;                                 /* 0x0947BA move.w #$b,d7 */
     do {
         uint32_t a3 = r->a[3];
-        if ((int16_t)rd16(m, a3) > 0) {            /* 0x0947BE tst.w (a3) ; ble $94934 */
-            int16_t d2w = (int16_t)((int32_t)rd32(m, a4 + 0x74u) >> 8); /* 0x0947C4..0x0947C8 */
-            uint16_t ang = d6w >> 4;               /* 0x0947CA..0x0947CC */
+        r->d[6] = set_word(r->d[6], d6w);
+        r->d[7] = set_word(r->d[7], d7w);
+        if ((int16_t)rd16(m, a3) > 0) {            /* 0x0947BE..0x0947C0 tst.w (a3) ; ble $94934 */
+            int32_t radius = (int32_t)rd32(m, a4 + 0x74u) >> 8;
+            int16_t d2w = (int16_t)radius; /* 0x0947C4..0x0947C8 */
+            uint16_t ang = d6w >> 4;               /* 0x0947CA..0x0947CE */
             int32_t x, y;
             uint32_t d0, d1;
 
-            r->d[2] = set_word(r->d[2], (uint16_t)d2w);
+            r->d[2] = (uint32_t)radius;
             r->d[0] = set_word(r->d[0], ang);
             r->d[1] = set_word(r->d[1], ang);
             push_long(m, r, 0x000947D6u);          /* 0x0947D0 jsr $a454.l */
-            Gl_00A454(m, r);
+            if (Gl_00A454(m, r) < 0) return -1;
             x = ((int32_t)(int16_t)r->d[0] * (int32_t)d2w) >> 14; /* 0x0947D6..0x0947DA */
             r->d[3] = (uint32_t)x;                 /* 0x0947DC move.l d0,d3 */
 
             r->d[0] = set_word(r->d[0], (uint16_t)r->d[1]); /* 0x0947DE move.w d1,d0 */
             push_long(m, r, 0x000947E6u);          /* 0x0947E0 jsr $a3f6.l */
-            Gl_00A3F6(m, r);
+            if (Gl_00A3F6(m, r) < 0) return -1;
             y = ((int32_t)(int16_t)r->d[0] * (int32_t)d2w) >> 14; /* 0x0947E6..0x0947EA */
 
-            d0 = (uint32_t)(x + (int32_t)rd32(m, a4 + 0x6Cu)); /* 0x0947EC add.l $6c(a4),d3 */
-            d1 = (uint32_t)(y + (int32_t)rd32(m, a4 + 0x70u)); /* 0x0947F0 add.l $70(a4),d0 */
-            r->d[0] = d0;
+            d0 = (uint32_t)x + rd32(m, a4 + 0x6Cu); /* 0x0947EC add.l $6c(a4),d3 */
+            d1 = (uint32_t)y + rd32(m, a4 + 0x70u); /* 0x0947F0 add.l $70(a4),d0 */
+            r->d[0] = d0;                         /* 0x0947F4..0x0947F6 */
             r->d[1] = d1;
             r->d[3] = d0;
 
@@ -321,15 +342,15 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
                 wr8(m, a3 + 0x02u, (uint8_t)rot);  /* 0x094804 move.b d2,$2(a3) */
             }
 
-            if (rd16(m, a3) == 1u) {               /* 0x094808 cmpi.w #$1,(a3) ; bne $948a2 */
+            if (rd16(m, a3) == 1u) {               /* 0x094808..0x09480C cmpi.w #$1,(a3) ; bne $948a2 */
                 push_long(m, r, d1);               /* 0x094810 movem.l d0-d1,-(a7) */
                 push_long(m, r, d0);
                 r->d[2] = rd32(m, a3 + 0x04u);     /* 0x094814 */
                 r->d[3] = rd32(m, a3 + 0x08u);     /* 0x094818 */
                 push_long(m, r, 0x00094822u);      /* 0x09481C jsr $a6c2.l */
-                Gl_00A6C2(m, r);
+                if (Gl_00A6C2(m, r) < 0) return -1;
                 r->d[4] = set_word(r->d[4], (uint16_t)r->d[1]); /* 0x094822 move.w d1,d4 */
-                if ((int16_t)r->d[1] <= 2) {       /* 0x094824 cmpi.w #$2,d1 ; ble $9489a */
+                if ((int16_t)r->d[1] <= 2) {       /* 0x094824..0x094828 cmpi.w #$2,d1 ; ble $9489a */
                     d0 = rd32(m, r->a[7]);         /* 0x09489A movem.l (a7)+,d0-d1 */
                     r->a[7] += 4u;
                     d1 = rd32(m, r->a[7]);
@@ -339,15 +360,15 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
                     wr16(m, a3, 2u);               /* 0x09489E move.w #$2,(a3) */
                 } else {
                     uint8_t tgt = (uint8_t)((uint8_t)r->d[0] + 0x80u); /* 0x09482C */
-                    uint8_t cur;
+                    uint8_t cur;                       /* 0x094830..0x09483A */
                     r->d[2] = (r->d[2] & 0xFFFFFF00u) | tgt;
                     r->d[1] = set_word(r->d[1], 0x0800u);
                     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)rd8(m, a3 + 0x03u) << 8));
                     push_long(m, r, 0x00094842u);  /* 0x09483C jsr $3a982.l */
-                    Gl_03A982(m, r);
+                    if (Gl_03A982(m, r) < 0) return -1;
                     cur = (uint8_t)((uint16_t)r->d[0] >> 8); /* 0x094842 lsr.w #$8,d0 */
                     r->d[0] = set_word(r->d[0], cur);
-                    if ((int16_t)r->d[4] > 0x18) { /* 0x094844 cmpi.w #$18,d4 ; ble $9484e */
+                    if ((int16_t)r->d[4] > 0x18) { /* 0x094844..0x094848 cmpi.w #$18,d4 ; ble $9484e */
                         wr8(m, a3 + 0x02u, cur);   /* 0x09484A move.b d0,$2(a3) */
                     }
                     wr8(m, a3 + 0x03u, cur);       /* 0x09484E move.b d0,$3(a3) */
@@ -355,33 +376,37 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
                     push_long(m, r, 0x0009485Au);  /* 0x094854 jsr $9e5e.l */
                     sub_009E5E(m, r);
                     {
+                        /* 0x09485A..0x09486C */
                         int32_t vx = ((int32_t)(int16_t)r->d[0] * (int16_t)rd16(m, a4 + 0x82u)) >> 14;
-                        vx = (vx - (int32_t)rd32(m, a3 + 0x10u)) >> 3;
+                        vx = (int32_t)((uint32_t)vx - rd32(m, a3 + 0x10u)) >> 3;
                         wr32(m, a3 + 0x10u, rd32(m, a3 + 0x10u) + (uint32_t)vx);
                     }
                     r->d[0] = (r->d[0] & 0xFFFFFF00u) | (r->d[1] & 0xFFu);
                     push_long(m, r, 0x00094874u);  /* 0x09486E jsr $9e4e.l */
                     sub_009E4E(m, r);
                     {
+                        /* 0x094874..0x094882 */
                         int32_t vy = ((int32_t)(int16_t)r->d[0] * (int16_t)rd16(m, a4 + 0x82u)) >> 14;
-                        vy = (vy - (int32_t)rd32(m, a3 + 0x14u)) >> 3;
+                        vy = (int32_t)((uint32_t)vy - rd32(m, a3 + 0x14u)) >> 3;
                         wr32(m, a3 + 0x14u, rd32(m, a3 + 0x14u) + (uint32_t)vy);
                     }
                     d0 = rd32(m, a3 + 0x10u) + rd32(m, a3 + 0x04u); /* 0x094886..0x09488E */
                     d1 = rd32(m, a3 + 0x14u) + rd32(m, a3 + 0x08u); /* 0x09488A..0x094892 */
                     r->d[0] = d0;
                     r->d[1] = d1;
-                    r->a[7] += 8u;                 /* 0x094896 addq.l #$8,a7 */
+                    r->a[7] += 8u;                 /* 0x094896..0x094898 addq.l #$8,a7 */
                 }
             }
 
             wr32(m, a3 + 0x04u, d0);               /* 0x0948A2 move.l d0,$4(a3) */
             wr32(m, a3 + 0x08u, d1);               /* 0x0948A6 move.l d1,$8(a3) */
-            if (rd32(m, a3 + 0x0Cu) != 0u) {       /* 0x0948AA tst.l $c(a3) ; beq $948be */
+            if (rd32(m, a3 + 0x0Cu) != 0u) {       /* 0x0948AA..0x0948AE tst.l $c(a3) ; beq $948be */
                 uint32_t z = rd32(m, a3 + 0x0Cu) - 0x200u; /* 0x0948B0 subi.l #$200,$c(a3) */
                 wr32(m, a3 + 0x0Cu, z);
+                if (!z) wr32(m, a3 + 0x0Cu, 0);    /* 0x0948B8..0x0948BA */
             }
             if (rd32(m, a3 + 0x0Cu) == 0u) {       /* 0x0948BE tst.l $c(a3) ; bne $94934 */
+                /* 0x0948C2..0x094930: damage, flash and removal */
                 if (run_petal_hit_check(m, r, a4, a5, a3, d0, d1, 0x000948F0u, 0x0009490Au) < 0) {
                     return -1;
                 }
@@ -396,84 +421,190 @@ int Gl_0946F4(const f3mem_t *m, f3regs_t *r)
     r->d[7] = set_word(r->d[7], d7w);
     push_long(m, r, 0x00094948u);                  /* 0x094944 jsr $950ae(pc) */
     sub_0950AE(m, r);
-    if (rd16(m, a4 + 0x86u) != 0u) {               /* 0x094948 tst.w $86(a4) ; beq $95176 */
+    if (rd16(m, a4 + 0x86u) != 0u) {               /* 0x094948..0x09494C tst.w $86(a4) ; beq $95176 */
         wr16(m, a4 + 0x86u, (uint16_t)(rd16(m, a4 + 0x86u) - 1u)); /* 0x094950 subq.w #$1,$86(a4) */
     }
+    r->pc = rd32(m, r->a[7]);
     return Gl_095176(m, r);                        /* 0x094954 bra.w $95176 */
 
 L_09495C:
-    /* 0x09495C (reached only if Gl_095076 returns D0.w == 0) */
+    /* 0x09495C: all remaining petals are in state 2. */
     wr16(m, a4 + 0x7Cu, 0x012Cu);                  /* 0x09495C move.w #$12c,$7c(a4) */
     wr32(m, a4 + 0x04u, 0x0009496Au);              /* 0x094962 move.l #$9496a,$4(a4) */
-    if ((int16_t)rd16(m, a5 - 0x5CE4u) != 0) {     /* 0x09496A */
-        wr16(m, a4, 0u);
-        r->a[7] += 4u;
-        return 0;
+
+hold:
+    phase = 0x09496Au;
+    ret = 0x094974u;
+    goto check_ring;
+resize:
+    phase = 0x094AB4u;
+    ret = 0x094AC0u;
+    goto check_ring;
+slow:
+    phase = 0x094C16u;
+    ret = 0x094C22u;
+    goto check_ring;
+release:
+    phase = 0x094D74u;
+    ret = 0x094D80u;
+check_ring:
+    /* 0x09496A..0x094974, 0x094AB4..0x094AC0,
+       0x094C16..0x094C22, 0x094D74..0x094D80 */
+    if (!rd16(m, a5 - 0x5CE4u)) {
+        push_long(m, r, ret);
+        if (Gl_095092(m, r) < 0) return -1;
+        if ((uint16_t)r->d[0]) goto active;
     }
-    push_long(m, r, 0x00094974u);                  /* 0x094970 jsr $95092(pc) */
-    Gl_095092(m, r);
-    if ((uint16_t)r->d[0] == 0u) {                 /* 0x094974 beq $94958 */
-        wr16(m, a4, 0u);
-        r->a[7] += 4u;
-        return 0;
+    wr16(m, a4, 0);                                  /* 0x094958 */
+    r->pc = rd32(m, r->a[7]);
+    r->a[7] += 4;
+    return 0;
+
+active:
+    if (phase == 0x09496Au && !rd16(m, a4+0x86)) {  /* 0x094976..0x09497A */
+        wr16(m, a4+0x7C, 300);                        /* 0x094A84 */
+        int32_t delta = rd32(m, a4+0x74) == 0x780000 ? -0x380000 : 0x380000;
+        r->d[0] = (uint32_t)(delta / 299);            /* 0x094A8A..0x094AA0 */
+        wr32(m, a4+0x88, r->d[0]);                   /* 0x094AA8 */
+        wr32(m, a4+4, 0x094AB4);                     /* 0x094AAC */
+        goto resize;
     }
-    /* $86(a4) was set to 0x2D0 at 0x094756 */
-    push_long(m, r, 0x00094982u);                  /* 0x09497E jsr $95040(pc) */
-    sub_095040(m, r);
-    r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x7Eu));
-    wr16(m, a4 + 0x38u, (uint16_t)((rd16(m, a4 + 0x38u) + (uint16_t)r->d[0]) & 0x3FFFu));
+    if (phase == 0x094AB4u && !rd16(m, a4+0x7C)) {  /* 0x094AC4..0x094AC8 */
+        wr16(m, a4+0x86, 120);                        /* 0x094BF2 */
+        wr16(m, a4+0x7C, 60);                         /* 0x094BF8 */
+        int32_t speed = -(int16_t)rd16(m, a4+0x7E);   /* 0x094BFE..0x094C04 */
+        r->d[0] = (uint32_t)(speed % 59) << 16 | (uint16_t)(speed / 59);
+        wr16(m, a4+0x88, r->d[0]);                   /* 0x094C06..0x094C0A */
+        wr32(m, a4+4, 0x094C16);                     /* 0x094C0E */
+        goto slow;
+    }
+    if (phase == 0x094C16u && !rd16(m, a4+0x7C)) {  /* 0x094C26..0x094C2A */
+        wr16(m, a4+0x7C, 8);                          /* 0x094D5A */
+        int16_t level = rd16(m, a5-0x5CF0);           /* 0x094D60 */
+        r->d[0] = set_word(r->d[0], level);
+        wr16(m, a4+0x82, rd16(m, 0x09560Eu + 2*level)); /* 0x094D64 */
+        wr32(m, a4+4, 0x094D74);                     /* 0x094D6C */
+        goto release;
+    }
 
-    r->a[3] = a4 + 0xA0u;                          /* 0x094990 */
-    d6w = rd16(m, a4 + 0x38u);                     /* 0x094994 */
-    d7w = 0x000Bu;                                 /* 0x094998 */
-    do {
-        uint32_t a3 = r->a[3];
-        if ((int16_t)rd16(m, a3) >= 0) {           /* 0x09499C tst.w (a3) ; bmi $94a5e */
-            int16_t d2w = (int16_t)((int32_t)rd32(m, a4 + 0x74u) >> 8);
-            uint16_t ang = d6w >> 4;
-            int32_t x, y;
-            uint32_t d0, d1;
-
-            r->d[2] = set_word(r->d[2], (uint16_t)d2w);
-            r->d[0] = set_word(r->d[0], ang);
-            r->d[1] = set_word(r->d[1], ang);
-            push_long(m, r, 0x000949B4u);
-            Gl_00A454(m, r);
-            x = ((int32_t)(int16_t)r->d[0] * (int32_t)d2w) >> 14;
-            r->d[3] = (uint32_t)x;
-
-            r->d[0] = set_word(r->d[0], (uint16_t)r->d[1]);
-            push_long(m, r, 0x000949C4u);
-            Gl_00A3F6(m, r);
-            y = ((int32_t)(int16_t)r->d[0] * (int32_t)d2w) >> 14;
-
-            d0 = (uint32_t)(x + (int32_t)rd32(m, a4 + 0x6Cu));
-            d1 = (uint32_t)(y + (int32_t)rd32(m, a4 + 0x70u));
-            wr32(m, a3 + 0x04u, d0);
-            wr32(m, a3 + 0x08u, d1);
-            {
-                uint16_t rot = (uint16_t)((d6w + 0x1000u) & 0x3FFFu) >> 6;
-                r->d[2] = set_word(r->d[2], rot);
-                wr8(m, a3 + 0x02u, (uint8_t)rot);
+    /* The three orbital phases use identical loops at different PCs.
+       Keep their JSR return addresses separate for the stack image. */
+    uint32_t trig = phase == 0x09496A ? 0x0949B4 : phase == 0x094AB4 ? 0x094B02 : 0x094C64;
+    if (phase != 0x094D74) {
+        /* 0x09497E..0x09498A, 0x094ACC..0x094AD8, 0x094C2E..0x094C3A */
+        push_long(m, r, trig - 0x32u);
+        sub_095040(m, r);
+        r->d[0] = set_word(r->d[0], rd16(m, a4+0x7E));
+        wr16(m, a4+0x38, (rd16(m, a4+0x38) + r->d[0]) & 0x3FFF);
+    }
+    /* 0x094990..0x09499E, 0x094ADE..0x094AEC,
+       0x094C40..0x094C4E, 0x094D84..0x094D92 */
+    r->a[3] = a4 + 0xA0;
+    d6w = rd16(m, a4+0x38);
+    for (d7w = 11; d7w != 0xFFFF; --d7w) {
+        uint32_t p = r->a[3];
+        r->d[6] = set_word(r->d[6], d6w);
+        r->d[7] = set_word(r->d[7], d7w);
+        if ((int16_t)rd16(m, p) >= 0) {
+            uint32_t hit = trig + 0x66;
+            if (phase == 0x094D74) {
+                hit = 0x094E46;
+                if (!rd16(m, a4+0x7C)) {             /* 0x094D96..0x094D9A */
+                    if (rd16(m, p) < 3) {             /* 0x094D9E..0x094DC2 */
+                        wr16(m, p, 3);
+                        wr32(m, p+0x10, 0);
+                        wr32(m, p+0x14, 0);
+                        uint16_t angle = d6w >> 6;
+                        if (rd32(m, a4+0x74) != 0x400000) angle ^= 0x80;
+                        r->d[0] = set_word(r->d[0], angle);
+                        wr8(m, p+3, angle);
+                    }
+                    /* 0x094DC6..0x094DFA: approach target velocity by 1/32. */
+                    int16_t speed = rd16(m, a4+0x82);
+                    r->d[2] = set_word(r->d[2], speed);
+                    r->d[1] = (r->d[1] & ~255u) | rd8(m, p+3);
+                    for (unsigned axis = 0; axis < 2; ++axis) {
+                        r->d[0] = (r->d[0] & ~255u) | (uint8_t)r->d[1];
+                        push_long(m, r, axis ? 0x094DEE : 0x094DD6);
+                        if (axis) sub_009E4E(m, r);
+                        else sub_009E5E(m, r);
+                        uint32_t vaddr = p+0x10+4*axis;
+                        uint32_t v = rd32(m, vaddr);
+                        int32_t target = (speed * (int16_t)r->d[0]) >> 14;
+                        wr32(m, vaddr, v + ((int32_t)((uint32_t)target - v) >> 5));
+                    }
+                    /* 0x094DFE..0x094E0E */
+                    r->d[0] = rd32(m, p+0x10);
+                    r->d[1] = rd32(m, p+0x14);
+                    wr32(m, p+4, rd32(m, p+4) + r->d[0]);
+                    wr32(m, p+8, rd32(m, p+8) + r->d[1]);
+                    wr8(m, p+2, rd8(m, p+2)+8);
+                }
+            } else {
+                /* 0x0949A2..0x0949E6, 0x094AF0..0x094B34, 0x094C52..0x094C96 */
+                r->d[2] = (uint32_t)((int32_t)rd32(m, a4+0x74) >> 8);
+                int16_t radius = r->d[2];
+                r->d[0] = set_word(r->d[0], d6w >> 4);
+                r->d[1] = set_word(r->d[1], d6w >> 4);
+                push_long(m, r, trig);
+                if (Gl_00A454(m, r) < 0) return -1;
+                r->d[3] = (uint32_t)(((int16_t)r->d[0] * radius) >> 14);
+                r->d[0] = set_word(r->d[0], r->d[1]);
+                push_long(m, r, trig + 16);
+                if (Gl_00A3F6(m, r) < 0) return -1;
+                r->d[0] = (uint32_t)(((int16_t)r->d[0] * radius) >> 14);
+                r->d[3] += rd32(m, a4+0x6C);
+                r->d[0] += rd32(m, a4+0x70);
+                wr32(m, p+4, r->d[3]);
+                wr32(m, p+8, r->d[0]);
+                r->d[2] = set_word(r->d[2], ((d6w + 0x1000) & 0x3FFF) >> 6);
+                wr8(m, p+2, r->d[2]);
             }
-            r->d[0] = d0;
-            r->d[1] = d1;
-            r->d[3] = d0;
-            if (run_petal_hit_check(m, r, a4, a5, a3, d0, d1, 0x00094A1Au, 0x00094A34u) < 0) {
+            /* 0x0949EA..0x094A5A, 0x094B38..0x094BA8,
+               0x094C9A..0x094D0A, 0x094E12..0x094E86 */
+            if (rd16(m, p) != 4) {
+                r->d[0] = rd32(m, p+4);
+                r->d[1] = rd32(m, p+8);
+            }
+            if (run_petal_hit_check(m,r,a4,a5,p,r->d[0],r->d[1],hit,hit+26) < 0)
                 return -1;
-            }
         }
-        d6w = (uint16_t)((d6w + rd16(m, a4 + 0x78u)) & 0x3FFFu);
-        r->a[3] += 0x1Eu;
-        d7w = (uint16_t)(d7w - 1u);
-    } while (d7w != 0xFFFFu);
-
+        /* 0x094A5E..0x094A6A, 0x094BAC..0x094BB8,
+           0x094D0E..0x094D1A, 0x094E8A..0x094E96 */
+        d6w = (d6w + rd16(m, a4+0x78)) & 0x3FFF;
+        r->a[3] += 30;
+    }
     r->d[6] = set_word(r->d[6], d6w);
     r->d[7] = set_word(r->d[7], d7w);
-    if ((int16_t)rd16(m, a4 + 0x86u) > 0) {
-        wr16(m, a4 + 0x86u, (uint16_t)(rd16(m, a4 + 0x86u) - 1u));
-    } else {
-        wr16(m, a4 + 0x7Cu, (uint16_t)(rd16(m, a4 + 0x7Cu) - 1u));
+
+    if (phase == 0x09496A) {                         /* 0x094A6E..0x094A80 */
+        uint32_t timer = a4 + ((int16_t)rd16(m, a4+0x86) > 0 ? 0x86 : 0x7C);
+        wr16(m, timer, rd16(m, timer)-1);
+    } else if (phase == 0x094AB4) {                  /* 0x094BBC..0x094BEE */
+        wr16(m, a4+0x7C, rd16(m, a4+0x7C)-1);
+        r->d[0] = rd32(m, a4+0x88);
+        int32_t radius = rd32(m, a4+0x74) + r->d[0];
+        if (radius < 0x400000) radius = 0x400000;
+        if (radius > 0x780000) radius = 0x780000;
+        wr32(m, a4+0x74, radius);
+    } else if (phase == 0x094C16) {
+        if (rd16(m, a4+0x86)) {                       /* 0x094D1E..0x094D28 */
+            wr16(m, a4+0x86, rd16(m, a4+0x86)-1);
+        } else {
+            wr16(m, a4+0x7C, rd16(m, a4+0x7C)-1);   /* 0x094D2C..0x094D34 */
+            if (rd16(m, a4+0x7E)) {                   /* 0x094D38..0x094D56 */
+                uint16_t step = rd16(m, a4+0x88);
+                int16_t speed = rd16(m, a4+0x7E) + step;
+                wr16(m, a4+0x7E, speed);
+                r->d[1] = set_word(r->d[1], step + (speed < 0 ? -speed : speed));
+                r->d[0] = set_word(r->d[0], step * 2);
+                if ((uint16_t)r->d[1] <= (uint16_t)r->d[0]) wr16(m, a4+0x7E, 0);
+            }
+        }
+    } else {                                         /* 0x094E9A..0x094EB0 */
+        if (rd16(m, a4+0x90)) wr16(m, a4+0x90, rd16(m, a4+0x90)-1);
+        if (rd16(m, a4+0x7C)) wr16(m, a4+0x7C, rd16(m, a4+0x7C)-1);
     }
-    return Gl_095218(m, r);                        /* 0x094A78 bra.w $95218 */
+    r->pc = rd32(m, r->a[7]);
+    return Gl_095218(m, r);
 }

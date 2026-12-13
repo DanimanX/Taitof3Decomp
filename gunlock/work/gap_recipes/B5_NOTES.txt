@@ -1,0 +1,54 @@
+B5 — Capturas de Gunlock
+
+Las cuatro funciones conservan los pares anteriores al principio de cada captura.
+Los originales están en gunlock/work/ram_prev_gaps. Los registros antiguos sin
+columna PC conservan todos sus campos. Se añadió el PC de entrada conocido y,
+para el retorno, el long de la pila original leído en el SP de entrada. En los
+tres casos se comprobó SP de salida = SP de entrada + 4. Los pares nuevos
+incluyen el PC de MAME en ambas filas.
+
+La comparación con chk.py pasó tanto en modo normal como con SEG=1, que
+comprueba también el PC de salida. Las trazas de MAME cubren ambos resultados
+de cada salto condicional y DBRA de los rangos, con las tablas de datos
+excluidas. No se presupone que cada combinación de ramas aparezca en una
+única llamada. La cobertura se refiere a los rangos pedidos, sin extenderse
+a todos los caminos de las funciones externas.
+
+0946F4 — 2 originales + 35 nuevos. 521 instrucciones, 72 saltos.
+Se capturaron la formación, las colisiones, la espera, ambos cambios de radio,
+el frenado y la liberación. Se inyectaron también los callbacks de A4+4.
+La vuelta de cada fase termina en el retorno real. El bloque 09470C es el
+registro de referencia que selecciona 094702 cuando A4+40 es distinto de cero.
+
+05D144 — 1 original + 24 nuevos. 385 instrucciones, 37 saltos.
+La inicialización fija la altura y borra el contador antes de 05D346. Las fases
+siguientes se inyectaron por sus PC de actualización. Dichos segmentos terminan
+en el salto a 05E9BA, 05E9B0, 05E7E0, 05E7D4 o en las salidas 05D864 y 05D882.
+Las entradas por 05D144 incluyen el tick inicial completo hasta RTS.
+
+055DA0 — 3 originales + 50 nuevos. 430 instrucciones, 83 saltos.
+Se probaron el despacho, las dos alas, la selección de objetivo, el ataque final
+y las transiciones por temporizador o vida agotada. Las entradas por 055DA0
+llegan al RTS. Los segmentos de actualización salen hacia 057118, 057180,
+056A82 o el comienzo del bloque siguiente en 05640C.
+El par 18 entra directamente en 055E2A para tomar 055E30 → 055E42. Desde
+055DA0 y 055EA0 ya se comprobó el mismo umbral en A4+2F0 y no hay escritura
+intermedia. La inyección aislada demuestra el salto tomado en MAME. El par 4
+demuestra el otro resultado desde el despacho.
+
+0A5ABC — 6 originales + 65 nuevos. 395 instrucciones, 50 saltos.
+Se capturaron la inicialización y salida, los dos recorridos de la secuencia,
+los cambios de fondo, el fundido y las salidas anticipadas. La tarea cede la
+CPU al planificador. Se inyectaron por separado los PC de reanudación con
+el marco de A2 y la pila de la fase correspondiente. No se simulan fotogramas
+intermedios como si la tarea continuase dentro de una sola llamada.
+
+Archivos de evidencia
+MAME.tsv vincula cada índice de par con su PC de entrada, su salida y la receta.
+Las recetas se ejecutaron en directorios de captura aislados. Una ejecución
+directa en la raíz reemplazaría la captura de la dirección de entrada.
+TRACE.tsv conserva la secuencia de PC observados con F3_LOG para los pares
+nuevos. Comienza por el PC de entrada. Los registros de salida están en MAME.tsv.
+En las repeticiones para trazar se compararon los volcados y registros con los
+de la primera captura. BRANCHES.tsv identifica un par de MAME para cada sentido
+del salto. Los índices empiezan en cero y corresponden a la captura combinada.

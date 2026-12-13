@@ -41,6 +41,7 @@ int Ea_0BD9C8(const f3mem_t *m, f3regs_t *r)
 out_grid:
     d0 = set_word(d0, 0x7FFFu);                    /* 0x0BD9BC move.w #$7fff,d0 */
     a0 = 0x000BD5AEu;                              /* 0x0BD9C0 movea.l #$bd5ae,a0 */
+    goto scan;                                     /* 0x0BD9C6 bra.b $bda30: the strip lookup is skipped */
 
 join:
     /* 0x0BDA1A: the strip table gives the offset to the key table. The brief
@@ -59,6 +60,7 @@ join:
 
     /* 0x0BDA30: scan the object list (D3 = 0 here, so the 0xBDA8E half of the
      * shared body is dead for this entry). */
+scan:
     a2 = 0x0041B81Cu;
     d3 = set_word(d3, rd16(m, 0x0041B818u));                    /* 0x0BDA3A */
     if ((int16_t)(uint16_t)d3 >= 0) {                           /* 0x0BDA40 bmi */

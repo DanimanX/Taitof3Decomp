@@ -2,7 +2,8 @@
  * table at A5+0x988, walk that strip's row list for the bucket covering D1.w,
  * then scan the D3+1 object pointers at 0x41B81C and keep the last box whose
  * {cmp2} bounds and edges contain the probe; returns the found key word in
- * D0.w and its record address in A0 (off-map: D0.w = 0x8000, A0 = 0x0BD5AE).
+ * D0.w and its record address in A0 (off-map: D0.w = 0x7FFF, A0 = 0x0BD5AE,
+ * then the object scan still runs and any box below 0x7FFF wins).
  * Only D0/D1/A0 change; D2-D4/A1/A2 are restored by the movem. */
 #include "ea_auto.h"
 
@@ -143,8 +144,8 @@ int Ea_0BD9F2(const f3mem_t *m, f3regs_t *r)
         a0 += 2u;
         a0 += sx16(rd16(m, a0));                       /* 0x0BDA2E adda.w (a0),a0 */
     } else {
-        /* 0x0BD9BC..0x0BD9C6: off the map -> the sentinel record */
-        d0 = (d0 & 0xFFFF0000u) | 0x8000u;             /* move.w #$8000,d0 */
+        /* 0x0BD9BC..0x0BD9C6: off the map -> the sentinel record (303C 7FFF) */
+        d0 = (d0 & 0xFFFF0000u) | 0x7FFFu;             /* move.w #$7fff,d0 */
         a0 = 0x000BD5AEu;                              /* movea.l #$bd5ae,a0 */
     }
 

@@ -1,0 +1,65 @@
+Gunlock · B1
+
+Dirección   Pares previos + nuevos   Saltos con ambas salidas   Bytes de código
+08B82E           1 + 137 = 138               178/178               7212/7212
+0752F4          30 +  75 = 105               130/130               3808/3808
+09B03C           1 +  60 =  61                50/50                2978/2978
+06E1E4           2 +  40 =  42                55/55                2436/2436
+
+Los cuatro borradores pasan chk.py check con y sin SEG=1 y span_cov.py al 100 %.
+Dentro de los rangos solicitados no quedó ninguna salida condicional sin capturar.
+También se observaron los tres destinos de cada JMP indexado de 09B03C.
+La cobertura se refiere a las ramas individuales, incluidas las de DBRA.
+No implica que se hayan probado todas las combinaciones de estados.
+
+Capturas y comprobación
+
+Se copiaron los cinco archivos originales de cada dirección a gunlock/work/ram_prev_gaps
+antes de reemplazarlos. Los binarios originales son el prefijo exacto de los nuevos.
+Las filas originales de registros conservan sus campos. Se añadió la columna PC
+para distinguir los puntos de entrada. Solo en los pares antiguos se reconstruyó
+ese dato a partir de la dirección capturada y el retorno largo de la pila de MAME
+en SP de entrada. En los nuevos lo registró MAME con F3_EXITPC=1.
+
+Los estados guardados en los objetos se ejecutan en llamadas sucesivas. Cada borrador
+usa r->pc para entrar en el estado capturado y permite la llamada al inicializador
+sin PC. Las inyecciones usan P_play2500, hook y salida 000B02, F3_NOIRQ=1.
+Se efectuaron en directorios aislados porque cada ejecución de inj.py reemplaza
+los archivos de su dirección. Para reproducir una receta, usar otra copia de trabajo
+con su propio directorio ram. Conservar juntos los registros y los cuatro bloques
+binarios del mismo par de origen.
+
+recipes.tsv contiene los argumentos de inj.py por dirección y nombre de receta.
+MAME.tsv identifica el par final, su PC de entrada, la receta y el par de origen
+(numeración desde cero). F3_LOG enumera en orden los PC observados en los puntos
+de registro de esa receta. Una lista vacía indica que no hubo puntos registrados
+durante ese par. Los pares antiguos se identifican con original.
+branches.tsv indica un par testigo de cada salto y sucesor consecutivos en F3_LOG.
+Se comparó el orden de los puntos registrados dentro del rango con el recorrido
+del borrador en cada par inyectado. Los resultados esperados proceden de MAME.
+
+Casos con entrada directa
+
+08B82E · El par 48 entra en 08C27A tras el BRA incondicional de 08C276, sin salto
+entrante en el rango. Los pares 132 y 135 entran en 08C28E para los valores 8 y 4
+del nibble bajo de +0x23E. El filtro de 08CA78–08CA82 descarta ambos antes de llegar.
+El par 133 entra en 08C58A con +0x2F2 distinto de cero. La entrada de 08C54C exige
+cero en esa misma palabra. El par 134 entra en 08C8AA en (-0x6000, 0x4000) para
+tomar 08C8C8 hacia 08C92E. El filtro anterior exige 0x7000 < Y <= 0x9000.
+Estos pares prueban los bloques a partir del PC indicado. Su ejecución natural
+desde el inicializador no está demostrada.
+
+09B03C · Los pares 40, 41 y 44 cubren la tabla de 09B0AE. Los pares 42, 43 y 45
+cubren la de 09B36A. El rango incluye también otros puntos de entrada, entre ellos
+09B8BE, 09B9A6, 09BAC6 y 09BEAE. La tarea de paleta cede el control en 0014F2.
+Los pares 17–23 y 49–52 cubren su inicio y reanudaciones, incluidos los bucles
+y la terminación por 0016D0.
+
+Alcance de la verificación
+
+En la exploración se descartaron llamadas que no regresaron por la salida prevista,
+dos diferencias en DPRAM 0xC00483 de 08B82E y casos que dependían de caminos sin
+traducir en funciones externas como Gl_08E556 y Gl_09C06A. Se obtuvieron otros
+pares de MAME para las mismas ramas del rango. Los borradores propagan los errores
+de los auxiliares externos. La verificación se limita a los pares conservados y
+a la memoria incluida en las capturas, sin volcado independiente de la paleta.

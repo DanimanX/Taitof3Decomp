@@ -7821,18 +7821,19 @@ static int s_C39BE(const f3mem_t *m, f3regs_t *r);
 static int s_C3C44(const f3mem_t *m, f3regs_t *r);
 static void s_C5778(const f3mem_t *m, f3regs_t *r);
 
-/* 0x0C5778: clamp the level selector A5-0x6104 into the CMP2 bounds at
- * 0xC5772 (low 0xC5772, high 0xC5774, out-of-range replacement 0xC5776). */
+/* 0x0C5778: clamp the level selector A5-0x6104 into the signed range {0, 9}:
+ * the cmp2's d16(pc) is based on its displacement word 0x0C5780, so the
+ * bounds pair is {0, 9} at 0x0C5774/0x0C5776; a disassembler's $c5772 is 2 too low. */
 static void s_C5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t d0 = set_word(r->d[0], rd16(m, r->a[5] - 0x6104u));
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
-    /* 0x0C577C cmp2.w $c5772(pc),d0 ; 0x0C5782 bcc.b $c5794 */
-    if (!((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi)) {
+    /* 0x0C577C cmp2.w $c5774(pc),d0 ; 0x0C5782 bcc.b $c5794 */
+    if ((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi) {
         /* 0x0C5784 cmp.w $c5774(pc),d0 ; 0x0C5788 bgt.b $c5790 */
-        if ((int16_t)(uint16_t)d0 > hi)
+        if ((int16_t)(uint16_t)d0 > lo)
             d0 = set_word(d0, rd16(m, 0x000C5776u));      /* 0x0C5790 */
         else
             d0 = set_word(d0, rd16(m, 0x000C5774u));      /* 0x0C578A */

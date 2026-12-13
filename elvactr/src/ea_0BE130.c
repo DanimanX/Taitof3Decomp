@@ -1,5 +1,5 @@
 /* ROM 0x0BE130: load a set of level/object templates chosen by the clamped
- * selector A5-0x6104 (only 0 is valid: bounds 0xFFFF..0x0000 at 0xC5772). D7
+ * selector A5-0x6104 (clamped into 0..9 by 0x0C5778). D7
  * keeps the selector; every non-negative (word) entry of the 0x0BE1B6 pointer
  * table is copied into a 0x20-byte slot of the 0x41D964 record pool (allocated
  * by 0x0BE090: rotating id A5-0x6108 & 0xF, count A5-0x6106, pointer table
@@ -18,17 +18,19 @@ static uint32_t s16(uint16_t w)
     return (uint32_t)(int32_t)(int16_t)w;
 }
 
-/* 0x0C5778: clamp the selector A5-0x6104 into the CMP2 bounds at 0xC5772:
- * inside [0xFFFF,0] it becomes 0xC5774 when below or equal, 0xC5776 above. */
+/* 0x0C5778: clamp the selector A5-0x6104 into the signed range {0, 9}:
+ * the cmp2's d16(pc) is based on its displacement word 0x0C5780, so the
+ * bounds pair is {0, 9} at 0x0C5774/0x0C5776; a disassembler's $c5772 is 2 too low.
+ * Inside D0 is kept; outside it becomes 0xC5776 (9) above 0, 0xC5774 (0) below. */
 static void h_0C5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint32_t d0 = wset(r->d[0], rd16(m, a5 - 0x6104u)); /* 0x0C5778 */
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
-    /* 0x0C577C cmp2.w $c5772(pc),d0 ; 0x0C5782 bcc.b $c5794 */
-    if (!((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi)) {
+    /* 0x0C577C cmp2.w $c5774(pc),d0 ; 0x0C5782 bcc.b $c5794 */
+    if ((int16_t)(uint16_t)d0 < lo || (int16_t)(uint16_t)d0 > hi) {
         if ((int16_t)(uint16_t)d0 > (int16_t)rd16(m, 0x000C5774u))
             d0 = wset(d0, rd16(m, 0x000C5776u)); /* 0x0C5790 */
         else

@@ -45,14 +45,14 @@ static void s_bf1b6(const f3mem_t *m, uint32_t a4)
     wr16(m, a4 + 0x00A4u, d0);                           /* 0x0BF1C2 */
 }
 
-/* 0x0C5778: clamp the word at A5-0x6104: -1..0 pass through, >0 becomes 9 and
- * anything smaller becomes 0. */
+/* 0x0C5778: clamp the word at A5-0x6104: 0..9 pass through, >9 becomes 9 and
+ * anything below 0 becomes 0 (the cmp2's d16(pc) is based on its displacement word 0x0C5780, so the bounds pair is {0, 9} at 0x0C5774/0x0C5776; a disassembler's $c5772 is 2 too low). */
 static uint16_t s_c5778(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
     uint16_t d0 = rd16(m, a5 - 0x6104u);                 /* 0x0C5778 */
 
-    if (c2_in(m, 0x000C5772u, d0))                       /* 0x0C577C bcc */
+    if (c2_in(m, 0x000C5774u, d0))                       /* 0x0C577C bcc */
         return d0;
     if ((int16_t)d0 > 0)                                 /* 0x0C5784 bgt */
         return rd16(m, 0x000C5776u);                     /* 0x0C5790 */

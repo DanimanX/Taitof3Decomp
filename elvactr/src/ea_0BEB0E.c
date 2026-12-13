@@ -4,15 +4,16 @@
  * stored at A4+0x72 and its +8 field at A4+0x76. */
 #include "ea_auto.h"
 
-/* ROM 0x0C5778: clamp the word at A5-0x6104 into {0, 9} when it is not below
- * the bound pair at 0x0C5772 (lower -1, upper 0); below that it passes through.
+/* ROM 0x0C5778: clamp the word at A5-0x6104 into the signed range {0, 9}:
+ * the cmp2's d16(pc) is based on its displacement word 0x0C5780, so the
+ * bounds pair is {0, 9} at 0x0C5774/0x0C5776; a disassembler's $c5772 is 2 too low.
  * D0 gets the value in its low word only. */
 static void h_0c5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     int16_t v = (int16_t)rd16(m, a5 - 0x6104u);         /* 0x0C5778 move.w -$6104(a5),d0 */
 
-    if (v >= (int16_t)0xFFFF) {                         /* 0x0C577C cmp2.w $c5772(pc),d0 */
+    if (v < 0 || v > 9) {                               /* 0x0C577C cmp2.w $c5774(pc),d0 */
         if (v > 0)                                      /* 0x0C5784 cmp.w $c5774(pc),d0 / bgt */
             v = 0x0009;                                 /* 0x0C5790 move.w $c5776(pc),d0 */
         else

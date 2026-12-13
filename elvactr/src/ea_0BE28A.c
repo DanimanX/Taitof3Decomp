@@ -20,33 +20,27 @@
  * translated yet, so this returns -1 when it would have to enter them. */
 #include "ea_auto.h"
 
-/* cmp2.w bounds test: carry clear (i.e. "inside") while lo <= v <= hi. */
-static int in_cmp2(uint16_t v, uint16_t lo, uint16_t hi)
-{
-    return v >= lo && v <= hi;
-}
-
 /* 0x0C272C: publish the 0x00..0xFF option byte as the object's counter. */
 static void s_c272c(const f3mem_t *m, uint32_t a4, uint32_t a5)
 {
     wr16(m, a4 + 0x50u, rd16(m, a5 + 0x4EB4u));  /* 0x0C272C move.w $4eb4(a5),$50(a4) */
 }
 
-/* 0x0C5778: clamp w[A5-0x6104] through the PC table at 0x0C5772. The two
- * bounds there are 0xFFFF/0x0000, which is never "inside", so every compare
- * falls through to the bcc and D0 keeps the raw value; the tail is kept for
- * the day the table changes. */
+/* 0x0C5778: clamp w[A5-0x6104] into the signed range {0, 9}:
+ * the cmp2's d16(pc) is based on its displacement word 0x0C5780, so the
+ * bounds pair is {0, 9} at 0x0C5774/0x0C5776; a disassembler's $c5772 is 2 too low.
+ * Inside D0 is kept; outside it becomes 0xC5776 (9) above 0, 0xC5774 (0) below. */
 static uint32_t s_c5778(const f3mem_t *m, uint32_t a5)
 {
     uint16_t d0 = rd16(m, a5 - 0x6104u);         /* 0x0C5778 */
-    uint16_t lo = rd16(m, 0x0C5772u);
-    uint16_t hi = rd16(m, 0x0C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x0C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x0C5776u);
 
-    if (in_cmp2(d0, lo, hi)) {                   /* 0x0C577C bcc.b $c5794 */
-        if ((int16_t)d0 > (int16_t)hi)           /* 0x0C5784 cmp.w ; bgt */
+    if ((int16_t)d0 < lo || (int16_t)d0 > hi) {  /* 0x0C577C cmp2.w ; bcc.b $c5794 */
+        if ((int16_t)d0 > lo)                    /* 0x0C5784 cmp.w ; bgt */
             d0 = rd16(m, 0x0C5776u);             /* 0x0C5790 */
         else
-            d0 = hi;                             /* 0x0C578A */
+            d0 = rd16(m, 0x0C5774u);             /* 0x0C578A */
     }
     return d0;                                   /* 0x0C5794 rts */
 }

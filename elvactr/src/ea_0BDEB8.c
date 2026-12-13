@@ -7,18 +7,20 @@
  *
  *   0BDEB8  word 0xFFFF -> 0x41B818
  *   0BDEC0  A0 = 0x41B920 ; D0 = 0x3F ; clr.l (A0) ; A0 += 0x80 ; dbra
- *   0BDED2  jsr 0x0C5778 (clamp A5-0x6104 to 0 when it is -1 or 0)
+ *   0BDED2  jsr 0x0C5778 (clamp A5-0x6104 into 0..9)
  *   0BDED8  A0 = long [0x0BE118 + D0.w*4] ; 0x41B91C = A0
  *   0BDEE6  D0 = (~v << 16) | v (v = word A5-0x6104) ; 0x41B814 = D0
  *   0BDEF8  word 0xFFFF -> 0x41D920 ; 16 words at 0x41D964 stride 0x20 = 0
  *   0BDF12  long 0 -> A5-0x84E, A5-0x84A, A5-0x846 ; rts */
 #include "ea_auto.h"
 
-/* ROM 0x0C5778: keep the stage word in the table range. cmp2.w (0x0C5772),D0
- * compares it with the signed bounds {-1, 0}; outside them D0 is returned
- * unchanged, inside it is replaced by the bound word at 0x0C5774 (0). The
- * cmp/bgt at 0x0C5784 is the ROM's own dead branch (D0 > 0 can never hold
- * there: the upper bound is 0) but is kept for faithfulness. */
+/* ROM 0x0C5778: clamp the stage word into the signed range {0, 9}.
+ * cmp2.w 02FA 0000 FFF4: the displacement word sits at 0x0C5780 (after CMP2's
+ * own register word), so the bounds pair is at 0x0C5780-12 = 0x0C5774
+ * ({0x0000, 0x0009}); a disassembler that bases d16(pc) on opcode+2 prints
+ * $c5772, which made every stage but stage 0 come out wrong here. Inside the
+ * bounds D0 is kept (bcc); outside, above 0 it becomes 0x0C5776 (9), else
+ * 0x0C5774 (0). */
 static void s_0C5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -26,12 +28,13 @@ static void s_0C5778(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a5 - 0x6104u); /* 0x0C5778 */
     v = (int16_t)(uint16_t)r->d[0];
-    int16_t lo = (int16_t)rd16(m, 0x00C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x00C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x00C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x00C5776u);
 
-    if (v >= lo && v <= hi) {                          /* 0x0C577C cmp2.w: carry clear */
-        uint16_t w = (v > hi) ? rd16(m, 0x00C5776u)    /* 0x0C5790 (never taken) */
-                              : rd16(m, 0x00C5774u);   /* 0x0C578A */
+    if (v < lo || v > hi) {                            /* 0x0C577C cmp2.w: carry set */
+        uint16_t w = (v > (int16_t)rd16(m, 0x00C5774u)) /* 0x0C5784 cmp.w ; bgt */
+                         ? rd16(m, 0x00C5776u)         /* 0x0C5790 */
+                         : rd16(m, 0x00C5774u);        /* 0x0C578A */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
     }
     r->a[7] += 4u;                                     /* 0x0C5794 rts */

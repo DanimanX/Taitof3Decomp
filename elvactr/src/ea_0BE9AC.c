@@ -28,7 +28,7 @@ static void s_bf1a4(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                  /* 0x0BF1B4 rts */
 }
 
-/* 0x0C5778: clamp A5-0x6104 into the signed bounds pair {0,9} at 0x0C5772
+/* 0x0C5778: clamp A5-0x6104 into the signed bounds pair {0,9} at 0x0C5774
  * and leave it in D0.w (D0's high word is kept). */
 static void s_c5778(const f3mem_t *m, f3regs_t *r)
 {

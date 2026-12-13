@@ -6,14 +6,14 @@
  * from table 0xC469A, and its three words become A4+0xA0/A4+0xA4/A4+0x66. */
 #include "ea_auto.h"
 
-/* 0x0C5778: clamp the word at A5-0x6104 into the signed bounds {-1,0} at
- * 0xC5772; outside them it becomes 0 (low) or 9 (high). */
+/* 0x0C5778: clamp the word at A5-0x6104 into the signed bounds {0,9} at
+ * 0xC5774 (the cmp2's d16(pc) is based on its displacement word 0x0C5780, so the bounds pair is {0, 9} at 0x0C5774/0x0C5776; a disassembler's $c5772 is 2 too low); outside them it becomes 0 (low) or 9 (high). */
 static void call_0C5778(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint16_t v = rd16(m, a5 - 0x6104u);            /* 0C5778 move.w -$6104(a5) */
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);    /* 0C577C cmp2.w bounds */
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);    /* 0C577C cmp2.w bounds */
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
     if ((int16_t)v < lo || (int16_t)v > hi) {      /* bcc $c5794 = in range */
         if ((int16_t)v > (int16_t)rd16(m, 0x000C5774u)) /* 0C5784 cmp.w / bgt */

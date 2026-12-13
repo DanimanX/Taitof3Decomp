@@ -51,13 +51,14 @@ static uint32_t Sub_0BE090(const f3mem_t *m)
     return a0;                                       /* 0x0BE0DE move.l a0,$18(a7) */
 }
 
-/* 0x0C5778: clamp the word at A5-0x6104 into the bounds pair at 0x0C5772 /
- * 0x0C5774 (falling back to the constant at 0x0C5776). */
+/* 0x0C5778: clamp the word at A5-0x6104 into the signed bounds pair {0, 9} at
+ * 0x0C5774/0x0C5776 (the cmp2's d16(pc) is based on its displacement word
+ * 0x0C5780, not on its register word: $c5772 in a disassembly is 2 too low). */
 static uint16_t Sub_0C5778(const f3mem_t *m, uint32_t a5)
 {
     uint16_t d0 = rd16(m, a5 - 0x6104u);             /* 0x0C5778 move.w -$6104(a5),d0 */
 
-    if (cmp2_out(m, 0x000C5772u, d0)) {              /* 0x0C577C cmp2.w $c5772(pc),d0 */
+    if (cmp2_out(m, 0x000C5774u, d0)) {              /* 0x0C577C cmp2.w $c5774(pc),d0 */
         if ((int16_t)d0 > (int16_t)rd16(m, 0x000C5774u)) /* 0x0C5784 cmp.w ; bgt */
             d0 = rd16(m, 0x000C5776u);               /* 0x0C5790 move.w $c5776(pc),d0 */
         else

@@ -37,13 +37,13 @@ static void ea_reset_scroll(const f3mem_t *m, uint32_t a5)
 }
 
 /* 0x0C5778: range-check the stage id at A5-0x6104 against the signed bounds
- * {0xFFFF, 0x0000} at 0x0C5772 (cmp2.w, bcc = in range -> id unchanged);
+ * {0, 9} at 0x0C5774 (cmp2.w, bcc = in range -> id unchanged; the cmp2's d16(pc) is based on its displacement word 0x0C5780, so the bounds pair is {0, 9} at 0x0C5774/0x0C5776; a disassembler's $c5772 is 2 too low);
  * otherwise clamp it to 0 (id <= 0) or to the word at 0x0C5776 (id > 0). */
 static uint16_t ea_record_index(const f3mem_t *m, uint32_t a5)
 {
     int16_t d0 = (int16_t)rd16(m, a5 - 0x6104u);
-    int16_t lo = (int16_t)rd16(m, 0x000C5772u);
-    int16_t hi = (int16_t)rd16(m, 0x000C5774u);
+    int16_t lo = (int16_t)rd16(m, 0x000C5774u);
+    int16_t hi = (int16_t)rd16(m, 0x000C5776u);
 
     if (d0 >= lo && d0 <= hi)                      /* 0x0C577C cmp2.w ; bcc */
         return (uint16_t)d0;                       /* 0x0C5794 rts */

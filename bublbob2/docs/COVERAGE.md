@@ -1,13 +1,15 @@
 # Decompilation coverage — Bubble Bobble II (maincpu)
 
-**100.0% decompiled · 0.0% remaining**  
-`████████████████████████████████████████`
+**95.1% of the code translated · 4.9% remaining**  
+`██████████████████████████████████████░░`  
+Every routine has a C entry point that passes its MAME test (100.0%), but many still return -1 on the paths no MAME capture has reached yet; those instructions count as missing.
 
-| | functions | code bytes | % of code in functions |
+| | functions | bytes | % |
 |---|---:|---:|---:|
-| Decompiled to C | 2180 / 2180 | 165,840 / 165,840 | **100.0%** |
-| …of which verified bit-exact vs MAME | 2180 | 165,840 | 100.0% |
-| **Remaining** | 0 | 0 | **0.0%** |
+| **Instructions translated to C (every path)** | | 157,616 / 165,782 | **95.1%** |
+| Routines with a C entry point | 2180 / 2180 | 165,840 / 165,840 (whole span) | 100.0% |
+| …of which pass a bit-exact test vs MAME | 2180 | 165,840 (whole span) | 100.0% |
+| **Instructions still missing** | | 8,166 | **4.9%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -26,4 +28,4 @@
 | `0x0E0000` | 242/242 | 12,394 | 100.0% | `████████████████████` |
 | `0x0F0000` | 50/50 | 3,388 | 100.0% | `████████████████████` |
 
-Code bytes = instruction bytes of the 2180 Ghidra functions in maincpu (165,840 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `bublbob2/src/`. Regenerate with `make coverage-bublbob2`.
+Code bytes = instruction bytes of the 2180 Ghidra functions in maincpu (165,840 of 169,108 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`bublbob2/work/functions.tsv`). A function counts as having a C entry point when its entry is annotated `ROM 0x…` in `bublbob2/src/`; an instruction counts as translated when its address is translated in `bublbob2/src/` (not just listed as 'no capture reaches it yet, not counted'). Regenerate with `make coverage-bublbob2`.

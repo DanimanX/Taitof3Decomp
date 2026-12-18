@@ -72,3 +72,10 @@ gunlock/ghidra_proj/
 gunlock/work/ghidra_bootstrap.log
 gunlock/work/ram/
 gunlock/work/drafts/
+
+# Fifth game (kaiserkn / Kaiser Knuckle): Ghidra DB holds the ROM bytes
+kaiserkn/ghidra_proj/
+kaiserkn/work/ghidra_bootstrap.log
+kaiserkn/work/ram/
+kaiserkn/work/drafts/
+kaiserkn/work/maincpu.bin

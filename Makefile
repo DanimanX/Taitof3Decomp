@@ -89,6 +89,10 @@ build/test_fn: tests/test_fn.c tests/capture.h tests/fn_auto.inc src/common/f3me
 coverage-gunlock:
 	python3 scripts/coverage_game.py gunlock "Rayforce"
 
+.PHONY: coverage-kaiserkn
+coverage-kaiserkn:
+	python3 scripts/coverage_game.py kaiserkn "Kaiser Knuckle"
+
 .PHONY: coverage-bublbob2
 coverage-bublbob2:
 	python3 scripts/coverage_game.py bublbob2 "Bubble Bobble II"
@@ -116,6 +120,16 @@ build/test_gunlock: tests/test_fn.c tests/capture.h gunlock/tests/fn_auto.inc gu
 .PHONY: test-gunlock
 test-gunlock: build/test_gunlock
 	timeout 1800 ./build/test_gunlock 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1
+
+# Kaiser Knuckle (kaiserkn): register-level routines in kaiserkn/src, tested against
+# kaiserkn/work/ram captures (run from the repository root). FULLREGS + stack.
+KK_SRC := $(wildcard kaiserkn/src/*.c)
+build/test_kaiserkn: tests/test_fn.c tests/capture.h kaiserkn/tests/fn_auto.inc kaiserkn/src/kk_auto.h $(KK_SRC) build/libf3.a
+	$(CC) $(CFLAGS) -Wno-type-limits -Wno-unused-function -iquote src/auto -DCMP_STACK -DGAME_INC='"../kaiserkn/tests/fn_auto.inc"' -DGAME_HDR='"../kaiserkn/src/kk_auto.h"' \
+	  -DGAME_ROM='"kaiserkn/work/maincpu.bin"' -o $@ tests/test_fn.c $(KK_SRC) build/libf3.a
+.PHONY: test-kaiserkn
+test-kaiserkn: build/test_kaiserkn
+	timeout 1800 ./build/test_kaiserkn 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1
 
 # Bubble Bobble II: register-level routines in bublbob2/src, tested against
 # bublbob2/work/ram captures (run from the repository root).

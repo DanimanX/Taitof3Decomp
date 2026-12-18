@@ -62,5 +62,6 @@ int Kk_0066DE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0066DE */
 int Kk_006A32(const f3mem_t *m, f3regs_t *r); /* ROM 0x006A32 */
 int Kk_006BBC(const f3mem_t *m, f3regs_t *r); /* ROM 0x006BBC */
 int Kk_006CA2(const f3mem_t *m, f3regs_t *r); /* ROM 0x006CA2 */
+int Kk_00E6A0(const f3mem_t *m, f3regs_t *r); /* ROM 0x00E6A0 */
 /* END generated */
 #endif

@@ -676,5 +676,6 @@ int Kk_02AFEC(const f3mem_t *m, f3regs_t *r); /* ROM 0x02AFEC */
 int Kk_04E34A(const f3mem_t *m, f3regs_t *r); /* ROM 0x04E34A */
 int Kk_053838(const f3mem_t *m, f3regs_t *r); /* ROM 0x053838 */
 int Kk_097138(const f3mem_t *m, f3regs_t *r); /* ROM 0x097138 */
+int Kk_02BFDA(const f3mem_t *m, f3regs_t *r); /* ROM 0x02BFDA */
 /* END generated */
 #endif

@@ -1,0 +1,10 @@
+/* ROM 0x02A516: set D0 to -1 (0xFFFFFFFF) and return. */
+#include "kk_auto.h"
+
+int Kk_02A516(const f3mem_t *m, f3regs_t *r)
+{
+    (void)m;
+    r->d[0] = 0xFFFFFFFFu;                                         /* 0x02A516 moveq #$ff,d0 */
+    r->a[7] += 4u;                                                 /* 0x02A518 rts */
+    return 0;
+}

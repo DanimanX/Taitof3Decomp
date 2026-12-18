@@ -1,13 +1,13 @@
 # Decompilation coverage — Kaiser Knuckle (maincpu)
 
-**14.2% decompiled · 85.8% remaining**  
+**14.3% decompiled · 85.7% remaining**  
 `██████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 456 / 2169 | 27,966 / 196,968 | **14.2%** |
-| …of which verified bit-exact vs MAME | 343 | 18,680 | 9.5% |
-| **Remaining** | 1713 | 169,002 | **85.8%** |
+| Decompiled to C | 464 / 2169 | 28,220 / 196,968 | **14.3%** |
+| …of which verified bit-exact vs MAME | 350 | 18,918 | 9.6% |
+| **Remaining** | 1705 | 168,748 | **85.7%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -20,11 +20,11 @@
 | `0x020000` | 51/304 | 37,770 |  11.0% | `██░░░░░░░░░░░░░░░░░░` |
 | `0x030000` | 34/248 | 21,320 |  12.2% | `██░░░░░░░░░░░░░░░░░░` |
 | `0x040000` | 101/308 | 26,556 |  21.9% | `████░░░░░░░░░░░░░░░░` |
-| `0x050000` | 36/177 | 15,770 |   8.5% | `██░░░░░░░░░░░░░░░░░░` |
-| `0x060000` | 20/202 | 19,748 |   3.1% | `█░░░░░░░░░░░░░░░░░░░` |
-| `0x070000` | 6/18 | 816 |  27.7% | `██████░░░░░░░░░░░░░░` |
+| `0x050000` | 37/177 | 15,770 |   8.7% | `██░░░░░░░░░░░░░░░░░░` |
+| `0x060000` | 25/202 | 19,748 |   3.9% | `█░░░░░░░░░░░░░░░░░░░` |
+| `0x070000` | 7/18 | 816 |  31.9% | `██████░░░░░░░░░░░░░░` |
 | `0x080000` | 9/47 | 5,704 |   4.6% | `█░░░░░░░░░░░░░░░░░░░` |
-| `0x090000` | 18/44 | 3,018 |  30.8% | `██████░░░░░░░░░░░░░░` |
+| `0x090000` | 19/44 | 3,018 |  31.9% | `██████░░░░░░░░░░░░░░` |
 | `0x100000` | 0/1 | 10 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 
 Code bytes = instruction bytes of the 2169 Ghidra functions in maincpu (196,968 of 198,638 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`kaiserkn/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `kaiserkn/src/`. Regenerate with `make coverage-kaiserkn`.

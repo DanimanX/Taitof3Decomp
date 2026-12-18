@@ -11,5 +11,12 @@
 #include "../../src/common/f3regs.h"
 #include "../../src/auto/fn_call_frames.h"   /* push_long, push_word, set_word */
 /* BEGIN generated */
+int Kk_000B98(const f3mem_t *m, f3regs_t *r); /* ROM 0x000B98 */
+int Kk_000BEA(const f3mem_t *m, f3regs_t *r); /* ROM 0x000BEA */
+int Kk_000C56(const f3mem_t *m, f3regs_t *r); /* ROM 0x000C56 */
+int Kk_000CDC(const f3mem_t *m, f3regs_t *r); /* ROM 0x000CDC */
+int Kk_001472(const f3mem_t *m, f3regs_t *r); /* ROM 0x001472 */
+int Kk_00163A(const f3mem_t *m, f3regs_t *r); /* ROM 0x00163A */
+int Kk_001672(const f3mem_t *m, f3regs_t *r); /* ROM 0x001672 */
 /* END generated */
 #endif

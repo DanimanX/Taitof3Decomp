@@ -1,13 +1,13 @@
 # Decompilation coverage — Kaiser Knuckle (maincpu)
 
-**4.7% decompiled · 95.3% remaining**  
+**4.9% decompiled · 95.1% remaining**  
 `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 89 / 2169 | 9,264 / 196,968 | **4.7%** |
-| …of which verified bit-exact vs MAME | 59 | 4,692 | 2.4% |
-| **Remaining** | 2080 | 187,704 | **95.3%** |
+| Decompiled to C | 99 / 2169 | 9,650 / 196,968 | **4.9%** |
+| …of which verified bit-exact vs MAME | 63 | 4,788 | 2.4% |
+| **Remaining** | 2070 | 187,318 | **95.1%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,7 +15,7 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 83/549 | 39,510 |  22.8% | `█████░░░░░░░░░░░░░░░` |
+| `0x000000` | 93/549 | 39,510 |  23.8% | `█████░░░░░░░░░░░░░░░` |
 | `0x010000` | 0/271 | 26,746 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x020000` | 0/304 | 37,770 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x030000` | 0/248 | 21,320 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |

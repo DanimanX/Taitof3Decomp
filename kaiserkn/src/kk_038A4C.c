@@ -1,0 +1,24 @@
+/* ROM 0x038A4C: check AI aggressiveness via Kk_02AE04; on miss update A2+0x11E from difficulty table at 0x038E7C and exit to 0x037B98. */
+#include "kk_auto.h"
+
+int Kk_038A4C(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint16_t d0w;
+
+    push_long(m, r, 0x00038A52u);                                  /* 0x038A4C jsr $2ae04.l */
+    if (Kk_02AE04(m, r) < 0) {
+        return -1;
+    }
+    if ((uint16_t)r->d[0] == 0u) {                                 /* 0x038A52 beq.w $38e6c */
+        d0w = rd16(m, a5 + 0x13BCu);                               /* 0x038E6C move.w $13bc(a5),d0 */
+        d0w = (uint16_t)(d0w + d0w);                               /* 0x038E70 add.w d0,d0 */
+        r->d[0] = set_word(r->d[0], d0w);
+        wr16(m, r->a[2] + 0x011Eu,                                 /* 0x038E72 move.w $38e7c(pc,d0.w),$11e(a2) */
+             rd16(m, 0x00038E7Cu + (uint32_t)(int32_t)(int16_t)d0w));
+        return 0;                                                  /* 0x038E78 bra.w $37b98 (stack untouched) */
+    }
+
+    /* 0x038A56..0x038A98 (no capture reaches it yet, not counted) -> 0x001FFA -> 0x02A96A -> 0x02A8A2 -> 0x000A86 */
+    return -1;
+}

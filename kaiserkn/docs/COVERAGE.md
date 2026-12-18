@@ -5,9 +5,9 @@
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 421 / 2169 | 26,638 / 196,968 | **13.5%** |
-| …of which verified bit-exact vs MAME | 312 | 17,672 | 9.0% |
-| **Remaining** | 1748 | 170,330 | **86.5%** |
+| Decompiled to C | 422 / 2169 | 26,668 / 196,968 | **13.5%** |
+| …of which verified bit-exact vs MAME | 313 | 17,702 | 9.0% |
+| **Remaining** | 1747 | 170,300 | **86.5%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -24,7 +24,7 @@
 | `0x060000` | 18/202 | 19,748 |   2.8% | `█░░░░░░░░░░░░░░░░░░░` |
 | `0x070000` | 4/18 | 816 |  19.9% | `████░░░░░░░░░░░░░░░░` |
 | `0x080000` | 5/47 | 5,704 |   2.3% | `░░░░░░░░░░░░░░░░░░░░` |
-| `0x090000` | 14/44 | 3,018 |  24.2% | `█████░░░░░░░░░░░░░░░` |
+| `0x090000` | 15/44 | 3,018 |  25.2% | `█████░░░░░░░░░░░░░░░` |
 | `0x100000` | 0/1 | 10 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 
 Code bytes = instruction bytes of the 2169 Ghidra functions in maincpu (196,968 of 198,638 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`kaiserkn/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `kaiserkn/src/`. Regenerate with `make coverage-kaiserkn`.

@@ -778,5 +778,6 @@ int Kk_09754C(const f3mem_t *m, f3regs_t *r); /* ROM 0x09754C */
 int Kk_005B7A(const f3mem_t *m, f3regs_t *r); /* ROM 0x005B7A */
 int Kk_01054A(const f3mem_t *m, f3regs_t *r); /* ROM 0x01054A */
 int Kk_03280C(const f3mem_t *m, f3regs_t *r); /* ROM 0x03280C */
+int Kk_001834(const f3mem_t *m, f3regs_t *r); /* ROM 0x001834 */
 /* END generated */
 #endif

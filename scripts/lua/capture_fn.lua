@@ -66,6 +66,13 @@
 --              holding one direction, "none"
 local ROOT = "/PROCESOS/Taitof3Decomp"
 local entry = tonumber(os.getenv("F3_ENTRY"), 16)
+-- F3_ENTRIES: extra entry PCs (hex, comma-separated) that also start a pair, e.g.
+-- every resume PC of a task body (after each jsr to the yield) for segment captures
+-- (kaiserkn/work/tools/seg.py). Opt-in: without it only F3_ENTRY starts a pair.
+local entries = { [entry] = true }
+if os.getenv("F3_ENTRIES") then
+  for h in string.gmatch(os.getenv("F3_ENTRIES"), "[^,]+") do entries[tonumber(h, 16)] = true end
+end
 local exits = {}
 local exit_ret = os.getenv("F3_EXIT") == "ret"
 -- "a6": post at the PC held in A6 at entry (stackless routines that return
@@ -204,6 +211,7 @@ svc_dn, svc_bt, svc_up = tonumber(svc_dn), tonumber(svc_bt), tonumber(svc_up)
 regs:write("pair\twhich\tframe\tD0\tD1\tD2\tD3\tD4\tD5\tD6\tD7\tA0\tA1\tA2\tA3\tA4\tA5\tA6\tSP"
   .. (exitpc and "\tPC" or "") .. (srcol and "\tSR" or "") .. "\n")
 cpu.debug:bpset(entry, os.getenv("F3_COND") or "", "")
+for a in pairs(entries) do if a ~= entry then cpu.debug:bpset(a, os.getenv("F3_COND") or "", "") end end
 for a in pairs(remask) do cpu.debug:bpset(a, "", "") end
 if pokeat then cpu.debug:bpset(pokeat, "", "") end
 if inject then cpu.debug:bpset(inject_at, "", "") end
@@ -414,14 +422,14 @@ emu.register_periodic(function()
     cpu.state["PC"].value = pc + 4
     dbg.execution_state = "run"; return
   end
-  if pc == entry and have_pre and exit_ret and spv ~= ret_sp then
+  if entries[pc] and have_pre and exit_ret and spv ~= ret_sp then
     -- previous call never returned (e.g. a script opcode popped the return
     -- address): drop it and start over with this call
     if ret_bp then cpu.debug:bpclear(ret_bp); ret_bp = nil; ret_pc = nil end
     have_pre = false; abandoned = abandoned + 1
     if noirq and saved_sr then cpu.state["SR"].value = (cpu.state["SR"].value & ~0x0700) | (saved_sr & 0x0700); saved_sr = nil end
   end
-  if pc == entry and not have_pre then
+  if entries[pc] and not have_pre then
     for _, pv in ipairs(pokes) do sp:write_u32(pv[1], pv[2]) end
     for _, pv in ipairs(pokes16) do sp:write_u16(pv[1], pv[2]) end
     for _, pv in ipairs(pokes8) do sp:write_u8(pv[1], pv[2]) end
@@ -455,7 +463,7 @@ emu.register_periodic(function()
     pending_logs[#pending_logs + 1] = string.format("%s\t%06X\t%s\n",
       (regline_str(pairs_done, "log"):gsub("\n$", "")), pc,
       logw and string.format("%04X", sp:read_u16(cpu.state["A0"].value + logw)) or "----")
-  elseif have_pre and linger_left > 0 and pc == entry then
+  elseif have_pre and linger_left > 0 and entries[pc] then
     -- one more tick went by for this object: count down, then dump
     linger_left = linger_left - 1
   elseif have_pre and (exits[pc] or (exit_ret and pc == ret_pc and spv_ret == ret_sp + ret_size) or (exit_a6 and pc == ret_pc)) then

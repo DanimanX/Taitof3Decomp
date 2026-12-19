@@ -53,7 +53,7 @@ undo_accept() { # addr
   local A=$1
   rm -f kaiserkn/src/kk_$A.c
   sed -i "/^int Kk_$A(const f3mem_t \*m, f3regs_t \*r); \/\* ROM 0x$A \*\/$/d" kaiserkn/src/kk_auto.h
-  sed -i "/\"Kk 0x$A auto\"/d" kaiserkn/tests/fn_auto.inc
+  sed -i "/\"Kk 0x$A auto\"/d; /\"Kk 0x$A seg /d" kaiserkn/tests/fn_auto.inc
 }
 verify_dir() { # dir [keep]: accept every bit-exact draft, then ONE full test;
   # on failure undo the batch's routines named in the failures (or all of them)
@@ -61,7 +61,11 @@ verify_dir() { # dir [keep]: accept every bit-exact draft, then ONE full test;
   for f in "$d"/kk_*.c; do
     [ -f "$f" ] || continue
     a=$(basename "$f" .c); a=${a#kk_}
-    r=$(GAME=kaiserkn timeout 600 python3 scripts/check_ea.py accept "$a" "$f" 2>&1 | grep -E '^(RESULT|ACCEPTED|REFUSED)' | tr '\n' ' ')
+    if grep -q "	$a\$" kaiserkn/work/seg_map.tsv 2>/dev/null; then   # task body verified by segments (seg.py)
+      r=$(timeout 1800 python3 kaiserkn/work/tools/seg.py accept "$a" "$f" 2>&1 | grep -E '^(RESULT|ACCEPTED|REFUSED)' | tr '\n' ' ')
+    else
+      r=$(GAME=kaiserkn timeout 600 python3 scripts/check_ea.py accept "$a" "$f" 2>&1 | grep -E '^(RESULT|ACCEPTED|REFUSED)' | tr '\n' ' ')
+    fi
     case "$r" in
       *ACCEPTED*) new+=("$a"); mv "$f" $N/done/; say "ACCEPT $a ($(basename $d)) $r" ;;
       *) [ -n "$keep" ] && continue; mv "$f" $N/rejected/; say "REJECT $a ($(basename $d)) $r" ;;
@@ -105,7 +109,7 @@ backup_ram() { # one tar.zst of kaiserkn/work/ram per hour at most
   ) 7>$N/.block
 }
 # --- lanes -------------------------------------------------------------------
-PROMPT_TAIL='No ejecutes git. PROHIBIDO borrar o mover archivos de kaiserkn/work/ram/ salvo las capturas de tus propias funciones (cap.py/inj.py); nunca uses rm con comodines ni rm -r. No recapturar funciones que ya existen en kaiserkn/src (sus capturas son las pruebas del repo). Si una es imposible (Line-A $Axxx, puertos 0x4A0000, espera de VBlank, tabla de datos), sigue con la siguiente. Al final, reporte corto con la línea RESULT de cada una.'
+PROMPT_TAIL='No ejecutes git. PROHIBIDO borrar o mover archivos de kaiserkn/work/ram/ salvo las capturas de tus propias funciones (cap.py/inj.py); nunca uses rm con comodines ni rm -r. No recapturar funciones que ya existen en kaiserkn/src (sus capturas son las pruebas del repo). Las tareas que ceden con jsr $A86 (espera de cuadro) SÍ se hacen, por tramos: lee la sección TRAMOS de kaiserkn/work/CAPTURE_BRIEF.md (kaiserkn/work/tools/seg.py). Si una es imposible (Line-A $Axxx, puertos 0x4A0000, tabla de datos, o una tarea sin captura posible en ningún estado), sigue con la siguiente. Al final, reporte corto con la línea RESULT de cada una.'
 run_tool() { # tool dir log addrs...
   local t=$1 d=$2 log=$3; shift 3
   if [ "$t" = strata ]; then   # one request at a time on 192.168.10.8 (shared LAN model): one lane only

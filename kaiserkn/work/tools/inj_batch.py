@@ -4,7 +4,7 @@ no usable capture (none, or < 3 pairs, or weak). Per routine, variants are
 tried in order until one gives >= 3 pairs that an empty function does NOT pass:
   1. each direct caller that a hit survey saw run, as hook, in that state
      (MAXF = first hit + 300)
-  2. the generic per-frame hook 000B02 in P_play2500 (820 recipes use it),
+  2. the generic per-frame hook 000276 in P_play2500 (820 recipes use it),
      with A0 = the value the survey saw at entry, then with the hook's own regs
   3. 000BAC in P_play2500
 The previous capture is kept (restored) when no variant is strong.
@@ -47,13 +47,13 @@ def variants(a):
             v.append((st, c, [f"MAXF={min(f + 300, 3000)}"]))
     a0s = sorted({h[2] for h in hits.get(a, []) if re.fullmatch(r"[0-9A-F]{8}", h[2] or "")})
     if a0s:
-        v.append(("P_play2500", "000B02", ["MAXF=200", "F3_INJECT_REGS=A0=" + "|".join(x[2:] for x in a0s[:4])]))
-    v.append(("P_play2500", "000B02", ["MAXF=200"]))
-    v.append(("P_play2500", "000BAC", ["MAXF=200"]))
+        v.append(("P_play2500", "000276", ["MAXF=200", "F3_INJECT_REGS=A0=" + "|".join(x[2:] for x in a0s[:4])]))
+    v.append(("P_play2500", "000276", ["MAXF=200"]))
+    v.append(("V_vs3000", "000276", ["MAXF=200"]))
     v = v[:6]
     # INJ_STATES="st1 st2 ..": also try both generic hooks in these states
     for st in os.environ.get("INJ_STATES", "").split():
-        for hook in ("000B02", "000BAC"):
+        for hook in ("000276",):
             if a0s: v.append((st, hook, ["MAXF=200", "F3_INJECT_REGS=A0=" + "|".join(x[2:] for x in a0s[:4])]))
             v.append((st, hook, ["MAXF=200"]))
     return v

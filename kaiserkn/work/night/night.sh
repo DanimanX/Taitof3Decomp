@@ -15,19 +15,20 @@ say() { echo "$(date '+%m-%d %H:%M') $*" >> $N/night.log; }
 annotated() { cat kaiserkn/src/*.c 2>/dev/null | grep -o 'ROM 0x[0-9A-F]\{6\}' | cut -c7- | sort -u; }
 
 # --- queue -------------------------------------------------------------------
-touch $N/queue.txt   # filled by kaiserkn/work/night/feed.sh (captured functions first)
+Q=$N/${QUEUE:-queue.txt}; touch $Q   # filled by kaiserkn/work/night/feed.sh (captured functions first)
 take() { # take n addresses that are still unannotated
   ( flock 9
     annotated > $N/.ann
-    grep -vxFf $N/.ann $N/queue.txt > $N/.q || true
-    head -n "$1" $N/.q; tail -n +$(( $1 + 1 )) $N/.q > $N/queue.txt
+    grep -vxFf $N/.ann $Q > $N/.q${LP:-} || true
+    head -n "$1" $N/.q${LP:-}; tail -n +$(( $1 + 1 )) $N/.q${LP:-} > $Q
   ) 9>$N/.qlock
 }
-requeue() { ( flock 9; { printf '%s\n' "$@"; cat $N/queue.txt; } > $N/.q2; mv $N/.q2 $N/queue.txt ) 9>$N/.qlock; }
+requeue() { ( flock 9; { printf '%s\n' "$@"; cat $Q; } > $N/.q2${LP:-}; mv $N/.q2${LP:-} $Q ) 9>$N/.qlock; }
 
 # --- quota pauses ------------------------------------------------------------
 paused() { [ -f $N/pause_$1 ] && [ "$(cat $N/pause_$1)" -gt "$(date +%s)" ]; }
-pick() { paused agy || echo agy; }   # kaiserkn: agy Hydrogen swarm only (user, 12-17)
+pick() { [ "$1" = codex ] && { paused codex || echo codex; return; }   # codex lanes (user 12-19: "añade fuerzas")
+  [ "${TOOL:-agy}" = strata ] && { echo strata; return; }; paused agy || echo agy; }   # TOOL=strata: local Strata only (user 12-18)   # kaiserkn: agy Hydrogen swarm only (user, 12-17)
 quota_check() { # tool log -> sets pause file, returns 0 if quota was hit
   local t=$1 log=$2 until now; now=$(date +%s)
   if [ "$t" = codex ]; then
@@ -83,7 +84,7 @@ commit_push() {
   fi
   local n; n=$(git status --short kaiserkn/src | grep -c '^??')
   git add README.md kaiserkn/docs kaiserkn/src kaiserkn/tests kaiserkn/work/capture_recipes.tsv
-  git -c user.name=DanimanX -c user.email=danimanx@protonmail.ch commit -qm "kaiserkn: ${pct}%: $n more routines (drafted by agy, verified bit-exact)
+  git -c user.name=DanimanX -c user.email=danimanx@protonmail.ch commit -qm "kaiserkn: ${pct}%: $n more routines (drafted by ${TOOL:-agy}, verified bit-exact)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   local ap; ap=$(mktemp); printf '#!/bin/sh\ncase "$1" in *Username*) echo DanimanX;; *) cat ~/.token;; esac\n' > $ap; chmod +x $ap
@@ -107,7 +108,10 @@ backup_ram() { # one tar.zst of kaiserkn/work/ram per hour at most
 PROMPT_TAIL='No ejecutes git. PROHIBIDO borrar o mover archivos de kaiserkn/work/ram/ salvo las capturas de tus propias funciones (cap.py/inj.py); nunca uses rm con comodines ni rm -r. No recapturar funciones que ya existen en kaiserkn/src (sus capturas son las pruebas del repo). Si una es imposible (Line-A $Axxx, puertos 0x4A0000, espera de VBlank, tabla de datos), sigue con la siguiente. Al final, reporte corto con la línea RESULT de cada una.'
 run_tool() { # tool dir log addrs...
   local t=$1 d=$2 log=$3; shift 3
-  if [ "$t" = codex ]; then
+  if [ "$t" = strata ]; then   # one request at a time on 192.168.10.8 (shared LAN model): one lane only
+    STRATA_URL=http://192.168.10.8:8080 STRATA_ALIAS=qwen4-35b-a3b STRATA_EFFORTS=${STRATA_EFFORTS-low,high,high} DRAFT_DIR=$d \
+      timeout 10800 python3 scripts/strata_game.py --game kaiserkn --max-size 100000 --retries ${RETRIES:-1} "$@" < /dev/null > "$log" 2>&1
+  elif [ "$t" = codex ]; then
     timeout 10800 codex exec -s workspace-write -m gpt-6.2-sol -c model_reasoning_effort=medium -C "$ROOT" \
       "Lee kaiserkn/work/CAPTURE_BRIEF.md y kaiserkn/work/AGENT_BRIEF.md y síguelos (recetas de ejemplo en kaiserkn/work/capture_recipes.tsv; traducciones en kaiserkn/src/; puedes llamar a lo declarado en kaiserkn/src/kk_auto.h). Primero intenta captura normal (cap.py); si no hay pares o la captura es débil (una función vacía la pasaría), usa inyección (inj.py) con entradas que hagan trabajo real. Funciones a capturar y traducir hasta BIT-EXACT, una por una: $*. Escribe los drafts SOLO en $d/ (no en drafts/codex). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   else
@@ -122,7 +126,7 @@ lane() { # name preferred-tool
     t=$(pick $pref)
     if [ -z "$t" ]; then sleep 300; continue; fi
     chunk=$(take $CHUNK | tr '\n' ' ')
-    [ -z "${chunk// }" ] && { say "$L: queue empty"; break; }
+    [ -z "${chunk// }" ] && { say "$L: queue empty, waiting"; sleep 600; continue; }
     k=$((k + 1)); log=$N/logs/${L}_$k.$t.log
     say "$L: $t round $k: $chunk"
     backup_ram
@@ -135,12 +139,12 @@ lane() { # name preferred-tool
   done
 }
 
-say "start: goal $GOAL%, queue $(wc -l < $N/queue.txt)"
+say "start ${LP:-}: goal $GOAL%, queue $(wc -l < $Q)"
 i=0
 for x in $(seq ${CODEX_LANES:-0}); do lane ${LP:-}C$x codex & sleep 20; done
 for x in $(seq ${AGY_LANES:-6}); do lane ${LP:-}A$x agy & sleep 20; done
-# stray drafts from earlier manual runs
-while [ ! -f $N/STOP ]; do
+# stray drafts from earlier manual runs (NOSTRAY=1: another instance does it)
+[ -n "${NOSTRAY:-}" ] || while [ ! -f $N/STOP ]; do
   sleep 1200
   for sd in kaiserkn/work/drafts/agy kaiserkn/work/drafts/codex kaiserkn/work/drafts/night/*; do locked verify_dir $sd keep; done; locked commit_push
 done &

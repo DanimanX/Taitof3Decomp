@@ -15,7 +15,7 @@ A capture that an empty function also passes is 'weak' and never accepted.
 Usage: scripts/strata_game.py [--game elvactr] [--limit N] [--max-size N] [ADDR ...]
 Results: <game>/work/strata_results.tsv. Nothing is committed.
 DRAFT_DIR=dir: write bit-exact drafts there instead of accepting them."""
-import argparse, glob, json, os, re, subprocess, time, urllib.request, capstone
+import resource, argparse, glob, json, os, re, subprocess, time, urllib.request, capstone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -146,7 +146,7 @@ Write ONE C file with exactly this entry point:
     int {G.P}_{a:06X}(const f3mem_t *m, f3regs_t *r)
 - Start the file with:  /* ROM 0x{a:06X}: <one line on what it does> */  then  #include "{G.p}_auto.h"
 - r->d[0..7], r->a[0..7] are the 68k registers at entry; r->a[7] = SP points at the return address (stack args at SP+4..). On return leave every register exactly as the ROM leaves it after its rts (a[7] = entry SP + 4, the rts pops the return address). Return 0.
-- Memory: rd8/rd16/rd32/wr8/wr16/wr32(m, addr) (big-endian; Work RAM 0x400000-0x41FFFF, ROM < 0x200000 reads the real {G.g} ROM, so read tables from ROM with rd*). A5 = 0x408000 (F3_A5); d16(A5) offsets are SIGNED.
+- Memory: rd8/rd16/rd32/wr8/wr16/wr32(m, addr) (big-endian; Work RAM 0x400000-0x41FFFF, ROM < 0x200000 reads the real {G.g} ROM, so read tables from ROM with rd*). A5 = {"0x410000" if G.g == "kaiserkn" else "0x408000 (F3_A5)"} in this game: use r->a[5] for A5-relative accesses, never a hardcoded base; d16(A5) offsets are SIGNED.
 - Helpers from {G.p}_auto.h: push_long(m, r, v), push_word(m, r, w), set_word(reg, w).
 - A call (jsr/bsr): push_long(m, r, <address of the next instruction>); then call the callee (it pops that return address itself, like rts). Callees:
 {chr(10).join(protos) or "(none already translated)"}
@@ -155,7 +155,7 @@ Write ONE C file with exactly this entry point:
 - No main(), no printf. Comment each block with its ROM address.
 
 Known pitfalls (from the dariusg work):
-{PIT}
+{PIT if G.g != "kaiserkn" else "\n".join(l for l in PIT.splitlines() if "0x179A5C" not in l and "0x13F238" not in l).replace("A5 = 0x408000", "A5 = 0x410000").replace("0x40C298", "0x414298").replace("0x402AA8", "0x40A2A8")}
 
 Style reference (a verified routine from the dariusg port, same conventions):
 ```c
@@ -229,8 +229,13 @@ def build_run(G, a, src):
         return None, "COMPILE/LINK ERROR:\n" + (c.stderr or c.stdout)[:3000]
     try:
         with open(f"{exe}.out", "wb") as fo:
-            subprocess.run([exe], stdout=fo, stderr=subprocess.STDOUT, timeout=120)
+            subprocess.run([exe], stdout=fo, stderr=subprocess.STDOUT, timeout=120,
+                           # even orphaned (parent killed) a runaway test must die: 150 s CPU, 256 MiB of output
+                           preexec_fn=lambda: (resource.setrlimit(resource.RLIMIT_CPU, (150, 150)),
+                                               resource.setrlimit(resource.RLIMIT_FSIZE, (1 << 28, 1 << 28))))
     except subprocess.TimeoutExpired:
+        for f in (f"{exe}.out", exe):
+            if os.path.exists(f): os.remove(f)
         return None, "TIMEOUT: the translation loops forever on the captured input"
     with open(f"{exe}.out", "rb") as fo:
         fo.seek(0, 2); n = fo.tell(); fo.seek(max(0, n - 20000))
@@ -239,6 +244,32 @@ def build_run(G, a, src):
     out = "\n".join(l for l in out.splitlines() if not l.startswith("f3mem:"))
     m = re.search(r"(\d+)/\s*(\d+) calls bit-exact \((\d+) undecompiled", out)
     return ((int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None), out[-2500:]
+
+
+def last_insn(G, a):
+    last = None
+    for i in md.disasm(G.rom[a:a + G.funcs.get(a, 0) + 16], a):
+        if i.address >= a + G.funcs.get(a, 0):
+            break
+        last = i
+    return last.mnemonic.split(".")[0] if last else ""
+
+
+def capture_check(G, a, min_pairs):
+    """Why no draft of a could ever verify (None if its capture is usable): no pair
+    is observable (all interrupted by VBlank), or an empty function passes.
+    (A routine that falls through past its Ghidra size is still tried, last:
+    see the sort key in main.)"""
+    p = f"build/{G.p}_null_{a:06X}.c"
+    open(p, "w").write(f'#include "{G.p}_auto.h"\nint {G.P}_{a:06X}(const f3mem_t *m, f3regs_t *r) {{ (void)m; r->a[7] += 4u; return 0; }}\n')
+    res, out = build_run(G, a, p)
+    if res is None and out.startswith(("COMPILE", "TIMEOUT")):   # tooling problem (disk full, ...), not the capture
+        return "error", "null stub: " + " ".join(out.split())[:120]
+    if not res or res[1] < min_pairs:
+        return "unusable", f"{res[1] if res else 0} observable pairs < {min_pairs} (VBlank-interrupted or none)"
+    if res[0] == res[1]:
+        return "weak", "empty function passes the capture"
+    return None
 
 
 def null_passes(G, a):
@@ -300,15 +331,19 @@ def main():
         # fewest untranslated callees first, then dariusg relatives, then size
         def key(a):
             cs, ind = callees(G.rom, a, G.funcs[a])
-            return (sum(1 for c in cs if not G.done(c)) + (2 if ind else 0), a not in G.rel, G.funcs[a])
+            ft = last_insn(G, a) not in ("rts", "rte", "rtr", "jmp", "bra")   # falls through: 7% vs 27% success
+            return (ft, sum(1 for c in cs if not G.done(c)) + (2 if ind else 0), a not in G.rel, G.funcs[a])
         todo = sorted(cand, key=key)[: o.limit]
     subprocess.run(["make", "-s", "-j16", "build/libf3.a"], check=True)
     for a in todo:
         t0, A, size = time.time(), f"{a:06X}", G.funcs.get(a, 0)
         if G.done(a):
             continue
-        if null_passes(G, a):
-            log(G, [A, size, "weak", "empty function passes the capture"]); continue
+        if G.npairs(a) < o.min_pairs:   # no RAM capture: no draft could ever verify, skip before asking the model
+            log(G, [A, size, "fail", f"no RAM capture ({G.npairs(a)} pairs < --min-pairs {o.min_pairs}) rel=- 0s"]); continue
+        bad = capture_check(G, a, o.min_pairs)
+        if bad:   # validate the capture before asking the model (user, 12-19)
+            log(G, [A, size, bad[0], bad[1]]); continue
         msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt(G, a)}]
         verdict, detail, nothink = "fail", "", False
         for attempt in range(max(2 + o.retries, len(EFFORTS))):

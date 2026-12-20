@@ -2013,3 +2013,5 @@
     { "Kk 0x013A8E seg 013A8E", "kaiserkn/work/ram/seg_013A8E", Kk_013A8E, SEGREGS },
     { "Kk 0x01B8AE seg 01B8AE", "kaiserkn/work/ram/seg_01B8AE", Kk_01B8AE, SEGREGS },
     { "Kk 0x021B10 seg 021B10", "kaiserkn/work/ram/seg_021B10", Kk_021B10, SEGREGS },
+    { "Kk 0x02ECB8 auto", "kaiserkn/work/ram/fn_02ECB8", Kk_02ECB8, FULLREGS },
+    { "Kk 0x053588 auto", "kaiserkn/work/ram/fn_053588", Kk_053588, FULLREGS },

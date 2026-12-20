@@ -1970,3 +1970,6 @@
     { "Kk 0x02AE2E seg 02AE2E", "kaiserkn/work/ram/seg_02AE2E", Kk_02AE2E, SEGREGS },
     { "Kk 0x02AE2E seg 02AE64", "kaiserkn/work/ram/seg_02AE64", Kk_02AE2E, SEGREGS },
     { "Kk 0x0335F2 seg 0335F2", "kaiserkn/work/ram/seg_0335F2", Kk_0335F2, SEGREGS },
+    { "Kk 0x00B4FC seg 00B4FC", "kaiserkn/work/ram/seg_00B4FC", Kk_00B4FC, SEGREGS },
+    { "Kk 0x00CEC6 seg 00CEC6", "kaiserkn/work/ram/seg_00CEC6", Kk_00CEC6, SEGREGS },
+    { "Kk 0x02B850 seg 02B850", "kaiserkn/work/ram/seg_02B850", Kk_02B850, SEGREGS },

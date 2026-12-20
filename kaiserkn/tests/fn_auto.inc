@@ -1364,3 +1364,6 @@
     { "Kk 0x063B2C auto", "kaiserkn/work/ram/fn_063B2C", Kk_063B2C, FULLREGS },
     { "Kk 0x063B40 auto", "kaiserkn/work/ram/fn_063B40", Kk_063B40, FULLREGS },
     { "Kk 0x063B54 auto", "kaiserkn/work/ram/fn_063B54", Kk_063B54, FULLREGS },
+    { "Kk 0x00E684 auto", "kaiserkn/work/ram/fn_00E684", Kk_00E684, FULLREGS },
+    { "Kk 0x025F5A auto", "kaiserkn/work/ram/fn_025F5A", Kk_025F5A, FULLREGS },
+    { "Kk 0x044886 auto", "kaiserkn/work/ram/fn_044886", Kk_044886, FULLREGS },

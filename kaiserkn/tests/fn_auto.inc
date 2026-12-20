@@ -1981,3 +1981,6 @@
     { "Kk 0x04FA40 seg 04FA4A", "kaiserkn/work/ram/seg_04FA4A", Kk_04FA40, SEGREGS },
     { "Kk 0x0535D2 seg 0535D2", "kaiserkn/work/ram/seg_0535D2", Kk_0535D2, SEGREGS },
     { "Kk 0x0535D2 seg 05360C", "kaiserkn/work/ram/seg_05360C", Kk_0535D2, SEGREGS },
+    { "Kk 0x031B9C seg 031B9C", "kaiserkn/work/ram/seg_031B9C", Kk_031B9C, SEGREGS },
+    { "Kk 0x040060 seg 040060", "kaiserkn/work/ram/seg_040060", Kk_040060, SEGREGS },
+    { "Kk 0x042A54 seg 042A54", "kaiserkn/work/ram/seg_042A54", Kk_042A54, SEGREGS },

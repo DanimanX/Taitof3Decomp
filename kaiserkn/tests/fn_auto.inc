@@ -1795,3 +1795,6 @@
     { "Kk 0x068366 seg 068366", "kaiserkn/work/ram/seg_068366", Kk_068366, SEGREGS },
     { "Kk 0x068366 seg 068392", "kaiserkn/work/ram/seg_068392", Kk_068366, SEGREGS },
     { "Kk 0x068366 seg 0683E2", "kaiserkn/work/ram/seg_0683E2", Kk_068366, SEGREGS },
+    { "Kk 0x0552D6 seg 0552DE", "kaiserkn/work/ram/seg_0552DE", Kk_0552D6, SEGREGS },
+    { "Kk 0x061E52 seg 061E52", "kaiserkn/work/ram/seg_061E52", Kk_061E52, SEGREGS },
+    { "Kk 0x061E52 seg 061EA8", "kaiserkn/work/ram/seg_061EA8", Kk_061E52, SEGREGS },

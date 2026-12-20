@@ -27,11 +27,15 @@ requeue() { ( flock 9; { printf '%s\n' "$@"; cat $Q; } > $N/.q2${LP:-}; mv $N/.q
 
 # --- quota pauses ------------------------------------------------------------
 paused() { [ -f $N/pause_$1 ] && [ "$(cat $N/pause_$1)" -gt "$(date +%s)" ]; }
-pick() { [ "$1" = codex ] && { paused codex || echo codex; return; }   # codex lanes (user 12-19: "añade fuerzas")
+pick() { [ "$1" = codex ] && { paused codex || echo codex; return; }
+  [ "$1" = claude ] && { paused claude || echo claude; return; }   # Claude Code swarm (user 12-20)   # codex lanes (user 12-19: "añade fuerzas")
   [ "${TOOL:-agy}" = strata ] && { echo strata; return; }; paused agy || echo agy; }   # TOOL=strata: local Strata only (user 12-18)   # kaiserkn: agy Hydrogen swarm only (user, 12-17)
 quota_check() { # tool log -> sets pause file, returns 0 if quota was hit
   local t=$1 log=$2 until now; now=$(date +%s)
-  if [ "$t" = codex ]; then
+  if [ "$t" = claude ]; then
+    grep -qiE "usage limit|limit reached|rate.limit|resets? at" "$log" || return 1
+    until=$((now + 3600))
+  elif [ "$t" = codex ]; then
     grep -q "^ERROR: You.ve hit your usage limit" "$log" || return 1
     local at; at=$(grep -o 'try again at [0-9:]* [AP]M' "$log" | head -1 | sed 's/try again at //')
     at=$(grep -o 'try again at [^.]*' "$log" | head -1 | sed 's/try again at //; s/\([0-9]\)\(st\|nd\|rd\|th\),/\1/')
@@ -115,11 +119,18 @@ run_tool() { # tool dir log addrs...
   if [ "$t" = strata ]; then   # one request at a time on 192.168.10.8 (shared LAN model): one lane only
     STRATA_URL=http://192.168.10.8:8080 STRATA_ALIAS=qwen4-35b-a3b STRATA_EFFORTS=${STRATA_EFFORTS-low,high,high} DRAFT_DIR=$d \
       timeout 10800 python3 scripts/strata_game.py --game kaiserkn --max-size 100000 --retries ${RETRIES:-1} "$@" < /dev/null > "$log" 2>&1
+  elif [ "$t" = claude ]; then
+    timeout 10800 claude -p --model "${CLAUDE_MODEL:-sonnet}" --permission-mode acceptEdits \
+      --allowedTools "Read" "Write" "Edit" "Glob" "Grep" "Bash(python3 kaiserkn/work/tools/chk.py:*)" "Bash(python3 kaiserkn/work/tools/seg.py:*)" \
+        "Bash(python3 kaiserkn/work/tools/cap.py:*)" "Bash(python3 kaiserkn/work/tools/inj.py:*)" "Bash(python3 kaiserkn/work/tools/pcrel.py:*)" \
+        "Bash(python3 kaiserkn/work/tools/cases.py:*)" "Bash(python3 kaiserkn/work/tools/bytes.py:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(wc:*)" \
+      --disallowedTools "Bash(git:*)" "Bash(rm:*)" -- \
+      "Lee kaiserkn/work/AGENT_BRIEF.md (reglas) y kaiserkn/work/CAPTURE_BRIEF.md (captura con python3 kaiserkn/work/tools/cap.py / inj.py, y la sección TRAMOS con seg.py para tareas que ceden con jsr \$A86). Para cada función: si chk.py listing (o seg.py list) muestra capturas, úsalas; si no, captura; traduce hasta BIT-EXACT (chk.py check o seg.py check). Funciones: $*. Escribe los drafts SOLO en $d/ (kk_ADDR.c). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   elif [ "$t" = codex ]; then
     timeout 10800 codex exec -s workspace-write -m gpt-6.2-sol -c model_reasoning_effort=medium -C "$ROOT" \
       "Lee kaiserkn/work/CAPTURE_BRIEF.md y kaiserkn/work/AGENT_BRIEF.md y síguelos (recetas de ejemplo en kaiserkn/work/capture_recipes.tsv; traducciones en kaiserkn/src/; puedes llamar a lo declarado en kaiserkn/src/kk_auto.h). Primero intenta captura normal (cap.py); si no hay pares o la captura es débil (una función vacía la pasaría), usa inyección (inj.py) con entradas que hagan trabajo real. Funciones a capturar y traducir hasta BIT-EXACT, una por una: $*. Escribe los drafts SOLO en $d/ (no en drafts/codex). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   else
-    timeout 10800 agy --model "Gemini 4 Hydrogen (High)" --mode accept-edits --sandbox --settings kaiserkn/work/agy_settings.json -p \
+    timeout 10800 agy --model "${AGY_MODEL:-Gemini 4 Hydrogen (High)}" --mode accept-edits --sandbox --settings kaiserkn/work/agy_settings.json -p \
       "Lee kaiserkn/work/AGENT_BRIEF.md (reglas) y kaiserkn/work/CAPTURE_BRIEF.md (cómo capturar con python3 kaiserkn/work/tools/cap.py y python3 kaiserkn/work/tools/inj.py; recetas de ejemplo en kaiserkn/work/capture_recipes.tsv). Para cada función: si chk.py listing no muestra pares, captura con cap.py (si da 0 pares o la captura es débil, con inj.py) y traduce hasta BIT-EXACT; la captura debe hacer trabajo real. Funciones: $*. Escribe los drafts SOLO en $d/ (no en drafts/agy). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   fi
 }
@@ -147,6 +158,7 @@ say "start ${LP:-}: goal $GOAL%, queue $(wc -l < $Q)"
 i=0
 for x in $(seq ${CODEX_LANES:-0}); do lane ${LP:-}C$x codex & sleep 20; done
 for x in $(seq ${AGY_LANES:-6}); do lane ${LP:-}A$x agy & sleep 20; done
+for x in $(seq ${CLAUDE_LANES:-0}); do lane ${LP:-}L$x claude & sleep 20; done
 # stray drafts from earlier manual runs (NOSTRAY=1: another instance does it)
 [ -n "${NOSTRAY:-}" ] || while [ ! -f $N/STOP ]; do
   sleep 1200

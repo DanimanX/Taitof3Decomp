@@ -91,13 +91,27 @@ class Game:
         return os.path.exists(f"{self.g}/src/{self.p}_{a:06X}.c")
 
     def npairs(self, a):
-        p = f"{self.g}/work/ram/fn_{a:06X}_regs.tsv"
+        p = f"{self.g}/work/ram/{CAP}{a:06X}_regs.tsv"
         return sum(1 for ln in open(p) if "\tpost\t" in ln) if os.path.exists(p) else 0
 
     def regs_sample(self, a, n=2):
-        p = f"{self.g}/work/ram/fn_{a:06X}_regs.tsv"
+        p = f"{self.g}/work/ram/{CAP}{a:06X}_regs.tsv"
         return "\n".join(open(p).read().splitlines()[: 1 + 2 * n]) if os.path.exists(p) else ""
 
+
+# SEG=1: task-body segments (kaiserkn/work/tools/seg.py): captures seg_<FUNC>_*, the C resumes at r->pc
+SEGMODE = os.environ.get("SEG") == "1"
+CAP = "seg_" if SEGMODE else "fn_"
+SEG_RULES = """- THIS ROUTINE IS A TASK BODY verified BY SEGMENTS. `jsr $A86.w` yields: 000A86 saves the registers on the
+  task stack and switches task; one frame later the task resumes at the instruction after that jsr. Each captured
+  pair runs from a resume PC (the routine entry or the instruction after a `jsr $A86`) to the next arrival at 000A86.
+- Entry: r->pc holds the resume PC (see the PC column of the captured registers). Start with
+  `switch (r->pc) {{ case 0x{A}u: goto L_{A}; case 0x<resume>u: goto L_<resume>; ... default: return -1; }}`
+  (at a resume PC the registers and stack are what the task had right after its `jsr $A86`).
+- At each `jsr $A86.w`: `push_long(m, r, <address of the next instruction>); r->pc = 0x000A86u; return 0;`
+  (arguments pushed before the jsr stay on the stack, as in the ROM). Do NOT emulate 000A86 itself.
+- A path you cannot translate: comment and `return -1;`. Registers D0-D7, A0-A6, SP, PC and all RAM are compared.
+- Ignore the "On return ... rts" rule below: segments end at 000A86, not at an rts."""
 
 DFUNCS = load_funcs("work/functions.tsv")
 DSRC = None
@@ -120,6 +134,8 @@ def prompt(G, a):
     cs, indirect = callees(G.rom, a, n)
     parts, protos = [disasm(G.rom, a, n, f"ROUTINE {a:06X}")], []
     for c in sorted(cs):
+        if SEGMODE and c in (0x000A86, 0x000CFE):   # the yield / task exit: never translated, the segment ends there
+            continue
         if G.done(c):
             protos.append(f"int {G.P}_{c:06X}(const f3mem_t *m, f3regs_t *r);  /* ROM 0x{c:06X}, already in {G.p}_auto.h: call it */")
         elif c in G.funcs:
@@ -142,6 +158,7 @@ def prompt(G, a):
                  f"```c\n{open(pd).read()[:14000]}\n```\n")
     return f"""Translate ROM routine 0x{a:06X} of {G.title} (Taito F3, MC68EC020) to C, register-faithful.
 
+{SEG_RULES.format(A=f"{a:06X}") if SEGMODE else ""}
 Write ONE C file with exactly this entry point:
     int {G.P}_{a:06X}(const f3mem_t *m, f3regs_t *r)
 - Start the file with:  /* ROM 0x{a:06X}: <one line on what it does> */  then  #include "{G.p}_auto.h"
@@ -223,7 +240,7 @@ def build_run(G, a, src):
         return None, "COMPILE ERROR:\n" + (c0.stderr or c0.stdout)[:3000]
     others = [obj_of(G, f, inc) for f in glob.glob(f"{G.g}/src/{G.p}_*.c") if not f.endswith(f"{G.p}_{A}.c")]
     c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *inc, f"-DFN1={G.P}_{A}", f'-DFN1_ADDR="{A}"',
-                        f'-DFN1_DIR="{G.g}/work/ram/fn_"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), *(["-DFN1_FULL", "-DCMP_STACK"] if G.g in ("bublbob2", "gunlock", "kaiserkn") else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
+                        f'-DFN1_DIR="{G.g}/work/ram/{CAP}"', *(["-DFN1_SEG"] if os.environ.get("SEG") == "1" else []), *(["-DFN1_FULL", "-DCMP_STACK"] if G.g in ("bublbob2", "gunlock", "kaiserkn") else []), f'-DGAME_ROM="{G.g}/work/maincpu.bin"',
                         "-o", exe, "tests/test_fn.c", src, *others, "build/libf3.a"], capture_output=True, text=True)
     if c.returncode:
         return None, "COMPILE/LINK ERROR:\n" + (c.stderr or c.stdout)[:3000]
@@ -261,7 +278,8 @@ def capture_check(G, a, min_pairs):
     (A routine that falls through past its Ghidra size is still tried, last:
     see the sort key in main.)"""
     p = f"build/{G.p}_null_{a:06X}.c"
-    open(p, "w").write(f'#include "{G.p}_auto.h"\nint {G.P}_{a:06X}(const f3mem_t *m, f3regs_t *r) {{ (void)m; r->a[7] += 4u; return 0; }}\n')
+    body = "push_long(m, r, 0u); r->pc = 0x000A86u;" if SEGMODE else "(void)m; r->a[7] += 4u;"
+    open(p, "w").write(f'#include "{G.p}_auto.h"\nint {G.P}_{a:06X}(const f3mem_t *m, f3regs_t *r) {{ {body} return 0; }}\n')
     res, out = build_run(G, a, p)
     if res is None and out.startswith(("COMPILE", "TIMEOUT")):   # tooling problem (disk full, ...), not the capture
         return "error", "null stub: " + " ".join(out.split())[:120]

@@ -1124,5 +1124,11 @@ int Kk_004F14(const f3mem_t *m, f3regs_t *r); /* ROM 0x004F14 */
 int Kk_005064(const f3mem_t *m, f3regs_t *r); /* ROM 0x005064 */
 int Kk_00506E(const f3mem_t *m, f3regs_t *r); /* ROM 0x00506E */
 int Kk_005078(const f3mem_t *m, f3regs_t *r); /* ROM 0x005078 */
+int Kk_005096(const f3mem_t *m, f3regs_t *r); /* ROM 0x005096 */
+int Kk_0050BE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0050BE */
+int Kk_0050C8(const f3mem_t *m, f3regs_t *r); /* ROM 0x0050C8 */
+int Kk_0050D2(const f3mem_t *m, f3regs_t *r); /* ROM 0x0050D2 */
+int Kk_0050DC(const f3mem_t *m, f3regs_t *r); /* ROM 0x0050DC */
+int Kk_0050E6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0050E6 */
 /* END generated */
 #endif

@@ -1785,5 +1785,7 @@ int Kk_042A54(const f3mem_t *m, f3regs_t *r); /* ROM 0x042A54 */
 int Kk_023D64(const f3mem_t *m, f3regs_t *r); /* ROM 0x023D64 */
 int Kk_025F32(const f3mem_t *m, f3regs_t *r); /* ROM 0x025F32 */
 int Kk_03FFDC(const f3mem_t *m, f3regs_t *r); /* ROM 0x03FFDC */
+int Kk_0270E4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0270E4 */
+int Kk_0540CA(const f3mem_t *m, f3regs_t *r); /* ROM 0x0540CA */
 /* END generated */
 #endif

@@ -2022,3 +2022,6 @@
     { "Kk 0x0448EE auto", "kaiserkn/work/ram/fn_0448EE", Kk_0448EE, FULLREGS },
     { "Kk 0x04DF04 auto", "kaiserkn/work/ram/fn_04DF04", Kk_04DF04, FULLREGS },
     { "Kk 0x06ECEA auto", "kaiserkn/work/ram/fn_06ECEA", Kk_06ECEA, FULLREGS },
+    { "Kk 0x00F900 auto", "kaiserkn/work/ram/fn_00F900", Kk_00F900, FULLREGS },
+    { "Kk 0x06ECFC auto", "kaiserkn/work/ram/fn_06ECFC", Kk_06ECFC, FULLREGS },
+    { "Kk 0x06ED0E auto", "kaiserkn/work/ram/fn_06ED0E", Kk_06ED0E, FULLREGS },

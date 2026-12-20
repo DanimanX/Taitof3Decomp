@@ -2007,3 +2007,6 @@
     { "Kk 0x014B5E auto", "kaiserkn/work/ram/fn_014B5E", Kk_014B5E, FULLREGS },
     { "Kk 0x0540B0 seg 0540B0", "kaiserkn/work/ram/seg_0540B0", Kk_0540B0, SEGREGS },
     { "Kk 0x055856 seg 055856", "kaiserkn/work/ram/seg_055856", Kk_055856, SEGREGS },
+    { "Kk 0x0103CA auto", "kaiserkn/work/ram/fn_0103CA", Kk_0103CA, FULLREGS },
+    { "Kk 0x010FA0 auto", "kaiserkn/work/ram/fn_010FA0", Kk_010FA0, FULLREGS },
+    { "Kk 0x012E5C auto", "kaiserkn/work/ram/fn_012E5C", Kk_012E5C, FULLREGS },

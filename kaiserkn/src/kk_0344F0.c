@@ -1,0 +1,42 @@
+/* ROM 0x0344F0: roll Kk_02AE04 to select table 0x034576 (negative) or 0x03457A (non-negative), load A0=0x03463A, and enter 0x0347BA which stores pointers/clears A2+0x58 and yields 1 frame via 0x02A8A2 (jsr $A86). */
+#include "kk_auto.h"
+
+/* ROM 0x0347BA: save A0 to A2+0x134 and A1 to A2+0x12E, clear A2+0x58, and call 0x02A8A2 to yield 1 frame via jsr $A86. */
+static int sKk_0347BA_yield(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a2 = r->a[2];
+
+    wr32(m, a2 + 0x134u, r->a[0]);                                 /* 0x0347BA move.l a0,$134(a2) */
+    wr32(m, a2 + 0x12Eu, r->a[1]);                                 /* 0x0347BE move.l a1,$12e(a2) */
+    wr16(m, a2 + 0x058u, 0u);                                      /* 0x0347C2 clr.w $58(a2) */
+    push_long(m, r, 0x000347CCu);                                  /* 0x0347C6 jsr $2a8a2.l */
+    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1,-(a7) */
+    push_long(m, r, 0x0002A8AAu);                                  /* 0x02A8A6 jsr $a86.w */
+    r->pc = 0x000A86u;
+    return 0;
+}
+
+int Kk_0344F0(const f3mem_t *m, f3regs_t *r)
+{
+    switch (r->pc) {
+    case 0x000344F0u:
+        goto L_0344F0;
+    default:
+        /* 0x034516..0x034572 (no capture reaches it yet, not counted) */
+        return -1;
+    }
+
+L_0344F0:
+    push_long(m, r, 0x000344F6u);                                  /* 0x0344F0 jsr $2ae04.l */
+    if (Kk_02AE04(m, r) < 0) {
+        return -1;
+    }
+    if ((int16_t)(uint16_t)r->d[0] < 0) {                          /* 0x0344F6 bmi.w $34504 */
+        r->a[1] = 0x00034576u;                                     /* 0x034504 lea.l $34576.l,a1 */
+    } else {
+        r->a[1] = 0x0003457Au;                                     /* 0x0344FA lea.l $3457a.l,a1 */
+    }
+    r->a[0] = 0x0003463Au;                                         /* 0x03450A lea.l $3463a.l,a0 */
+    push_long(m, r, 0x00034516u);                                  /* 0x034510 jsr $347ba.l */
+    return sKk_0347BA_yield(m, r);
+}

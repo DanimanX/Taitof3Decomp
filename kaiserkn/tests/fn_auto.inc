@@ -2003,3 +2003,5 @@
     { "Kk 0x055C46 seg 055C46", "kaiserkn/work/ram/seg_055C46", Kk_055C46, SEGREGS },
     { "Kk 0x055C64 seg 055C64", "kaiserkn/work/ram/seg_055C64", Kk_055C64, SEGREGS },
     { "Kk 0x055C64 seg 055C6C", "kaiserkn/work/ram/seg_055C6C", Kk_055C64, SEGREGS },
+    { "Kk 0x00DE1A auto", "kaiserkn/work/ram/fn_00DE1A", Kk_00DE1A, FULLREGS },
+    { "Kk 0x014B5E auto", "kaiserkn/work/ram/fn_014B5E", Kk_014B5E, FULLREGS },

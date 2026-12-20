@@ -2019,3 +2019,6 @@
     { "Kk 0x06F97C seg 06F984", "kaiserkn/work/ram/seg_06F984", Kk_06F97C, SEGREGS },
     { "Kk 0x06F994 seg 06F994", "kaiserkn/work/ram/seg_06F994", Kk_06F994, SEGREGS },
     { "Kk 0x06F994 seg 06F99C", "kaiserkn/work/ram/seg_06F99C", Kk_06F994, SEGREGS },
+    { "Kk 0x0448EE auto", "kaiserkn/work/ram/fn_0448EE", Kk_0448EE, FULLREGS },
+    { "Kk 0x04DF04 auto", "kaiserkn/work/ram/fn_04DF04", Kk_04DF04, FULLREGS },
+    { "Kk 0x06ECEA auto", "kaiserkn/work/ram/fn_06ECEA", Kk_06ECEA, FULLREGS },

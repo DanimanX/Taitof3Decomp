@@ -1,0 +1,104 @@
+/* ROM 0x00EF8A: check AI/input cancel via 0x006A32, else play sound 0xAB, set anim 0x15 on fighter A2, and tail-jump to 0x005BF0. */
+#include "kk_auto.h"
+
+/* ROM 0x005BF0: initialize fighter special/hold state A2 and loop until cancelled/released, exiting via jmp ($78(A2)). */
+static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a2 = r->a[2];
+    uint32_t a5 = r->a[5];
+
+    push_long(m, r, 0x00005BF4u);                                  /* 0x005BF0 jsr $66d0(pc) */
+    if (Kk_0066D0(m, r) < 0) {
+        return -1;
+    }
+
+    push_long(m, r, 0x00005BF8u);                                  /* 0x005BF4 jsr $76f0(pc) */
+    if (Kk_0076F0(m, r) < 0) {
+        return -1;
+    }
+
+    wr32(m, a2 + 0x34u, 0u);                                       /* 0x005BF8 clr.l $34(a2) */
+    wr32(m, a2 + 0x38u, 0u);                                       /* 0x005BFC clr.l $38(a2) */
+    wr32(m, a2 + 0x3Cu, 0u);                                       /* 0x005C00 clr.l $3c(a2) */
+    wr32(m, a2 + 0x40u, 0u);                                       /* 0x005C04 clr.l $40(a2) */
+    wr16(m, a2 + 0x62u, 0u);                                       /* 0x005C08 clr.w $62(a2) */
+    wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005C0C move.w #$b,$10(a2) */
+    wr16(m, a2 + 0x54u, 0u);                                       /* 0x005C12 clr.w $54(a2) */
+    r->d[7] = rd32(m, a2 + 0x66u) & 0x70700707u;                   /* 0x005C16..0x005C1A move.l $66(a2),d7 ; andi.l #$70700707,d7 */
+
+    for (;;) {
+        if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x005C20..0x005C24 tst.w $5e(a2) ; bne.b $5c4c */
+            break;
+        }
+        if ((uint16_t)r->d[6] == 0u &&                             /* 0x005C26..0x005C28 tst.w d6 ; bne.b $5c6e */
+            rd32(m, r->a[4] + 0x0Cu) == 0u &&                      /* 0x005C2A..0x005C2E tst.l $c(a4) ; bne.b $5c6e */
+            (int16_t)rd16(m, a2 + 0x62u) < 2) {                    /* 0x005C30..0x005C36 cmpi.w #$2,$62(a2) ; bge.b $5c6e */
+            push_long(m, r, r->d[7]);                              /* 0x005C38 movem.l d7,-(a7) */
+            push_long(m, r, 0x00005C40u);                          /* 0x005C3C jsr $6a32(pc) */
+            if (Kk_006A32(m, r) < 0) {
+                return -1;
+            }
+            r->d[7] = rd32(m, r->a[7]);                            /* 0x005C40 movem.l (a7)+,d7 */
+            r->a[7] += 4u;
+            if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                 /* 0x005C44..0x005C4A btst.b #$5,$1(a2) ; beq.b $5c6e */
+                break;
+            }
+        }
+        push_long(m, r, 0x00005C72u);                              /* 0x005C6E jsr $66de(pc) */
+        if (Kk_0066DE(m, r) < 0) {
+            return -1;
+        }
+        if (rd8(m, a5 + 0x139Au) == 0u &&                          /* 0x005C72..0x005C76 tst.b $139a(a5) ; bne.b $5c20 */
+            rd8(m, r->a[4] + 6u) != 0u) {                          /* 0x005C78..0x005C7C tst.b $6(a4) ; beq.b $5c20 */
+            if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                 /* 0x005C7E..0x005C84 btst.b #$5,$1(a2) ; bne.b $5c4c */
+                break;
+            }
+            r->d[0] = rd32(m, a2 + 0x66u) & 0x70700707u;           /* 0x005C86..0x005C8A move.l $66(a2),d0 ; andi.l #$70700707,d0 */
+            if (r->d[0] == r->d[7]) {                              /* 0x005C90..0x005C92 cmp.l d0,d7 ; bne.b $5c20 */
+                r->a[0] = rd32(m, a2 + 0x78u);                     /* 0x005C94 movea.l $78(a2),a0 */
+                return 0;                                          /* 0x005C98 jmp (a0) */
+            }
+        }
+    }
+
+    wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));          /* 0x005C4C bclr.b #$5,$1(a2) */
+    wr16(m, a2 + 0x9Au, 0u);                                       /* 0x005C52 clr.w $9a(a2) */
+    if ((rd8(m, a2) & 0x40u) != 0u) {                              /* 0x005C56..0x005C5C btst.b #$6,$0(a2) ; beq.b $5c64 */
+        wr16(m, a2 + 0x9Au, 0x0032u);                              /* 0x005C5E move.w #$32,$9a(a2) */
+    }
+    wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x005C64 clr.w $5e(a2) */
+    r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005C68 movea.l $78(a2),a0 */
+    return 0;                                                      /* 0x005C6C jmp (a0) */
+}
+
+int Kk_00EF8A(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a2 = r->a[2];
+
+    if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x00EF8A..0x00EF90 btst.b #$7,$0(a2) ; bne.w $f300 */
+        /* 0x00F300 (no capture reaches it yet, not counted) */
+        return -1;
+    }
+
+    push_long(m, r, 0x0000EF98u);                                  /* 0x00EF94 jsr $6a32.w */
+    if (Kk_006A32(m, r) < 0) {
+        return -1;
+    }
+
+    if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x00EF98..0x00EF9E btst.b #$5,$1(a2) ; beq.b $efaa */
+        wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x00EFA0 bclr.b #$5,$1(a2) */
+        return 0;                                                  /* 0x00EFA6 bra.w $ee56 */
+    }
+
+    push_long(m, r, r->d[0]);                                      /* 0x00EFAA movem.l d0,-(a7) */
+    r->d[0] = set_word(r->d[0], 0x00ABu);                          /* 0x00EFAE move.w #$ab,d0 */
+    push_long(m, r, 0x0000EFB8u);                                  /* 0x00EFB2 jsr $7c16.l */
+    if (Kk_007C16(m, r) < 0) {
+        return -1;
+    }
+    r->d[0] = rd32(m, r->a[7]);                                    /* 0x00EFB8 movem.l (a7)+,d0 */
+    r->a[7] += 4u;
+
+    wr16(m, a2 + 0x5Au, 0x0015u);                                  /* 0x00EFBC move.w #$15,$5a(a2) */
+    return sKk_005BF0(m, r);                                       /* 0x00EFC2 jmp $5bf0.w */
+}

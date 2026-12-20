@@ -2010,3 +2010,6 @@
     { "Kk 0x0103CA auto", "kaiserkn/work/ram/fn_0103CA", Kk_0103CA, FULLREGS },
     { "Kk 0x010FA0 auto", "kaiserkn/work/ram/fn_010FA0", Kk_010FA0, FULLREGS },
     { "Kk 0x012E5C auto", "kaiserkn/work/ram/fn_012E5C", Kk_012E5C, FULLREGS },
+    { "Kk 0x013A8E seg 013A8E", "kaiserkn/work/ram/seg_013A8E", Kk_013A8E, SEGREGS },
+    { "Kk 0x01B8AE seg 01B8AE", "kaiserkn/work/ram/seg_01B8AE", Kk_01B8AE, SEGREGS },
+    { "Kk 0x021B10 seg 021B10", "kaiserkn/work/ram/seg_021B10", Kk_021B10, SEGREGS },

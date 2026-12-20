@@ -101,14 +101,14 @@ Per-bank map: [`gunlock/docs/COVERAGE.md`](gunlock/docs/COVERAGE.md). Code bytes
 <!-- coverage:kaiserkn:start -->
 ### Decompilation progress — Kaiser Knuckle (`kaiserkn`)
 
-**91.7% decompiled · 8.3% remaining**  
+**91.8% decompiled · 8.2% remaining**  
 `█████████████████████████████████████░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1879 / 2169 | 180,674 / 196,968 | **91.7%** |
-| …of which verified bit-exact vs MAME | 1669 | 161,222 | 81.9% |
-| **Remaining** | 290 | 16,294 | **8.3%** |
+| Decompiled to C | 1886 / 2169 | 180,824 / 196,968 | **91.8%** |
+| …of which verified bit-exact vs MAME | 1675 | 161,358 | 81.9% |
+| **Remaining** | 283 | 16,144 | **8.2%** |
 
 Per-bank map: [`kaiserkn/docs/COVERAGE.md`](kaiserkn/docs/COVERAGE.md). Code bytes = instruction bytes of the 2169 Ghidra functions in maincpu (196,968 of 198,638 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`kaiserkn/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `kaiserkn/src/`. Regenerate with `make coverage-kaiserkn`.
 <!-- coverage:kaiserkn:end -->

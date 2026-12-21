@@ -25,7 +25,7 @@ static void sKk_01656A_03C558(const f3mem_t *m, f3regs_t *r)
     d3 = rd16(m, a2 + 8u);
     a0 = d1;
     a1 = rd32(m, a5 + 0x40F8u);
-    wr16(m, a1 + 0u, d0);
+    wr16(m, a1 + 0u, (uint16_t)d0);
     wr32(m, a1 + 2u, a2);
     a1 += 6u;
     d1 = (d1 & 0xFFFF0000u) | rd16(m, a0);
@@ -107,13 +107,13 @@ static void sKk_01656A_03C5DE(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, r->a[3]);
         a3 = a5 + 0x42F4u;
         d1 = 0xFFFFFFFFu;
-        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0x00FFu - rd16(m, a2 + 0x62u));
+        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0xFFFFu - rd16(m, a2 + 0x62u));
         for (;;) {
             a3 += 0x0Cu;
             if (a1 == a3) {
                 break;
             }
-            if ((uint16_t)d1 > rd16(m, a3 + 2u)) {
+            if ((uint16_t)d1 <= rd16(m, a3 + 2u)) {
                 continue;
             }
             while (a1 != a3) {

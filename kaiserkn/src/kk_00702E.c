@@ -1,4 +1,6 @@
-/* ROM 0x00702E: check fighter special-move inputs (0x00749E/0x007904, 0x007408/0x007864/0x00786A, 0x007420/0x0078C8) and set move ID at A2+0x58 with bit 5 of A2+1. */
+/* ROM 0x00702E: check fighter special-move inputs (0x00749E/0x007904, 0x007408/0x007864/0x00786A, 0x007420/0x0078C8) and set move ID at A2+0x58 with bit 5 of A2+1.
+ * ROM 0x0070C2: Ghidra's separate entry for the displacement word ($0058) of the add.w d7,$58(a2) at 0x0070C0, mid-instruction inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x007408: edge-detect upper 3 bits of A2+0x66 vs A2+0x67. */

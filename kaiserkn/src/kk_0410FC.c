@@ -1,4 +1,5 @@
-/* ROM 0x0410FC: 3D particle update loop task (8 entries at A6-0x110, stride 0x20); projects positions by Z+0x100, draws sprites via Kk_003E3C, kills offscreen/expired particles, and yields 1 frame via jsr $A86. */
+/* ROM 0x0410FC: 3D particle update loop task (8 entries at A6-0x110, stride 0x20); projects positions by Z+0x100, draws sprites via Kk_003E3C, kills offscreen/expired particles, and yields 1 frame via jsr $A86.
+ * ROM 0x0411E6: Ghidra's separate entry for the displacement word of the `dbra d7,$4111e` at 0x0411E4 (mid-instruction; covered by this translation). */
 #include "kk_auto.h"
 
 static uint32_t s_divs_w(uint32_t dst, uint16_t src)

@@ -1,5 +1,7 @@
 /* ROM 0x006360: update a paired throw, release the opponent's task, and
- * transfer control to the fighter jump state at 0x005D4A. */
+ * transfer control to the fighter jump state at 0x005D4A.
+ * ROM 0x0063CA: Ghidra's separate entry for the displacement word ($0004) of the move.w $4(a1),d0 at 0x0063C8, mid-instruction inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x007C68: add D0.w to the opponent's throw counter. */

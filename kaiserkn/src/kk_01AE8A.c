@@ -110,12 +110,12 @@ static void sKk_03C5DE(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, r->a[3]);                  /* 0x03C60C move.l a3, -(a7) */
         a3 = a5 + 0x42F4u;                         /* 0x03C60E lea.l $42f4(a5), a3 */
         d1 = 0xFFFFFFFFu;                          /* 0x03C612 moveq #$ff, d1 */
-        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0x00FFu - rd16(m, a2 + 0x62u)); /* 0x03C614 */
+        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0xFFFFu - rd16(m, a2 + 0x62u)); /* 0x03C614 */
         for (;;) {
             a3 += 0x0Cu;                           /* 0x03C618 */
             if (a1 == a3)                          /* 0x03C61C */
                 break;
-            if ((uint16_t)d1 > rd16(m, a3 + 2u))   /* 0x03C620..0x03C624 */
+            if ((uint16_t)d1 <= rd16(m, a3 + 2u))   /* 0x03C620..0x03C624 */
                 continue;
             while (a1 != a3) {                     /* 0x03C626..0x03C634 */
                 a1 -= 4u; wr32(m, a1 + 12u, rd32(m, a1));

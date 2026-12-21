@@ -1,4 +1,6 @@
-/* ROM 0x005FA4: reset fighter motion/state fields, update facing via Kk_0076F0, select anim 0x0B (bit 1 of A2+0x67 set) or 0x0D (clear), tick animation once via Kk_0066D0/Kk_0066DE with counter A2+0x9C, and exit via jmp ($78(A2)). */
+/* ROM 0x005FA4: reset fighter motion/state fields, update facing via Kk_0076F0, select anim 0x0B (bit 1 of A2+0x67 set) or 0x0D (clear), tick animation once via Kk_0066D0/Kk_0066DE with counter A2+0x9C, and exit via jmp ($78(A2)).
+ * ROM 0x006000: Ghidra's separate entry for the destination displacement word ($009C) of the move.w $62(a2),$9c(a2) at 0x005FFC, mid-instruction inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 int Kk_005FA4(const f3mem_t *m, f3regs_t *r)

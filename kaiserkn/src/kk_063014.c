@@ -1,4 +1,5 @@
-/* ROM 0x063014: ending sprite task loop; clears A5+0x677E/0x6782, steps slot 0 (D0=0x1D) via 0x05FB8A, runs Kk_063838, and yields 1 frame via jsr $A86. */
+/* ROM 0x063014: ending sprite task loop; clears A5+0x677E/0x6782, steps slot 0 (D0=0x1D) via 0x05FB8A, runs Kk_063838, and yields 1 frame via jsr $A86.
+ * ROM 0x06302A: Ghidra's separate entry for the absolute-long operand of the `jsr $5fb8a.l` at 0x063028 (mid-instruction, from a false pointer match at 0x002A08; covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x05FB8A: advance and draw animated UI/HUD sprite slot indexed by D0[23:16]. */

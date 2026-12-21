@@ -1,4 +1,6 @@
-/* ROM 0x004FE4: if bit 6 of A5+0x3161 is clear and word A5+0x13A4 equals 4, call 0x097068(A5+0x13AC, 0x3C, A5+0x13AE, 0). */
+/* ROM 0x004FE4: if bit 6 of A5+0x3161 is clear and word A5+0x13A4 equals 4, call 0x097068(A5+0x13AC, 0x3C, A5+0x13AE, 0).
+ * ROM 0x005008: Ghidra's separate entry for the low operand word ($7068) of the jsr $97068.l at 0x005004, mid-instruction inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 int Kk_004FE4(const f3mem_t *m, f3regs_t *r)

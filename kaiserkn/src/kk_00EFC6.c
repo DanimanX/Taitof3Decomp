@@ -1,4 +1,6 @@
-/* ROM 0x00EFC6: choose the fighter's ground or airborne attack animation and enter its update path. */
+/* ROM 0x00EFC6: choose the fighter's ground or airborne attack animation and enter its update path.
+ * ROM 0x00F016: Ghidra's separate entry for the bgt.b target at 0x00F016 (movem.l d0,-(a7) before the SFX 0xAC call) inside this routine (covered by this translation).
+ * ROM 0x00F022: Ghidra's separate entry for the low address word of the jsr $7c16.l at 0x00F01E inside this routine (covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x007A58: test throw eligibility and directional input. */

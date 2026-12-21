@@ -1,0 +1,7 @@
+# entry	reason
+005B52	data: tabla de 12 words de ids de sonido (0096 0096 FFFF ... 0096) leida por 0x005B2A (lea $5b52(pc),a0 ; move.w (a0,d0.w),d0 con d0 = A2+0x56 * 2; negativo = sin sonido); el codigo sigue en 005B6A
+007D00	data: inline ASCII string "KAISER KNUCKLE VER 0.0\0" at 007CEC..007D03 after 007CE8 jsr $22b2.w (007D00 = "0.0\0", bytes 30 2e 30 00); all 4 abs32 matches of 00007D00 (08B3BF, 0CAEA1, 0DEA69, 0FC391) are unaligned
+00D9B6	data: 00D958..00D9B7 (last word 0x0033 of 12x8 table read at 00DC02/00DC08/00DC3C/00DC42; jump table 00D9B8..00D9BF follows; code at 00D9C0)
+03303C	data: word table 001D,0038,0038,0000 read by 0x03302A move.w $3303c(pc,d0.w),d0 with d0=(rnd&3)*2 (parent 032FD8; code resumes at 0x033044)
+03A494	data: jump table of 4 longs 03A494..03A4A3 (0003A03E 0003A650 0003A5CC 0003A4DA), indexed by 03A4C8 "andi.w #$c,d0" ; 03A4CC "jmp $3a494(pc,d0.w)" (4EFB 00C6); the previous code ends with the rts at 03A492 and code
+047600	data: pointer table 0472B0..0478C7 (390 monotonic ROM ptrs 0x1066A2..0x10D3F6; at 047600: 00109FF6 0010A022 0010A03C 0010A070; all 7 32-bit matches of 00047600 are false positives crossing instruction boundaries su

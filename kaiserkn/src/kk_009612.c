@@ -1,4 +1,6 @@
-/* ROM 0x009612: tile/character viewer input loop (adjust scroll/count/palette bank via Kk_009952, redraw via Kk_0096BE/0x0095EA/0x0095F8, exit to 0x0096E2), yielding via 0x000A86. */
+/* ROM 0x009612: tile/character viewer input loop (adjust scroll/count/palette bank via Kk_009952, redraw via Kk_0096BE/0x0095EA/0x0095F8, exit to 0x0096E2), yielding via 0x000A86.
+ * ROM 0x009646: Ghidra's separate entry for the immediate word ($0001) of the cmpi.b #$1,$1399(a5) at 0x009644, mid-instruction inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x0022B2: write inline null-terminated byte string after return address as words to -(A0) with D6 high byte, advancing return address to even boundary. */

@@ -1,4 +1,6 @@
-/* ROM 0x005078: task-body segment entered after jsr $b56; pop the previous ID, deactivate task ID 0x0007 via Kk_000B56, and continue at 0x005082. */
+/* ROM 0x005078: task-body segment entered after jsr $b56; pop the previous ID, deactivate task ID 0x0007 via Kk_000B56, and continue at 0x005082.
+ * ROM 0x005080: Ghidra's separate entry for the operand word ($0B56) of the jsr $b56.w at 0x00507E, mid-instruction inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 int Kk_005078(const f3mem_t *m, f3regs_t *r)

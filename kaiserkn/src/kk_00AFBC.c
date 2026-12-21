@@ -1,4 +1,5 @@
-/* ROM 0x00AFBC: round-result bonus tally task: shows each bonus line, waiting a fixed delay between them. */
+/* ROM 0x00AFBC: round-result bonus tally task: shows each bonus line, waiting a fixed delay between them.
+ * ROM 0x00B06A: Ghidra's separate entry for the displacement word of the tst.w $60(a3) at 0x00B068 (the post-tally test of the shared tail) inside this routine (covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x00B222: fourth bonus line; adds nothing until its own 3-frame wait (it yields at 0xB24C,

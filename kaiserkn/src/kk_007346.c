@@ -1,4 +1,6 @@
-/* ROM 0x007346: fighter command/special-move input checker (checks motion tables 0x006B57, 0x006ACF, 0x006AD7 and table 0x006B6C via 0x0078C0). */
+/* ROM 0x007346: fighter command/special-move input checker (checks motion tables 0x006B57, 0x006ACF, 0x006AD7 and table 0x006B6C via 0x0078C0).
+ * ROM 0x007400: Ghidra's separate entry for the displacement word of the jsr $7434(pc) at 0x0073FE, mid-instruction inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 static int kk_007408(const f3mem_t *m, f3regs_t *r)

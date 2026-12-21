@@ -1,4 +1,5 @@
-/* ROM 0x00F1B2: run fighter state 0x0C (table 0x00EE64): check AI via 0x006A32, branch to 0x00EE56 or play sound 0xAB and tail-jump to 0x005BF0. */
+/* ROM 0x00F1B2: run fighter state 0x0C (table 0x00EE64): check AI via 0x006A32, branch to 0x00EE56 or play sound 0xAB and tail-jump to 0x005BF0.
+ * ROM 0x00F1D4: Ghidra's separate entry for the low address word of the jsr $7c16.l at 0x00F1D0 (sound 0xAB) inside this routine (covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x005BF0: initialize fighter special/hold state A2 and loop until cancelled/released, exiting via jmp ($78(A2)). */

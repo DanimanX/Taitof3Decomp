@@ -5,13 +5,13 @@
 static void sKk_03C558(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0], a2 = r->a[2], a5 = r->a[5];
-    uint16_t d0 = 1u;                              /* 0x03C558 move.w #$1, d0 */
+    uint32_t d0 = (r->d[0] & 0xFFFF0000u) | 1u;                              /* 0x03C558 move.w #$1, d0 */
     uint32_t d1, a1;
     uint16_t d2, d3;
 
     if (rd8(m, a2 + 1u) & 0x40u)                   /* 0x03C55C btst.b #$6, $1(a2) */
-        d0 = 2u;                                   /* 0x03C564 move.w #$2, d0 */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
+        d0 = (d0 & 0xFFFF0000u) | 2u;                                   /* 0x03C564 move.w #$2, d0 */
+    r->d[0] = d0;
     d1 = rd32(m, a0 + 8u);                         /* 0x03C568 move.l $8(a0), d1 */
     r->d[1] = d1;
     if (d1 == 0u) {                                /* 0x03C56C beq.b $3c5ca */
@@ -24,7 +24,7 @@ static void sKk_03C558(const f3mem_t *m, f3regs_t *r)
     d3 = rd16(m, a2 + 8u);                         /* 0x03C576 move.w $8(a2), d3 */
     a0 = d1;                                       /* 0x03C57A movea.l d1, a0 */
     a1 = rd32(m, a5 + 0x40F8u);                    /* 0x03C57C movea.l $40f8(a5), a1 */
-    wr16(m, a1 + 0u, d0);                          /* 0x03C580 move.w d0, (a1) */
+    wr16(m, a1 + 0u, (uint16_t)d0);                          /* 0x03C580 move.w d0, (a1) */
     wr32(m, a1 + 2u, a2);                          /* 0x03C582 move.l a2, $2(a1) */
     a1 += 6u;                                      /* 0x03C586 lea.l $6(a1), a1 */
     d1 = (d1 & 0xFFFF0000u) | rd16(m, a0);         /* 0x03C58A move.w (a0)+, d1 */
@@ -103,12 +103,12 @@ static void sKk_03C5DE(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, r->a[3]);                  /* 0x03C60C move.l a3, -(a7) */
         a3 = a5 + 0x42F4u;                         /* 0x03C60E lea.l $42f4(a5), a3 */
         d1 = 0xFFFFFFFFu;                          /* 0x03C612 moveq #$ff, d1 */
-        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0x00FFu - rd16(m, a2 + 0x62u)); /* 0x03C614 sub.w $62(a2), d1 */
+        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0xFFFFu - rd16(m, a2 + 0x62u)); /* 0x03C614 sub.w $62(a2), d1 */
         for (;;) {
             a3 += 0x0Cu;                           /* 0x03C618 lea.l $c(a3), a3 */
             if (a1 == a3)                          /* 0x03C61C cmpa.l a3, a1 */
                 break;
-            if ((uint16_t)d1 > rd16(m, a3 + 2u))   /* 0x03C620 cmp.w $2(a3), d1 ; 0x03C624 bls */
+            if ((uint16_t)d1 <= rd16(m, a3 + 2u))   /* 0x03C620 cmp.w $2(a3), d1 ; 0x03C624 bls */
                 continue;
             while (a1 != a3) {                     /* 0x03C626..0x03C634 */
                 a1 -= 4u; wr32(m, a1 + 12u, rd32(m, a1));

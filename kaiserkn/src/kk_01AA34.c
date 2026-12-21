@@ -5,13 +5,13 @@
 static void sKk_03C558(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0], a2 = r->a[2], a5 = r->a[5];
-    uint32_t d0 = 1u;                              /* 0x03C558 move.w #$1, d0 */
+    uint32_t d0 = (r->d[0] & 0xFFFF0000u) | 1u;                              /* 0x03C558 move.w #$1, d0 */
     uint32_t d1, a1;
     uint16_t d2, d3;
 
     if (rd8(m, a2 + 1u) & 0x40u)                   /* 0x03C55C btst.b #$6, $1(a2) */
-        d0 = 2u;                                   /* 0x03C564 move.w #$2, d0 */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
+        d0 = (d0 & 0xFFFF0000u) | 2u;                                   /* 0x03C564 move.w #$2, d0 */
+    r->d[0] = d0;
     d1 = rd32(m, a0 + 8u);                         /* 0x03C568 move.l $8(a0), d1 */
     r->d[1] = d1;
     if (d1 == 0u) {                                /* 0x03C56C beq.b $3c5ca */
@@ -103,12 +103,12 @@ static void sKk_03C5DE(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, r->a[3]);
         a3 = a5 + 0x42F4u;
         d1 = 0xFFFFFFFFu;
-        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0x00FFu - rd16(m, a2 + 0x62u));
+        d1 = (d1 & 0xFFFF0000u) | (uint16_t)(0xFFFFu - rd16(m, a2 + 0x62u));
         for (;;) {
             a3 += 0x0Cu;
             if (a1 == a3)
                 break;
-            if ((uint16_t)d1 > rd16(m, a3 + 2u))
+            if ((uint16_t)d1 <= rd16(m, a3 + 2u))
                 continue;
             while (a1 != a3) {
                 a1 -= 4u; wr32(m, a1 + 12u, rd32(m, a1));

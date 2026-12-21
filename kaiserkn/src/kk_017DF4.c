@@ -98,12 +98,12 @@ static void atk_017DF4(const f3mem_t *m, f3regs_t *r)
         uint32_t a3;
         push_long(m, r, r->a[3]);
         a3 = a5 + 0x42F4u;
-        d1 = 0xFFFF0000u | (uint16_t)(0x00FFu - rd16(m, a2 + 0x62u)); /* 0x03C614 */
+        d1 = 0xFFFF0000u | (uint16_t)(0xFFFFu - rd16(m, a2 + 0x62u)); /* 0x03C614 */
         for (;;) {
             a3 += 0x0Cu;
             if (a1 == a3)
                 break;
-            if ((uint16_t)d1 > rd16(m, a3 + 2u))                    /* 0x03C620 */
+            if ((uint16_t)d1 <= rd16(m, a3 + 2u))                    /* 0x03C620 */
                 continue;
             while (a1 != a3) {
                 a1 -= 4u; wr32(m, a1 + 12u, rd32(m, a1));

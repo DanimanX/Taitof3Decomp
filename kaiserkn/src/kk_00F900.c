@@ -1,4 +1,5 @@
-/* ROM 0x00F900: set fighter A2 action table 0x00F946, anim 0x11, priority 0x0C, and run state loop 0x00605A exiting via jmp ($78(A2)). */
+/* ROM 0x00F900: set fighter A2 action table 0x00F946, anim 0x11, priority 0x0C, and run state loop 0x00605A exiting via jmp ($78(A2)).
+ * ROM 0x00F90A: Ghidra's separate entry for the immediate word ($11) of the move.w #$11,$5a(a2) at 0x00F908 inside this routine (covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x00605A: init anim/task 0x10, clear velocity/frame counter, run facing helper 0x0076F6, loop 0x007B8A+0x0066DE until A2+0x5E!=0, then jmp ($78(A2)). */

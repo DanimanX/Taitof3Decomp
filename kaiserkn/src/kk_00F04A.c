@@ -1,4 +1,5 @@
-/* ROM 0x00F04A: check fighter state/AI, attempt grabs via 0x007A58 when in range (<=0x38 or <=0x48), play SFX 0xAD, select anim 0x21 (>0x5A) or 0x17 (<=0x5A), and tail-jump to 0x005B72. */
+/* ROM 0x00F04A: check fighter state/AI, attempt grabs via 0x007A58 when in range (<=0x38 or <=0x48), play SFX 0xAD, select anim 0x21 (>0x5A) or 0x17 (<=0x5A), and tail-jump to 0x005B72.
+ * ROM 0x00F0B6: Ghidra's separate entry for the immediate word ($5a) of the cmpi.w #$5a,d0 at 0x00F0B4 inside this routine (covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x007A58: check throw/grab eligibility and direction, update facing/task state, and resolve throw reaction table pointer. */

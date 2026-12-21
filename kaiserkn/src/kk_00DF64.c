@@ -1,4 +1,5 @@
-/* ROM 0x00DF64: initialize knockback/launch velocity and timer fields on fighter A2, clear bit 7 of A2+0x03, and yield 1 frame via jsr $A86 when A5+0x3C25 is non-zero. */
+/* ROM 0x00DF64: initialize knockback/launch velocity and timer fields on fighter A2, clear bit 7 of A2+0x03, and yield 1 frame via jsr $A86 when A5+0x3C25 is non-zero.
+ * ROM 0x00DF82: Ghidra's separate entry for the displacement word ($40) of the move.l #$ffffc000,$40(a2) at 0x00DF7C inside this routine (covered by this translation). */
 #include "kk_auto.h"
 
 int Kk_00DF64(const f3mem_t *m, f3regs_t *r)

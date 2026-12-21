@@ -2051,3 +2051,5 @@
     { "Kk 0x02AB16 seg 02AB16", "kaiserkn/work/ram/seg_02AB16", Kk_02AB16, SEGREGS },
     { "Kk 0x04DCD8 auto", "kaiserkn/work/ram/fn_04DCD8", Kk_04DCD8, FULLREGS },
     { "Kk 0x04DCFE auto", "kaiserkn/work/ram/fn_04DCFE", Kk_04DCFE, FULLREGS },
+    { "Kk 0x054258 auto", "kaiserkn/work/ram/fn_054258", Kk_054258, FULLREGS },
+    { "Kk 0x05581C auto", "kaiserkn/work/ram/fn_05581C", Kk_05581C, FULLREGS },

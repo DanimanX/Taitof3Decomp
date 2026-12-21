@@ -2029,3 +2029,4 @@
     { "Kk 0x02FC50 seg 02FC50", "kaiserkn/work/ram/seg_02FC50", Kk_02FC50, SEGREGS },
     { "Kk 0x04DCF0 auto", "kaiserkn/work/ram/fn_04DCF0", Kk_04DCF0, FULLREGS },
     { "Kk 0x032F88 auto", "kaiserkn/work/ram/fn_032F88", Kk_032F88, FULLREGS },
+    { "Kk 0x00AD40 auto", "kaiserkn/work/ram/fn_00AD40", Kk_00AD40, FULLREGS },

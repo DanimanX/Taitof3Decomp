@@ -1,4 +1,6 @@
-/* ROM 0x002A7A: post-enqueue continuation after 0x002D8A; record palette slot pointer/seq at A2+0x12/+0x16 and advance state to 0x002A9A, or tick delay at A2+6. */
+/* ROM 0x002A7A: post-enqueue continuation after 0x002D8A; record palette slot pointer/seq at A2+0x12/+0x16 and advance state to 0x002A9A, or tick delay at A2+6.
+ * ROM 0x002A98: Ghidra's separate entry for the rts ending the A2+0x12/+0x16 record path inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 int Kk_002A7A(const f3mem_t *m, f3regs_t *r)

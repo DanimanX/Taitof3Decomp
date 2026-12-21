@@ -3,7 +3,9 @@
  * delay = slot index) and then, every frame, runs each slot's handler
  * (jsr ([a6])) with D2 = x stepping by -0x10 and A3 walking the word list at
  * A4+8; handlers count down, then fade a strip in via 0x003E3C using the
- * long table at 0x00B4EA, then keep drawing it. Yields with jsr $A86 (1). */
+ * long table at 0x00B4EA, then keep drawing it. Yields with jsr $A86 (1).
+ * ROM 0x00B53A: Ghidra's separate entry for the per-frame slot loop 0x00B53A-0x00B553 (move.w $6(a4),d7 .. bra $b528) inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* Slot handlers called with jsr ([a6]); each ends with rts. */

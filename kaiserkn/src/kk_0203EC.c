@@ -1,4 +1,6 @@
-/* ROM 0x0203EC: animate fighter projectile/effect timer A3+0..0xE with sine offset via 0x000DCE. */
+/* ROM 0x0203EC: animate fighter projectile/effect timer A3+0..0xE with sine offset via 0x000DCE.
+ * ROM 0x020458: Ghidra's separate entry for the final rts of the sequence-end path 0x02043E-0x020458 inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x000DCE: 256-step sine lookup ((D0.b + 0xC0) & 0xFF) in ROM table at 0x000DF6. */

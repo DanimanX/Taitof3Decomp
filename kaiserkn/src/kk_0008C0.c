@@ -2,7 +2,9 @@
  * (previous,current) byte pairs at A5+0x138A..0x1395; when the cabinet flag
  * A5+0x1398 is set, the extra pairs are forced to 0xFFFF (tail 0x0008B8).
  *
- * cap.py 0008C0 N=20 F3_PORTS=1 F3_NOIRQ=1 F3_POKE8=411398=0  (ports are MMIO) */
+ * cap.py 0008C0 N=20 F3_PORTS=1 F3_NOIRQ=1 F3_POKE8=411398=0  (ports are MMIO)
+ * ROM 0x00090C: Ghidra's separate entry for the straight-line block starting at the ori.b #$f8,d0 of the 0x4A0017 sample (0x00090C-0x0009CF) inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 static void setb(uint32_t *d, uint8_t v) { *d = (*d & 0xFFFFFF00u) | v; }

@@ -1,4 +1,6 @@
-/* ROM 0x00A878: render "CREDIT XX" or "  ENJOY  " text into tile RAM at 0x61C104..0x61C116. */
+/* ROM 0x00A878: render "CREDIT XX" or "  ENJOY  " text into tile RAM at 0x61C104..0x61C116.
+ * ROM 0x00A8C8: Ghidra's separate entry for the rts after the inline string of the jsr $22b2 at 0x00A8BC inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x0022B2: write inline NUL-terminated string after JSR backwards as 16-bit tiles from A0, advance return PC. */

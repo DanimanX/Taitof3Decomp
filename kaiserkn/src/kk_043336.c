@@ -1,4 +1,6 @@
-/* ROM 0x043336: populate 12-stage tournament opponent order at A5+0x456E from starting character index D0.w (0..8) and clear A5+0x45BC. */
+/* ROM 0x043336: populate 12-stage tournament opponent order at A5+0x456E from starting character index D0.w (0..8) and clear A5+0x45BC.
+ * ROM 0x04339E: Ghidra's separate entry for the final rts inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x001FFA: advance 16-bit PRNG state at A5-0x1E40 and return new value in D0. */

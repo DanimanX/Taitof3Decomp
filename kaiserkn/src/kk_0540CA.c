@@ -3,7 +3,9 @@
  * A5-0x48E to clear (0x0028A2), kill the tasks with ids 0x3D,0x3B,0x3C,3,
  * 0x56,0x64 (0x000B56), clear the text/scroll layers (0x0024FE, 0x002526),
  * call 0x002578, then yield 8 frames (jsr $A86). After the yield (resume
- * 0x05413E) it clears bit 5 again and ends the task (jsr $CFE). */
+ * 0x05413E) it clears bit 5 again and ends the task (jsr $CFE).
+ * ROM 0x054122: Ghidra's separate entry for the resume block after the last jsr $b56 (0x054122 addq.l #2,a7 onward) inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x0025CA: AND D1/2 words at A0 with 0xFE00 */

@@ -1,4 +1,6 @@
-/* ROM 0x029772: draw "ALL RIGHTS RESERVED" inline string backwards to 0x61C238 via 0x0022B2. */
+/* ROM 0x029772: draw "ALL RIGHTS RESERVED" inline string backwards to 0x61C238 via 0x0022B2.
+ * ROM 0x029790: Ghidra's separate entry for the rts after the inline "ALL RIGHTS RESERVED" string of the jsr $22b2 inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x0022B2: write null-terminated inline string at (SP) backwards as words to -(A0), align return address. */

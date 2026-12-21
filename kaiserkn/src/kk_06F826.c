@@ -1,4 +1,6 @@
-/* ROM 0x06F826: initialize and animate the ranking screen across frame waits. */
+/* ROM 0x06F826: initialize and animate the ranking screen across frame waits.
+ * ROM 0x06F960: Ghidra's separate entry for the addq.l #2,a7 ; rts after the jsr $b56 (task 3) inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 static int call(const f3mem_t *m, f3regs_t *r, uint32_t next,

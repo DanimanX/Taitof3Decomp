@@ -1,4 +1,7 @@
-/* ROM 0x03107A: evaluate prioritized AI condition tables (0x0310F8 full, 0x031148 short) to choose action code in $138(A2) */
+/* ROM 0x03107A: evaluate prioritized AI condition tables (0x0310F8 full, 0x031148 short) to choose action code in $138(A2)
+ * ROM 0x031154: Ghidra's separate entry for jump-table handler 0x031154-0x031165 (jsr $32042 ; action 2) of the jmp (a0,d0.w) at 0x0310BC inside this routine (covered by this translation).
+ * ROM 0x031166: Ghidra's separate entry for jump-table handler 0x031166-0x03117F (btst #31,d6 ; $58(a3) != 6 ; action 1) of the jmp (a0,d0.w) at 0x0310BC inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 int Kk_03107A(const f3mem_t *m, f3regs_t *r)

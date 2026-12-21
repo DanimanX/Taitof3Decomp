@@ -1,4 +1,6 @@
-/* ROM 0x047D60: reset stage scroll/parallax buffers via 0x047AFE and Kk_047B08, fill 128-entry perspective scale table at A5+0x5694..0x5792 from *(A6), and initialize stage table via Kk_04D3C0. */
+/* ROM 0x047D60: reset stage scroll/parallax buffers via 0x047AFE and Kk_047B08, fill 128-entry perspective scale table at A5+0x5694..0x5792 from *(A6), and initialize stage table via Kk_04D3C0.
+ * ROM 0x047DA8: Ghidra's separate entry for the rts after the jsr $4d3c0 inside this routine (covered by this translation).
+ */
 #include "kk_auto.h"
 
 /* ROM 0x047AFE: disarm slot tick to 0x047AE0 and fill 0x110 words at A5+0x4E14 with 0x0080 and A5+0x5254 with 0x003F. */

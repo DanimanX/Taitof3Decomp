@@ -5,7 +5,8 @@
  * run the animation/physics frame loop 0x0066DE until it lands. The task
  * yields inside 0x0066DE (jsr $A86 at 0x006906), so the segment from the
  * entry ends there; 0x0066DE is copied here as a static helper that really
- * yields (the kaiserkn/src copy returns -1 at its yield). */
+ * yields (the kaiserkn/src copy returns -1 at its yield).
+ * ROM 0x00CF00: Ghidra's separate entry for the bit-number word of the btst.b #$0,$c(a2) at 0x00CEFE inside this routine (covered by this translation). */
 #include "kk_auto.h"
 
 /* 0x03C558 (no capture reaches it yet, not counted): record active hitbox entry into A5+0x40F8 list. */

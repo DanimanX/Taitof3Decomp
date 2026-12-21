@@ -1,4 +1,5 @@
-/* ROM 0x0188D2: fighter action loop; if A2+0x5E != 0 clears A2+0x5E/0x34/0x38 and jumps to 0x0183D4, else sets velocity (0x20000,-0x1800 or negated per A2+0xC bit 0) when A2+0x38 == 0 and A4+6 != 0, then calls 0x0066DE. */
+/* ROM 0x0188D2: fighter action loop; if A2+0x5E != 0 clears A2+0x5E/0x34/0x38 and jumps to 0x0183D4, else sets velocity (0x20000,-0x1800 or negated per A2+0xC bit 0) when A2+0x38 == 0 and A4+6 != 0, then calls 0x0066DE.
+ * ROM 0x0188DA: Ghidra's separate entry for the displacement word of tst.l $38(a2) at 0x0188D8 (mid-instruction, covered by this translation). */
 #include "kk_auto.h"
 
 int Kk_0188D2(const f3mem_t *m, f3regs_t *r)

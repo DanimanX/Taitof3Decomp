@@ -1,4 +1,5 @@
-/* ROM 0x010D44: run fighter state 0x1E (table 0x0103E2): check AI via 0x006A32, branch to 0x0103D4 or play sound 0xB2 and tail-jump to 0x005B76. */
+/* ROM 0x010D44: run fighter state 0x1E (table 0x0103E2): check AI via 0x006A32, branch to 0x0103D4 or play sound 0xB2 and tail-jump to 0x005B76.
+ * ROM 0x010D4A: Ghidra's separate entry for the displacement word of btst.b #$5,$1(a2) at 0x010D48 (mid-instruction, covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x005B7C: initialize fighter attack/move state A2 with D7.w AI-check limit and loop until cancelled/done, exiting via jmp ($78(A2)). */

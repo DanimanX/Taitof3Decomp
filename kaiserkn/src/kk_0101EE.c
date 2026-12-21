@@ -1,4 +1,5 @@
-/* ROM 0x0101EE: fighter throw/hold animation loop; updates held opponent offset via 0x0075F8, spawns effects via 0x000CC4 and SFX via 0x007C16, handles exit state at 0x01031E, and yields inside 0x0066DE at 0x000A86. */
+/* ROM 0x0101EE: fighter throw/hold animation loop; updates held opponent offset via 0x0075F8, spawns effects via 0x000CC4 and SFX via 0x007C16, handles exit state at 0x01031E, and yields inside 0x0066DE at 0x000A86.
+ * ROM 0x010200: Ghidra's separate entry for the displacement word of cmpi.b #$1,$6(a4) at 0x0101FC (mid-instruction, covered by this translation). */
 #include "kk_auto.h"
 
 /* 0x03C558: record active hitbox entry into A5+0x40F8 list. */

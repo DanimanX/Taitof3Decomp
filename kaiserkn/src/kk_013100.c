@@ -146,8 +146,8 @@ int Kk_013100(const f3mem_t *m, f3regs_t *r)
             wr16(m, a0, 0u); a0 += 2u;                             /* 0x0131B2 move.w #$0, (a0)+ */
             d0w = (uint16_t)(rd16(m, a2 + 0x10u) - 1u);            /* 0x0131B6..0x0131BA */
             wr16(m, a0, d0w); a0 += 2u;                            /* 0x0131BC move.w d0, (a0)+ */
-            d0w = (uint16_t)(0x0006u | rd16(m, a2 + 0x0Cu));       /* 0x0131BE..0x0131C0 */
-            r->d[0] = set_word(r->d[0], d0w);
+            d0w = (uint16_t)(0x0006u | rd16(m, a2 + 0x0Cu));       /* 0x0131BE moveq #$6, d0 ; 0x0131C0 or.w $c(a2), d0 */
+            r->d[0] = d0w;                                         /* moveq #$6, d0 clears the high word */
             wr16(m, a0, d0w); a0 += 2u;                            /* 0x0131C4 move.w d0, (a0)+ */
             r->a[0] = a0;
         }

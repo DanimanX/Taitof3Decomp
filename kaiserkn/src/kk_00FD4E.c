@@ -1,4 +1,5 @@
-/* ROM 0x00FD4E: throw/grab move loop body; exits to 0x005D4A when A2+0x5E is non-zero, otherwise updates grabbed opponent/effects/position and yields into 0x0066DE. */
+/* ROM 0x00FD4E: throw/grab move loop body; exits to 0x005D4A when A2+0x5E is non-zero, otherwise updates grabbed opponent/effects/position and yields into 0x0066DE.
+ * ROM 0x00FD5C: Ghidra's separate entry for the displacement word of clr.w $5e(a2) at 0x00FD5A (mid-instruction, covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x007C68: add D0.w to A3+0xEA. */

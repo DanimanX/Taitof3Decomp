@@ -1,4 +1,5 @@
-/* ROM 0x0171F4: check AI via Kk_006A32, branch to 0x016B3E if bit 5 of A2+1 is set, else try throw via 0x007A58 if distance <= 0x3E, play sound 0xAC via Kk_007C16, set anim 0x25 (> 0x33) or 0x1B (<= 0x33), and tail-jump to 0x005B6E. */
+/* ROM 0x0171F4: check AI via Kk_006A32, branch to 0x016B3E if bit 5 of A2+1 is set, else try throw via 0x007A58 if distance <= 0x3E, play sound 0xAC via Kk_007C16, set anim 0x25 (> 0x33) or 0x1B (<= 0x33), and tail-jump to 0x005B6E.
+ * ROM 0x017244: Ghidra's separate entry for the immediate word of move.w #$25,$5a(a2) at 0x017242 (mid-instruction, covered by this translation). */
 #include "kk_auto.h"
 
 /* ROM 0x005B7C: initialize fighter attack/move state A2 with D7.w AI-check limit and loop until cancelled/done, exiting via jmp ($78(A2)). */

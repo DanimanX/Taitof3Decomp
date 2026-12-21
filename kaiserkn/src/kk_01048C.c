@@ -1,6 +1,7 @@
 /* ROM 0x01048C: thunk jmp $5768.w (fighter crouch / crouch-guard state handler). */
 #include "kk_auto.h"
 
+/* ROM 0x0057F2: Ghidra's bogus entry inside the instruction at 0x0057F0 (btst.b #$4, $0(a2)) of 0x005768 (covered by this translation). */
 /* ROM 0x005768: handle crouch state 3 with turn-around (0x005A1A) and crouch-guard (0x005FA4 / 0x006016) checks; exits via jmp ($78(A2)). */
 static int sKk_005768(const f3mem_t *m, f3regs_t *r)
 {

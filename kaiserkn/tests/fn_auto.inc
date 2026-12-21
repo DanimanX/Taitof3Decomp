@@ -2092,3 +2092,4 @@
     { "Kk 0x06421C seg 064244", "kaiserkn/work/ram/seg_064244", Kk_06421C, SEGREGS },
     { "Kk 0x08711C seg 08711C", "kaiserkn/work/ram/seg_08711C", Kk_08711C, SEGREGS },
     { "Kk 0x08711C seg 087144", "kaiserkn/work/ram/seg_087144", Kk_08711C, SEGREGS },
+    { "Kk 0x03A476 auto", "kaiserkn/work/ram/fn_03A476", Kk_03A476, FULLREGS },

@@ -2053,3 +2053,4 @@
     { "Kk 0x04DCFE auto", "kaiserkn/work/ram/fn_04DCFE", Kk_04DCFE, FULLREGS },
     { "Kk 0x054258 auto", "kaiserkn/work/ram/fn_054258", Kk_054258, FULLREGS },
     { "Kk 0x05581C auto", "kaiserkn/work/ram/fn_05581C", Kk_05581C, FULLREGS },
+    { "Kk 0x0000F2 auto", "kaiserkn/work/ram/fn_0000F2", Kk_0000F2, FULLREGS },

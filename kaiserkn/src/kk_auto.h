@@ -1838,5 +1838,6 @@ int Kk_04DCD8(const f3mem_t *m, f3regs_t *r); /* ROM 0x04DCD8 */
 int Kk_04DCFE(const f3mem_t *m, f3regs_t *r); /* ROM 0x04DCFE */
 int Kk_054258(const f3mem_t *m, f3regs_t *r); /* ROM 0x054258 */
 int Kk_05581C(const f3mem_t *m, f3regs_t *r); /* ROM 0x05581C */
+int Kk_0000F2(const f3mem_t *m, f3regs_t *r); /* ROM 0x0000F2 */
 /* END generated */
 #endif

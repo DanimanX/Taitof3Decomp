@@ -1856,5 +1856,6 @@ int Kk_060CF2(const f3mem_t *m, f3regs_t *r); /* ROM 0x060CF2 */
 int Kk_06415C(const f3mem_t *m, f3regs_t *r); /* ROM 0x06415C */
 int Kk_0641F0(const f3mem_t *m, f3regs_t *r); /* ROM 0x0641F0 */
 int Kk_06421C(const f3mem_t *m, f3regs_t *r); /* ROM 0x06421C */
+int Kk_08711C(const f3mem_t *m, f3regs_t *r); /* ROM 0x08711C */
 /* END generated */
 #endif

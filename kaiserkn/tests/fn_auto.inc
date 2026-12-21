@@ -2077,3 +2077,4 @@
     { "Kk 0x0327A4 seg 0327AE", "kaiserkn/work/ram/seg_0327AE", Kk_0327A4, SEGREGS },
     { "Kk 0x0327A4 seg 0327BE", "kaiserkn/work/ram/seg_0327BE", Kk_0327A4, SEGREGS },
     { "Kk 0x0327A4 seg 0327D4", "kaiserkn/work/ram/seg_0327D4", Kk_0327A4, SEGREGS },
+    { "Kk 0x00C176 auto", "kaiserkn/work/ram/fn_00C176", Kk_00C176, FULLREGS },

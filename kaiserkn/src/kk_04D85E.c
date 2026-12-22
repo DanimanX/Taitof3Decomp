@@ -22,7 +22,7 @@ int Kk_04D85E(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 8u, r->a[6]);
 
     r->d[2] = set_word(r->d[2], (uint16_t)d2s);
-    r->d[3] = set_word(r->d[3], (uint16_t)d3s);
+    r->d[3] = (uint16_t)d3s;                                       /* moveq cleared the high word */
     r->a[6] = a6;
     r->a[4] = a4;
 

@@ -323,16 +323,24 @@ int Kk_015536(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x015542u) {                                        /* back from 0x01544E, which waits several frames */
+        goto resume;
+    }
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x015536..0x01553C btst.b #$7,$0(a2) ; bne.b $1554e */
         push_long(m, r, 0x00015542u);                              /* 0x01553E jsr $1544e(pc) */
         if (Kk_01544E(m, r) < 0) {
             return -1;
         }
+resume:
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x015542..0x015544 tst.w d0 ; bpl.w $153a4 */
+            r->pc = 0x0153A4u;
             return 0;                                              /* 0x0153A4 dispatcher (stack untouched) */
         }
-        /* 0x015548 (no capture reaches it yet, not counted) */
         wr16(m, a2 + 0x58u, 0x0006u);                              /* 0x015548 move.w #$6,$58(a2) */
     }
-    return sKk_0058CC(m, r);                                       /* 0x01554E jmp $58cc.w */
+    if (sKk_0058CC(m, r) < 0) {                                    /* 0x01554E jmp $58cc.w */
+        return -1;
+    }
+    r->pc = 0x005B04u;                                             /* the jmp (a0) at the end of 0x0058CC is left to the caller */
+    return 0;
 }

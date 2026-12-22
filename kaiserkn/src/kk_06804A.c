@@ -60,6 +60,7 @@ int Kk_06804A(const f3mem_t *m, f3regs_t *r)
 
     switch (r->pc) {
     case 0x06804Au: goto L_06804A;
+    case 0x06804Eu: goto L_06804E;
     case 0x0680C4u: goto L_0680C4;
     case 0x068122u: goto L_068122;
     case 0x068140u: goto L_068140;
@@ -73,6 +74,7 @@ int Kk_06804A(const f3mem_t *m, f3regs_t *r)
 
 L_06804A:
     r->d[2] = set_byte(r->d[2], (uint8_t)((uint8_t)r->d[2] | 0x6Fu)); /* 0x06804A ori.b #$6f, d2 */
+L_06804E:
     if (call(m, r, 0x00068054u, Kk_05FB48) < 0) return -1;          /* 0x06804E jsr $5fb48.l */
     r->d[0] = 0x00030070u;                                          /* 0x068054 move.l #$30070, d0 */
     if (call(m, r, 0x00068060u, Kk_05FB48) < 0) return -1;          /* 0x06805A jsr $5fb48.l */

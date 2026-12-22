@@ -220,7 +220,7 @@ int Kk_04DDC8(const f3mem_t *m, f3regs_t *r)
         return rc;
     }
 
-    r->d[2] = 0u;                                                  /* 0x04DEE4 moveq #0,d2 */
+    r->d[2] = 0u;                                                  /* 0x04DED6 bra $4dee4; 0x04DEE4 moveq #0,d2 */
     r->d[3] = 0u;                                                  /* 0x04DEE6 moveq #0,d3 */
     r->d[4] = (uint32_t)rd16(m, a6 + 8u);                          /* 0x04DEE8..0x04DEEA moveq #0,d4 ; move.w $8(a6),d4 */
     r->d[5] = set_word(r->d[5], rd16(m, a6 + 0x0Au));              /* 0x04DEEE move.w $a(a6),d5 */

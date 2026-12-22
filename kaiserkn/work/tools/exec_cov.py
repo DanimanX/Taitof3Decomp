@@ -59,8 +59,7 @@ for k, l in enumerate(gap.code_rows()):
     p = l.split("\t")
     if not re.fullmatch(r"[0-9A-F]{6}", p[0]) or int(p[0], 16) in nc: continue
     a = int(p[0], 16); t = g = u = 0
-    for i in gap.md.disasm(gap.G.rom[a:a + int(p[1])], a):
-        if i.mnemonic.startswith(".") or any(s <= i.address <= e for s, e in data): continue
+    for i in gap.walk(a, int(p[1]), sorted(data)):
         t += i.size
         if i.address in good: g += i.size
         elif i.address in cl: u += i.size

@@ -47,6 +47,7 @@ static int slot(const f3mem_t *m, f3regs_t *r)
     }
 }
 
+/* DATA 0x068476-0x068489: the five pointers (0x0687E4, 0x0687FA, 0x068810, 0x068826, 0x06883C) read with the letter number by this routine. */
 int Kk_06848A(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];

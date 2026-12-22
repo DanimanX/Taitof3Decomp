@@ -1,4 +1,5 @@
 /* ROM 0x047DDA: init background layer descriptor from ROM table 0x047DAA and script A2-8 (bra into the body of 0x047DE6 at 0x047DEA). */
+/* DATA 0x047DAA-0x047DD9: 3 records of 4 pointers (layer, map, x and y variables), read through lea $47daa(pc),a0 at 0x047DDA, 0x047DE0 and 0x047DE6 */
 #include "kk_auto.h"
 
 int Kk_047DDA(const f3mem_t *m, f3regs_t *r)

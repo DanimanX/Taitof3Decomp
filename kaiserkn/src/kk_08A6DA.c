@@ -1,6 +1,8 @@
 /* ROM 0x08A6DA: task counting frames against 3-word threshold table at 0x08A710[A5+0x760D], incrementing A5+0x760E after each threshold, yielding 1 frame via 0x000A86, and exiting via 0x000CFE (0x000A92). */
 #include "kk_auto.h"
 
+/* DATA 0x08A710-0x08A757: 12 rows of three frame counts (words); row A5+0x760D is taken by the lea at 0x08A6E6 and read by the cmp.w (a0)
+ * at 0x08A6FE, three words per run. */
 int Kk_08A6DA(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];

@@ -1,4 +1,5 @@
 /* ROM 0x04CCC4: queue the four palette sets of stage A5+0x45AC (table 0x04CBDC; 0x04CCBC when bit 0 of A5+0x13A5 is clear), a task body: 0x04CD1A yields */
+/* DATA 0x04CCBC-0x04CCC3: 4 self-relative word offsets, read through lea $4ccbc(pc),a2 at 0x04CCD0 */
 #include "kk_auto.h"
 
 int Kk_04CCC4(const f3mem_t *m, f3regs_t *r)

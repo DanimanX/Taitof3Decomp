@@ -1,4 +1,6 @@
 /* ROM 0x041664: set up the stage-transition sky/globe layer, decompress tiles, and zoom it into position. */
+/* DATA 0x04160C-0x041633: 10 text pointers, read by move.l ($4160c,pc,d6.w*4),-(a7) at 0x0416EC and 0x041BFA (after the jsr $cfe at 0x041608, which never returns) */
+/* DATA 0x041634-0x041663: x,y word pairs, read by ($41634,pc,d0.w*4) at 0x0417C6 and 0x0417DA */
 #include "kk_auto.h"
 
 static int yield_041664(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t resume)

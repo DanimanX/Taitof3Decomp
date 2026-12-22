@@ -46,15 +46,31 @@ def code_rows():
     return list(open("kaiserkn/work/functions.tsv")) + (list(open(x)) if os.path.exists(x) else [])
 
 
+def data_ranges():
+    out = []
+    for f in glob.glob("kaiserkn/src/kk_*.c"):
+        out += [(int(s, 16), int(e, 16)) for s, e in re.findall(r"DATA 0x([0-9A-Fa-f]{6})-0x([0-9A-Fa-f]{6})", open(f).read())]
+    return sorted(out)
+
+
+def walk(a, n, data):
+    """instructions of a..a+n; decoding restarts right after each DATA range, so a table never misaligns the code behind it"""
+    e = a + n
+    for ds, de in [d for d in data if d[1] >= a and d[0] < e] + [(e, e)]:
+        if a < ds:
+            for i in md.disasm(G.rom[a:ds], a):
+                if not i.mnemonic.startswith("."): yield i
+        a = max(a, (de + 2) & ~1)
+
+
 def insns():
     nc = {int(l.split()[0], 16) for l in open("kaiserkn/work/not_code.tsv") if l.strip() and l[0] != "#"}
-    out = {}
+    out = {}; data = data_ranges()
     for l in code_rows():
         p = l.split("\t")
         if re.fullmatch(r"[0-9A-F]{6}", p[0]) and int(p[0], 16) not in nc:
             a = int(p[0], 16)
-            for i in md.disasm(G.rom[a:a + int(p[1])], a):
-                if not i.mnemonic.startswith("."): out[i.address] = i.size
+            for i in walk(a, int(p[1]), data): out[i.address] = i.size
     return out
 
 

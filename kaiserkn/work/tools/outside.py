@@ -11,6 +11,8 @@ R = gap.G.rom; LIM = 0xA0000
 good = {int(x, 16) for x in open("kaiserkn/work/exec_good.txt").read().split()}
 w = lambda a: int.from_bytes(R[a:a + 2], "big")
 L = lambda a: int.from_bytes(R[a:a + 4], "big")
+FRESH = "--fresh" in sys.argv                     # ignore extra_code.tsv: rebuild the whole list to compare
+if FRESH: gap.code_rows = lambda: list(open("kaiserkn/work/functions.tsv"))
 base = gap.insns(); sp = bytearray(0x200000)         # 1 = listed span, 2 = DATA, 3 = first byte of a listed instruction
 for l in gap.code_rows():
     p = l.split("\t")
@@ -28,6 +30,10 @@ def ins(x):
         C[x] = None if i is None or i.mnemonic.startswith((".", "dc")) else i
     return C[x]
 OKM = set("move movea moveq movem lea pea jsr jmp bsr bra rts rte tst cmp cmpi cmpa cmpm add addi adda addq sub subi suba subq and andi or ori eor eori clr neg not ext extb swap lsl lsr asl asr rol ror btst bset bclr bchg mulu muls divu divs divsl divul exg dbra dbf st sf seq sne spl smi scc scs sge sgt sle slt trap link unlk negx addx subx roxl roxr bfextu bfexts bfins".split())
+def after(x, i):
+    """address of the instruction behind i: jsr $22b2 is followed by an inline string (zero-ended, padded to even)"""
+    x += i.size
+    return x if target(i) != 0x22B2 else (R.index(b"\0", x) + 2) & ~1
 def stop(m): return m in ("bra", "jmp", "rts", "rte", "rtr", "stop", "illegal")
 def target(i):
     m = i.mnemonic.split(".")[0]; g = re.fullmatch(r"(?:d\d, )?\$([0-9a-f]+)(?:\.[wl]|\(pc\))?", i.op_str)
@@ -45,8 +51,8 @@ def clean(x):
         if w(x) == 0 or (m == "ori" and re.search(r"#\$[0-9a-f]+, (\(a\d\)|-\(a\d\)|\(a\d\)\+|d\d)$", i.op_str) and i.mnemonic.endswith("b")): return False
         if t is not None and (t & 1 or not 0x100 <= t < LIM or sp[t] in (1, 2) or (sp[t] == 0 and ins(t) is None)): return False
         n += 1
-        if stop(m): return n >= 2 or m == "rts"
-        x += i.size
+        if stop(m) or t == 0xCFE: return n >= 2 or m == "rts"
+        x = after(x, i)
     return False
 seen, src, todo, bad, ptr = {}, {}, [], [], {}
 def push(x, why):
@@ -56,7 +62,7 @@ def edges(x, i):
     if t is not None: push(t, f"{m} {x:06X}")
     if w(x) == 0x4EFB and w(x + 2) >> 8 in (0, 0x10, 0x20, 0x30, 0x40):                    # word offsets from the table
         d = w(x + 2) & 255; b = x + 2 + (d - 256 if d > 127 else d); lim = LIM; k = 0
-        while b + 2 * k < lim and k < 300:
+        while b + 2 * k < lim and k < 300 and not (k and b + 2 * k in LEA):
             v = w(b + 2 * k); y = b + ((v ^ 0x8000) - 0x8000)
             if y & 1 or v == 0 or y < 0x400: break
             if y > b: lim = min(lim, y)
@@ -78,23 +84,53 @@ def edges(x, i):
     if m in ("move", "movea", "lea", "pea") and (g := re.match(r"#?\$([0-9a-f]{4,6})(?:\.l|\(pc\))?(?:, |$)", i.op_str)):
         y = int(g[1], 16)
         if 0x400 <= y < LIM and not y & 1 and sp[y] == 0 and y not in seen and (i.size >= 6 or "(pc)" in i.op_str) and clean(y): push(y, f"ptr {x:06X}")
+LEA = set()                                          # tables loaded by a lea: a word jump table ends where the next table starts
+for a in base:
+    if (i := ins(a)) and i.mnemonic.startswith("lea") and (g := re.match(r"\$([0-9a-f]+)\(pc\)", i.op_str)): LEA.add(int(g[1], 16))
 for a in base: edges(a, ins(a)) if ins(a) else None
 for a, n in base.items():                                                                    # fall-through out of a span
     i = ins(a)
-    if i and not stop(i.mnemonic.split(".")[0]) and target(i) != 0x22B2 and sp[a + n] == 0 and clean(a + n): push(a + n, f"after {a:06X}")
+    if i and not stop(i.mnemonic.split(".")[0]) and sp[after(a, i)] == 0 and clean(after(a, i)): push(after(a, i), f"after {a:06X}")
+def drain():
+    while todo:
+        x, why = todo.pop()
+        while x not in seen and 0x400 <= x < LIM and sp[x] == 0:
+            i = ins(x)
+            if i is None: bad.append((x, why)); break
+            seen[x] = i.size
+            if i.mnemonic.startswith("lea") and (g := re.match(r"\$([0-9a-f]+)\(pc\)", i.op_str)): LEA.add(int(g[1], 16))
+            edges(x, i); src.setdefault(x, why)
+            if stop(i.mnemonic.split(".")[0]) or target(i) in (0xCFE,): break          # $CFE ends the task
+            x = after(x, i)
+drain()
+# code nobody known reaches (test menus...): a call to a known entry inside unlisted space gives it away; start = as far back as it decodes
+entries = {int(l[:6], 16) for l in gap.code_rows() if re.match("[0-9A-F]{6}\t", l)}
+for x in range(0x400, LIM, 2):
+    if sp[x] or x in seen: continue
+    t = w(x + 2) if w(x) == 0x4EB8 else L(x + 2) if w(x) == 0x4EB9 else 0
+    if t in entries and clean(x):
+        b = x
+        while b > 0x400:                                                                    # step back over instructions that end exactly here
+            c = next((k for k in (2, 4, 6, 8, 10) if sp[b - k] == 0 and b - k not in seen and (i := ins(b - k)) and i.size == k and clean(b - k)
+                      and i.mnemonic.split(".")[0] in ("move", "movea", "moveq", "movem", "lea", "jsr", "addq", "subq", "clr", "tst", "cmpi", "btst", "bset", "bclr", "addi", "andi", "bne", "beq")), None)
+            if not c: break
+            b -= c
+        push(b, f"call {x:06X}"); drain()
 while todo:
     x, why = todo.pop()
     while x not in seen and 0x400 <= x < LIM and sp[x] == 0:
         i = ins(x)
         if i is None: bad.append((x, why)); break
-        seen[x] = i.size; edges(x, i); src.setdefault(x, why)
-        if stop(i.mnemonic.split(".")[0]) or target(i) == 0x22B2: break
-        x += i.size
+        seen[x] = i.size
+        if i.mnemonic.startswith("lea") and (g := re.match(r"\$([0-9a-f]+)\(pc\)", i.op_str)): LEA.add(int(g[1], 16))
+        edges(x, i); src.setdefault(x, why)
+        if stop(i.mnemonic.split(".")[0]) or target(i) in (0xCFE,): break          # $CFE ends the task
+        x = after(x, i)
 runs = []
 for a in sorted(seen):
     if runs and a <= runs[-1][1]: runs[-1][1] = max(runs[-1][1], a + seen[a]); runs[-1][2].append(a)
     else: runs.append([a, a + seen[a], [a]])
-with open("kaiserkn/work/outside_gaps.tsv", "w") as fo:
+with open("kaiserkn/work/outside_fresh.tsv" if FRESH else "kaiserkn/work/outside_gaps.tsv", "w") as fo:
     for s, e, l in runs:
         why = next((src[a] for a in l if not src[a].startswith("ptr")), src[l[0]])
         fo.write(f"{s:06X}\t{e:06X}\t{sum(seen[a] for a in l)}\t{sum(seen[a] for a in l if a not in good)}\t{why}\n")

@@ -120,12 +120,12 @@ int Kk_015B7A(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((int16_t)(uint16_t)r->d[0] > 0x0058) {                     /* 0x015BB0..0x015BB4 cmpi.w #$58, d0 ; ble.b $15bd2 */
-        /* 0x015BB6..0x015BCE (no capture reaches it yet, not counted) */
-        if (s_play_sfx_015B7A(m, r, 0x0029u, 0x00015BC4u) < 0) {
+        if (s_play_sfx_015B7A(m, r, 0x0029u, 0x00015BC4u) < 0) {   /* 0x015BB6..0x015BC4 */
             return -1;
         }
         wr16(m, a2 + 0x5Au, 0x0028u);                              /* 0x015BC8 move.w #$28, $5a(a2) */
-        return -1;                                                 /* 0x015BCE bra.w $15d30 */
+        r->pc = 0x00015D30u;                                       /* 0x015BCE bra.w $15d30 (the shared run of these attacks) */
+        return 0;
     }
 
     if (s_play_sfx_015B7A(m, r, 0x002Au, 0x00015BE0u) < 0) {       /* 0x015BD2..0x015BE0 */

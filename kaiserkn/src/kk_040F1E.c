@@ -1,4 +1,5 @@
 /* ROM 0x040F1E: tasks started at 0x040EF8 (entry 0x040F1E) and 0x040F0A (entry 0x040F24): run the script A4 six times as task 0x14, play sound 0x1F5/0x1F6 and hold the player's $62 at 0 for 8 frames */
+/* DATA 0x040FBA-0x040FF9: 8 records of 4 words, read through lea $40fba(pc),a3 at 0x04104C; the jsr $cfe at 0x040FB6 never returns */
 #include "kk_auto.h"
 
 /* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */

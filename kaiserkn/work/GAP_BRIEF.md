@@ -119,3 +119,7 @@ kaiserkn/work/night/lists/. Mostly fighter move handlers (`move.w T(pc,d0.w),d0 
 - A row is a run of contiguous code, not always one routine: it may hold several handlers. A handler reached by `jmp T(pc,d0.w)` can be its own kk_ADDR.c
   (task style: r->pc in, r->pc out), with the shared exits as EXIT addresses.
 - If part of a row is data, mark it DATA with the reading instruction.
+## Third batch (13:55): code found by its calls
+Lists kaiserkn/work/night/lists/N*.tsv: code behind inline strings and code that nothing known reaches but that calls known routines (test menus, unused screens).
+It is a static finding: the first bytes of a row may be the tail of a table (then mark them DATA, or tell me if nothing reads them). Nothing calls some of it:
+capture it by injecting PC at its start, and say so in a comment.

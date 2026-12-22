@@ -5,9 +5,9 @@
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 2148 / 2156 | 194,508 / 195,006 | **99.7%** |
-| …of which verified bit-exact vs MAME | 2147 | 194,508 | 99.7% |
-| **Remaining** | 8 | 498 | **0.3%** |
+| Decompiled to C | 2147 / 2156 | 194,466 / 195,012 | **99.7%** |
+| …of which verified bit-exact vs MAME | 2146 | 194,466 | 99.7% |
+| **Remaining** | 9 | 546 | **0.3%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,8 +15,8 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 541/546 | 38,654 |  98.9% | `████████████████████` |
-| `0x010000` | 269/271 | 26,750 |  99.8% | `████████████████████` |
+| `0x000000` | 541/546 | 38,658 |  98.9% | `████████████████████` |
+| `0x010000` | 268/271 | 26,752 |  99.6% | `████████████████████` |
 | `0x020000` | 304/304 | 37,770 | 100.0% | `████████████████████` |
 | `0x030000` | 245/245 | 21,296 | 100.0% | `████████████████████` |
 | `0x040000` | 306/307 | 25,526 |  99.9% | `████████████████████` |
@@ -26,4 +26,4 @@
 | `0x080000` | 47/47 | 5,704 | 100.0% | `████████████████████` |
 | `0x090000` | 44/44 | 3,018 | 100.0% | `████████████████████` |
 
-Code bytes = instruction bytes of the 2156 Ghidra functions in maincpu (195,006 of 198,638 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`kaiserkn/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `kaiserkn/src/`. Regenerate with `make coverage-kaiserkn`.
+Code bytes = instruction bytes of the 2156 Ghidra functions in maincpu (195,012 of 198,638 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`kaiserkn/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `kaiserkn/src/`. Regenerate with `make coverage-kaiserkn`.

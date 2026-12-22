@@ -163,6 +163,7 @@ int Kk_04882C(const f3mem_t *m, f3regs_t *r)
     case 0x000488A2u: goto L_0488A2;
     case 0x000488C4u: goto L_0488C4;
     case 0x000488FAu: goto L_0488FA;
+    case 0x00048A32u: goto L_048A32;                                 /* frame handler of the broken wall */
     case 0x00048A3Au: goto L_048A3A;                                 /* the wall breaks */
     case 0x0004887Cu: goto L_04887C;
     default: goto L_04882C;
@@ -370,6 +371,9 @@ L_0489FC:
 L_048A30:
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x048A30 rts  */
     return 0;
+L_048A32:
+    r->a[4] = rd32(m, r->a[2] - 0x8u);                                  /* 0x048A32 movea.l -$8(a2),a4 */
+    goto L_0488FA;                                                      /* 0x048A36 bra $488fa */
 L_048A3A:
     wr32(m, r->a[2] - 0xCu, 0x00048A32u);                               /* 0x048A3A move.l #$48a32,-$c(a2) */
     wr16(m, r->a[2] + 0x2u, 0x0001u);                                   /* 0x048A42 move.w #$1,$2(a2) */

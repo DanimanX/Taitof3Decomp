@@ -105,10 +105,42 @@ static int tail_047E24(const f3mem_t *m, f3regs_t *r)
     return Kk_047F2A(m, r);                                           /* 0x047E3E bra $47f2a */
 }
 
+/* ROM 0x047EA8: load the layer again from the position byte A5+0x5EA1 */
+static int tail_047EA8(const f3mem_t *m, f3regs_t *r)
+{
+    r->d[0] = set_word(r->d[0], 0u);                                    /* 0x047EA8 clr.w d0 */
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[5] + 0x5EA1u);      /* 0x047EAA move.b $5ea1(a5),d0 */
+    r->a[0] = rd32(m, r->a[4] + 0xAu);                                  /* 0x047EAE movea.l $a(a4),a0 */
+    r->a[1] = rd32(m, r->a[2] - 0x8u);                                  /* 0x047EB2 movea.l -$8(a2),a1 */
+    push_long(m, r, 0x00047EBAu); if (Kk_047FDE(m, r) < 0) return -1;   /* 0x047EB6 jsr $47fde(pc) */
+    r->d[0] = set_word(r->d[0], rd16(m, rd32(m, r->a[4] + 0xEu)));      /* 0x047EBA move.w ([$e,a4],$0),d0 */
+    r->d[1] = set_word(r->d[1], rd16(m, rd32(m, r->a[4] + 0x12u)));     /* 0x047EC0 move.w ([$12,a4],$0),d1 */
+    r->a[0] = rd32(m, r->a[4] + 0xAu);                                  /* 0x047EC6 movea.l $a(a4),a0 */
+    return Kk_047F2A(m, r);                                           /* 0x047ECA bra $47f2a */
+}
+
+/* ROM 0x047ECE: frame handler of the layer set up at 0x047E66: positions from the variables of the record instead of the scroll */
+static int sKk_047ECE(const f3mem_t *m, f3regs_t *r)
+{
+    r->a[4] = rd32(m, r->a[2]);                                         /* 0x047ECE movea.l (a2),a4 */
+    if ((int16_t)rd16(m, r->a[5] + 0x5EA0u) < 0) return tail_047EA8(m, r); /* 0x047ED0 tst.w $5ea0(a5); 0x047ED4 bmi $47ea8 */
+    r->d[0] = set_word(r->d[0], rd16(m, rd32(m, r->a[4] + 0xEu)));      /* 0x047ED6 move.w ([$e,a4],$0),d0 */
+    r->d[1] = set_word(r->d[1], rd16(m, rd32(m, r->a[4] + 0x12u)));     /* 0x047EDC move.w ([$12,a4],$0),d1 */
+    r->a[0] = rd32(m, r->a[4] + 0xAu);                                  /* 0x047EE2 movea.l $a(a4),a0 */
+    if (rd8(m, r->a[5] + 0x6176u) != 0u) return Kk_047F2A(m, r);      /* 0x047EE6 tst.b $6176(a5); 0x047EEA bne $47f2a */
+    return tail_047F3C(m, r);                                           /* 0x047EEE bra $47f3c */
+}
+
 /* 0x047E56..0x047E62: two more entry stubs like 0x047E66 (tables 0x047DAA, 0x047DBA); no pointer or branch in the ROM
  * reaches them (dead code, not counted) */
 int Kk_047E42(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x00047ECEu) {
+        const uint32_t ret = rd32(m, r->a[7]);
+        const int rc = sKk_047ECE(m, r);
+        if (rc == 0) r->pc = ret;
+        return rc;
+    }
     r->a[4] = rd32(m, r->a[2]);                                         /* 0x047E42 movea.l (a2),a4 */
     if ((int16_t)rd16(m, r->a[5] + 0x5EA0u) < 0) return tail_047E24(m, r); /* 0x047E44 tst.w $5ea0(a5); 0x047E48 bmi $47e24 */
     push_long(m, r, 0x00047E4Eu); if (Kk_047EF2(m, r) < 0) return -1;   /* 0x047E4A jsr $47ef2(pc) */

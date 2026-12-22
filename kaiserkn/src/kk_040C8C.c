@@ -41,6 +41,7 @@ int Kk_040C8C(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x040C82u: goto L_040C82;
     case 0x040C8Cu: goto L_040C8C;
     case 0x040C94u: goto L_040C94;
     case 0x040CBCu: goto L_040CBC;
@@ -55,6 +56,12 @@ int Kk_040C8C(const f3mem_t *m, f3regs_t *r)
     case 0x040DA4u: goto L_040DA4;
     default: return -1;
     }
+
+L_040C82:                                                               /* task started at 0x040BF2 */
+    r->d[5] = 4u;                                                       /* 0x040C82 moveq #$4,d5 */
+    push_long(m, r, 0x00040C88u); goto L_040D7A;                        /* 0x040C84 jsr $40d7a(pc) */
+L_040C88:
+    push_long(m, r, 0x00040C8Cu); r->pc = 0x00000CFEu; return 0;        /* 0x040C88 jsr $cfe.w */
 
 L_040C8C:
     return yield_frame(m, r, 0x005Au, 0x00040C94u);                /* 0x040C8C..0x040C90 */
@@ -170,5 +177,6 @@ L_040DA4:
     if ((uint16_t)r->d[7] != 0xFFFFu) goto L_040D7C;                    /* dbra taken */
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                            /* 0x040DAA rts */
     if (r->pc == 0x00040D68u) goto L_040D68;
+    if (r->pc == 0x00040C88u) goto L_040C88;
     return 0;
 }

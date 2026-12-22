@@ -11,7 +11,7 @@ static int sub_001A96(const f3mem_t *m, f3regs_t *r)
         uint8_t t = (uint8_t)(rd8(m, a5 - 0x1E5Du) + 1u);          /* 0x001A9E addq.b #$1,-$1e5d(a5) */
         wr8(m, a5 - 0x1E5Du, t);
         if (t == 0x1Eu)                                            /* 0x001AA2 cmpi.b #$1e,-$1e5d(a5) ; 0x001AA8 beq.w $1b88 */
-            return -1;                                             /* 0x001B88 (no capture reaches it yet, not counted) */
+            { r->pc = 0x001B88u; return 1; }                       /* the screen "COIN 4  ERROR" (kk_001B88.c), it never comes back */
     } else {
         wr8(m, a5 - 0x1E5Du, 0u);                                  /* 0x001AAE clr.b -$1e5d(a5) */
     }
@@ -24,8 +24,9 @@ int Kk_0016E2(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     push_long(m, r, 0x000016E6u);                                  /* 0x0016E2 jsr $1a96(pc) */
-    if (sub_001A96(m, r) < 0)
-        return -1;
+    int res = sub_001A96(m, r);
+    if (res != 0)
+        return res < 0 ? -1 : 0;
 
     if (rd16(m, a5 - 0x1E70u) == 0u) {                             /* 0x0016E6 cmpi.w #$0,-$1e70(a5) ; 0x0016EC bne.b $1718 */
         wr8(m, a5 - 0x1E59u, (uint8_t)(rd8(m, a5 - 0x1E59u) + 1u)); /* 0x0016EE addq.b #$1,-$1e59(a5) */
@@ -46,6 +47,7 @@ int Kk_0016E2(const f3mem_t *m, f3regs_t *r)
             wr16(m, r->a[2], (uint16_t)sum);                       /* 0x001716 move.w d0,(a2) */
         }
     }
-    r->a[7] += 4u;                                                 /* 0x001718 rts */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x001718 rts */
+    r->a[7] += 4u;
     return 0;
 }

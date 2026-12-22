@@ -16,10 +16,10 @@ int Kk_001A22(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 8u, d2);
 
     state = 0u;                                       /* 0x001A26 clr.w d2 */
-    if ((d1 & (1u << bit)) != 0u) {                   /* 0x001A28 btst.l d3, d1 */
+    if ((d1 & (1u << bit)) != 0u) {                   /* 0x001A28 btst.l d3, d1 ; 0x001A2A beq.b $1a2e */
         state = (uint16_t)(state + 1u);               /* 0x001A2C addq.w #1, d2 */
     }
-    if ((d0 & (1u << bit)) == 0u) {                   /* 0x001A2E btst.l d3, d0 */
+    if ((d0 & (1u << bit)) == 0u) {                   /* 0x001A2E btst.l d3, d0 ; 0x001A30 bne.b $1a34 */
         state = (uint16_t)(state + 2u);               /* 0x001A32 addq.w #2, d2 */
     }
     wr16(m, r->a[0], state);                          /* 0x001A34 move.w d2, (a0) */

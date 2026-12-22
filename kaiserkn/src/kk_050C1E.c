@@ -47,7 +47,7 @@ L_050C40:
         goto L_050C38;
     }
 
-    /* 0x050C64..0x050D44 (no capture reaches it yet, not counted) */
+    /* 0x050C64: the boxes overlap */
     {
         uint32_t a2 = r->a[2];
         uint32_t a3 = r->a[3];
@@ -103,13 +103,13 @@ L_050C40:
         d0 = set_word(d0, (uint16_t)(d0 & 0x0003u));               /* 0x050CE6 andi.w #$3, d0 */
         if ((uint16_t)d0 != 0u) {                                  /* 0x050CEA beq.b $50cf4 */
             d2 -= d6;                                              /* 0x050CEC sub.l d6, d2 */
-            wr32(m, a2 + 0x4u, d2);                                /* 0x050CEE move.l d2, $4(a2) */
+            wr32(m, a2 + 0x4u, d2);                                /* 0x050CEE move.l d2, $4(a2) ; 0x050CF2 bra.b $50d14 */
         } else {
             d0 = (d0 >> 16) | (d0 << 16);                          /* 0x050CF4 swap d0 */
             d0 = set_word(d0, (uint16_t)(d0 & 0x0003u));           /* 0x050CF6 andi.w #$3, d0 */
             if ((uint16_t)d0 != 0u) {                              /* 0x050CFA beq.b $50d04 */
                 d4 -= d7;                                          /* 0x050CFC sub.l d7, d4 */
-                wr32(m, a3 + 0x4u, d4);                            /* 0x050CFE move.l d4, $4(a3) */
+                wr32(m, a3 + 0x4u, d4);                            /* 0x050CFE move.l d4, $4(a3) ; 0x050D02 bra.b $50d14 */
             } else {
                 d7 -= d6;                                          /* 0x050D04 sub.l d6, d7 */
                 d7 = (uint32_t)((int32_t)d7 >> 1);                 /* 0x050D06 asr.l #$1, d7 */

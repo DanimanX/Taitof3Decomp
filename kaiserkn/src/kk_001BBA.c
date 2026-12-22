@@ -6,9 +6,9 @@ int Kk_001BBA(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
-    if (rd8(m, a5 - 0x1E50u) != 0u) {                 /* 0x001BBA tst.b -$1e50(a5) */
+    if (rd8(m, a5 - 0x1E50u) != 0u) {                 /* 0x001BBA tst.b -$1e50(a5) ; 0x001BBE beq.b $1bda */
         uint8_t t = rd8(m, a5 - 0x1E4Fu);             /* 0x001BC0 tst.b -$1e4f(a5) */
-        if (t == 0u) {
+        if (t == 0u) {                                /* 0x001BC4 bne.b $1bd6 */
             wr8(m, a5 - 0x1E4Fu, 5u);                 /* 0x001BC6 move.b #5, -$1e4f(a5) */
             wr8(m, a5 - 0x1E50u,
                 (uint8_t)(rd8(m, a5 - 0x1E50u) - 1u)); /* 0x001BCC subq.b #1, -$1e50(a5) */

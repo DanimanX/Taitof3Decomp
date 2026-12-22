@@ -19,9 +19,12 @@ int Kk_0874BA(const f3mem_t *m, f3regs_t *r)
         if (tag < 0) {                              /* 0x0874CC bmi.b $874d8 */
             r->d[0] = set_word(r->d[0], (uint16_t)tag); /* 0x0874D8 move.w (a0), d0 */
             a0 = (uint32_t)((int32_t)a0 + (int32_t)tag * 4); /* 0x0874DA lea.l (a0, d0.w * 4), a0 */
+            wr32(m, a2, a0);                        /* 0x0874DE move.l a0, (a2) */
+            wr16(m, a2 + 4u, rd16(m, a0 + 2u));     /* 0x0874E0 move.w $2(a0), $4(a2) ; 0x0874E6 bra.b $874ba */
+        } else {
+            wr32(m, a2, a0);                        /* 0x0874CE move.l a0, (a2) */
+            wr16(m, a2 + 4u, rd16(m, a0 + 2u));     /* 0x0874D0 move.w $2(a0), $4(a2) ; 0x0874D6 bra.b $874ba */
         }
         r->a[0] = a0;
-        wr32(m, a2, a0);                            /* 0x0874CE / 0x0874DE move.l a0, (a2) */
-        wr16(m, a2 + 4u, rd16(m, a0 + 2u));         /* 0x0874D0 / 0x0874E0 move.w $2(a0), $4(a2) */
     }
 }

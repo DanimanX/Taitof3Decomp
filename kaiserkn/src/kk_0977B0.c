@@ -85,7 +85,7 @@ int Kk_0977B0(const f3mem_t *m, f3regs_t *r)
         d4 = 0x3E8;
         /* 0977F8: move.l d7, d5 */
         d5 = d7;
-        /* 0977FA: bra.b $977dc */
+        /* 0x0977FA bra.b $977dc */
         continue;
 
     path_div10:
@@ -103,7 +103,7 @@ int Kk_0977B0(const f3mem_t *m, f3regs_t *r)
         d5 &= 0xFFFF0000u;
         /* 097808: swap d5 */
         d5 = (d5 << 16) | (d5 >> 16);
-        /* 09780A: bra.b $977dc */
+        /* 0x09780A bra.b $977dc */
         continue;
     }
 

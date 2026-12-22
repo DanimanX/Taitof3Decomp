@@ -86,7 +86,7 @@ static int s_run_wave(const f3mem_t *m, f3regs_t *r, int neg_a3)
     r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] + 5u)); /* 0x02A46E / 0x02A4DE addq.w #$5, d6 */
     r->d[7] = set_word(r->d[7], (uint16_t)((uint16_t)r->d[7] + 8u)); /* 0x02A470 / 0x02A4E0 addq.w #$8, d7 */
 
-    push_word(m, r, 0x0001u);                                      /* 0x02A404 / 0x02A474 move.w #$1, -(a7) */
+    push_word(m, r, 0x0001u);                                      /* 0x02A472 / 0x02A4E2 bra.b back ; 0x02A404 / 0x02A474 move.w #$1, -(a7) */
     push_long(m, r, resume_pc);                                    /* 0x02A408 / 0x02A478 jsr $a86.w */
     r->pc = 0x00000A86u;
     return 0;
@@ -96,7 +96,6 @@ int Kk_02A3F8(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x0002A3FAu:
-        /* 0x02A3FA (no capture reaches it yet, not counted) */
         r->d[6] = 0u;                                              /* 0x02A3FA moveq #$0, d6 */
         r->d[7] = 0u;                                              /* 0x02A3FC moveq #$0, d7 */
         if (rd8(m, r->a[5] - 0x7EFAu) == 0u) {                     /* 0x02A3FE..0x02A402 tst.b -$7efa(a5) ; beq.b $2a474 */

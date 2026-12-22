@@ -29,7 +29,7 @@ L_003EB2:
 
 L_003EC6:
     r->a[7] += 2u;                                                   /* 0x003EC6 addq.l #2,a7 */
-    if (rd8(m, a5 + 0x0F80u) != 0u) {                                /* 0x003EC8 tst.b $f80(a5) */
+    if (rd8(m, a5 + 0x0F80u) != 0u) {                                /* 0x003EC8 tst.b $f80(a5) ; 0x003ECC beq.b $3ed8 */
         wr8(m, a5 + 0x0F80u, 0u);                                    /* 0x003ECE */
         r->d[6] = 0x03430343u;                                       /* 0x003ED2 */
     }
@@ -37,7 +37,7 @@ L_003EC6:
     r->d[0] = rd32(m, a5 - 0x0168u);                                 /* 0x003EDA */
     if (r->d[0] != 0u) {                                             /* 0x003EDE beq.w $3f46 */
         r->a[2] = a5 + 0x0CB0u;                                      /* 0x003EE2 */
-        r->d[4] = (r->d[4] & 0xFFFF0000u) | 0x0303u;                 /* 0x003EE6 */
+        r->d[4] = (r->d[4] & 0xFFFF0000u) | 0x0303u;                 /* 0x003EE6 ; 0x003EEA bra.b $3ef4 (loop entry) */
         for (;;) {
             uint32_t b;
             uint16_t cost, left;
@@ -89,7 +89,7 @@ L_003EC6:
             default: return -1;
             }
             if (err < 0) return -1;
-        } while (r->a[2] != 0x00410CB0u);                            /* 0x003F36 cmpa.l, bne.b $3f1a */
+        } while (r->a[2] != 0x00410CB0u);                            /* 0x003F36 cmpa.l ; 0x003F3C bne.b $3f1a */
 
         r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)(r->a[0] - r->a[6]); /* 0x003F3E, 0x003F40 */
         r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)((int16_t)r->d[1] >> 4); /* 0x003F42 asr.w #4,d1 */

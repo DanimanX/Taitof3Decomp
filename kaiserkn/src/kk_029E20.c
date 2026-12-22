@@ -20,7 +20,7 @@ int Kk_029E20(const f3mem_t *m, f3regs_t *r)
     d2_lo = (uint16_t)d2;                                 /* 0x029E40 swap d2 */
     r->d[2] = ((uint32_t)d2_hi << 16) | d2_lo;
 
-    tbl_val = rd16(m, 0x00029E66u + (uint32_t)d2_hi * 2u);/* 0x029E38 add.w $29e66(pc,d2.w*2),d0 */
+    tbl_val = rd16(m, 0x00029E66u + (uint32_t)d2_hi * 2u);/* 0x029E38 add.w $29e66(pc,d2.w*2),d0 ; 0x029E3C nop ; 0x029E3E nop */
     d0w = (uint16_t)(d0w + tbl_val);
     d1w = (uint16_t)(d1w + 1u);                           /* 0x029E42 addq.w #1,d1 */
 

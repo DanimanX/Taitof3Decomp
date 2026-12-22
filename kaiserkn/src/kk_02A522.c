@@ -8,11 +8,10 @@ int Kk_02A522(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
 
     if (a2 == 0x004131CCu) {                                       /* 0x02A522..0x02A528 cmpa.l #$4131cc,a2 ; bne.b $2a544 */
-        /* 0x02A52A (no capture reaches it yet, not counted) */
         r->a[3] = a5 + 0x33CCu;                                    /* 0x02A52A lea.l $33cc(a5),a3 */
         wr16(m, a2 + 0x0114u, 0u);                                 /* 0x02A52E clr.w $114(a2) */
         wr32(m, a2 + 0x0116u, 0x0041138Au);                        /* 0x02A532 move.l #$41138a,$116(a2) */
-        wr32(m, a2 + 0x011Au, 0x0041138Eu);                        /* 0x02A53A move.l #$41138e,$11a(a2) */
+        wr32(m, a2 + 0x011Au, 0x0041138Eu);                        /* 0x02A53A move.l #$41138e,$11a(a2) ; 0x02A542 bra.b $2a55e */
     } else {
         r->a[3] = a5 + 0x31CCu;                                    /* 0x02A544 lea.l $31cc(a5),a3 */
         wr16(m, a2 + 0x0114u, 0xFFD8u);                            /* 0x02A548 move.w #$ffd8,$114(a2) */

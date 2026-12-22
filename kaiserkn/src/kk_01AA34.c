@@ -502,23 +502,23 @@ int Kk_01AA34(const f3mem_t *m, f3regs_t *r)
         b &= 0x0Fu;                                                /* 0x01AA42 andi.b #$f,d0 */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | b;
         if (b != 1u) {                                             /* 0x01AA46..0x01AA4A cmpi.b #$1,d0 ; beq.b $1aa7c */
-            /* 0x01AA4C..0x01AA78 (no capture reaches it yet, not counted) */
-            push_long(m, r, 0x0001AA50u);
+            push_long(m, r, 0x0001AA50u);                              /* 0x01AA4C jsr $7722.w */
             if (Kk_007722(m, r) < 0) {
                 return -1;
             }
-            if ((int16_t)(uint16_t)r->d[0] <= 0x0044) {
-                int16_t dy = (int16_t)(rd16(m, rd32(m, a2 + 0x6Cu) + 8u) - rd16(m, a2 + 8u));
+            if ((int16_t)(uint16_t)r->d[0] <= 0x0044) {                /* 0x01AA50..0x01AA54 cmpi.w #$44,d0 ; bgt.b $1aa7c */
+                int16_t dy = (int16_t)(rd16(m, rd32(m, a2 + 0x6Cu) + 8u) - rd16(m, a2 + 8u)); /* 0x01AA56..0x01AA5E move.w ([$6c,a2],$8),d0 ; sub.w $8(a2),d0 */
                 r->d[0] = set_word(r->d[0], (uint16_t)dy);
-                if (dy >= -0x20 && dy <= 0x20) {
+                if (dy >= -0x20 && dy <= 0x20) {                       /* 0x01AA62..0x01AA6C cmpi.w #$ffe0,d0 ; blt ; cmpi.w #$20,d0 ; bgt */
                     r->d[0] = 0x1Au;
-                    r->d[1] = 2u;
-                    push_long(m, r, 0x0001AA76u);
+                    r->d[1] = 2u;                                      /* 0x01AA6E..0x01AA70 moveq #$1a,d0 ; moveq #$2,d1 */
+                    push_long(m, r, 0x0001AA76u);                      /* 0x01AA72 jsr $7b0c.w */
                     if (Kk_007B0C(m, r) < 0) {
                         return -1;
                     }
-                    if ((int16_t)(uint16_t)r->d[0] >= 0) {
-                        return Kk_01AE8A(m, r);
+                    if ((int16_t)(uint16_t)r->d[0] >= 0) {         /* 0x01AA76..0x01AA78 tst.w d0 ; bpl.w $1ae8a */
+                        r->pc = 0x0001AE8Au;                       /* throw body: Kk_01AE8A */
+                        return 0;
                     }
                 }
             }
@@ -535,9 +535,9 @@ int Kk_01AA34(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 
     if (rd32(m, a2 + 0x34u) == 0u) {                               /* 0x01AA8E..0x01AA92 tst.l $34(a2) ; bne.b $1aa9e */
-        wr16(m, a2 + 0x5Au, 0x003Au);                              /* 0x01AA94 move.w #$3a,$5a(a2) */
+        wr16(m, a2 + 0x5Au, 0x003Au);                                  /* 0x01AA94..0x01AA9A move.w #$3a,$5a(a2) ; jmp $5cb4.w */
     } else {
-        wr16(m, a2 + 0x5Au, 0x0044u);                              /* 0x01AA9E move.w #$44,$5a(a2) */
+        wr16(m, a2 + 0x5Au, 0x0044u);                                  /* 0x01AA9E..0x01AAA4 move.w #$44,$5a(a2) ; jmp $5cb4.w */
     }
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x005CB4..0x005CBA btst.b #$7,$0(a2) ; beq.w $5b72 */
         r->d[7] = 4u;

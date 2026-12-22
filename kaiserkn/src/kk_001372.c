@@ -37,6 +37,7 @@ static int read_inputs(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* DATA 0x001462-0x001471: four coin-handler pointers (001472, 0014C2, 00154C, 0015EA), indexed by A5+0x1399 at 0x001380. */
 int Kk_001372(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];

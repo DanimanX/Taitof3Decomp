@@ -5,8 +5,8 @@
 static int sub_00239C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
-    uint16_t d4w = (uint16_t)r->d[0];
-    uint16_t d5w = 3u;
+    uint16_t d4w = (uint16_t)r->d[0];                              /* 0x0023A4 move.l d0,d4 */
+    uint16_t d5w = 3u;                                             /* 0x0023A0 move.w #$3,d5 */
     uint32_t d6 = r->d[6];
     uint32_t a0 = r->a[0];
 

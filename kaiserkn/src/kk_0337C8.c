@@ -13,6 +13,8 @@ int Kk_0337C8(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x000337C8u:
         goto L_0337C8;
+    case 0x000337EAu:
+        goto L_0337C8;                                             /* 0x0337EA bra.w $337c8 */
     default:
         return -1;
     }

@@ -48,7 +48,7 @@ L_3FE4:
             a0 += 2u;
             d4 = (d4 & 0xFFFF0000u) | rd16(m, a0); /* 0x004028 move.w (a0)+, d4 */
             a0 += 2u;
-            d5 = 1u;                               /* 0x00402A moveq #$1, d5 */
+            d5 = 1u;                               /* 0x00402A moveq #$1, d5 ; 0x00402C bra.b $4032 */
             goto L_4032;
         }
         {
@@ -59,7 +59,7 @@ L_3FE4:
                 a0 += 2u;
                 d4 = (d4 & 0xFFFF0000u) | rd16(m, a0); /* 0x00401C move.w (a0)+, d4 */
                 a0 += 2u;
-                d5 = 0u;                           /* 0x00401E moveq #$0, d5 */
+                d5 = 0u;                           /* 0x00401E moveq #$0, d5 ; 0x004020 bra.b $4032 */
                 goto L_4032;
             }
         }
@@ -124,6 +124,6 @@ L_done:
     r->d[6] = rd32(m, r->a[7] + 16u);
     r->d[7] = rd32(m, r->a[7] + 20u);
     r->a[2] = rd32(m, r->a[7] + 24u);
-    r->a[7] = sp + 4u;                              /* rts */
+    r->a[7] = sp + 4u;                              /* 0x004002 / 0x004014 / 0x00404A rts */
     return 0;
 }

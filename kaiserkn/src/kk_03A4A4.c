@@ -26,7 +26,7 @@ static int request_move(const f3mem_t *m, f3regs_t *r)
     return begin_move(m, r);
 }
 
-int Kk_03A4A4(const f3mem_t *m, f3regs_t *r)
+static int entry_03A4A4(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x03A4A4u: break;
@@ -54,4 +54,48 @@ int Kk_03A4A4(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x03A4BEu);                             /* 0x03A4BA jsr $3a502(pc) */
     r->pc = 0x03A502u;
     return Kk_03A502(m, r);                                 /* Yields before returning to 0x03A4BE. */
+}
+
+/* leave the segment at another ROM address (external branch, or a callee that can yield) */
+static int leave(f3regs_t *r, uint32_t pc)
+{
+    r->pc = pc;
+    return 0;
+}
+
+static int rts(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = rd32(m, r->a[7]);
+    r->a[7] += 4u;
+    return 0;
+}
+
+int Kk_03A4A4(const f3mem_t *m, f3regs_t *r)
+{
+    switch (r->pc) {
+    case 0x03A4BEu: goto L_03A4BE;   /* other entry of this span */
+    case 0x03A4C4u: goto L_03A4C4;   /* other entry of this span */
+    case 0x03A4DAu: goto L_03A4DA;   /* other entry of this span */
+    case 0x03A4E8u: goto L_03A4E8;   /* other entry of this span */
+    default: return entry_03A4A4(m, r);
+    }
+
+L_03A4BE:
+    push_long(m, r, 0x03A4C4u);                                        /* 0x03A4BE jsr $39fc8.l */
+    if (Kk_039FC8(m, r) < 0) return -1;
+L_03A4C4:
+    if ((r->sr & 4u) != 0u) return leave(r, 0x03A03Eu);                /* 0x03A4C4 beq.w $3a03e */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0xCu));           /* 0x03A4C8 andi.w #$c, d0 */
+    return leave(r, 0x03A494u + (uint32_t)(int16_t)r->d[0]);           /* 0x03A4CC jmp $3a494(pc, d0.w) */
+L_03A4DA:
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[2] + 1u);          /* 0x03A4DA move.b $1(a2), d0 */
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | (uint8_t)(r->d[0] & 3u);       /* 0x03A4DE andi.b #$3, d0 */
+    if ((uint8_t)r->d[0] == 0u) return leave(r, 0x03A514u);            /* 0x03A4E2 beq.w $3a514 */
+    return rts(m, r);                                                  /* 0x03A4E6 rts */
+L_03A4E8:
+    if ((r->d[6] & 0x4000000u) == 0u) return leave(r, 0x03A4FEu);      /* 0x03A4E8 btst.b #$1a, d6; 0x03A4EC beq.b $3a4fe */
+    if ((r->d[6] & 0x40000u) == 0u) return leave(r, 0x03A4FEu);        /* 0x03A4EE btst.b #$12, d6; 0x03A4F2 beq.b $3a4fe */
+    if ((int32_t)rd32(m, r->a[3] + 8u) > 0) return leave(r, 0x03A4FEu); /* 0x03A4F4 tst.l $8(a3); 0x03A4F8 bgt.b $3a4fe */
+    r->d[0] = 0xFFFFFFFFu;                                             /* 0x03A4FA moveq #$ff, d0 */
+    return rts(m, r);                                                  /* 0x03A4FC rts */
 }

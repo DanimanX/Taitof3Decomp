@@ -33,13 +33,13 @@ int Kk_00C5E8(const f3mem_t *m, f3regs_t *r)
         d0 = d0b;
         if (d0b != 0u) {                                           /* 0x00C604 beq.b $c658 */
             if ((rd8(m, a2) & 0x80u) != 0u) {                      /* 0x00C606..0x00C60C btst.b #$7,$0(a2) ; beq.b $c614 */
-                d0b = (uint8_t)(d0b + 0x0Eu);                      /* 0x00C60E addi.b #$e, d0 */
+                d0b = (uint8_t)(d0b + 0x0Eu);                      /* 0x00C60E addi.b #$e, d0 ; 0x00C612 bra.b $c61e */
             } else if ((rd8(m, a2 + 0x67u) & 2u) == 0u) {          /* 0x00C614..0x00C61A btst.b #$1,$67(a2) ; bne.b $c61e */
                 d0b = (uint8_t)(d0b + 7u);                         /* 0x00C61C addq.b #$7, d0 */
             }
             d0w = (uint16_t)(d0b - 1u);                            /* 0x00C61E subq.w #$1, d0 */
             d0 = d0w;
-            wr16(m, a2 + 0x58u,                                    /* 0x00C620 move.w $c62e(pc, d0.w*2), $58(a2) */
+            wr16(m, a2 + 0x58u,                                    /* 0x00C620 move.w $c62e(pc, d0.w*2), $58(a2) ; 0x00C626..0x00C628 nop ; DATA 0x00C62E-0x00C657: 21 action words, buttons 1..7 standing low / high / airborne */
                  rd16(m, 0x0000C62Eu + (uint32_t)(int32_t)(int16_t)d0w * 2u));
             r->d[0] = d0;
             r->d[1] = d1;

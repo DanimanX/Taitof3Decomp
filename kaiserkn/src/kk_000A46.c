@@ -1,5 +1,6 @@
 /* ROM 0x000A46: per-frame task scheduler: resume the next runnable task, or tick the delay counters and return. */
 /*
+ * Also entered at 0x000A86 (a task yields) and 0x000A90 (from 0x000D32).
  * seg.py cap 000A46 all EXIT=000A70,000A84,000AE8,000AFC,000B54
  * A segment ends at the rts that enters a task (0x000A70, 0x000A84, 0x000AE8,
  * 0x000AFC) or at the final return to the caller (0x000B54).
@@ -23,7 +24,20 @@ int Kk_000A46(const f3mem_t *m, f3regs_t *r)
     uint32_t a6, task;
     uint16_t d1;
 
-    if (r->pc != 0x000A46u) return -1;
+    switch (r->pc) {
+    case 0x000A46u: break;
+    case 0x000A86u:                                                   /* a task yields: save its registers */
+        for (int i = 6; i >= 0; i--) push_long(m, r, r->a[i]);        /* 0x000A86 */
+        for (int i = 7; i >= 0; i--) push_long(m, r, r->d[i]);
+        r->a[6] = rd32(m, 0x40E162u);                                 /* 0x000A8A */
+        /* fall through */
+    case 0x000A90u:                                                   /* tail jump from 0x000D32 */
+        a6 = r->a[6];
+        wr32(m, a6, r->a[7]);                                         /* 0x000A90 */
+        if (rd8(m, a5 - 0x1E92u) != 0u) goto slow_next;               /* 0x000A92, 0x000A96 */
+        goto fast_next;
+    default: return -1;
+    }
 
     wr32(m, 0x40E166u, r->a[7]);                                      /* 0x000A46 */
     a6 = 0x408162u;                                                   /* 0x000A4C */
@@ -50,6 +64,7 @@ int Kk_000A46(const f3mem_t *m, f3regs_t *r)
                 return resume_task(m, r, 0x000A70u);                  /* 0x000A6C */
             }
         }
+fast_next:
         a6 += 0x1FEu;                                                 /* 0x000A9A */
         r->a[6] = a6;
     } while (a6 < 0x40E162u);                                         /* 0x000A9E, 0x000AA4 */
@@ -86,6 +101,7 @@ int Kk_000A46(const f3mem_t *m, f3regs_t *r)
                         }
                     }
                 }
+slow_next:
                 a6 += 0x1FEu;                                         /* 0x000AFE */
                 r->a[6] = a6;
             } while (a6 < 0x40E162u);                                 /* 0x000B02, 0x000B08 */

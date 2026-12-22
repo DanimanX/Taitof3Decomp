@@ -50,8 +50,7 @@ int Kk_002BF0(const f3mem_t *m, f3regs_t *r)
             if (d1_pre < 0x00008000u) {                            /* 0x002C0E bcc.b $2c2a */
                 delay = rd16(m, r->a[2] + 6u);                     /* 0x002C10 tst.w $6(a2) */
                 if (delay != 0u) {                                 /* 0x002C14 beq.b $2c1c */
-                    /* 0x002C16 (no capture reaches it yet, not counted) */
-                    wr16(m, r->a[2] + 6u, (uint16_t)(delay - 1u));
+                    wr16(m, r->a[2] + 6u, (uint16_t)(delay - 1u)); /* 0x002C16 subq.w #$1,$6(a2) ; 0x002C1A bra.b $2c2a */
                 } else {
                     r->d[3] = set_word(r->d[3], rd16(m, r->a[2] + 8u)); /* 0x002C1C move.w $8(a2),d3 */
                     push_long(m, r, 0x00002C24u);                  /* 0x002C20 jsr (d0.l) */

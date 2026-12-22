@@ -1,7 +1,7 @@
 /* ROM 0x03A3D8: roll PRNG via Kk_001FFA; if < 0x3333 branch to 0x03A636 (pick 1..3 + 0x30 and call Kk_02A96A), else branch to 0x03A650 (call Kk_02AB1E with D0.w = 0xD). */
 #include "kk_auto.h"
 
-int Kk_03A3D8(const f3mem_t *m, f3regs_t *r)
+static int entry_03A3D8(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w;
 
@@ -32,9 +32,32 @@ int Kk_03A3D8(const f3mem_t *m, f3regs_t *r)
         /* 0x03A64C moveq #$0, d0 ; 0x03A64E jmp (a4) (no capture reaches it yet, not counted) */
     }
 
-    r->d[0] = set_word(r->d[0], 0x000Du);                          /* 0x03A650 move.w #$d, d0 */
+    r->d[0] = set_word(r->d[0], 0x000Du);                          /* 0x03A3E4 bra.w $3a650 ; 0x03A650 move.w #$d, d0 */
     push_long(m, r, 0x0003A65Au);                                  /* 0x03A654 jsr $2ab1e.l */
     r->pc = 0x0002AB1Eu;
     return Kk_02AB1E(m, r);
     /* 0x03A65A movea.l (a7)+, a4 .. 0x03A666 jmp (a4) (no capture reaches it yet, not counted) */
+}
+
+/* leave the segment at another ROM address (external branch, or a callee that can yield) */
+static int leave(f3regs_t *r, uint32_t pc)
+{
+    r->pc = pc;
+    return 0;
+}
+
+int Kk_03A3D8(const f3mem_t *m, f3regs_t *r)
+{
+    switch (r->pc) {
+    case 0x03A3E8u: goto L_03A3E8;   /* other entry of this span */
+    default: return entry_03A3D8(m, r);
+    }
+
+L_03A3E8:
+    if (rd16(m, r->a[3] + 0x56u) == 4u) return leave(r, 0x03A476u);    /* 0x03A3E8 cmpi.w #$4, $56(a3); 0x03A3EE beq.w $3a476 */
+    if (rd16(m, r->a[3] + 0x56u) == 1u) return leave(r, 0x03A476u);    /* 0x03A3F2 cmpi.w #$1, $56(a3); 0x03A3F8 beq.w $3a476 */
+    push_long(m, r, 0x03A400u);                                        /* 0x03A3FC jsr $1ffa.w */
+    if (Kk_001FFA(m, r) < 0) return -1;
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0xCu));           /* 0x03A400 andi.w #$c, d0 */
+    return leave(r, rd32(m, 0x03A3C8u + (uint32_t)(int16_t)r->d[0]));  /* 0x03A404 jmp ([$4a3c8, pc, d0.w]) */
 }

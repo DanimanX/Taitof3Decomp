@@ -235,9 +235,29 @@ int Kk_016648(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    switch (r->pc) {                                              /* four strengths, one entry each */
+    case 0x01665Cu:
+        r->d[5] = 0x40000u;                                       /* 0x01665C */
+        r->d[6] = 0x80000u;                                       /* 0x016662 */
+        wr16(m, a2 + 0x5Au, 0x50u);                               /* 0x016668..0x01666E */
+        goto L_016696;
+    case 0x016670u:
+        r->d[5] = 0x48000u;                                       /* 0x016670 */
+        r->d[6] = 0x90000u;                                       /* 0x016676 */
+        wr16(m, a2 + 0x5Au, 0x51u);                               /* 0x01667C..0x016682 */
+        goto L_016696;
+    case 0x016684u:
+        r->d[5] = 0x50000u;                                       /* 0x016684 */
+        r->d[6] = 0xA0000u;                                       /* 0x01668A */
+        wr16(m, a2 + 0x5Au, 0x52u);                               /* 0x016690 */
+        goto L_016696;
+    case 0x01676Au: goto L_01676A;                                /* after the frame wait */
+    default: break;
+    }
     r->d[5] = 0x38000u;                            /* 0x016648 */
     r->d[6] = 0x70000u;                            /* 0x01664E */
     wr16(m, a2 + 0x5Au, 0x4Fu);                   /* 0x016654..0x01665A */
+L_016696:
     push_long(m, r, 0x0001669Au);                  /* 0x016696 */
     if (Kk_0066D0(m, r) < 0 || play_sound(m, r, 0x25u, 0x000166A8u) < 0)
         return -1;
@@ -261,10 +281,11 @@ int Kk_016648(const f3mem_t *m, f3regs_t *r)
         uint32_t speed = rd32(m, a2 + 0x34u);      /* 0x0166E4 / 0x016720 */
         if ((uint16_t)r->d[7] != 0u) {             /* 0x0166E0..0x0166E2 */
             r->d[0] = speed & 0x80000000u ? 0u - speed : speed; /* 0x016720..0x016728 */
-            if ((int32_t)r->d[0] <= (int32_t)r->d[5]) {
-                /* 0x016772 (no capture reaches it yet, not counted) */
-                return -1;
+            if ((int32_t)r->d[0] <= (int32_t)r->d[5]) {            /* 0x01672A ble.b $16772 */
+                r->pc = 0x016772u;                                 /* braking part, see Kk_016772 */
+                return 0;
             }
+            spawn_effect = true;                                   /* 0x01672C bra.b $16748 */
         } else if (speed != 0u) {                 /* 0x0166E8 */
             if (rd16(m, a2 + 0x5Eu) != 0u) {       /* 0x01672E..0x016732 */
                 wr16(m, a2 + 0x5Eu, 0u);          /* 0x016734 */
@@ -306,6 +327,7 @@ int Kk_016648(const f3mem_t *m, f3regs_t *r)
         int result = advance_animation(m, r);
         if (result != 0)
             return result < 0 ? -1 : 0;
+L_01676A:
         r->d[5] = rd32(m, r->a[7]);                /* 0x01676A */
         r->d[6] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;                             /* 0x01676E */

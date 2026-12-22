@@ -45,7 +45,7 @@ int Kk_002964(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x002950 movem.l (a7)+,d0-d1/a0 */
+    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x002988 bra.b $2950 ; 0x002950 movem.l (a7)+,d0-d1/a0 */
     r->d[1] = rd32(m, r->a[7] + 4u);
     r->a[0] = rd32(m, r->a[7] + 8u);
     r->a[7] = sp + 4u;                                             /* 0x002954 rts */

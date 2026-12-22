@@ -40,7 +40,7 @@ static int sKk_002D8A(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    r->a[1] = 0x00002EF4u;                                         /* 0x002D92 lea.l $2ef4(pc),a1 */
+    r->a[1] = 0x00002EF4u;                                         /* 0x002D92 lea.l $2ef4(pc),a1 ; 0x002D96 bra.w $2c70 */
     wr32(m, r->a[0] + 6u, r->d[0]);                                /* 0x002C70 move.l d0,$6(a0) */
     wr32(m, r->a[0] + 0x0Au, rd32(m, r->a[7]));                    /* 0x002C74 move.l (a7),$a(a0) */
     wr32(m, r->a[0] + 0x0Eu, rd32(m, r->a[7] + 4u));               /* 0x002C78 move.l $4(a7),$e(a0) */

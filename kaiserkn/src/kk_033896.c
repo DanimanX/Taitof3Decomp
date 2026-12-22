@@ -19,7 +19,7 @@ int Kk_033896(const f3mem_t *m, f3regs_t *r)
             wr16(m, a2 + 0x13Au,                                   /* 0x0338AC move.w $3390e(pc,d0.w),$13a(a2) */
                  rd16(m, 0x0003390Eu + (uint32_t)(int32_t)(int16_t)d0w));
         }
-        r->a[1] = 0x0003398Cu;                                     /* 0x0338B2 lea.l $3398c(pc),a1 */
+        r->a[1] = 0x0003398Cu;                                     /* 0x0338B2 lea.l $3398c(pc),a1 ; 0x0338B6 bra.b $338bc */
     }
 
     wr16(m, a2 + 0x13Au, (uint16_t)(rd16(m, a2 + 0x13Au) - 1u));   /* 0x0338BC subq.w #$1,$13a(a2) */

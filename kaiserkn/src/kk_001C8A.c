@@ -22,7 +22,7 @@ int Kk_001C8A(const f3mem_t *m, f3regs_t *r)
                 break;
             }
             a1 -= 2u;                                              /* 0x001C96 move.w d1,-(a1) */
-            wr16(m, a1, (uint16_t)d1);
+            wr16(m, a1, (uint16_t)d1);                             /* 0x001C96 ; 0x001C98 bra.b $1c92 */
         }
 
         d1 = (a0 + 5u) & ~1u;                                      /* 0x001C9A..0x001C9E move.l a0,d1 ; addq.l #5,d1 ; bclr #0,d1 */

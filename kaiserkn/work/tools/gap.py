@@ -5,7 +5,8 @@ A path counts only when a MAME capture runs it: `check` builds the draft with gc
 every capture of the routine (old fn_/seg_ ones and new gap_ ones) and refuses any newly claimed
 instruction address (0xADDR comment) that sits on a line no passing capture executed.
 
-  gap.py show ADDR             untranslated runs of ADDR (whole tree), its C file, its captures
+  gap.py show ADDR             runs of ADDR not validated yet (untranslated, or translated but never
+        run by a passing capture; as of the last exec_cov.py), its C file, its captures
   gap.py cap FUNC TAG STATE HOOK|- [MODE=full|seg] [EXIT=ret|PC,PC] [N=12] [MAXF=300] [F3_xxx=..]
         extra capture kaiserkn/work/ram/gap_FUNC_TAG_* (never touches the old captures).
         HOOK = PC where FUNC is injected (000276 = per frame); "-" = natural entry at FUNC.
@@ -72,6 +73,12 @@ def tree_claims(skip=None):
     for f in glob.glob("kaiserkn/src/*.c"):
         if f != skip: s |= claims(open(f).read())
     return s
+
+
+def validated():
+    """addresses the full test really executes (written by exec_cov.py)"""
+    p = "kaiserkn/work/exec_good.txt"
+    return {int(x, 16) for x in open(p).read().split()} if os.path.exists(p) else tree_claims()
 
 
 def rows(path):
@@ -159,8 +166,8 @@ def executed_claims(text, ex):
 def check(func, src, quiet=False, fix=False):
     text = open(src).read(); old = f"kaiserkn/src/kk_{func}.c"
     if not re.search(rf"\bint Kk_{func}\(", text): print(f"RESULT {func}: REFUSED (no int Kk_{func}())"); return None
-    I = insns(); before = tree_claims() & I.keys()
-    new = (claims(text) & I.keys()) - before
+    I = insns(); before = tree_claims() & I.keys(); val = validated()
+    new = (claims(text) & I.keys()) - val
     lost = before - (tree_claims(old) | claims(text))
     if not captures(func): print(f"RESULT {func}: NO CAPTURES (gap.py cap first)"); return None
     res, ex, err = run_all(func, src)
@@ -171,7 +178,9 @@ def check(func, src, quiet=False, fix=False):
         print(f"  {os.path.basename(p)}: {a}/{n} bit-exact, {u} undecompiled")
         if not g and not quiet: print("\n".join("    " + l for l in out.splitlines()[-22:]))
     good = executed_claims(text, ex or {})
-    dead = sorted(new - good)
+    dead = sorted(new - good - before)
+    stale = sorted((new - good) & before)
+    if stale: print(f"  still to capture: {sum(I[x] for x in stale)} bytes translated here that no capture runs:", " ".join(f"{x:06X}" for x in stale[:60]))
     gain = sum(I[x] for x in new & good); loss = sum(I[x] for x in lost)
     if dead:
         print(f"  {sum(I[x] for x in dead)} bytes claimed as translated but NEVER EXECUTED by a capture (capture them, or mark those "
@@ -203,13 +212,18 @@ def accept(func, src, fix=False):
         if isnew and os.path.exists(dst): print("REFUSED: somebody installed it meanwhile, re-check"); return 1
         code = open(src).read(); os.makedirs("kaiserkn/work/gaps_prev", exist_ok=True)
         if not isnew: shutil.copy2(dst, f"kaiserkn/work/gaps_prev/kk_{func}.c.{int(time.time())}")
-        inc = open(INC).read(); h = open(HDR).read()
+        inc0 = inc = open(INC).read(); h = open(HDR).read(); prev = None if isnew else open(dst).read()
         for p, mode in captures(func):
             if f'"{p}"' not in inc:
                 inc += f'    {{ "Kk 0x{func} {os.path.basename(p)[len("gap_" + func) + 1:]} gap", "{p}", Kk_{func}, {"SEGREGS" if mode == "seg" else "FULLREGS"} }},\n'
         proto = f"int Kk_{func}(const f3mem_t *m, f3regs_t *r); /* ROM 0x{func} */\n"
         if f"int Kk_{func}(" not in h: open(HDR, "w").write(h.replace("/* END generated */", proto + "/* END generated */"))
         open(dst + ".tmp", "w").write(code); os.replace(dst + ".tmp", dst); open(INC, "w").write(inc)
+        if not isnew and any(f"Kk_{func}(" in open(f).read() for f in glob.glob("kaiserkn/src/kk_*.c") if f != dst):
+            print("shared routine: running the full test (~1 min)", flush=True)
+            if fulltest():
+                open(dst, "w").write(prev); open(INC, "w").write(inc0)
+                print("REFUSED: the full test fails with this version (failures above: its callers, or someone else's change); rolled back"); return 1
     print(f"ACCEPTED {dst}"); return 0
 
 
@@ -255,15 +269,20 @@ def drop(func, tag):
 
 
 def show(a):
-    n = G.funcs.get(int(a, 16), 0); x = int(a, 16); cl = tree_claims(); own = [f for f in glob.glob("kaiserkn/src/*.c")
-        if re.search(rf"ROM (?:0x[0-9A-Fa-f]{{6}},\s*)*0x{a}", open(f).read())]
+    n = G.funcs.get(int(a, 16), 0); x = int(a, 16); cl = tree_claims(); val = validated()
+    own = [f for f in glob.glob("kaiserkn/src/*.c") if re.search(rf"ROM (?:0x[0-9A-Fa-f]{{6}},\s*)*0x{a}", open(f).read())]
+    data = [(int(s, 16), int(e, 16)) for f in own for s, e in re.findall(r"DATA 0x([0-9A-Fa-f]{6})-0x([0-9A-Fa-f]{6})", open(f).read())]
     print(f"{a}: span {n} bytes, mentioned in {' '.join(own)}")
     cur = None
+    def flush():
+        if cur: print(f"  {cur[2]:<26} 0x{cur[0]:06X}..0x{cur[1]:06X}")
     for i in md.disasm(G.rom[x:x + n], x):
-        if i.mnemonic.startswith(".") or i.address in cl:
-            if cur: print(f"  untranslated 0x{cur[0]:06X}..0x{cur[1]:06X}"); cur = None
-        else: cur = [cur[0] if cur else i.address, i.address]
-    if cur: print(f"  untranslated 0x{cur[0]:06X}..0x{cur[1]:06X}")
+        k = i.address
+        if i.mnemonic.startswith(".") or k in val or any(s <= k <= e for s, e in data): flush(); cur = None; continue
+        st = "translated, never captured" if k in cl else "untranslated"
+        if cur and cur[2] == st: cur[1] = k
+        else: flush(); cur = [k, k, st]
+    flush()
     for p, m in captures(a): print("  capture", os.path.basename(p), m)
 
 

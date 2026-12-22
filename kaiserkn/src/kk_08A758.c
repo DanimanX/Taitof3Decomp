@@ -65,7 +65,7 @@ L_08A764:
 
     {
         int16_t idx = (int16_t)r->d[5];
-        uint32_t a4 = (uint32_t)(0x0008A96Cu + (int32_t)idx * 2);  /* 0x08A77E lea.l $1ec(pc, d5.w * 2), a4 */
+        uint32_t a4 = (uint32_t)(0x0008A96Cu + (int32_t)idx * 2);  /* 0x08A77E..0x08A784 lea.l $1ec(pc, d5.w * 2), a4 */
         a4 = (uint32_t)((int32_t)a4 + (int32_t)(int16_t)rd16(m, a4)); /* 0x08A786 adda.w (a4), a4 */
         r->a[4] = a4;
     }

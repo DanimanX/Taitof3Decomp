@@ -13,8 +13,7 @@ int Kk_0003D2(const f3mem_t *m, f3regs_t *r)
     uint32_t d2 = r->d[2];
 
     if (rd8(m, a5 - 0x7EFAu) == 0u) {                              /* 0x0003E2..0x0003E6 tst.b -$7efa(a5) ; bne.b $3ea */
-        /* 0x0003E8 (no capture reaches it yet, not counted) */
-        d0 = 0x3Eu;
+        d0 = 0x3Eu;                                                /* 0x0003E8 moveq #$3e,d0 */
     }
     a1 += (uint32_t)(int32_t)d0;                                   /* 0x0003EA adda.l d0,a1 */
     wr16(m, a5 - 0x7EF8u, (uint16_t)d0);                           /* 0x0003EC move.w d0,-$7ef8(a5) */
@@ -78,7 +77,7 @@ int Kk_0003D2(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0w);
     r->d[1] = set_word(r->d[1], d1w);
     r->d[2] = d2;
-    r->d[3] = set_word(r->d[3], d3w);
+    r->d[3] = d3w;                                                 /* moveq at 0x000454 cleared the high word */
     r->a[0] = a0;
     r->a[1] = a1;
     r->a[7] += 4u;                                                 /* 0x000476 rts */

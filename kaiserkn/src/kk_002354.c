@@ -13,7 +13,7 @@ int Kk_002354(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 0u, r->d[4]);
     wr32(m, r->a[7] + 4u, r->d[5]);
 
-    d4 = (d4 >> 4) | (d4 << 28);                   /* 0x00235E ror.l #$4,d4 */
+    d4 = (d4 >> 4) | (d4 << 28);                   /* 0x00235E ror.l #$4,d4 ; 0x002360 bra.b $237a */
 
     for (;;) {                                     /* 0x002360 bra.b $237a */
         uint16_t d4w = (uint16_t)(d4 & 0xFFFFu);

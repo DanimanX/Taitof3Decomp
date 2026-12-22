@@ -40,7 +40,7 @@ int Kk_037314(const f3mem_t *m, f3regs_t *r)
             break;
         }
         d0w = (uint16_t)(d0w - w);
-        a0 += 0x24u;                                               /* 0x03733C lea.l $24(a0),a0 */
+        a0 += 0x24u;                                               /* 0x03733C lea.l $24(a0),a0 ; 0x037340 bra.b $37336 (loop back) */
     }
 
     r->d[0] = set_word(r->d[0], d0w);

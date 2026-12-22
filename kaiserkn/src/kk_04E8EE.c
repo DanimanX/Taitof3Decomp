@@ -186,7 +186,7 @@ int Kk_04E8EE(const f3mem_t *m, f3regs_t *r)
                     wr16(m, a4, ph);                               /* 0x04E97C */
                     uint16_t idx = (uint16_t)(ph >> 8);            /* 0x04E97E lsr.w #$8,d0 */
                     r->d[0] = set_word(r->d[0], idx);
-                    wr16(m, a4 + 0x0Eu, rd16(m, 0x0004E99Cu + (uint32_t)idx * 2u)); /* 0x04E980 */
+                    wr16(m, a4 + 0x0Eu, rd16(m, 0x0004E99Cu + (uint32_t)idx * 2u)); /* 0x04E980 ; 0x04E986 nop ; 0x04E988 nop */
                 }
             }
             r->d[5] = set_word(r->d[5], 0x02B8u);                  /* 0x04E98A move.w #$2b8,d5 */

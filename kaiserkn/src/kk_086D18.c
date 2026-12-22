@@ -421,8 +421,11 @@ L_086E3A:
     }
     push_word(m, r, 0x0047u);                                      /* 0x086E50 move.w #$47, -(a7) */
     push_long(m, r, 0x00086E58u);                                  /* 0x086E54 jsr $cd2.w */
-    if (Kk_000CD2(m, r) < 0) {
-        return -1;
+    {
+        int rc = sKk_000CD2(m, r);
+        if (rc != 0) {                                             /* > 0: yielded inside $b56 */
+            return (rc > 0) ? 0 : -1;
+        }
     }
     r->a[7] += 2u;                                                 /* 0x086E58 addq.l #$2, a7 */
     push_long(m, r, 0x00086E60u);                                  /* 0x086E5A jsr $55d4.l */
@@ -465,6 +468,8 @@ L_086E8C:
     return 0;
 
 L_086E9C:
-    r->a[7] += 6u;                                                 /* 0x086E9C addq.l #$2, a7 ; 0x086E9E rts */
+    r->a[7] += 2u;                                                 /* 0x086E9C addq.l #$2, a7 */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x086E9E rts */
+    r->a[7] += 4u;
     return 0;
 }

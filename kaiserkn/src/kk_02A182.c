@@ -27,7 +27,7 @@ int Kk_02A182(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = a0;
-    r->d[0] = (uint32_t)(int32_t)val;                              /* 0x02A1A4/B6/C8/DC ext.l d0 */
-    r->a[7] += 4u;                                                 /* 0x02A1A6/B8/CA/DE rts */
+    r->d[0] = (uint32_t)(int32_t)val;                              /* 0x02A1A4 / 0x02A1B6 / 0x02A1C8 / 0x02A1DC ext.l d0 */
+    r->a[7] += 4u;                                                 /* 0x02A1A6 / 0x02A1B8 / 0x02A1CA / 0x02A1DE rts */
     return 0;
 }

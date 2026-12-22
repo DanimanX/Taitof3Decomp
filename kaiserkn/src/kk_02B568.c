@@ -27,7 +27,7 @@ int Kk_02B568(const f3mem_t *m, f3regs_t *r)
 
     if ((d6 & (1u << 26)) == 0u && (int32_t)d6 < 0) {              /* 0x02B588..0x02B590 btst #$1a,d6 ; bne.b ; tst.l d6 ; bpl.b */
         if (rd32(m, a3 + 0x34u) != 0u) {                           /* 0x02B592..0x02B596 tst.l $34(a3) ; beq.b $2b5a0 */
-            if (d2w <= 0x0088u) {                                  /* 0x02B598..0x02B59C cmpi.w #$88,d2 ; bls.b $2b5a6 */
+            if (d2w <= 0x0088u) {                                  /* 0x02B598..0x02B59C cmpi.w #$88,d2 ; bls.b $2b5a6 (else 0x02B59E bra.b $2b5ac) */
                 r->d[1] = 0xFFFFFFFDu;                             /* 0x02B5A6 moveq #$fd,d1 */
                 r->d[0] = 0u;                                      /* 0x02B5A8 moveq #$0,d0 */
                 r->a[7] += 4u;                                     /* 0x02B5AA rts */

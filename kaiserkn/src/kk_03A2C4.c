@@ -71,7 +71,7 @@ static int helper_03A514(const f3mem_t *m, f3regs_t *r)
     return tail_03A536(m, r);                                      /* 0x03A524 bra.b $3a536 */
 }
 
-int Kk_03A2C4(const f3mem_t *m, f3regs_t *r)
+static int entry_03A2C4(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w;
 
@@ -138,4 +138,32 @@ int Kk_03A2C4(const f3mem_t *m, f3regs_t *r)
     /* 0x03A346 jmp $2aa3c.l */
     push_long(m, r, 0x0002AA40u);                                  /* 0x02AA3C jsr $2aa22(pc) */
     return yield_02AA22(m, r);
+}
+
+/* leave the segment at another ROM address (external branch, or a callee that can yield) */
+static int leave(f3regs_t *r, uint32_t pc)
+{
+    r->pc = pc;
+    return 0;
+}
+
+int Kk_03A2C4(const f3mem_t *m, f3regs_t *r)
+{
+    switch (r->pc) {
+    case 0x03A2F2u: goto L_03A2F2;   /* other entry of this span */
+    case 0x03A308u: goto L_03A308;   /* other entry of this span */
+    case 0x03A35Cu: goto L_03A35C;   /* other entry of this span */
+    default: return entry_03A2C4(m, r);
+    }
+
+L_03A2F2:
+    return leave(r, 0x03A5C4u);                                        /* 0x03A2F2 bra.w $3a5c4 */
+L_03A308:
+    return leave(r, 0x03A5CCu);                                        /* 0x03A308 bra.w $3a5cc */
+L_03A35C:
+    push_long(m, r, 0x03A360u);                                        /* 0x03A35C jsr $1ffa.w */
+    if (Kk_001FFA(m, r) < 0) return -1;
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0xCu));           /* 0x03A360 andi.w #$c, d0 */
+    /* DATA 0x03A34C-0x03A35B: 4 jump targets (0003A36A 0003A380 0003A39E 0003A3D8) read by 0x03A364 */
+    return leave(r, rd32(m, 0x03A34Cu + (uint32_t)(int16_t)r->d[0]));  /* 0x03A364 jmp ([$4a34c, pc, d0.w]) */
 }

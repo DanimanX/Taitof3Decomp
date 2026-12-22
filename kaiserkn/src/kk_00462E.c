@@ -157,6 +157,27 @@ static int yield_00462E(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t
     return 0;
 }
 
+/* voice / sound effect `id` through 0x096D0A */
+static int play_00462E(const f3mem_t *m, f3regs_t *r, uint16_t id, uint32_t next)
+{
+    push_word(m, r, id);
+    push_long(m, r, next);
+    if (sKk_096D0A(m, r) < 0) return -1;
+    r->a[7] += 2u;
+    return 0;
+}
+
+/* set the flag at A5+flag and call 0x000B98 on player task `task` */
+static int start_extra(const f3mem_t *m, f3regs_t *r, uint32_t flag, uint16_t task, uint32_t next)
+{
+    wr8(m, r->a[5] + flag, 0xFFu);
+    push_word(m, r, task);
+    push_long(m, r, next);
+    if (Kk_000B98(m, r) < 0) return -1;
+    r->a[7] += 2u;
+    return 0;
+}
+
 int Kk_00462E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -166,6 +187,10 @@ int Kk_00462E(const f3mem_t *m, f3regs_t *r)
     case 0x004644u: goto L_004644;
     case 0x00465Cu: goto L_00465C;
     case 0x004674u: goto L_004674;
+    case 0x004660u: goto L_004660;                                 /* round 3 */
+    case 0x004690u: goto L_004690;                                 /* round 4 */
+    case 0x00474Au:
+    case 0x00474Eu: return Kk_0046FE(m, r);
     case 0x00468Cu: goto L_00468C;
     case 0x0046A4u: goto L_0046A4;
     case 0x0046BEu: goto L_0046BE;
@@ -180,8 +205,7 @@ int Kk_00462E(const f3mem_t *m, f3regs_t *r)
 
 L_00462E:
     if ((r->sr & 0x04u) != 0u) {                                   /* 0x00462E beq.b $4690 */
-        /* 0x004690 (no capture reaches it yet, not counted) */
-        return -1;
+        goto L_004690;
     }
     push_word(m, r, 0x01E1u);                                      /* 0x004630 move.w #$1e1,-(a7) */
     push_long(m, r, 0x00463Au);                                    /* 0x004634 jsr $96d0a.l */
@@ -204,17 +228,26 @@ L_00465C:
     r->a[7] += 2u;                                                 /* 0x00465C addq.l #$2,a7 */
     goto L_0046A6;                                                 /* 0x00465E bra.b $46a6 */
 
+L_004660:
+    if (play_00462E(m, r, 0x01E1u, 0x00466Au) < 0) return -1;      /* 0x004660, 0x004664, 0x00466A */
+    return yield_00462E(m, r, 0x001Eu, 0x004674u);                 /* 0x00466C, 0x004670 */
+
 L_004674:
-    /* 0x004674 (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 2u;                                                 /* 0x004674 addq.l #$2,a7 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 0x01DFu));    /* 0x004676 addi.w #$1df,d0 */
+    if (play_00462E(m, r, (uint16_t)r->d[0], 0x004682u) < 0) return -1; /* 0x00467A, 0x00467C, 0x004682 */
+    return yield_00462E(m, r, 0x0046u, 0x00468Cu);                 /* 0x004684, 0x004688 */
 
 L_00468C:
-    /* 0x00468C (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 2u;                                                 /* 0x00468C addq.l #$2,a7 */
+    goto L_0046A6;                                                 /* 0x00468E bra.b $46a6 */
+
+L_004690:
+    if (play_00462E(m, r, 0x01E5u, 0x00469Au) < 0) return -1;      /* 0x004690, 0x004694, 0x00469A */
+    return yield_00462E(m, r, 0x0064u, 0x0046A4u);                 /* 0x00469C, 0x0046A0 */
 
 L_0046A4:
-    /* 0x0046A4 (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 2u;                                                 /* 0x0046A4 addq.l #$2,a7 */
 
 L_0046A6:
     push_long(m, r, 0x000054C0u);                                  /* 0x0046A6 move.l #$54c0,-(a7) */
@@ -239,8 +272,7 @@ L_0046D4:
     wr8(m, a5 + 0x13A2u, 0xFFu);                                   /* 0x0046D6 st.b $13a2(a5) */
 L_0046DA:
     if (rd8(m, a5 + 0x139Au) != 0u) {                              /* 0x0046DA..0x0046DE bne.w $480e */
-        /* 0x00480E (no capture reaches it yet, not counted) */
-        return -1;
+        goto L_00480E;
     }
     return yield_00462E(m, r, 0x0001u, 0x0046EAu);                 /* 0x0046E2..0x0046E6 */
 
@@ -253,22 +285,117 @@ L_0046EA:
             goto L_0046DA;
         }
     }
-    /* 0x0046F6 (no capture reaches it yet, not counted) */
-    return -1;
+    push_word(m, r, 0x58u);                                        /* 0x0046F6 move.w #$58,-(a7) */
+    push_long(m, r, 0x0046FEu);                                    /* 0x0046FA jsr $b56.w */
+    if (Kk_000B56(m, r) < 0) return -1;
+    r->pc = 0x0046FEu;                                             /* somebody joins: the task goes on in Kk_0046FE */
+    return Kk_0046FE(m, r);
 
 L_004744:
-    /* 0x004744 (no capture reaches it yet, not counted) */
-    return -1;
+    return Kk_0046FE(m, r);
+
+    /* the round is over (0x139A != 0); special case for 0x13A6 = 11 or 12 when a lone player has won */
+L_00480E:
+    if (rd16(m, a5 + 0x13A6u) == 0x0Bu) goto L_00489E;             /* 0x00480E, 0x004814 */
+    if (rd16(m, a5 + 0x13A6u) != 0x0Cu) goto L_00492C;             /* 0x004818, 0x00481E */
+    if (rd16(m, a5 + 0x45ACu) != 0x0Bu) goto L_00492C;             /* 0x004822, 0x004828 */
+    if (rd8(m, a5 + 0x139Bu) != 0u) {                              /* 0x00482C, 0x004830 */
+        if (rd8(m, a5 + 0x139Cu) != 0u) goto L_00492C;             /* 0x004832, 0x004836 */
+        r->a[2] = a5 + 0x31CCu;                                    /* 0x00483A lea.l $31cc(a5),a2 */
+        r->a[3] = a5 + 0x33CCu;                                    /* 0x00483E lea.l $33cc(a5),a3 */
+        r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x60u));     /* 0x004842 move.w $60(a2),d0 */
+        if ((int16_t)r->d[0] <= (int16_t)rd16(m, r->a[3] + 0x60u)) goto L_00492C; /* 0x004846, 0x00484A */
+        if (rd8(m, r->a[2] + 0xE4u) == 0u) goto L_00492C;          /* 0x00484E, 0x004852 */
+        if (start_extra(m, r, 0x13CAu, 0x12u, 0x004862u) < 0) return -1; /* 0x004856, 0x00485A, 0x00485E, 0x004862 */
+        goto L_00492C;                                             /* 0x004864 bra.w $492c */
+    }
+    if (rd8(m, a5 + 0x139Cu) == 0u) goto L_00492C;                 /* 0x004868, 0x00486C */
+    r->a[2] = a5 + 0x33CCu;                                        /* 0x004870 lea.l $33cc(a5),a2 */
+    r->a[3] = a5 + 0x31CCu;                                        /* 0x004874 lea.l $31cc(a5),a3 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x60u));         /* 0x004878 move.w $60(a2),d0 */
+    if ((int16_t)r->d[0] <= (int16_t)rd16(m, r->a[3] + 0x60u)) goto L_00492C; /* 0x00487C, 0x004880 */
+    if (rd8(m, r->a[2] + 0xE4u) == 0u) goto L_00492C;              /* 0x004884, 0x004888 */
+    if (start_extra(m, r, 0x13C9u, 0x11u, 0x004898u) < 0) return -1; /* 0x00488C, 0x004890, 0x004894, 0x004898 */
+    goto L_00492C;                                                 /* 0x00489A bra.w $492c */
+
+L_00489E:
+    if (rd16(m, a5 + 0x45ACu) != 9u) goto L_00492C;                /* 0x00489E, 0x0048A4 */
+    if (rd8(m, a5 + 0x139Bu) != 0u) {                              /* 0x0048A8, 0x0048AC */
+        if (rd8(m, a5 + 0x139Cu) != 0u) goto L_00492C;             /* 0x0048AE, 0x0048B2 */
+        r->a[2] = a5 + 0x31CCu;                                    /* 0x0048B4 lea.l $31cc(a5),a2 */
+        r->a[3] = a5 + 0x33CCu;                                    /* 0x0048B8 lea.l $33cc(a5),a3 */
+        r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x60u));     /* 0x0048BC move.w $60(a2),d0 */
+        if ((int16_t)r->d[0] <= (int16_t)rd16(m, r->a[3] + 0x60u)) goto L_00492C; /* 0x0048C0, 0x0048C4 */
+        if (rd8(m, r->a[2] + 0xE4u) == 0u) goto L_00492C;          /* 0x0048C6, 0x0048CA */
+        if ((int8_t)rd8(m, r->a[2] + 0xF3u) <= 5) {                /* 0x0048CC, 0x0048D2 */
+            if (rd8(m, a5 + 0x13CEu) == 0u) goto L_00492C;         /* 0x0048D4, 0x0048D8 */
+        }
+        wr8(m, a5 + 0x13CDu, 0xFFu);                               /* 0x0048DA st.b $13cd(a5) */
+        if (start_extra(m, r, 0x13CAu, 0x12u, 0x0048EAu) < 0) return -1; /* 0x0048DE, 0x0048E2, 0x0048E6, 0x0048EA */
+        goto L_00492C;                                             /* 0x0048EC bra.b $492c */
+    }
+    if (rd8(m, a5 + 0x139Cu) == 0u) goto L_00492C;                 /* 0x0048EE, 0x0048F2 */
+    r->a[2] = a5 + 0x33CCu;                                        /* 0x0048F4 lea.l $33cc(a5),a2 */
+    r->a[3] = a5 + 0x31CCu;                                        /* 0x0048F8 lea.l $31cc(a5),a3 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x60u));         /* 0x0048FC move.w $60(a2),d0 */
+    if ((int16_t)r->d[0] <= (int16_t)rd16(m, r->a[3] + 0x60u)) goto L_00492C; /* 0x004900, 0x004904 */
+    if (rd8(m, r->a[2] + 0xE4u) == 0u) goto L_00492C;              /* 0x004906, 0x00490A */
+    if ((int8_t)rd8(m, r->a[2] + 0xF3u) <= 5) {                    /* 0x00490C, 0x004912 */
+        if (rd8(m, a5 + 0x13CEu) == 0u) goto L_00492C;             /* 0x004914, 0x004918 */
+    }
+    wr8(m, a5 + 0x13CDu, 0xFFu);                                   /* 0x00491A st.b $13cd(a5) */
+    if (start_extra(m, r, 0x13C9u, 0x11u, 0x00492Au) < 0) return -1; /* 0x00491E, 0x004922, 0x004926, 0x00492A */
+
+L_00492C:
+    r->a[2] = a5 + 0x31CCu;                                        /* 0x00492C lea.l $31cc(a5),a2 */
+    r->a[3] = a5 + 0x33CCu;                                        /* 0x004930 lea.l $33cc(a5),a3 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x60u));         /* 0x004934 move.w $60(a2),d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, r->a[3] + 0x60u))); /* 0x004938 add.w $60(a3),d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 2u));         /* 0x00493C addq.w #$2,d0 */
+    if ((uint16_t)r->d[0] != 0u) {                                 /* 0x00493E beq.b $4956 */
+        if ((int8_t)rd8(m, a5 + 0x139Au) < 0) {                    /* 0x004940, 0x004944 */
+            push_long(m, r, 0x0000551Cu);                          /* 0x004946 move.l #$551c,-(a7) */
+            push_word(m, r, 3u);                                   /* 0x00494C move.w #$3,-(a7) */
+            push_long(m, r, 0x004954u);                            /* 0x004950 jsr $cdc.w */
+            if (Kk_000CDC(m, r) < 0) return -1;
+            r->a[7] += 6u;                                         /* 0x004954 addq.l #$6,a7 */
+        }
+    }
+L_004956:
+    return yield_00462E(m, r, 1u, 0x00495Eu);                      /* 0x004956, 0x00495A */
 
 L_00495E:
-    /* 0x00495E (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 2u;                                                 /* 0x00495E addq.l #$2,a7 */
+    if ((int8_t)rd8(m, a5 + 0x139Au) < 0)                          /* 0x004960 tst.b $139a(a5) */
+        goto L_004956;                                             /* 0x004964 bmi.b $4956 */
+    wr16(m, a5 + 0x13A8u, 0u);                                     /* 0x004966 clr.w $13a8(a5) */
+    r->a[2] = a5 + 0x31CCu;                                        /* 0x00496A lea.l $31cc(a5),a2 */
+    r->a[3] = a5 + 0x33CCu;                                        /* 0x00496E lea.l $33cc(a5),a3 */
+L_004972:
+    /* wait until the four words at +1 of what +0x2C and +0x30 of both fighters point to are 0 */
+    r->d[0] = set_word(r->d[0], rd16(m, rd32(m, r->a[2] + 0x2Cu) + 1u)); /* 0x004972 move.w ([$2c,a2],1),d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, rd32(m, r->a[3] + 0x2Cu) + 1u))); /* 0x00497A */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, rd32(m, r->a[2] + 0x30u) + 1u))); /* 0x004982 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, rd32(m, r->a[3] + 0x30u) + 1u))); /* 0x00498A */
+    if ((uint16_t)r->d[0] != 0u)                                   /* 0x004992 beq.b $49a0 */
+        return yield_00462E(m, r, 1u, 0x00499Cu);                  /* 0x004994, 0x004998 */
+L_0049A0:
+    /* .. and until +0x5A, +0x58 and +0x1A of both fighters are 0 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x5Au));         /* 0x0049A0 move.w $5a(a2),d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, r->a[3] + 0x5Au))); /* 0x0049A4 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, r->a[2] + 0x58u))); /* 0x0049A8 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, r->a[3] + 0x58u))); /* 0x0049AC */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, r->a[2] + 0x1Au))); /* 0x0049B0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + rd16(m, r->a[3] + 0x1Au))); /* 0x0049B4 */
+    if ((uint16_t)r->d[0] != 0u)                                   /* 0x0049B8 beq.b $49c6 */
+        return yield_00462E(m, r, 1u, 0x0049C2u);                  /* 0x0049BA, 0x0049BE */
+    return yield_00462E(m, r, 0x0014u, 0x0049CEu);                 /* 0x0049C6, 0x0049CA */
 
 L_00499C:
-    /* 0x00499C (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 2u;                                                 /* 0x00499C addq.l #$2,a7 */
+    goto L_004972;                                                 /* 0x00499E bra.b $4972 */
 
 L_0049C2:
-    /* 0x0049C2 (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 2u;                                                 /* 0x0049C2 addq.l #$2,a7 */
+    goto L_0049A0;                                                 /* 0x0049C4 bra.b $49a0 */
 }

@@ -122,7 +122,7 @@ static int sKk_002D04(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    r->a[1] = 0x00002DECu;                                         /* 0x002D0A lea.l $2dec(pc),a1 */
+    r->a[1] = 0x00002DECu;                                         /* 0x002D0A lea.l $2dec(pc),a1 ; 0x002D0E bra.b $2cd8 */
     wr32(m, r->a[0] + 6u, r->d[0]);                                /* 0x002CD8 move.l d0,$6(a0) */
     wr32(m, r->a[0] + 0xAu, rd32(m, r->a[7] + 8u));                /* 0x002CDC move.l $8(a7),$a(a0) */
     wr32(m, r->a[0] + 0xEu, rd32(m, r->a[7] + 4u));                /* 0x002CE2 move.l $4(a7),$e(a0) */

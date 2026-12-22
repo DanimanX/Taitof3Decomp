@@ -8,6 +8,12 @@ ran them. Your job: capture those paths in MAME, translate them, install. MAME i
 Read first: kaiserkn/work/AGENT_BRIEF.md (C conventions; its rules on where to write and what not to
 run are replaced by this file) and kaiserkn/work/CAPTURE_BRIEF.md (states, TRAMOS = task bodies).
 
+**Goal: 100% VALIDATED.** Pending list: kaiserkn/work/exec_gaps.tsv (ADDR, missing bytes, span, own file, bytes translated
+but never run by a capture), refreshed about every 20 min. Two kinds of gap, both shown by `gap.py show`:
+"untranslated", and "translated, never captured": the C exists but nothing has proved it. For the second kind add captures that
+run it (fix the C if it turns out wrong), then `gap.py accept FUNC <copy of the file>`; if the C runs but its address is only in the
+file header or in a comment that is not next to the code, put the address on the line that does the work.
+
 ## Loop for each routine
 
 1. `python3 kaiserkn/work/tools/gap.py show ADDR`: missing ranges, C file(s), captures.
@@ -61,6 +67,28 @@ Per routine: bytes gained, what is left and why. Then general findings that help
   6002E=F0, 60091=40, 6000E=00), 4167C2 bits 4/5/6 = wait loops (44 = skip/exit), sprite slots 4165A6+16*n.
 - `Kk_064248` yields inside itself: push the return address, r->pc = 0x64248, return its result; the next insn is a resume point.
 - C generator for straight script code: kaiserkn/work/drafts/gaps/tsk_gen.py START END FUNC [statics].
+- CPU-AI task routines (029C00-03BFFF), automatic: kaiserkn/work/drafts/gaps/aigen/drive.py (`AIGEN_CFG=mycfg drive.py all ADDR,..`; copy
+  cfg.py's form into your own aigen/mycfg.py). gen.py writes the C from the disassembly, sim.c fuzzes it to find a few inputs that reach
+  every instruction and branch side, drive.py captures them in MAME, checks and accepts. MAME stays the oracle: a wrong C still fails.
+  - Capture form: HOOK 000276, P_play2500, `MODE=seg F3_NOIRQ=1 F3_COND=a5==1` (blocks natural entries), EXIT = 000A86,000276 + the outside
+    jump targets; INJECT_REGS sets PC (entry or the PC after each jsr that yields), D0-D7, A0-A6, SP and SR (use SR=0/4, never 07xx: the
+    mask would stay raised and the capture stops at 1 pair). Synthetic A2/A3/A5/sub-objects/stack go in free RAM with F3_POKE32: 411500-413000,
+    418000-41A000, 41A600-41AD00, 41B700-41E700, 41E800-41F800. RNG seed = (A5-0x1E40).w, difficulty (A5+13BC), so a fake A5 fixes the dice.
+  - C form: `switch (r->pc)` on the resume PCs, every callee called with r->pc = its address, stop when r->pc == 0x000A86 afterwards,
+    rts sets r->pc to the popped address. After a wait helper Z means D0 == 0 (they all end in moveq #0/#-1).
+  - `lea table(pc),a0 ... sub.w (a0,d1.w),d0 ... jmp (a0)`: table of 7 entries x 0x24 bytes (16 weights.w + handler.l) = DATA.
+  - Installed shared helpers: 02A8A2 (yield + refresh D2/D3/D6/D7), 02A902, 02A96A, 02A9E0, 02AA22, 02AA3C, 02AA50, 02AAB8, 02AB66, 02ABB0, 02ED28.
+- CPU AI / object code (any straight routine): kaiserkn/work/drafts/gaps/cpuai/. `batch.sh all FUNC` = C draft from the ROM (gen.py) + capture inputs
+  found with a ROM interpreter that covers every instruction and both sides of each branch (pick.py) + gap.py cap + check; `go.sh FUNC..` also accepts.
+  conf.py: `entries` (extra entry points of the span), `also`/`hi`/`stop` (address ranges), `deep` = calls followed up to `jsr $A86` (else the segment
+  ends at the callee entry), `hyb` = keep the old C for the normal entry and add only the new resume points, `data` = proven tables, `mode`.
+  Always fall back to `gap.py check`: MAME decides, not the interpreter.
+- Synthetic fighters that worked (free RAM): A5 = 41A300+20*k (needs -1E40 PRNG seed, +13A6, +13BC, +13BE, +1398, +139A, +3161), A2 = 41B800+180*k,
+  A3 = 41BE00+100*k, projectiles (A3+2C/+30) at 41C600+40*k, script stack (A2+120/+122) = 41D300. PRNG 0x001FFA is invertible: poke the seed that gives 0.
+- After a call that yields: start with PC=<return address>, D0 and SR set (SR=0/4/8 = plus/zero/minus, user mode) and F3_SRCOL=1. EXIT may list
+  000276 to catch an `rts`, or a callee entry (push the return address, r->pc = callee, return 0).
+- Weight tables of the AI: 16 words + jump target (0x24 bytes per entry), last entry all 0x00FF. Capstone omits the scale of `(d8,PC,Dn)` and is 2 bytes
+  off for `movem (d8,PC,Dn)`.
 
 ## Small gaps (< 40 bytes)
 
@@ -68,3 +96,6 @@ Many 2-8 byte gaps are instructions the C already models but whose address comme
 `movem` restore, a `bra`). For each one read the instruction and the C: if a line really does its work, add the address
 to that line's comment (gap.py still requires that a capture executes that line). If nothing models it, or it is a
 missing branch, translate and capture it like any other gap. Never put an address on a line that does something else.
+- Kk_0066DE protocol (fixed 06:45, stable): with r->pc = 0x0066DE (or 0x00690A to resume) it runs as a task: pushes and returns 0 with
+  r->pc = 0xA86 at the yield. With any other r->pc it returns -1 at 0x006902 BEFORE the two pushes (older callers do them). Do not change it.
+- A shared routine keeps its contract with the installed callers; `accept` now runs the full test for shared routines and rolls back on failure.

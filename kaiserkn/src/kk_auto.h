@@ -1991,5 +1991,11 @@ int Kk_02ABB0(const f3mem_t *m, f3regs_t *r); /* ROM 0x02ABB0 */
 int Kk_02DDF0(const f3mem_t *m, f3regs_t *r); /* ROM 0x02DDF0 */
 int Kk_02CC12(const f3mem_t *m, f3regs_t *r); /* ROM 0x02CC12 */
 int Kk_02CE2C(const f3mem_t *m, f3regs_t *r); /* ROM 0x02CE2C */
+int Kk_02B74C(const f3mem_t *m, f3regs_t *r); /* ROM 0x02B74C */
+int Kk_0703D4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0703D4 */
+int Kk_029CB6(const f3mem_t *m, f3regs_t *r); /* ROM 0x029CB6 */
+int Kk_02A596(const f3mem_t *m, f3regs_t *r); /* ROM 0x02A596 */
+int Kk_02CBFA(const f3mem_t *m, f3regs_t *r); /* ROM 0x02CBFA */
+int Kk_04E9A4(const f3mem_t *m, f3regs_t *r); /* ROM 0x04E9A4 */
 /* END generated */
 #endif

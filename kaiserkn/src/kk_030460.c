@@ -33,6 +33,7 @@ int Kk_030460(const f3mem_t *m, f3regs_t *r)
                 r->a[7] += 4u;                                     /* 0x0304AA rts */
                 return 0;
             }
+            goto L_0304AC;                                         /* 0x03049E bra.b $304ac */
         } else {
             if (d2w <= 0x0058u) {                                  /* 0x0304A0..0x0304A4 cmpi.w #$58, d2 ; bhi.b $304ac */
                 r->d[1] = 0xFFFFFFFDu;                             /* 0x0304A6 moveq #$fd, d1 */
@@ -43,6 +44,7 @@ int Kk_030460(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+L_0304AC:
     if (rd16(m, a2 + 0x11Eu) == 0u &&                              /* 0x0304AC..0x0304B0 tst.w $11e(a2) ; bne.w $304c6 */
         (int16_t)d2w >= 0 && d2w <= 0x0048u) {                     /* 0x0304B4..0x0304BC tst.w d2 ; bmi ; cmpi.w #$48, d2 ; bhi */
         r->d[1] = set_word(r->d[1], 0xFFF4u);                      /* 0x0304BE move.w #$fff4, d1 */

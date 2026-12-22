@@ -1,6 +1,32 @@
 /* ROM 0x002C34: process the 16 queued copy/palette tasks at A5-0x28C (0x12 bytes per slot). */
 #include "kk_auto.h"
 
+static int run_handler(const f3mem_t *m, f3regs_t *r, uint32_t fn)
+{
+    switch (fn) {
+    case 0x00002DAAu:
+        return Kk_002DAA(m, r);
+    case 0x00002DB2u:
+        return Kk_002DB2(m, r);
+    case 0x00002DE2u:
+        return Kk_002DE2(m, r);
+    case 0x00002DECu:
+        return Kk_002DEC(m, r);
+    case 0x00002E06u:
+        return Kk_002E06(m, r);
+    case 0x00002E3Au:
+        return Kk_002E3A(m, r);
+    case 0x00002E84u:
+        return Kk_002E84(m, r);
+    case 0x00002EF4u:
+        return Kk_002EF4(m, r);
+    case 0x00002F46u:
+        return Kk_002F46(m, r);
+    default:
+        return -1;
+    }
+}
+
 int Kk_002C34(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d2w;
@@ -12,16 +38,18 @@ int Kk_002C34(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         r->d[0] = rd32(m, r->a[2]);                                /* 0x002C3A move.l (a2),d0 */
         if (r->d[0] != 0u) {                                       /* 0x002C3C beq.b $2c5e */
-            /* 0x002C3E (no capture reaches it yet, not counted) */
-            uint16_t delay = rd16(m, r->a[2] + 6u);
-            if (delay != 0u) {
-                wr16(m, r->a[2] + 6u, (uint16_t)(delay - 1u));
+            uint16_t delay = rd16(m, r->a[2] + 6u);                /* 0x002C3E tst.w $6(a2) */
+            if (delay != 0u) {                                     /* 0x002C42 beq.b $2c4a */
+                wr16(m, r->a[2] + 6u, (uint16_t)(delay - 1u));     /* 0x002C44 subq.w #$1,$6(a2) ; 0x002C48 bra.b $2c5e */
             } else {
-                r->a[3] = rd32(m, r->a[2] + 0x0Au);
+                r->a[3] = rd32(m, r->a[2] + 0x0Au);                /* 0x002C4A movem.l $a(a2),a3-a4 */
                 r->a[4] = rd32(m, r->a[2] + 0x0Eu);
-                r->d[3] = (r->d[3] & 0xFFFF0000u) | rd16(m, r->a[2] + 8u);
-                push_long(m, r, 0x00002C58u);
-                return -1;                                         /* 0x002C54 (no capture reaches it yet, not counted) */
+                r->d[3] = set_word(r->d[3], rd16(m, r->a[2] + 8u)); /* 0x002C50 move.w $8(a2),d3 */
+                push_long(m, r, 0x002C58u);                        /* 0x002C54 jsr (d0.l) */
+                if (run_handler(m, r, r->d[0]) < 0)
+                    return -1;
+                wr32(m, r->a[2], 0u);                              /* 0x002C58 clr.l (a2) */
+                wr16(m, r->a[2] + 4u, 0u);                         /* 0x002C5A clr.w $4(a2) */
             }
         }
         r->a[2] += 0x12u;                                          /* 0x002C5E lea.l $12(a2),a2 */

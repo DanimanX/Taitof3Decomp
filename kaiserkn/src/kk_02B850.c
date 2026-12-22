@@ -8,35 +8,38 @@
  * after that yield (resume point 0x02A8AA, shared by every AI handler). */
 #include "kk_auto.h"
 
+/* jsr: push the return address and run the callee; when it (or a helper below it) yields
+ * at 0x000A86, stop here: the task goes on later at one of the resume PCs of the switch. */
+#define CALL(fn, target, ret) do { \
+        push_long(m, r, ret); r->pc = (target); \
+        if (fn(m, r) < 0) return -1; \
+        if (r->pc == 0x000A86u) return 0; } while (0)
+
 int Kk_02B850(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a5 = r->a[5];
-    uint16_t w;
-
-    if (r->pc != 0x0002B850u) {
-        return -1;
+    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x02B860u: goto L_02B860;
+    case 0x02B86Eu: goto L_02B86E;
+    case 0x02B880u: goto L_02B880;
+    case 0x02B88Cu: goto L_02B88C;
+    default: break;
     }
-    push_long(m, r, 0x0002B854u);                                  /* 0x02B850 jsr $1ffa.w */
-    /* ROM 0x001FFA: advance the 16-bit PRNG at A5-0x1E40, result in D0.w */
-    w = rd16(m, a5 - 0x1E40u);                                     /* 0x001FFA move.w -$1e40(a5),d0 */
-    w ^= 0x9630u;                                                  /* 0x001FFE eori.w #$9630,d0 */
-    w = (uint16_t)(w - 0x6553u);                                   /* 0x002002 subi.w #$6553,d0 */
-    w = (uint16_t)((w << 2) | (w >> 14));                          /* 0x002006 rol.w #2,d0 */
-    wr16(m, a5 - 0x1E40u, w);                                      /* 0x002008 move.w d0,-$1e40(a5) */
-    r->a[7] += 4u;                                                 /* 0x00200C rts */
-
-    w = (uint16_t)((w & 1u) + 4u);                                 /* 0x02B854 andi.w #$1,d0 ; 0x02B858 addq.w #$4,d0 */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
-
-    push_long(m, r, 0x0002B860u);                                  /* 0x02B85A jsr $2aa22.l */
-    /* ROM 0x02AA22: start AI action D0.w and wait for it (up to 8 frames) */
-    wr16(m, r->a[2] + 0x58u, w);                                   /* 0x02AA22 move.w d0,$58(a2) */
-    r->d[1] = 8u;                                                  /* 0x02AA26 moveq #$8,d1 */
-    r->d[1] = 7u;                                                  /* 0x02AA28 subq.w #$1,d1 ; bmi.w $2a500 (not taken) */
-    push_long(m, r, 0x0002AA32u);                                  /* 0x02AA2E jsr $2a8a2(pc) */
-    /* ROM 0x02A8A2: wait one frame, then sample the fighters' state */
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1,-(a7) */
-    push_long(m, r, 0x0002A8AAu);                                  /* 0x02A8A6 jsr $a86.w */
-    r->pc = 0x000A86u;
-    return 0;
+    CALL(Kk_001FFA, 0x001FFAu, 0x02B854u);                           /* 0x02B850 jsr $1ffa.w */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 1u));           /* 0x02B854 andi.w #$1, d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 4u));           /* 0x02B858 addq.w #$4, d0 */
+    CALL(Kk_02AA22, 0x02AA22u, 0x02B860u);                           /* 0x02B85A jsr $2aa22.l */
+L_02B860:
+    if ((int16_t)rd16(m, r->a[2] + 8u) >= 0x50) goto L_02B876;       /* 0x02B860 cmpi.w #$50, $8(a2) ; 0x02B866 bge.b $2b876 */
+    CALL(Kk_02A8A2, 0x02A8A2u, 0x02B86Eu);                           /* 0x02B868 jsr $2a8a2.l */
+L_02B86E:
+    if ((int32_t)r->d[7] >= 0) { r->pc = 0x02AE64u; return 0; }      /* 0x02B86E tst.l d7 ; 0x02B870 bpl.w $2ae64 */
+    goto L_02B860;                                                   /* 0x02B874 bra.b $2b860 */
+L_02B876:
+    r->d[0] = set_word(r->d[0], 0x2Cu);                              /* 0x02B876 move.w #$2c, d0 */
+    CALL(Kk_02A9E0, 0x02A9E0u, 0x02B880u);                           /* 0x02B87A jsr $2a9e0.l */
+L_02B880:
+    if ((int32_t)r->d[7] >= 0) { r->pc = 0x02AE64u; return 0; }      /* 0x02B880 tst.l d7 ; 0x02B882 bpl.w $2ae64 */
+    CALL(Kk_02A8A2, 0x02A8A2u, 0x02B88Cu);                           /* 0x02B886 jsr $2a8a2.l */
+L_02B88C:
+    goto L_02B880;                                                   /* 0x02B88C bra.b $2b880 */
 }

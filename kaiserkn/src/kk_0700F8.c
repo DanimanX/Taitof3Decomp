@@ -9,6 +9,8 @@ int Kk_0700F8(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = r->a[0];
     uint32_t byte_val;
 
+    /* DATA 0x0700E6-0x070165: 64 word offsets read by 0x0700DE move.w $700e6(pc,d0.w),d0 ; jmp $700e6(pc,d0.w) with
+     * index (max + 0x20) >> 6 below 0x1000 >> 6; the entry 0x0700F8 is inside it, the code of scale 1 starts at 0x070166 */
     /* 0x070166  lsl.w #$6, d3 */
     d3 = (d3 << 6) & 0xFFFFu;
 

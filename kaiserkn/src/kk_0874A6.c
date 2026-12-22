@@ -15,16 +15,20 @@ static int dma_queue_full(const f3mem_t *m, uint32_t a5)
 
 int Kk_0874A6(const f3mem_t *m, f3regs_t *r)
 {
-    int full = dma_queue_full(m, r->a[5]);
+    int full;
+
+    if (r->pc == 0x0874B4u) {                                        /* back from the yield */
+        r->a[7] += 2u;                                             /* 0x0874B4 addq.l #$2,a7 ; 0x0874B6 bra.b $874a6 */
+    }
+    full = dma_queue_full(m, r->a[5]);
 
     push_long(m, r, 0x000874AAu);                                  /* 0x0874A6 jsr $2812.w */
     if (Kk_002812(m, r) < 0) {
         return -1;
     }
 
-    if (full) {                                                    /* 0x0874AA beq.b $874b8 (no capture reaches it yet, not counted) */
-        /* 0x0874AC..0x0874B6 (no capture reaches it yet, not counted):
-         * 0x002812 returned Z=0; push arg=1 and yield via 0x000A86. */
+    if (full) {                                                    /* 0x0874AA beq.b $874b8: Z=0 when the queue is full */
+        wr32(m, r->a[7] - 0x1Cu, 0x00002D08u);                    /* 0x002C98 move.l d1,-(a7): stack residue that Kk_002812 does not model */
         push_word(m, r, 1u);                                       /* 0x0874AC move.w #$1,-(a7) */
         push_long(m, r, 0x000874B4u);                              /* 0x0874B0 jsr $a86.w */
         r->pc = 0x000A86u;

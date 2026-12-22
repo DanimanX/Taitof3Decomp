@@ -5,8 +5,8 @@
 static int sKk_001FD2(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t saved_d7 = (uint16_t)(r->d[7] & 0xFFFFu);
-    uint16_t d0w = (uint16_t)((r->d[0] & 0xFFFFu) - 1u);
-    uint16_t d1w = (uint16_t)((r->d[1] & 0xFFFFu) - 1u);
+    uint16_t d0w = (uint16_t)((r->d[0] & 0xFFFFu) - 1u);           /* 0x001FD6 subq.w #$1,d0 */
+    uint16_t d1w = (uint16_t)((r->d[1] & 0xFFFFu) - 1u);           /* 0x001FD8 subq.w #$1,d1 */
     uint32_t a0 = r->a[0];
 
     push_word(m, r, saved_d7);                                     /* 0x001FD2 move.w d7,-(a7) */

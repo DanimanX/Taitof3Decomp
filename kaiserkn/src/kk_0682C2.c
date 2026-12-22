@@ -8,6 +8,9 @@ int Kk_0682C2(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x000682C2u:
         goto L_0682C2;
+    case 0x000028A0u:                                              /* back from the yield inside $28a2 */
+        r->a[7] += 2u;                                             /* 0x0028A0 addq.l #$2,a7 ; bra $28a2 */
+        goto L_0028A2;
     case 0x000682CAu:
         goto L_0682CA;
     default:
@@ -43,6 +46,7 @@ L_0682CA:
         return -1;
     }
     push_long(m, r, 0x0006830Eu);                                  /* 0x068308 jsr $28a2.l */
+L_0028A2:
     if (rd16(m, a5 - 0x048Eu) != 0u) {                             /* 0x0028A2..0x0028A6 tst.w -$48e(a5) ; bne.b $2898 */
         push_word(m, r, 1u);                                       /* 0x002898 move.w #$1,-(a7) */
         push_long(m, r, 0x000028A0u);                              /* 0x00289C jsr $a86.w */

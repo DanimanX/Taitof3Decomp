@@ -51,9 +51,7 @@ L_027748:
     r->d[0] = set_word(r->d[0], (uint16_t)((int16_t)r->d[0] >> 6));    /* 0x027754 asr.w #$6, d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)(0u - (uint16_t)r->d[0]));   /* 0x027756 neg.w d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x0100u)); /* 0x027758 addi.w #$100, d0 */
-    if ((uint16_t)r->d[0] < 0x00FFu) goto L_027766;                    /* 0x02775C..0x027760 cmpi.w #$ff, d0 ; bcs.b $27766 */
-    r->d[0] = set_word(r->d[0], 0x00FFu);                              /* 0x027762 move.w #$ff, d0 */
-L_027766:
+    if ((uint16_t)r->d[0] >= 0x00FFu) r->d[0] = set_word(r->d[0], 0x00FFu); /* 0x02775C cmpi.w #$ff, d0 ; 0x027760 bcs.b $27766 ; 0x027762 move.w #$ff, d0 */
     r->d[2] = set_word(r->d[2], (uint16_t)r->d[0]);                    /* 0x027766 move.w d0, d2 */
     r->d[0] = rd32(m, r->a[7]); r->a[7] += 4u;                         /* 0x027768 movem.l (a7)+, d0/a0 */
     r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;

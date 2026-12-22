@@ -31,7 +31,7 @@ int Kk_0003D2(const f3mem_t *m, f3regs_t *r)
         r->d[0] = set_word(r->d[0], rd16(m, a0));                  /* 0x0003F6 move.w (a0)+,d0 */
         a0 += 2u;
         if (d3w == 5u) {                                           /* 0x0003F8..0x0003FC cmpi.w #$5,d3 ; bne.b $404 */
-            r->a[1] += 0x0200u;                                    /* 0x0003FE lea.l $200(a1),a1 */
+            r->a[1] += 0x0200u;                                    /* 0x0003FE lea.l $200(a1),a1 ; 0x000402 bra.b $406 */
         } else {
             push_long(m, r, 0x00000406u);                          /* 0x000404 bsr.b $478 */
             if (Kk_000478(m, r) < 0) {
@@ -57,7 +57,7 @@ int Kk_0003D2(const f3mem_t *m, f3regs_t *r)
         d3w = (uint16_t)(d3w - 1u);                                /* 0x000412 dbra d3,$3f0 */
     } while (d3w != 0xFFFFu);
 
-    a1 = 0x00620000u;                                              /* 0x00044E movea.l #$620000,a1 */
+    a1 = 0x00620000u;                                              /* 0x000416 bra.w $44e ; 0x00044E movea.l #$620000,a1 */
     d3w = 7u;                                                      /* 0x000454 moveq #$7,d3 */
     d0w = 0x100Fu;                                                 /* 0x000456 move.w #$100f,d0 */
     do {

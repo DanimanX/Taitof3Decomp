@@ -40,10 +40,16 @@ class Lock:
     def __exit__(s, *a): s.f.close()
 
 
+def code_rows():
+    """functions.tsv plus extra_code.tsv (real code Ghidra left out of every function, found by outside.py)"""
+    x = "kaiserkn/work/extra_code.tsv"
+    return list(open("kaiserkn/work/functions.tsv")) + (list(open(x)) if os.path.exists(x) else [])
+
+
 def insns():
     nc = {int(l.split()[0], 16) for l in open("kaiserkn/work/not_code.tsv") if l.strip() and l[0] != "#"}
     out = {}
-    for l in open("kaiserkn/work/functions.tsv"):
+    for l in code_rows():
         p = l.split("\t")
         if re.fullmatch(r"[0-9A-F]{6}", p[0]) and int(p[0], 16) not in nc:
             a = int(p[0], 16)
@@ -268,7 +274,7 @@ def drop(func, tag):
 
 
 def show(a):
-    n = G.funcs.get(int(a, 16), 0); x = int(a, 16); cl = tree_claims(); val = validated()
+    n = max(int(l.split("\t")[1]) for l in code_rows() + [f"{a}\t0"] if l.startswith(a + "\t")); x = int(a, 16); cl = tree_claims(); val = validated()
     own = [f for f in glob.glob("kaiserkn/src/*.c") if re.search(rf"ROM (?:0x[0-9A-Fa-f]{{6}},\s*)*0x{a}", open(f).read())]
     data = [(int(s, 16), int(e, 16)) for f in own for s, e in re.findall(r"DATA 0x([0-9A-Fa-f]{6})-0x([0-9A-Fa-f]{6})", open(f).read())]
     print(f"{a}: span {n} bytes, mentioned in {' '.join(own)}")

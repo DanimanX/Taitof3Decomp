@@ -73,14 +73,10 @@ L_050C40:
         d1 ^= d6;                                                  /* 0x050C9E eor.l d6, d1 */
         if ((d1 & 0x80000000u) == 0u) {                            /* 0x050CA0 bpl.b $50cb8 */
             d6 = 0u;                                               /* 0x050CB8 clr.l d6 */
-        } else if ((d0 & (1u << 17)) != 0u) {                      /* 0x050CA2..0x050CA6 btst #17, d0 ; beq.b $50cae */
-            if ((int32_t)d6 > 0) {                                 /* 0x050CA8..0x050CAC tst.l d6 ; ble.b $50cae ; bra.b $50cb8 */
-                d6 = 0u;
-            }
-        } else if ((d0 & (1u << 16)) != 0u) {                      /* 0x050CAE..0x050CB2 btst #16, d0 ; beq.b $50cba */
-            if ((int32_t)d6 < 0) {                                 /* 0x050CB4..0x050CB6 tst.l d6 ; bge.b $50cba */
-                d6 = 0u;
-            }
+        } else if ((d0 & (1u << 17)) != 0u && (int32_t)d6 > 0) {       /* 0x050CA2..0x050CAC btst #17, d0 ; beq ; tst.l d6 ; ble.b $50cae ; bra.b $50cb8 */
+            d6 = 0u;
+        } else if ((d0 & (1u << 16)) != 0u && (int32_t)d6 < 0) {       /* 0x050CAE..0x050CB6 btst #16, d0 ; beq ; tst.l d6 ; bge.b $50cba */
+            d6 = 0u;
         }
 
         d1 = d4 - d2;                                              /* 0x050CBA..0x050CBC */
@@ -90,14 +86,10 @@ L_050C40:
         d1 ^= d7;                                                  /* 0x050CCA eor.l d7, d1 */
         if ((d1 & 0x80000000u) == 0u) {                            /* 0x050CCC bpl.b $50ce4 */
             d7 = 0u;                                               /* 0x050CE4 clr.l d7 */
-        } else if ((d0 & (1u << 1)) != 0u) {                       /* 0x050CCE..0x050CD2 btst #1, d0 ; beq.b $50cda */
-            if ((int32_t)d7 > 0) {                                 /* 0x050CD4..0x050CD8 tst.l d7 ; ble.b $50cda ; bra.b $50ce4 */
-                d7 = 0u;
-            }
-        } else if ((d0 & (1u << 0)) != 0u) {                       /* 0x050CDA..0x050CDE btst #0, d0 ; beq.b $50ce6 */
-            if ((int32_t)d7 < 0) {                                 /* 0x050CE0..0x050CE2 tst.l d7 ; bge.b $50ce6 */
-                d7 = 0u;
-            }
+        } else if ((d0 & (1u << 1)) != 0u && (int32_t)d7 > 0) {        /* 0x050CCE..0x050CD8 btst #1, d0 ; beq ; tst.l d7 ; ble.b $50cda ; bra.b $50ce4 */
+            d7 = 0u;
+        } else if ((d0 & (1u << 0)) != 0u && (int32_t)d7 < 0) {        /* 0x050CDA..0x050CE2 btst #0, d0 ; beq ; tst.l d7 ; bge.b $50ce6 */
+            d7 = 0u;
         }
 
         d0 = set_word(d0, (uint16_t)(d0 & 0x0003u));               /* 0x050CE6 andi.w #$3, d0 */

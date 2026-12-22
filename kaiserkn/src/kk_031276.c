@@ -28,6 +28,7 @@ int Kk_031276(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x0312BCu: goto L_0312BC;   /* other entry of this span */
     case 0x03130Eu: goto L_03130E;   /* other entry of this span */
+    case 0x0312B8u: return leave(r, 0x032C3Au);                        /* 0x0312B8 bra.w $32c3a ; dead code, no reference in the ROM: the game never gets here */
     case 0x03128Cu: goto L_03128C;
     case 0x0312D6u: goto L_0312D6;
     case 0x0312E8u: goto L_0312E8;

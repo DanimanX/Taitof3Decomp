@@ -49,6 +49,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_033574(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x03359Cu: return leave(r, 0x030FBCu);                        /* 0x03359C bra.w $30fbc ; dead code, no reference in the ROM: the game never gets here */
     case 0x03358Au: goto L_03358A;
     case 0x0335B8u: goto L_0335B8;
     case 0x0335CCu: goto L_0335CC;

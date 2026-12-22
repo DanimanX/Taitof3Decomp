@@ -27,9 +27,12 @@ int Kk_006506(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)(rd16(m, a5 + 0x615Eu) + 0x00A0u);             /* 0x006532..0x006536 / 0x00654E..0x006552 */
     r->d[0] = set_word(r->d[0], d0w);
     xw = rd16(m, a2 + 4u);                                         /* 0x00653A/0x006556 cmp.w $4(a2),d0 */
-    if (facing_right ? ((int16_t)d0w > (int16_t)xw)                /* 0x00653E ble.b $6562 */
-                     : ((int16_t)d0w <= (int16_t)xw)) {            /* 0x00655A bgt.b $6562 */
-        wr16(m, a2 + 0x1Cu, rd16(m, a1 + 0x0Au));                  /* 0x006540/0x00655C move.w $a(a1),$1c(a2) */
+    if (facing_right) {
+        if ((int16_t)d0w > (int16_t)xw) {                          /* 0x00653E ble.b $6562 */
+            wr16(m, a2 + 0x1Cu, rd16(m, a1 + 0x0Au));              /* 0x006540 move.w $a(a1),$1c(a2) ; 0x006546 bra.b $6562 */
+        }
+    } else if ((int16_t)d0w <= (int16_t)xw) {                      /* 0x00655A bgt.b $6562 */
+        wr16(m, a2 + 0x1Cu, rd16(m, a1 + 0x0Au));                  /* 0x00655C move.w $a(a1),$1c(a2) */
     }
 
     r->a[0] = rd32(m, a2 + 0xAAu);                                 /* 0x006562 movea.l $aa(a2),a0 */

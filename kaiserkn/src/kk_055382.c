@@ -17,6 +17,6 @@ int Kk_055382(const f3mem_t *m, f3regs_t *r)
 
     r->a[0] = a0;
     r->a[1] = a1;
-    r->a[7] = r->a[7] + 4u;                        /* rts pops return address */
+    r->a[7] = r->a[7] + 4u;                        /* 0x05539C rts */
     return 0;
 }

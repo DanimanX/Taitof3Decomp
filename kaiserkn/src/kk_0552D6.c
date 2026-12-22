@@ -44,6 +44,7 @@ int Kk_0552D6(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x000552D6u: goto L_0552D6;
     case 0x000552DEu: goto L_0552DE;
+    case 0x00055304u: goto L_055304;
     case 0x00055326u: goto L_055326;
     default: return -1;
     }
@@ -68,6 +69,12 @@ L_0552DE:
     r->d[1] &= 0xFFFF0000u;                                        /* 0x0552FA clr.w d1 */
     r->d[2] = set_word(r->d[2], 0x0008u);                          /* 0x0552FC move.w #$8,d2 */
     goto L_055310;                                                 /* 0x055300 bra.w $55310 */
+
+L_055304:                                                          /* a third list: nothing in the ROM refers to 0x055304 */
+    r->a[0] = 0x00055352u;                                         /* 0x055304 lea.l $55352(pc),a0 */
+    r->d[0] = set_word(r->d[0], 0u);                               /* 0x055308 clr.w d0 */
+    r->d[1] = set_word(r->d[1], 0u);                               /* 0x05530A clr.w d1 */
+    r->d[2] = set_word(r->d[2], 0x00E8u);                          /* 0x05530C move.w #$e8,d2 */
 
 L_055310:
     target = rd32(m, (uint32_t)((int32_t)r->a[0] + (int16_t)(r->d[0] & 0xFFFFu))); /* 0x055310 movea.l (a0,d0.w),a1 */

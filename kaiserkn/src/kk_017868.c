@@ -129,7 +129,7 @@ L_017868:
     wr16(m, a2 + 0x62u, 0u);                                           /* 0x0178A6 clr.w $62(a2) */
     wr16(m, a2 + 0x10u, 0x000Bu);                                      /* 0x0178AA move.w #$b, $10(a2) */
     wr16(m, a2 + 0x54u, 0u);                                           /* 0x0178B0 clr.w $54(a2) */
-    r->a[1] = 0x0178E8u;                                               /* 0x0178B4 lea.l $178e8(pc), a1 */
+    r->a[1] = 0x0178E8u;                                               /* 0x0178B4 lea.l $178e8(pc), a1 ; DATA 0x0178E8-0x0178EF: table of horizontal steps, read through A1 */
 L_0178B8:
     if (rd8(m, r->a[4] + 0x06u) != 0u) goto L_0178F0;                  /* 0x0178B8..0x0178BC tst.b $6(a4) ; bne.b $178f0 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[4]));                     /* 0x0178BE move.w $0(a4), d0 */

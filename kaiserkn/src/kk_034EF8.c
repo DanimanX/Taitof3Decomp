@@ -20,6 +20,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_034EF8(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x034F10u: goto L_034F10;   /* no reference in the ROM: the game never gets here */
     case 0x034F08u: goto L_034F08;
     case 0x034F2Au: goto L_034F2A;
     case 0x034F48u: goto L_034F48;
@@ -38,6 +39,10 @@ L_034EF8:
 L_034F08:
     if ((r->sr & 4u) != 0u) return leave(r, 0x0337C8u);                /* 0x034F08 beq.w $337c8 */
     goto L_034F1A;                                                     /* 0x034F0C bra.w $34f1a */
+L_034F10:   /* dead code after the bra, run only by the injected capture */
+    push_long(m, r, 0x034F16u);                                        /* 0x034F10 jsr $34ed2.l */
+    if (Kk_034ED2(m, r) < 0) return -1;
+    if ((uint16_t)r->d[0] == 0u) { r->pc = 0x034CF0u; return Kk_034CF0(m, r); } /* 0x034F16 beq.w $34cf0 */
 L_034F1A:
     r->d[0] = set_word(r->d[0], 4u);                                   /* 0x034F1A move.w #$4, d0 */
     r->a[0] = 0x034634u;                                               /* 0x034F1E lea.l $34634.l, a0 */

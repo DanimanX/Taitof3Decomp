@@ -68,7 +68,6 @@ int Kk_01F1FA(const f3mem_t *m, f3regs_t *r)
     if (rd16(m, a5 + 0x45ACu) == 0x000Bu &&                        /* 0x01F202..0x01F208 cmpi.w #$b,$45ac(a5) ; bne.b $1f21e */
         rd16(m, a5 + 0x13A4u) == 0x0001u &&                        /* 0x01F20A..0x01F210 cmpi.w #$1,$13a4(a5) ; bne.b $1f21e */
         rd8(m, a5 + 0x45B5u) == 0u) {                              /* 0x01F212..0x01F216 tst.b $45b5(a5) ; bne.b $1f21e */
-        /* 0x01F218 (no capture reaches it yet, not counted) */
         wr16(m, a2 + 0x58u, 0x002Eu);                              /* 0x01F218 move.w #$2e,$58(a2) */
     }
 
@@ -96,8 +95,8 @@ int Kk_01F1FA(const f3mem_t *m, f3regs_t *r)
             anim_id = 0x002Bu;
             break;
         default:
-            /* other state handlers (no capture reaches them yet, not counted) */
-            return -1;
+            r->pc = 0x0001F236u + (uint32_t)(int32_t)(int16_t)disp;    /* the handler of any other state */
+            return 0;
         }
 
         push_long(m, r, ret_ai);                                   /* 0x01F5DE / 0x01F610 jsr $6a32.w */

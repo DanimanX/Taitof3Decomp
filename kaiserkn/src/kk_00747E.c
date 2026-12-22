@@ -24,6 +24,8 @@ int Kk_00747E(const f3mem_t *m, f3regs_t *r)
     /* 0x00748E  cmpi.w #$6, d0 */
     /* 0x007492  bne.b $74BA */
     if ((r->d[0] & 0xFFFFu) != 0x0006u) {
+        r->d[0] = 0u;                               /* 0x0074BA moveq #$0, d0 */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] = r->a[7] + 4u;
         return 0;
     }
@@ -33,6 +35,8 @@ int Kk_00747E(const f3mem_t *m, f3regs_t *r)
 
     /* 0x007498  bne.b $74BA */
     if ((r->d[1] & 0xFFFFu) != 0u) {
+        r->d[0] = 0u;                               /* 0x0074BA moveq #$0, d0 */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] = r->a[7] + 4u;
         return 0;
     }
@@ -41,6 +45,7 @@ int Kk_00747E(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFF0000u) | ((r->d[0] ^ r->d[1]) & 0xFFFFu);
 
     /* 0x00749C  rts */
+    r->pc = rd32(m, r->a[7]);
     r->a[7] = r->a[7] + 4u;
     return 0;
 }

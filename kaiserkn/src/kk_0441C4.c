@@ -22,9 +22,7 @@ L_0441F6:
     if ((int16_t)r->d[1] < (int16_t)r->d[6]) goto L_04420E;             /* 0x0441FA blt $4420e */
     wr8(m, r->a[6] + 0x10u, 0u);                                        /* 0x0441FC sf $10(a6) */
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - 0x0005u)); /* 0x044200 subq.w #5,d1 */
-    if ((int16_t)r->d[1] >= (int16_t)r->d[6]) goto L_044208;            /* 0x044202 cmp.w d6,d1; 0x044204 bge $44208 */
-    r->d[1] = set_word(r->d[1], (uint16_t)r->d[6]);                     /* 0x044206 move.w d6,d1 */
-L_044208:
+    if ((int16_t)r->d[1] < (int16_t)r->d[6]) r->d[1] = set_word(r->d[1], (uint16_t)r->d[6]); /* 0x044202 cmp.w d6,d1; 0x044204 bge $44208; 0x044206 move.w d6,d1 */
     wr16(m, r->a[6] + 0x4u, (uint16_t)r->d[1]);                         /* 0x044208 move.w d1,$4(a6) */
     r->a[7] += 4u; return 0;                                            /* 0x04420C rts */
 L_04420E:

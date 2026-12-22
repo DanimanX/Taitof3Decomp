@@ -5,10 +5,24 @@ int Kk_01C4EE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    wr16(m, a2 + 0x5Au, 0x0049u);                                  /* 0x01C4EE move.w #$49,$5a(a2) */
-    r->d[7] = 0x00020000u;                                         /* 0x01C4F4 move.l #$20000,d7 */
-
-    /* 0x01C4FA bra.b $1c532 */
+    switch (r->pc) {                                               /* the same attack with another animation */
+    case 0x01C4FCu:
+        wr16(m, a2 + 0x5Au, 0x004Au);                              /* 0x01C4FC move.w #$4a,$5a(a2) */
+        r->d[7] = 0x00020000u;                                     /* 0x01C502 move.l #$20000,d7 ; 0x01C508 bra.b $1c532 */
+        break;
+    case 0x01C50Au:
+        wr16(m, a2 + 0x5Au, 0x004Bu);                              /* 0x01C50A move.w #$4b,$5a(a2) */
+        r->d[7] = 0x00020000u;                                     /* 0x01C510 move.l #$20000,d7 ; 0x01C516 bra.b $1c532 */
+        break;
+    case 0x01C518u:
+        wr16(m, a2 + 0x5Au, 0x004Cu);                              /* 0x01C518 move.w #$4c,$5a(a2) */
+        r->d[7] = 0x00020000u;                                     /* 0x01C51E move.l #$20000,d7 ; 0x01C524 bra.b $1c532 */
+        break;
+    default:
+        wr16(m, a2 + 0x5Au, 0x0049u);                              /* 0x01C4EE move.w #$49,$5a(a2) */
+        r->d[7] = 0x00020000u;                                     /* 0x01C4F4 move.l #$20000,d7 ; 0x01C4FA bra.b $1c532 */
+        break;
+    }
     push_long(m, r, 0x0001C536u);                                  /* 0x01C532 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
         return -1;
@@ -82,5 +96,6 @@ int Kk_01C4EE(const f3mem_t *m, f3regs_t *r)
     }
 
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x01C5DC clr.w $5e(a2) */
+    r->pc = 0x0001B8B8u;
     return 0;                                                      /* 0x01C5E0 bra.w $1b8b8 (dispatcher, stack untouched) */
 }

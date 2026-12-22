@@ -108,7 +108,7 @@ static int sKk_00A770(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                 /* 0x00A7EA rts */
         return 0;
     }
-    /* 0x00A77A (no capture reaches it yet, not counted) */
+    /* 0x00A77A */
     return -1;
 }
 
@@ -122,6 +122,8 @@ int Kk_00A6CA(const f3mem_t *m, f3regs_t *r)
         break;
     case 0x00A6D6u:
         goto L_00A6D6;
+    case 0x00A6DEu:
+        goto L_00A6DE;
     default:
         return -1;
     }
@@ -140,7 +142,9 @@ L_00A6D6:
     r->d[7] = set_word(r->d[7], d7w);
     if (d7w != 0xFFFFu) {
         if (rd32(m, a5 - 0x1E8Cu) != 0u) {             /* 0x00A6A6..0x00A6AA tst.l -$1e8c(a5) ; bne.b $a6de */
-            uint8_t d0b = (uint8_t)((r->d[0] & 0xFFu) >> 4); /* 0x00A6DE lsr.b #$4, d0 */
+            uint8_t d0b;
+L_00A6DE:
+            d0b = (uint8_t)((r->d[0] & 0xFFu) >> 4);   /* 0x00A6DE lsr.b #$4, d0 */
             r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
             r->d[1] = (r->d[1] & 0xFFFFFF00u) | d0b;   /* 0x00A6E0 move.b d0, d1 */
             r->d[1] = set_word(r->d[1], d0b);          /* 0x00A6E2 andi.w #$ff, d1 */

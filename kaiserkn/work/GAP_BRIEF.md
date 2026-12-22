@@ -103,3 +103,10 @@ missing branch, translate and capture it like any other gap. Never put an addres
   F3_INJECT_REGS=PC=<insn after the impossible test>,Dn=... and let the C resume there through r->pc. Only leave a stub when MAME itself cannot
   run it to a stable exit. Say in a comment that the game never gets there.
 - 0xXXXXXXXX (8 digits) literals no longer count as addresses: write 6-digit addresses in the comments.
+## Code outside Ghidra's functions (found 2026-12-22 12:20)
+Ghidra ended many functions right after a `jsr` it took for no-return ($A86, $B56, $CD2, $CFE...), so real code was in no function
+and was not measured. kaiserkn/work/extra_code.tsv (START, span) lists it; exec_gaps.tsv and `gap.py show START` now include it.
+- It is usually the continuation of the routine just before (after the yield) or a branch target of it. Prefer extending the parent's C
+  file: `gap.py accept PARENT draft` counts the gain wherever the address is. If it is entered on its own, a new kk_START.c is fine.
+- The list was made by following branches statically: if a run is really data (inline string after a call that prints it, table),
+  mark it DATA with the reading instruction. If you find more real code in no list (jump-table targets), report the addresses.

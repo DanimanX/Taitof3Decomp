@@ -31,7 +31,7 @@ L_010AA4:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - rd16(m, a2 + 0x08u))); /* 0x010AB6 sub.w $8(a2), d0 */
     if ((int16_t)(uint16_t)r->d[0] < -0x30) goto L_010AE4;             /* 0x010ABA..0x010ABE cmpi.w #$ffd0, d0 ; blt.b $10ae4 */
     if ((int16_t)(uint16_t)r->d[0] > 0x10) goto L_010AE4;              /* 0x010AC0..0x010AC4 cmpi.w #$10, d0 ; bgt.b $10ae4 */
-    r->a[0] = 0x010B10u;                                               /* 0x010AC6 lea.l $10b10(pc), a0 */
+    r->a[0] = 0x010B10u;                                               /* 0x010AC6 lea.l $10b10(pc), a0 ; DATA 0x010B10-0x010B1B: two command strings of 6 bytes, read by 0x0077E4 */
     r->a[1] = 0x010B16u;                                               /* 0x010ACA lea.l $10b16(pc), a1 */
     push_long(m, r, 0x010AD2u);                                        /* 0x010ACE jsr $77e4.w */
     if (Kk_0077E4(m, r) < 0) return -1;

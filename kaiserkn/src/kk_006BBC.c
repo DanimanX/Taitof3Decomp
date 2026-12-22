@@ -75,7 +75,7 @@ static void sKk_0077F0(const f3mem_t *m, f3regs_t *r)
     uint16_t w;
 
     if ((int32_t)opp_x <= (int32_t)self_x)         /* 0x0077F8..0x0077FC */
-        a1 = a0;                                   /* 0x0077FE movea.l a0, a1 */
+        a1 = a0;                                   /* 0x0077FE movea.l a0, a1 ; 0x007800 bra.b $780c */
 
     d0 = 7u;                                       /* 0x00780C moveq #$7, d0 */
     a0 = rd32(m, a2 + 0x70u);                      /* 0x00780E movea.l $70(a2), a0 */

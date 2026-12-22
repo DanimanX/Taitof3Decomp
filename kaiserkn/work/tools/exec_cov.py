@@ -54,7 +54,8 @@ with ThreadPoolExecutor(7) as e2:
 data = [(int(s, 16), int(e, 16)) for f in fs for s, e in re.findall(r"DATA 0x([0-9A-Fa-f]{6})-0x([0-9A-Fa-f]{6})", open(f).read())]
 nc = {int(l.split()[0], 16) for l in open("kaiserkn/work/not_code.tsv") if l.strip() and l[0] != "#"}
 cl = gap.tree_claims(); tot = ok = 0; rows = []; ver = []
-for l in open("kaiserkn/work/functions.tsv"):
+nf = len(open("kaiserkn/work/functions.tsv").readlines()); xt = xk = 0
+for k, l in enumerate(gap.code_rows()):
     p = l.split("\t")
     if not re.fullmatch(r"[0-9A-F]{6}", p[0]) or int(p[0], 16) in nc: continue
     a = int(p[0], 16); t = g = u = 0
@@ -64,11 +65,13 @@ for l in open("kaiserkn/work/functions.tsv"):
         if i.address in good: g += i.size
         elif i.address in cl: u += i.size
     tot += t; ok += g
-    if g: ver.append(p[0])
+    if k >= nf: xt += t; xk += g
+    if g and k < nf: ver.append(p[0])
     if t > g: rows.append((t - g, p[0], t, f"kaiserkn/src/kk_{p[0]}.c" if f"kk_{p[0]}" in names else "-", u))
 rows.sort(reverse=True)
 open("kaiserkn/work/exec_good.txt.tmp", "w").write("\n".join(f"{x:06X}" for x in sorted(good)) + "\n"); os.replace("kaiserkn/work/exec_good.txt.tmp", "kaiserkn/work/exec_good.txt")
 open("kaiserkn/work/exec_gaps.tsv", "w").writelines(f"{a}\t{g}\t{t}\t{f}\t{u}\n" for g, a, t, f, u in rows)
 open("kaiserkn/work/gcov_exec.tsv", "w").writelines(["# routine whose C ran in the passing full test (exec_cov.py)\n"] + [v + "\n" for v in ver])
+print(f"code in Ghidra functions: {ok - xk}/{tot - xt} = {100 * (ok - xk) / (tot - xt):.2f}  code outside them: {xk}/{xt} validated")
 print(f"validated instruction bytes: {ok}/{tot} = {100 * ok / tot:.2f}%; {len(rows)} routines with gaps ({tot - ok} B), "
       f"{sum(r[4] for r in rows)} B of them translated but never run; {len(skip)} test entries with undecompiled pairs left out; routines run: {len(ver)}")

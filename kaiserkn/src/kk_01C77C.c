@@ -5,9 +5,17 @@ int Kk_01C77C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    wr16(m, a2 + 0x5Au, 0x005Au);                                  /* 0x01C77C move.w #$5a,$5a(a2) */
-
-    /* 0x01C782 bra.b $1c792 */
+    switch (r->pc) {                                               /* the same attack with another animation */
+    case 0x01C784u:
+        wr16(m, a2 + 0x5Au, 0x005Bu);                              /* 0x01C784 move.w #$5b,$5a(a2) ; 0x01C78A bra.b $1c792 */
+        break;
+    case 0x01C78Cu:
+        wr16(m, a2 + 0x5Au, 0x005Cu);                              /* 0x01C78C move.w #$5c,$5a(a2) */
+        break;
+    default:
+        wr16(m, a2 + 0x5Au, 0x005Au);                              /* 0x01C77C move.w #$5a,$5a(a2) ; 0x01C782 bra.b $1c792 */
+        break;
+    }
     push_long(m, r, 0x0001C796u);                                  /* 0x01C792 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
         return -1;
@@ -52,5 +60,6 @@ int Kk_01C77C(const f3mem_t *m, f3regs_t *r)
     }
 
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x01C7E8 clr.w $5e(a2) */
+    r->pc = 0x0001B8B8u;
     return 0;                                                      /* 0x01C7EC bra.w $1b8b8 (dispatcher, stack untouched) */
 }

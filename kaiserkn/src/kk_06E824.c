@@ -7,8 +7,8 @@ int Kk_06E824(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
 
     /* 0x06E824  cmpi.w #$1, $1FFFFE.l */
+    /* 0x06E82C  beq.b $6E836 (not taken here: the region word is 3 in this set) */
     if (rd16(m, 0x001FFFFEu) == 1u) {
-        /* 0x06E82C  beq.b $6E836 — taken */
         /* 0x06E836  rts */
         r->a[7] = sp + 4u;
         return 0;

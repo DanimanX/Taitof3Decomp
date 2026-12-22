@@ -19,6 +19,10 @@ int Kk_0641BE(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint8_t b;
 
+    if (r->pc == 0x0028A0u) {                                      /* back from the yield inside $28a2 */
+        r->a[7] += 2u;                                             /* 0x0028A0 addq.l #$2, a7 */
+        goto L_0028A2;
+    }
     if (r->pc != 0x0641BEu) {
         return -1;
     }
@@ -37,11 +41,11 @@ int Kk_0641BE(const f3mem_t *m, f3regs_t *r)
     }
 
     push_long(m, r, 0x000641E6u);                                  /* 0x0641E0 jsr $28a2.l */
+L_0028A2:
     if (sKk_0028A2(m, r) != 0) {
         return 0;
     }
 
-    /* 0x0641E6..0x0641EC (no capture reaches it yet) */
     b = rd8(m, a5 + 0x67C2u);                                      /* 0x0641E6 bclr.b #$5, $67c2(a5) */
     wr8(m, a5 + 0x67C2u, (uint8_t)(b & ~0x20u));
 

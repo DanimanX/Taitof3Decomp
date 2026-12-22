@@ -29,12 +29,12 @@ L_0220BE:
     if ((int16_t)w1 < 0) {                              /* 0x0220C0 bpl.b 0x220d8 */
         a4 = rd32(m, a4 + 2u);                          /* 0x0220C2 movea.l 2(a4),a4 */
         wr16(m, a2 + 0x62u, 0u);                        /* 0x0220C6 clr.w $62(a2) */
-        if ((rd8(m, a4 + 0x10u) & 0x04u) != 0u) {       /* 0x0220CA btst #2,$10(a4); beq */
+        if ((rd8(m, a4 + 0x10u) & 0x04u) != 0u) {       /* 0x0220CA..0x0220D0 btst #2,$10(a4); beq.b 0x220b6 */
             wr16(m, a2 + 0x54u, 0u);                    /* 0x0220D2 clr.w $54(a2) */
         }
         goto L_0220B6;                                  /* 0x0220D6 bra.b 0x220b6 */
     }
-    if ((int16_t)w0 > (int16_t)w1) {                    /* 0x0220D8 cmp.w d1,d0; ble.b 0x220f2 */
+    if ((int16_t)w0 > (int16_t)w1) {                    /* 0x0220D8..0x0220DA cmp.w d1,d0; ble.b 0x220f2 */
         a4 += 0x1Au;                                    /* 0x0220DC lea $1a(a4),a4 */
         if ((int16_t)rd16(m, a4) >= 0) {                /* 0x0220E0 tst.w (a4); bmi.b 0x220be */
             if ((rd8(m, a4 + 0x10u) & 0x04u) != 0u) {   /* 0x0220E4 btst #2,$10(a4); beq */

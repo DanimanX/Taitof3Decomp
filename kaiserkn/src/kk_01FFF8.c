@@ -343,6 +343,7 @@ int Kk_01FFF8(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2], a5 = r->a[5];
     uint16_t d0w, d1w;
 
+    if (r->pc == 0x0002008Eu) goto L_020084;                       /* 0x02008E bra.b $20084: 0x0066DE returns here */
     wr16(m, a2 + 0x5Au, 0x004Cu);                                  /* 0x01FFF8 move.w #$4c,$5a(a2) */
     push_long(m, r, 0x00020002u);                                  /* 0x01FFFE jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0)
@@ -378,7 +379,7 @@ int Kk_01FFF8(const f3mem_t *m, f3regs_t *r)
         r->d[1] = set_word(r->d[1], d1w);
         if ((int16_t)d1w <= 0x40)                                  /* 0x020054 cmpi.w #$40,d1 ; 0x020058 ble.b $2003a */
             continue;
-        d1w = (uint16_t)(rd16(m, a5 + 0x6158u) + 0x140u - d0w);    /* 0x02005A move.w $6158(a5),d1 ; addi.w #$140,d1 ; sub.w d0,d1 */
+        d1w = (uint16_t)(rd16(m, a5 + 0x6158u) + 0x140u - d0w);    /* 0x02005A..0x020062 move.w $6158(a5),d1 ; addi.w #$140,d1 ; sub.w d0,d1 */
         r->d[1] = set_word(r->d[1], d1w);
         if ((int16_t)d1w <= 0x40)                                  /* 0x020064 cmpi.w #$40,d1 ; 0x020068 ble.b $2003a */
             continue;
@@ -394,8 +395,13 @@ int Kk_01FFF8(const f3mem_t *m, f3regs_t *r)
         return -1;
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x02007C clr.w $5e(a2) */
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x020080 clr.w $62(a2) */
-    if (rd16(m, a2 + 0x5Eu) != 0u)                                 /* 0x020084 tst.w $5e(a2) ; 0x020088 bne.b $20090 */
-        return -1;                                                 /* 0x020090 clr.w $5e(a2) ; clr.w $62(a2) ; bra.w $1f228 (no capture reaches it yet, not counted) */
+L_020084:
+    if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x020084..0x020088 tst.w $5e(a2) ; bne.b $20090 */
+        wr16(m, a2 + 0x5Eu, 0u);                                   /* 0x020090 clr.w $5e(a2) */
+        wr16(m, a2 + 0x62u, 0u);                                   /* 0x020094 clr.w $62(a2) */
+        r->pc = 0x0001F228u;                                       /* 0x020098 bra.w $1f228 */
+        return 0;
+    }
     push_long(m, r, 0x0002008Eu);                                  /* 0x02008A jsr $66de.w (yields; the task resumes inside it) */
     return sKk_0066DE_yield(m, r);
 }

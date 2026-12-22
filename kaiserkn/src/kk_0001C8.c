@@ -121,8 +121,23 @@ L_000252:
     if (rd8(m, a5 - 0x7EF0u) == 0u) {            /* 0x000252 tst.b -$7ef0(a5) ; 0x000256 bne $26e */
 L_000258:
         wr32(m, a5 - 0x7F00u, rd32(m, a5 - 0x7F00u) + 1u); /* 0x000258 addq.l #1,-$7f00(a5) */
-        if (rd32(m, a5 - 0x7F00u) >= 0x000963D9u) /* 0x00025C cmpi.l #$963d9 ; 0x000264 bcs $252 */
-            return -1;   /* no VBlank for 615385 turns: 0x000266 reset, 0x000268 jmp $f2 (no capture reaches it yet, not counted) */
+        if (rd32(m, a5 - 0x7F00u) >= 0x000963D9u) { /* 0x00025C cmpi.l #$963d9 ; 0x000264 bcs $252 */
+            /* No VBlank for 615385 turns. `reset` is privileged and this loop runs in user mode, so in the
+             * game it takes the privilege-violation exception (vector 8, format 0 frame on the empty
+             * supervisor stack); the jmp only runs if the CPU is in supervisor mode. */
+            if ((r->sr & 0x2000u) == 0u) {       /* 0x000266 reset */
+                uint32_t ssp = 0x417FFCu - 8u;
+                wr16(m, ssp, (uint16_t)r->sr);
+                wr32(m, ssp + 2u, 0x000266u);
+                wr16(m, ssp + 6u, 0x0020u);
+                r->a[7] = ssp;
+                r->sr = (r->sr | 0x2000u) & 0x3FFFu;
+                r->pc = rd32(m, 0x000020u);      /* handler 0x002174 */
+                return 0;
+            }
+            r->pc = 0x0000F2u;                   /* 0x000268 jmp $f2.l (cold boot) */
+            return 0;
+        }
         r->pc = 0x000252u;
         return 0;
     }

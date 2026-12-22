@@ -65,7 +65,6 @@ int Kk_00F134(const f3mem_t *m, f3regs_t *r)
         return Kk_005B7A(m, r);                                    /* 0x00F1A4 jmp $5b7a.w */
     }
 
-    /* 0x00F1A8 (no capture reaches it yet, not counted) */
     wr16(m, a2 + 0x5Au, 0x0019u);                                  /* 0x00F1A8 move.w #$19,$5a(a2) */
     return Kk_005B7A(m, r);                                        /* 0x00F1AE jmp $5b7a.w */
 }

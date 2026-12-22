@@ -50,16 +50,15 @@ static int sKk_002D9A(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x002CAC rts */
 
     if (!found) {                                                  /* 0x002D9E bne.w $2c8c */
-        /* 0x002C8C (no capture reaches it yet, not counted) */
-        r->a[0] = rd32(m, r->a[7]);
+        r->a[0] = rd32(m, r->a[7]);                                /* 0x002C8C movem.l (a7)+,a0-a1 */
         r->a[7] += 4u;
         r->a[1] = rd32(m, r->a[7]);
         r->a[7] += 4u;
-        r->a[7] += 4u;
+        r->a[7] += 4u;                                             /* 0x002C90 rts */
         return 0;
     }
 
-    r->a[1] = 0x00002F46u;                                         /* 0x002DA2 lea.l $2f46(pc),a1 */
+    r->a[1] = 0x00002F46u;                                         /* 0x002DA2 lea.l $2f46(pc),a1 ; 0x002DA6 bra.w $2c70 */
     wr32(m, r->a[0] + 6u, r->d[0]);                                /* 0x002C70 move.l d0,$6(a0) */
     wr32(m, r->a[0] + 0x0Au, rd32(m, r->a[7]));                    /* 0x002C74 move.l (a7),$a(a0) */
     wr32(m, r->a[0] + 0x0Eu, rd32(m, r->a[7] + 4u));               /* 0x002C78 move.l $4(a7),$e(a0) */
@@ -95,6 +94,12 @@ int Kk_002992(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
     int ok;
 
+    if (r->pc == 0x0029E4u) {                                      /* retry state: the DMA queue was full */
+        r->a[0] = rd32(m, a2 + 0x0Eu);                             /* 0x0029E4 movea.l $e(a2),a0 */
+        r->pc = rd32(m, r->a[7]);                                  /* where every rts below goes */
+        goto L_0029CC;                                             /* 0x0029E8 bra.b $29cc */
+    }
+
     wr32(m, a2 + 6u, rd32(m, a2 + 6u) & 0x1FFF1FFFu);              /* 0x002992 andi.l #$1fff1fff,$6(a2) */
     wr16(m, a2 + 0x0Cu, rd16(m, a2 + 0x0Cu) & 0x7FFFu);            /* 0x00299A andi.w #$7fff,$c(a2) */
     r->d[0] = rd32(m, a2 + 6u);                                    /* 0x0029A0 move.l $6(a2),d0 */
@@ -127,13 +132,13 @@ int Kk_002992(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00440000u + (uint32_t)(int32_t)(int16_t)d0w;       /* 0x0029C0 lea.l $440000(d0.w),a0 */
     wr32(m, a2 + 0x0Eu, r->a[0]);                                  /* 0x0029C8 move.l a0,$e(a2) */
 
+L_0029CC:
     r->a[1] = a2 + 0x1Au;                                          /* 0x0029CC lea.l $1a(a2),a1 */
     r->d[0] = (uint32_t)rd16(m, a2 + 8u);                          /* 0x0029D0..0x0029D2 moveq #0,d0 ; move.w $8(a2),d0 */
 
     push_long(m, r, 0x000029DAu);                                  /* 0x0029D6 jsr $2d9a.w */
     ok = sKk_002D9A(m, r);
     if (!ok) {                                                     /* 0x0029DA beq.b $29ea */
-        /* 0x0029DC (no capture reaches it yet, not counted) */
         wr32(m, a2, 0x000029E4u);                                  /* 0x0029DC move.l #$29e4,(a2) */
         r->a[7] += 4u;                                             /* 0x0029E2 rts */
         return 0;

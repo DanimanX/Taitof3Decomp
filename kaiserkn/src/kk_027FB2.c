@@ -30,6 +30,7 @@ L_027FCC:
     if (rd8(m, r->a[5] + 0x40EDu) != 1u) {                         /* 0x027FD2..0x027FD8 cmpi.b #$1, $40ed(a5) ; bne.b $27fc4 */
         goto L_027FC4;
     }
-    /* 0x027FDA jsr $cfe.w (no capture reaches it yet) */
-    return -1;
+    push_long(m, r, 0x00027FDEu);                    /* 0x027FDA jsr $cfe.w (task ends) */
+    r->pc = 0x00000CFEu;
+    return 0;
 }

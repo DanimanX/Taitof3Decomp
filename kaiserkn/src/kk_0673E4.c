@@ -360,8 +360,7 @@ L_0673E4:
     }
 
 L_0674F6:
-    /* 0x0674F6 (no capture reaches it yet, not counted) */
-    r->a[7] += 2u;                                                 /* 0x0674F6 addq.l #$2, a7 */
+    r->a[7] += 2u;                                                 /* 0x0674F6 addq.l #$2, a7 ; 0x0674F8 bra.w $674a8 */
 L_0674A8:
     {
         uint32_t d4_s = r->d[4], d5_s = r->d[5], d6_s = r->d[6], d7_s = r->d[7];

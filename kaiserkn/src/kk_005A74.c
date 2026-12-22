@@ -1,0 +1,103 @@
+/* ROM 0x005A74: land after an air action (A2 = fighter): sound, clear the speeds and air flags, play script 8 and go back to the control routine A2+0x78. */
+#include "kk_auto.h"
+
+/* jsr: push the return address and run the callee; when it (or a helper below it) yields
+ * at 0x000A86, stop here: the task goes on later at one of the resume PCs of the switch. */
+#define CALL(fn, target, ret) do { \
+        push_long(m, r, ret); r->pc = (target); \
+        if (fn(m, r) < 0) return -1; \
+        if (r->pc == 0x000A86u) return 0; } while (0)
+
+/* 0x096D0A: play sound: nothing while the sound is off (gate), else 0x096D1A */
+static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
+{
+    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D0A tst.b $1398(a5) ; 0x096D0E bmi.b $96d1a */
+    if ((rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D10 btst.b #$6, $3156(a5) ; 0x096D16 bne.b $96d1a */
+    r->pc = rd32(m, r->a[7]);                                        /* 0x096D18 rts */
+    r->a[7] += 4u;
+    return 0;
+}
+
+/* 0x005B2A: landing sound of the character (table 0x005B52) */
+static int sub_005B2A(const f3mem_t *m, f3regs_t *r)
+{
+    r->a[0] = 0x005B52u;                                             /* 0x005B2A lea.l $5b52(pc), a0 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x56u));           /* 0x005B2E move.w $56(a2), d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + r->d[0]));      /* 0x005B32 add.w d0, d0 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)r->d[0])); /* 0x005B34 move.w (a0, d0.w), d0 */
+    if ((int16_t)r->d[0] < 0) goto L_005B50;                         /* 0x005B38 bmi.b $5b50 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 0x14u));           /* 0x005B3A move.w $14(a2), d1 */
+    r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] - 6u));           /* 0x005B3E subq.w #$6, d1 */
+    if ((uint16_t)r->d[1] == 0u) goto L_005B46;                      /* 0x005B40 beq.b $5b46 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 0xF0u));        /* 0x005B42 addi.w #$f0, d0 */
+L_005B46:
+    push_word(m, r, (uint16_t)r->d[0]);                              /* 0x005B46 move.w d0, -(a7) */
+    CALL(sub_096D0A, 0x096D0Au, 0x005B4Eu);                           /* 0x005B48 jsr $96d0a.l */
+    r->a[7] += 2u;                                                   /* 0x005B4E addq.l #$2, a7 */
+L_005B50:
+    r->pc = rd32(m, r->a[7]);                                        /* 0x005B50 rts */
+    r->a[7] += 4u;
+    return 0;
+}
+
+int Kk_005A74(const f3mem_t *m, f3regs_t *r)
+{
+    if (r->pc == 0x00690Au) {           /* resumed inside 0x0066DE: finish it, then go on after its jsr */
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;
+    }
+    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x005A70u: goto L_005A70;          /* landing: waits for the script or a turn-around */
+    case 0x005B10u: goto L_005B10;
+    default: break;
+    }
+    r->d[7] = 0xFFFFFFFFu;                                           /* 0x005A74 moveq #$ff, d7 */
+L_005A76:
+    wr16(m, r->a[2] + 0x5Au, 8u);                                    /* 0x005A76 move.w #$8, $5a(a2) */
+    CALL(Kk_0066D0, 0x0066D0u, 0x005A80u);                           /* 0x005A7C jsr $66d0(pc) */
+    CALL(sub_005B2A, 0x005B2Au, 0x005A84u);                           /* 0x005A80 jsr $5b2a(pc) */
+    wr8(m, r->a[2] + 3u, rd8(m, r->a[2] + 3u) & 0xFDu);              /* 0x005A84 bclr.b #$1, $3(a2) */
+    wr8(m, r->a[2] + 3u, rd8(m, r->a[2] + 3u) & 0xFBu);              /* 0x005A8A bclr.b #$2, $3(a2) */
+    wr8(m, r->a[2] + 3u, rd8(m, r->a[2] + 3u) & 0x7Fu);              /* 0x005A90 bclr.b #$7, $3(a2) */
+    wr32(m, r->a[2] + 8u, 0u);                                       /* 0x005A96 clr.l $8(a2) */
+    wr32(m, r->a[2] + 0x34u, 0u);                                    /* 0x005A9A clr.l $34(a2) */
+    wr32(m, r->a[2] + 0x38u, 0u);                                    /* 0x005A9E clr.l $38(a2) */
+    wr32(m, r->a[2] + 0x3Cu, 0u);                                    /* 0x005AA2 clr.l $3c(a2) */
+    wr32(m, r->a[2] + 0x40u, 0u);                                    /* 0x005AA6 clr.l $40(a2) */
+    wr16(m, r->a[2] + 0x96u, 0u);                                    /* 0x005AAA clr.w $96(a2) */
+    wr16(m, r->a[2] + 0x98u, 0u);                                    /* 0x005AAE clr.w $98(a2) */
+    wr16(m, r->a[2] + 0x9Cu, 0u);                                    /* 0x005AB2 clr.w $9c(a2) */
+    wr16(m, r->a[2] + 0xA0u, 0u);                                    /* 0x005AB6 clr.w $a0(a2) */
+    wr16(m, r->a[2] + 0xA2u, 0u);                                    /* 0x005ABA clr.w $a2(a2) */
+    wr16(m, r->a[2] + 0xA4u, 0u);                                    /* 0x005ABE clr.w $a4(a2) */
+    wr16(m, r->a[2] + 0x62u, 0u);                                    /* 0x005AC2 clr.w $62(a2) */
+    wr16(m, r->a[2] + 0x58u, 0u);                                    /* 0x005AC6 clr.w $58(a2) */
+    wr16(m, r->a[2] + 0x5Cu, 0u);                                    /* 0x005ACA clr.w $5c(a2) */
+    wr16(m, r->a[2] + 0x1Cu, rd16(m, r->a[2] + 0xBCu));              /* 0x005ACE move.w $bc(a2), $1c(a2) */
+    wr16(m, r->a[2] + 0x1Eu, rd16(m, r->a[2] + 0x20u));              /* 0x005AD4 move.w $20(a2), $1e(a2) */
+    wr16(m, r->a[2] + 0xA8u, 0u);                                    /* 0x005ADA clr.w $a8(a2) */
+    wr16(m, r->a[2] + 0x10u, 0xAu);                                  /* 0x005ADE move.w #$a, $10(a2) */
+L_005AE4:
+    if (rd16(m, r->a[2] + 0x5Eu) == 0u) goto L_005B06;               /* 0x005AE4 tst.w $5e(a2) ; 0x005AE8 beq.b $5b06 */
+L_005AEA:
+    if ((int16_t)rd16(m, r->a[2] + 0x58u) <= 3) goto L_005AF6;       /* 0x005AEA cmpi.w #$3, $58(a2) ; 0x005AF0 ble.b $5af6 */
+    CALL(Kk_0076F0, 0x0076F0u, 0x005AF6u);                           /* 0x005AF2 jsr $76f0.w */
+L_005AF6:
+    wr8(m, r->a[2], rd8(m, r->a[2]) & 0x7Fu);                        /* 0x005AF6 bclr.b #$7, $0(a2) */
+    wr16(m, r->a[2] + 0x5Eu, 0u);                                    /* 0x005AFC clr.w $5e(a2) */
+    r->a[0] = rd32(m, r->a[2] + 0x78u);                              /* 0x005B00 movea.l $78(a2), a0 */
+    r->pc = r->a[0];                                                 /* 0x005B04 jmp (a0) */
+    return 0;
+L_005B06:
+    wr8(m, r->a[2] + 0x67u, rd8(m, r->a[2] + 0x67u) | 0xFu);         /* 0x005B06 ori.b #$f, $67(a2) */
+    CALL(Kk_0066DE, 0x0066DEu, 0x005B10u);                           /* 0x005B0C jsr $66de(pc) */
+L_005B10:
+    if ((int16_t)r->d[7] < 0) goto L_005AE4;                         /* 0x005B10 tst.w d7 ; 0x005B12 bmi.b $5ae4 */
+    CALL(Kk_00765C, 0x00765Cu, 0x005B18u);                           /* 0x005B14 jsr $765c(pc) */
+    if ((rd8(m, r->a[2]) & 8u) != 0u) goto L_005AEA;                 /* 0x005B18 btst.b #$3, $0(a2) ; 0x005B1E bne.b $5aea */
+    if ((rd8(m, r->a[2] + 0x67u) & 2u) == 0u) goto L_005AEA;         /* 0x005B20 btst.b #$1, $67(a2) ; 0x005B26 beq.b $5aea */
+    goto L_005AE4;                                                   /* 0x005B28 bra.b $5ae4 */
+L_005A70:
+    r->d[7] = 0u;                                                    /* 0x005A70 moveq #$0, d7 */
+    goto L_005A76;                                                   /* 0x005A72 bra.b $5a76 */
+}

@@ -28,6 +28,7 @@ int Kk_044304(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x04431A (no capture reaches it yet, not counted) */
-    return -1;
+    wr32(m, a6, 0x00044324u);                                      /* 0x04431A move.l #$44324,(a6) */
+    wr16(m, a6 + 0x0Eu, 0u);                                       /* 0x044320 clr.w $e(a6) */
+    return Kk_044324(m, r);                                        /* falls into 0x44324 */
 }

@@ -98,4 +98,4 @@ to that line's comment (gap.py still requires that a capture executes that line)
 missing branch, translate and capture it like any other gap. Never put an address on a line that does something else.
 - Kk_0066DE protocol (fixed 06:45, stable): with r->pc = 0x0066DE (or 0x00690A to resume) it runs as a task: pushes and returns 0 with
   r->pc = 0xA86 at the yield. With any other r->pc it returns -1 at 0x006902 BEFORE the two pushes (older callers do them). Do not change it.
-- A shared routine keeps its contract with the installed callers; `accept` now runs the full test for shared routines and rolls back on failure.
+- A shared routine keeps its contract with the installed callers; `accept` tests all (transitive) callers against your draft before installing (seconds, outside the lock).

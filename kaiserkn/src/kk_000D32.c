@@ -27,9 +27,11 @@ int Kk_000D32(const f3mem_t *m, f3regs_t *r)
     }
 
     if (hi != 0u) {                                                /* 0x000D50 beq.b $d5a */
-        /* 0x000D52 (no capture reaches it yet, not counted) */
         wr16(m, sp + 4u, hi);                                      /* 0x000D52 move.w d0,$40(a7) */
-        return -1;                                                 /* 0x000D56 bra.w $a90 (task scheduler yield, undecompiled) */
+        r->a[6] = a6;
+        r->d[0] = (d0 << 16) | hi;                                 /* 0x000D46 / 0x000D4C swap d0 */
+        r->pc = 0x000A90u;                                         /* 0x000D56 bra.w $a90 (scheduler, Kk_000A46) */
+        return 0;
     }
 
     wr8(m, sp + 4u, 0xFFu);                                        /* 0x000D5A st.b $40(a7) */

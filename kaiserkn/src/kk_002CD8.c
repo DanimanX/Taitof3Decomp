@@ -32,6 +32,7 @@ int Kk_002CD8(const f3mem_t *m, f3regs_t *r)
     sKk_002CAE(m, r);
 
     wr32(m, r->a[0] - 4u, r->a[1]);                                /* 0x002CEA move.l a1,-$4(a0) */
+    r->sr = (r->sr & 0xFFF0u) | 0x0004u;                           /* 0x002CEE cmp.w d1,d1 (Z=1: queued) */
     r->a[7] = sp + 4u;                                             /* 0x002CF0 addq.l #$4,a7 */
     r->a[1] = rd32(m, r->a[7]);                                    /* 0x002CF2 movea.l (a7)+,a1 */
     r->a[7] += 4u;

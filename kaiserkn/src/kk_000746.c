@@ -84,9 +84,10 @@ static int helper_0013F8(const f3mem_t *m, f3regs_t *r)
 
     if (rd8(m, a5 + 0x314Au) != 0u ||
         (rd8(m, a5 + 0x13C8u) == 0u && rd8(m, a5 + 0x1398u) == 0u)) { /* 0x0013F8..0x001408 */
-        /* 0x001450 (no capture reaches it yet, not counted) */
-        wr16(m, a5 - 0x1E7Au, 0u);
-        r->a[7] += 4u;
+        wr16(m, a5 - 0x1E7Au, 0u);                                 /* 0x001450 clr.w -$1e7a(a5) */
+        wr8(m, 0x4A0004u, 0u);                                     /* 0x001454 clr.b $4a0004.l */
+        wr8(m, 0x4A0014u, 0u);                                     /* 0x00145A clr.b $4a0014.l */
+        r->a[7] += 4u;                                             /* 0x001460 rts */
         return 0;
     }
 

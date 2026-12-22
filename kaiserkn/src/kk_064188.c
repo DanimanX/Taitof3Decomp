@@ -41,10 +41,8 @@ L_0028A2:
     }
     r->a[7] += 4u;                                                 /* 0x0028A8 rts */
 
-    /* 0x0641B4 bclr.b #$5, $67c2(a5) (no capture reaches it yet, not counted) */
-    wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x20u));
-    /* 0x0641BA jsr $cfe.w -> 0x000CFE..0x000D08: deactivate slot, bra.w $a92 (no capture reaches it yet, not counted) */
-    push_long(m, r, 0x000641BEu);
+    wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x20u)); /* 0x0641B4 bclr.b #$5, $67c2(a5) */
+    push_long(m, r, 0x000641BEu);                                  /* 0x0641BA jsr $cfe.w */
     r->a[6] = rd32(m, 0x0040E162u);                                /* 0x000CFE movea.l $40e162.l, a6 */
     wr16(m, r->a[6] - 2u, 0u);                                     /* 0x000D04 clr.w -$2(a6) */
     r->pc = 0x00000A92u;                                           /* 0x000D08 bra.w $a92 */

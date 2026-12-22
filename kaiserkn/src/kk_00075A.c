@@ -53,10 +53,10 @@ L_75A:
 
 L_76A:
     r->a[5] = a5 = 0x410000u;                                       /* 0x00076A lea $410000,a5 */
-    if (rd8(m, a5 - 0x7EA0u) == 0u) {                               /* 0x000770 tst.b -$7ea0(a5) ; bne $79a */
+    if (rd8(m, a5 - 0x7EA0u) == 0u) {                               /* 0x000770 tst.b -$7ea0(a5) ; 0x000774 bne $79a */
         wr16(m, 0x60002Au, (uint16_t)(rd16(m, 0x60002Au) ^ 1u));    /* 0x000776 eori.w #1,$60002a */
         r->a[0] = 0x608000u;                                        /* 0x00077E lea $608000,a0 */
-        r->d[0] = (r->d[0] & 0xFFFF0000u) | (rd16(m, 0x60002Au) & 1u); /* 0x000784 move.w ; andi.w #1,d0 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | (rd16(m, 0x60002Au) & 1u); /* 0x000784 move.w ; 0x00078A andi.w #1,d0 */
         if (r->d[0] & 0xFFFFu)                                      /* 0x00078E beq $794 */
             r->a[0] -= 0x8000u;                                     /* 0x000790 lea -$8000(a0),a0 */
         wr32(m, 0x40815Cu, r->a[0]);                                /* 0x000794 move.l a0,$40815c */
@@ -68,8 +68,8 @@ L_76A:
     a5 = r->a[5];
     wr8(m, a5 + 0x3C25u, 0u);                                       /* 0x0007A4 sf.b $3c25(a5) */
     wr8(m, a5 + 0x3C24u, 0u);                                       /* 0x0007A8 sf.b $3c24(a5) */
-    if (rd16(m, a5 + 0x13A8u) != 0u)                                /* 0x0007AC tst.w $13a8(a5) ; beq */
-        wr16(m, a5 + 0x13A8u, (uint16_t)(rd16(m, a5 + 0x13A8u) - 1u)); /* 0x0007B2 subq.w #1 (no capture reaches it yet, not counted) */
+    if (rd16(m, a5 + 0x13A8u) != 0u)                                /* 0x0007AC tst.w $13a8(a5) ; 0x0007B0 beq */
+        wr16(m, a5 + 0x13A8u, (uint16_t)(rd16(m, a5 + 0x13A8u) - 1u)); /* 0x0007B2 subq.w #1 */
     r->pc = 0x0007B6u;                                              /* 0x0007B6 rts (segment exit) */
     return 0;
 }

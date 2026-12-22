@@ -214,15 +214,15 @@ L_04414C:
     }
     r->a[6] -= 0x12u;                                              /* 0x04415C lea */
     exg_swap(r);                                                   /* 0x044160, 0x044162 */
-    if (rd16(m, r->a[2] + 0xECu) == 0x00C8u ||                     /* 0x044164 cmpi.w ; beq */
-        rd16(m, r->a[3] + 0xECu) == 0x00C8u) {                     /* 0x04416C cmpi.w ; beq */
+    if (rd16(m, r->a[2] + 0xECu) == 0x00C8u ||                     /* 0x044164 cmpi.w ; 0x04416A beq */
+        rd16(m, r->a[3] + 0xECu) == 0x00C8u) {                     /* 0x04416C cmpi.w ; 0x044172 beq */
         r->d[0] = set_word(r->d[0],
                   (uint16_t)(rd16(m, a5 - 0x7EF2u) & 1u));         /* 0x044180 ; 0x044184 andi.w */
         if ((uint16_t)r->d[0] == 0u) {                             /* 0x044188 bne */
             r->a[1] = 0x00445584u;                                 /* 0x04418A movea.l */
             r->d[0] = 0x12u;                                       /* 0x044190 moveq */
             push_long(m, r, 0x00044196u);                          /* 0x044192 jsr $2d50.w */
-            if (Kk_002D50(m, r) < 0)
+            if (Kk_002D50(m, r) < 0)                               /* then 0x044196 bra.b $44174 */
                 return -1;
         }
     }

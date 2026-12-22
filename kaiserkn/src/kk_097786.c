@@ -14,7 +14,7 @@ int Kk_097786(const f3mem_t *m, f3regs_t *r)
     d0 = rd16(m, a5 + 0x30B0u);                    /* 0x09778A move.w $30b0(a5),d0 */
     r->d[0] = d0;
 
-    wr8(m, (r->a[0] + d0) & 0xFFFFFFFFu, rd32(m, sp + 4u) & 0xFFu); /* 0x09778E move.b $4(a7),(a0,d0.w) */
+    wr8(m, (r->a[0] + d0) & 0xFFFFFFFFu, rd8(m, sp + 4u)); /* 0x09778E move.b $4(a7),(a0,d0.w) */
 
     d0 = (d0 + 1u) & 0xFFFFu;                      /* 0x097794 addq.w #$1,d0 */
     r->d[0] = d0;
@@ -24,7 +24,7 @@ int Kk_097786(const f3mem_t *m, f3regs_t *r)
 
     idx = rd16(m, a5 + 0x30B2u);                   /* 0x09779E cmp.w $30b2(a5),d0 */
     if ((uint16_t)d0 == idx) {                     /* 0x0977A2 bne.b */
-        d0 = 0u;                                   /* 0x0977A4 moveq #$0,d0 */
+        d0 = 0u;                                   /* 0x0977A4 moveq #$0,d0 ; 0x0977A6 bra.b $977ae */
     } else {
         wr16(m, a5 + 0x30B0u, (uint16_t)d0);       /* 0x0977A8 move.w d0,$30b0(a5) */
         d0 = 1u;                                   /* 0x0977AC moveq #$1,d0 */

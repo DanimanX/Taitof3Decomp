@@ -71,5 +71,7 @@ L_0203D0:
     if ((rd8(m, r->a[2] + 2u) & 0x10u) &&                           /* 0x0203DA, 0x0203E0 */
         (int16_t)rd16(m, r->a[2] + 0x88u) > 0)                      /* 0x0203E2, 0x0203E6 */
         goto L_02039C;
-    return -1;              /* 0x0203E8 jsr $cfe: task exit (no capture reaches it yet) */
+    push_long(m, r, 0x000203ECu);                    /* 0x0203E8 jsr $cfe.w (task ends) */
+    r->pc = 0x00000CFEu;
+    return 0;
 }

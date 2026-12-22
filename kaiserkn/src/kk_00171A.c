@@ -50,7 +50,7 @@ int Kk_00171A(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     if (rd16(m, a5 - 0x1E6Eu) == 0u &&                /* 0x00171A cmpi.w #0, -$1e6e(a5) */
-        rd16(m, a5 - 0x1E8Cu) < 9u) {                 /* 0x001722 cmpi.w #9, -$1e8c(a5) ; bcc */
+        rd16(m, a5 - 0x1E8Cu) < 9u) {                 /* 0x001722 cmpi.w #9, -$1e8c(a5) ; 0x001728 bcc */
         wr16(m, a5 - 0x1E8Cu,
              (uint16_t)(rd16(m, a5 - 0x1E8Cu) + 1u)); /* 0x00172A addq.w #1, -$1e8c(a5) */
         wr8(m, a5 - 0x1E50u,

@@ -47,7 +47,11 @@ L_004224:
     }
     wr8(m, a5 + 0x1398u, 1u);                                      /* 0x004234 move.b #$1,$1398(a5) */
     wr8(m, a5 + 0x13CEu, 0u);                                      /* 0x00423A sf.b $13ce(a5) */
-    if (call(m, r, 0x004244u, Kk_00282E) < 0) return -1;           /* 0x00423E jsr $282e.l */
+    {
+        int rc = call(m, r, 0x004244u, Kk_00282E);                 /* 0x00423E jsr $282e.l */
+        if (rc < 0) return -1;
+        if (rc != 0) return 0;                                     /* it yielded: DMA queue full */
+    }
     if (rd16(m, a5 - 0x1E8Cu) != 0u)                               /* 0x004244 tst.w -$1e8c(a5) */
         goto L_00428C;                                             /* 0x004248 bne.b $428c */
     if (call_word(m, r, 2u, 0x004252u, Kk_000C4C) < 0) return -1;  /* 0x00424A, 0x00424E, 0x004252 */

@@ -4,7 +4,7 @@
  * and falls into the AI loop 0x0367D6. The verified segment ends at the first frame yield. */
 #include "kk_auto.h"
 
-int Kk_0367A0(const f3mem_t *m, f3regs_t *r)
+static int entry_0367A0(const f3mem_t *m, f3regs_t *r)
 {
     r->a[2] = rd32(m, r->a[7]);                                    /* 0x0367A0 movea.l (a7)+,a2 */
     r->a[7] += 4u;
@@ -27,4 +27,23 @@ int Kk_0367A0(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0002A8AAu);                                  /* 0x02A8A6 jsr $a86.w (frame yield) */
     r->pc = 0x00000A86u;
     return 0;
+}
+
+/* leave the segment at another ROM address (external branch, or a callee that can yield) */
+static int leave(f3regs_t *r, uint32_t pc)
+{
+    r->pc = pc;
+    return 0;
+}
+
+int Kk_0367A0(const f3mem_t *m, f3regs_t *r)
+{
+    switch (r->pc) {
+    case 0x0367D2u: goto L_0367D2;   /* other entry of this span */
+    default: return entry_0367A0(m, r);
+    }
+
+L_0367D2:
+    wr32(m, r->a[2] + 0x120u, r->a[7]);                                /* 0x0367D2 move.l a7, $120(a2) */
+    return leave(r, 0x0367D6u);
 }

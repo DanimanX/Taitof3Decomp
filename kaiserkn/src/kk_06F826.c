@@ -390,6 +390,12 @@ int Kk_06F826(const f3mem_t *m, f3regs_t *r)
     case 0x06F85Eu: goto L_F85E;
     case 0x06F894u: goto L_F894;
     case 0x00A964u: goto L_A964;
+    case 0x06F8CEu:                               /* no branch or pointer of the ROM leads here: a 100-rank variant of the
+                                                     block at 0x06F8C6, verified by injecting at it */
+        r->d[7] = 0x64u;                          /* 0x06F8CE moveq #$64, d7 */
+        r->d[5] = 8u;                             /* 0x06F8D0 moveq #8, d5 */
+        r->d[4] = 3u;                             /* 0x06F8D2 moveq #3, d4 */
+        goto L_F8D4;
     case 0x06F8F4u: goto L_F8F4;
     case 0x06F8FEu: goto L_F8FE;
     case 0x06F92Eu: goto L_F92E;
@@ -445,6 +451,7 @@ L_F894:
     r->d[7] = 0xAu;                               /* 0x06F8C6 */
     r->d[5] = 2u;                                 /* 0x06F8C8 */
     r->d[4] = 2u;                                 /* 0x06F8CA */
+L_F8D4:
     r->d[6] = r->d[7];                           /* 0x06F8CC -> 0x06F8D4 */
     r->d[3] = set_word(r->d[7], (uint16_t)(r->d[7] << 5)); /* 0x06F8D6..0x06F8D8 */
     if (call(m, r, 0x06F8DEu, set_scroll) < 0)      /* 0x06F8DA */

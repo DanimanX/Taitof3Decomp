@@ -23,7 +23,7 @@ L_03F4C2:
     if (rd8(m, a5 - 0x7EFAu) != 0u) {                              /* 0x03F4C8..0x03F4CC tst.b -$7efa(a5) ; bne.b $3f514 */
         goto L_03F514;
     }
-    /* 0x03F4CE (no capture reaches it yet, not counted) */
+    /* 0x03F4CE */
 L_03F4CE:
     push_word(m, r, 0x0001u);                                      /* 0x03F4CE move.w #$1, -(a7) */
     push_long(m, r, 0x0003F4D6u);                                  /* 0x03F4D2 jsr $a86.w */
@@ -31,11 +31,11 @@ L_03F4CE:
     return 0;
 
 L_03F4D6:
-    /* 0x03F4D6 (no capture reaches it yet, not counted) */
+    /* 0x03F4D6 */
     r->a[7] += 2u;                                                 /* 0x03F4D6 addq.l #$2, a7 */
     if (rd8(m, a5 + 0x4562u) >= 3u) {                              /* 0x03F4D8..0x03F4DE cmpi.b #$3, $4562(a5) ; bcc.b $3f4ac */
         r->pc = 0x0003F4ACu;
-        return -1;
+        return 0;
     }
     r->a[0] = 0x00624400u;                                         /* 0x03F4E0 lea.l $624400.l, a0 */
     r->a[0] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);  /* 0x03F4E6 adda.w -$7ef8(a5), a0 */
@@ -76,9 +76,9 @@ L_03F514:
 L_03F51C:
     r->a[7] += 2u;                                                 /* 0x03F51C addq.l #$2, a7 */
     if (rd8(m, a5 + 0x4562u) >= 3u) {                              /* 0x03F51E..0x03F524 cmpi.b #$3, $4562(a5) ; bcc.b $3f4ac */
-        /* 0x03F4AC (no capture reaches it yet, not counted) */
+        /* 0x03F4AC */
         r->pc = 0x0003F4ACu;
-        return -1;
+        return 0;
     }
     r->a[0] = 0x00624400u;                                         /* 0x03F526 lea.l $624400.l, a0 */
     d0w = (uint16_t)(rd16(m, a5 - 0x7EF8u) + 0x01C0u);             /* 0x03F52C..0x03F530 move.w -$7ef8(a5), d0 ; addi.w #$1c0, d0 */

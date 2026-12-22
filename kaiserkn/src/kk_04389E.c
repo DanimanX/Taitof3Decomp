@@ -51,8 +51,6 @@ L_0438BC:
     if ((uint16_t)r->d[4] != 0x0080u) {                            /* 0x0438C6 cmpi.w #$80,d4 ; bne.b $438a4 */
         goto L_0438A4;
     }
-
-    /* 0x0438CC..0x0438E8 (no capture reaches it yet, not counted) */
     r->d[1] = 0xFF060020u;                                         /* 0x0438CC move.l #$ff060020,d1 */
     r->d[0] = 0x0C60001Fu;                                         /* 0x0438D2 move.l #$0c60001f,d0 */
     r->a[0] = 0x000A2F80u;                                         /* 0x0438D8 lea.l $a2f80.l,a0 */
@@ -61,14 +59,12 @@ L_0438BC:
     r->d[4] = 0x00000007u;                                         /* 0x0438E2 moveq #$7,d4 */
 
 L_0438E4:
-    /* 0x0438E4..0x0438E8 (no capture reaches it yet, not counted) */
     push_word(m, r, 1u);                                           /* 0x0438E4 move.w #$1,-(a7) */
     push_long(m, r, 0x000438ECu);                                  /* 0x0438E8 jsr $a86.w */
     r->pc = 0x000A86u;
     return 0;
 
 L_0438EC:
-    /* 0x0438EC..0x0438F8 (no capture reaches it yet, not counted) */
     r->a[7] += 2u;                                                 /* 0x0438EC addq.l #$2,a7 */
     wr16(m, a5 - 0x7EECu, 0x0100u);                                /* 0x0438EE move.w #$100,-$7eec(a5) */
     push_word(m, r, 1u);                                           /* 0x0438F4 move.w #$1,-(a7) */
@@ -77,7 +73,6 @@ L_0438EC:
     return 0;
 
 L_0438FC:
-    /* 0x0438FC..0x04390A (no capture reaches it yet, not counted) */
     r->a[7] += 2u;                                                 /* 0x0438FC addq.l #$2,a7 */
     wr16(m, a5 - 0x7EECu, 0u);                                     /* 0x0438FE clr.w -$7eec(a5) */
     d4w = (uint16_t)(r->d[4] - 1u);                                /* 0x043902 dbra d4,$438e4 */
@@ -87,14 +82,12 @@ L_0438FC:
     }
 
 L_043906:
-    /* 0x043906..0x04390A (no capture reaches it yet, not counted) */
     push_word(m, r, 0x000Fu);                                      /* 0x043906 move.w #$f,-(a7) */
     push_long(m, r, 0x0004390Eu);                                  /* 0x04390A jsr $a86.w */
     r->pc = 0x000A86u;
     return 0;
 
 L_04390E:
-    /* 0x04390E..0x04392A (no capture reaches it yet, not counted) */
     r->a[7] += 2u;                                                 /* 0x04390E addq.l #$2,a7 */
     r->d[1] = 0xFF040010u;                                         /* 0x043910 move.l #$ff040010,d1 */
     r->d[0] = 0x0C60001Fu;                                         /* 0x043916 move.l #$0c60001f,d0 */
@@ -107,7 +100,6 @@ L_04390E:
     return 0;
 
 L_04392E:
-    /* 0x04392E..0x04393E (no capture reaches it yet, not counted) */
     r->a[7] += 2u;                                                 /* 0x04392E addq.l #$2,a7 */
     r->d[0] = 0x0C60001Fu;                                         /* 0x043930 move.l #$0c60001f,d0 */
     r->a[0] = 0x0003EF6Cu;                                         /* 0x043936 lea.l $3ef6c(pc),a0 */

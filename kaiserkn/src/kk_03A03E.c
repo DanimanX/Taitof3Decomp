@@ -181,9 +181,11 @@ int Kk_03A03E(const f3mem_t *m, f3regs_t *r)
     case 0x03A0CCu: goto L_03A0CC;   /* other entry of this span */
     case 0x03A0DCu: goto L_03A0DC;   /* other entry of this span */
     case 0x03A0ECu: goto L_03A0EC;   /* other entry of this span */
+    case 0x03A9A4u: goto L_03A9A4;   /* other entry of this span */
     case 0x03A052u: goto L_03A052;
     case 0x03A06Eu: goto L_03A06E;
     case 0x03A0C8u: goto L_03A0C8;
+    case 0x03A9BAu: goto L_03A9BA;
     default: return entry_03A03E(m, r);
     }
 
@@ -345,4 +347,14 @@ L_03A124:
     r->a[4] = rd32(m, r->a[7]);
     r->a[7] += 4u;
     return rts(m, r);                                                  /* 0x03A158 rts */
+L_03A9A4:
+    wr32(m, r->a[2] + 0x100u, 0x3A9A0u);                               /* 0x03A9A4 move.l #$3a9a0, $100(a2) */
+    r->d[1] = set_word(r->d[1], (uint16_t)-(uint16_t)r->d[1]);         /* 0x03A9AC neg.w d1 */
+    r->d[1] = set_word(r->d[1], rd16(m, 0x03A9BEu + (uint32_t)(int16_t)r->d[1] * 2u)); /* 0x03A9AE move.w $3a9be(pc, d1.w), d1 */
+    ;                                                                  /* 0x03A9B2 nop */
+    ;                                                                  /* 0x03A9B4 nop */
+    push_long(m, r, 0x03A9BAu);                                        /* 0x03A9B6 jsr $3a9be(pc, d1.w) */
+    return leave(r, 0x03A9BEu + (uint32_t)(int16_t)r->d[1]);
+L_03A9BA:
+    goto L_03A03E;                                                     /* 0x03A9BA bra.w $3a03e */
 }

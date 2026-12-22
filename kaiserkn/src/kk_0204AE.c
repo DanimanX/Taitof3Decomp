@@ -21,8 +21,9 @@ int Kk_0204AE(const f3mem_t *m, f3regs_t *r)
 L_0204BE:
     r->d[6] = (r->d[6] & 0xFFFF0000u) | (uint16_t)(r->d[6] + 1u);    /* 0x0204BE addq.w #1,d6 */
     if ((int16_t)r->d[6] >= 0x18) {                                  /* 0x0204C0 cmpi.w #$18,d6; 0x0204C4 bge.b $204f6 */
-        /* 0x0204F6 jsr $cfe.w (no capture reaches it yet) */
-        return -1;
+        push_long(m, r, 0x000204FAu);                    /* 0x0204F6 jsr $cfe.w (task ends) */
+        r->pc = 0x00000CFEu;
+        return 0;
     }
     r->d[3] = (r->d[3] & 0xFFFF0000u) | (uint16_t)(r->d[3] + 2u);    /* 0x0204C6 addq.w #2,d3 */
 

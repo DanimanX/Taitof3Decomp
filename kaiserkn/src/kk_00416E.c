@@ -47,8 +47,7 @@ static int sKk_004F78(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
 
     if (rd16(m, a5 - 0x1E8Cu) != 0u) {                             /* 0x004F78..0x004F7C tst.w -$1e8c(a5) ; beq.b $4f84 */
-        /* 0x004F7E (no capture reaches it yet, not counted) */
-        push_long(m, r, 0x00004F84u);
+        push_long(m, r, 0x00004F84u);                              /* 0x004F7E jsr $a878.l */
         if (Kk_00A878(m, r) < 0) {
             return -1;
         }

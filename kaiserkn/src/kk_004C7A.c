@@ -13,13 +13,15 @@ int Kk_004C7A(const f3mem_t *m, f3regs_t *r)
 
     /* 0x004C7E  cmpi.w #$4, $13A4(A5) */
     if (rd16(m, a5 + 0x13A4u) != 4u)
-        goto ret;                               /* 0x004C84  beq.b $4C88 */
+        {                /* 0x004C84  beq.b $4C88 */
+            r->a[7] = sp + 4u;   /* 0x004C86  rts */
+            return 0;
+        }
 
 do_clear:
     /* 0x004C88  sf.b $5F08(A5) */
     wr8(m, a5 + 0x5F08u, 0u);
 
-ret:
     /* 0x004C8C  rts */
     r->a[7] = sp + 4u;
     return 0;

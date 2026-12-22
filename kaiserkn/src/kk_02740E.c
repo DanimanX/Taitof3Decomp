@@ -84,8 +84,9 @@ L_027462:
     /* 0x027464  tst.w d7 ; 0x027466  beq.b $27472 */
     d7w = (uint16_t)(r->d[7] & 0xFFFFu);
     if (d7w == 0u) {
-        /* 0x027472 (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x00027476u);                    /* 0x027472 jsr $cfe.w (task ends) */
+        r->pc = 0x00000CFEu;
+        return 0;
     }
     /* 0x027468  subi.w #$18, d7 */
     d7w = (uint16_t)(d7w - 0x0018u);

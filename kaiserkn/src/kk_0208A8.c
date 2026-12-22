@@ -51,8 +51,8 @@ L_0208C2:
 
 L_0208E6:
     r->a[7] += 2u;                                     /* 0x0208E6 */
-    if (!(rd8(m, r->a[5] + 0x13A9u) & 1u)) {           /* 0x0208E8 btst ; bne */
-        r->d[7] = set_word(r->d[7], (uint16_t)r->d[7] + 1u); /* 0x0208F0 */
+    if (!(rd8(m, r->a[5] + 0x13A9u) & 1u)) {           /* 0x0208E8..0x0208EE btst.b #0, $13a9(a5) ; bne.b $208c2 */
+        r->d[7] = set_word(r->d[7], (uint16_t)r->d[7] + 1u); /* 0x0208F0..0x0208F2 addq.w #1, d7 ; bra.b $208c2 */
     }
     goto L_0208C2;
 }

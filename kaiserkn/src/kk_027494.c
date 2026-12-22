@@ -64,7 +64,6 @@ int Kk_027494(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     if (r->pc == 0x0274C6u) {
-        /* 0x0274C6 (no capture reaches it yet, not counted) */
         goto L_0274C6;
     }
 

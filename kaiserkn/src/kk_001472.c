@@ -183,8 +183,10 @@ int Kk_001472(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x0000149Au);                              /* 0x001496 jsr $1672(pc) */
         if (sub_coin_slot(m, r, 0x1E74u, 0x1E5Bu, 0x1E5Fu, 0x00001676u, 0x0000168Cu) < 0)
             return -1;
+        goto coin_done;                                            /* 0x00149A bra.b $14ac */
     }
 
+coin_done:
     push_long(m, r, 0x000014B0u);                                  /* 0x0014AC jsr $171a(pc) */
     if (sub_00171A(m, r) < 0)
         return -1;

@@ -69,13 +69,14 @@ int Kk_004120(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 + 0x13C9u, 0xFFu);                                  /* 0x004132 st.b $13c9(a5) */
     wr8(m, a5 + 0x13CAu, 0xFFu);                                  /* 0x004136 st.b $13ca(a5) */
     wr16(m, a5 + 0x30C2u, 0u);                                    /* 0x00413A clr.w $30c2(a5) */
-    if (rd8(m, a5 + 0x138Bu) == 0x7Eu &&                          /* 0x00413E cmpi.b #$7e,$138b(a5) ; bne */
-        rd8(m, a5 + 0x138Du) == 0x7Du)                            /* 0x004146 cmpi.b #$7d,$138d(a5) ; bne */
+    if (rd8(m, a5 + 0x138Bu) == 0x7Eu &&                          /* 0x00413E cmpi.b #$7e,$138b(a5) ; 0x004144 bne */
+        rd8(m, a5 + 0x138Du) == 0x7Du)                            /* 0x004146 cmpi.b #$7d,$138d(a5) ; 0x00414C bne */
         wr8(m, a5 + 0x30C3u, 0xFFu);                              /* 0x00414E st.b $30c3(a5) */
 
     r->d[6] = (r->d[6] & 0xFFFF0000u) | 0x8300u;                  /* 0x004152 move.w #$8300,d6 */
     r->a[0] = 0x0061C7B6u;                                        /* 0x004156 lea $61c7b6.l,a0 */
     push_long(m, r, 0x00004160u);                                 /* 0x00415C jsr $22b2.w ("WAIT A MOMENT" at 0x004160) */
     print_22b2(m, r);
+    r->pc = 0x00416Eu;
     return 0;                                                     /* falls into 0x00416E (F3_EXIT) */
 }

@@ -24,8 +24,9 @@ int Kk_08A690(const f3mem_t *m, f3regs_t *r)
         d0w = (uint16_t)(d0w - 1u);                                /* 0x08A6A0 dbra d0,$8a698 */
         r->d[0] = set_word(r->d[0], d0w);
         if (d0w == 0xFFFFu) {
-            /* 0x08A6A4 (no capture reaches it yet, not counted) */
-            break;
+            r->a[0] = a0;                                          /* all eight slots busy */
+            r->a[7] += 4u;                                         /* 0x08A6A4 rts */
+            return 0;
         }
     }
 

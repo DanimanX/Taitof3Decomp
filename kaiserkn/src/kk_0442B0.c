@@ -5,10 +5,11 @@ int Kk_0442B0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a6 = r->a[6];
     int16_t d7s = (int16_t)(r->d[7] & 0xFFFFu);
-    int16_t d0s = d7s;
+    int16_t d0s;
     uint16_t d0w, d2w, d3w, d5w;
 
     wr32(m, a6, 0x000442E6u);                                      /* 0x0442B0 move.l #$442e6,(a6) */
+    d0s = d7s;                                                     /* 0x0442B6 move.w d7,d0 */
     if (rd16(m, 0x001FFFFEu) != 1u) {                              /* 0x0442B8..0x0442C0 cmpi.w #1,$1ffffe.l ; beq.b $442c4 */
         d0s = (int16_t)(d0s + 2);                                  /* 0x0442C2 addq.w #2,d0 */
     }

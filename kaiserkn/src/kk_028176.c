@@ -135,7 +135,7 @@ L_028176:
         wr16(m, a6 - 0x04u, 0x03F2u);                              /* 0x028188 move.w #$3f2, -$4(a6) */
     }
     d0w = (uint16_t)d0;
-    a0 = 0x00028202u + (uint32_t)((int32_t)(int16_t)d0w * 4);      /* 0x02818E lea.l $28202(pc, d0.w*4), a0 */
+    a0 = 0x00028202u + (uint32_t)((int32_t)(int16_t)d0w * 4);      /* 0x02818E..0x028194 lea.l $28202(pc, d0.w*4), a0 ; nop ; nop */
     wr16(m, a6 - 0x20u, rd16(m, a0));                              /* 0x028196 move.w (a0)+, -$20(a6) */
     a0 += 2u;
     wr16(m, a6 - 0x1Eu, 0u);                                       /* 0x02819A clr.w -$1e(a6) */
@@ -180,6 +180,7 @@ L_0281F6:
     if ((int16_t)cnt >= 0) {                                       /* 0x0281FC bpl.b $281c8 */
         goto L_0281C8;
     }
-    /* 0x0281FE (no capture reaches it yet, not counted) -> jsr $cfe.w */
-    return -1;
+    push_long(m, r, 0x00028202u);                    /* 0x0281FE jsr $cfe.w (task ends) */
+    r->pc = 0x00000CFEu;
+    return 0;
 }

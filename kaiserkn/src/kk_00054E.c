@@ -12,7 +12,7 @@ static void sKk_004F66(const f3mem_t *m, f3regs_t *r)
         r->d[0] = 0u;                              /* 0x004F74 */
     else if (b > 0x3Fu)                            /* 0x004F6A..0x004F6E */
         r->d[0] = 0x3Fu;                           /* 0x004F70 */
-    r->a[7] += 4u;                                 /* 0x004F72 rts */
+    r->a[7] += 4u;                                 /* 0x004F72 / 0x004F76 rts */
 }
 
 /* ROM 0x004F36: write attenuated volume bytes to sound DPRAM 0xC007F8..0xC007FB
@@ -112,9 +112,8 @@ int Kk_00054E(const f3mem_t *m, f3regs_t *r)
     uint8_t step;
 
     if (rd8(m, a5 + 0x13C6u) == 0u) {              /* 0x00054E..0x000552 */
-        /* 0x000554 (no capture reaches it yet, not counted) */
-        wr8(m, a5 + 0x13C7u, 0u);
-        r->a[7] += 4u;
+        wr8(m, a5 + 0x13C7u, 0u);                                  /* 0x000554 sf.b $13c7(a5) */
+        r->a[7] += 4u;                                             /* 0x000558 rts */
         return 0;
     }
 
@@ -126,7 +125,7 @@ int Kk_00054E(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x0000056Au);              /* 0x000564 */
         if (sKk_096D22(m, r) < 0)
             return -1;
-        r->a[7] += 2u;                             /* 0x00056A */
+        r->a[7] += 2u;                             /* 0x00056A ; 0x00056C bra.b $5de */
     } else if (step == 2u) {                       /* 0x00056E..0x000572 */
         uint32_t a0;
         wr8(m, 0x00C00488u, 0u);                   /* 0x000574..0x00057A */
@@ -138,7 +137,7 @@ int Kk_00054E(const f3mem_t *m, f3regs_t *r)
         }
         r->d[0] = set_word(r->d[0], 0xFFFFu);
         r->a[0] = 0x00C007F8u;                     /* 0x000594 */
-        wr32(m, 0x00C007F8u, 0u);                  /* 0x00059A */
+        wr32(m, 0x00C007F8u, 0u);                  /* 0x00059A ; 0x00059C bra.b $5de */
     } else if (step == 0xB6u) {                    /* 0x00059E..0x0005A2 */
         push_long(m, r, 0x000005A8u);              /* 0x0005A4 */
         sKk_004F36(m, r);
@@ -151,7 +150,7 @@ int Kk_00054E(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x000005BEu);              /* 0x0005B8 */
         if (sKk_096D22(m, r) < 0)
             return -1;
-        r->a[7] += 2u;                             /* 0x0005BE */
+        r->a[7] += 2u;                             /* 0x0005BE ; 0x0005C0 bra.b $5de */
     } else if (step == 0xF2u) {                    /* 0x0005C2..0x0005C6 */
         push_word(m, r, 0x0214u);                  /* 0x0005C8 */
         push_long(m, r, 0x000005D2u);              /* 0x0005CC */

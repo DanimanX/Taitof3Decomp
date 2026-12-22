@@ -80,12 +80,23 @@ static int sKk_002D7A(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* Returns 1 (r->pc = 0x000A86, resume point 0x00287C) while the DMA queue is full. */
 int Kk_00282E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint32_t sp = r->a[7];
     uint32_t a0, a2;
     uint16_t d0w, d1w, d2w;
+    int resumed = 0;
+
+    if (r->pc == 0x00287Cu) {                                      /* resumed after the wait for a free DMA slot */
+        r->a[7] += 2u;                                             /* 0x00287C addq.l #$2,a7 */
+        sp = r->a[7] + 8u;
+        a2 = r->a[2];
+        d2w = (uint16_t)r->d[2];
+        resumed = 1;
+        goto retry;                                                /* 0x00287E bra.b $286e */
+    }
 
     r->a[7] = sp - 8u;                                             /* 0x00282E movem.l d2/a2, -(a7) */
     wr32(m, r->a[7] + 0u, r->d[2]);
@@ -113,6 +124,7 @@ int Kk_00282E(const f3mem_t *m, f3regs_t *r)
             r->d[0] = 0x0000000Fu;                                 /* 0x00286C moveq #$f, d0 */
             r->d[1] = set_word(r->d[1], d1w);
             r->d[2] = set_word(r->d[2], d2w);
+retry:
 
             push_long(m, r, 0x00002872u);                          /* 0x00286E jsr $2d7a.w */
             full = sKk_002D7A(m, r);
@@ -120,8 +132,10 @@ int Kk_00282E(const f3mem_t *m, f3regs_t *r)
                 return -1;
             }
             if (full != 0) {                                       /* 0x002872 beq.b $2880 */
-                /* 0x002874..0x00287E (no capture reaches it yet, not counted) -> 0x000A86 (task yield) */
-                return -1;
+                push_word(m, r, 1u);                               /* 0x002874 move.w #$1,-(a7) */
+                push_long(m, r, 0x00287Cu);                        /* 0x002878 jsr $a86.w: wait one frame, then retry */
+                r->pc = 0x000A86u;
+                return 1;
             }
             d2w = (uint16_t)(d2w - 1u);                            /* 0x002880 dbra d2, $283e */
             if (d2w == 0xFFFFu) {
@@ -151,5 +165,6 @@ int Kk_00282E(const f3mem_t *m, f3regs_t *r)
     r->d[2] = rd32(m, r->a[7] + 0u);                               /* 0x002892 movem.l (a7)+, d2/a2 */
     r->a[2] = rd32(m, r->a[7] + 4u);
     r->a[7] = sp + 4u;                                             /* 0x002896 rts */
+    if (resumed) r->pc = rd32(m, sp);
     return 0;
 }

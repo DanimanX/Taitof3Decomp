@@ -208,22 +208,21 @@ def accept(func, src, fix=False):
             weak |= bool(res) and all(n and a == n for a, n, *_ in res.values())
         os.remove(stub)
         if weak: print("REFUSED: WEAK captures (a do-nothing stub passes)"); return 1
+    if not isnew:
+        t0 = os.path.getmtime(dst)
+        if not callers_ok(func, src): print("REFUSED: this version breaks the callers listed above (keep the old contract with them, or fix them too)"); return 1
     with Lock("kaiserkn/work/night/.vlock"):
         if isnew and os.path.exists(dst): print("REFUSED: somebody installed it meanwhile, re-check"); return 1
         code = open(src).read(); os.makedirs("kaiserkn/work/gaps_prev", exist_ok=True)
         if not isnew: shutil.copy2(dst, f"kaiserkn/work/gaps_prev/kk_{func}.c.{int(time.time())}")
-        inc0 = inc = open(INC).read(); h = open(HDR).read(); prev = None if isnew else open(dst).read()
+        if not isnew and os.path.getmtime(dst) != t0: print("REFUSED: the src file changed meanwhile, rebase your draft"); return 1
+        inc = open(INC).read(); h = open(HDR).read()
         for p, mode in captures(func):
             if f'"{p}"' not in inc:
                 inc += f'    {{ "Kk 0x{func} {os.path.basename(p)[len("gap_" + func) + 1:]} gap", "{p}", Kk_{func}, {"SEGREGS" if mode == "seg" else "FULLREGS"} }},\n'
         proto = f"int Kk_{func}(const f3mem_t *m, f3regs_t *r); /* ROM 0x{func} */\n"
         if f"int Kk_{func}(" not in h: open(HDR, "w").write(h.replace("/* END generated */", proto + "/* END generated */"))
         open(dst + ".tmp", "w").write(code); os.replace(dst + ".tmp", dst); open(INC, "w").write(inc)
-        if not isnew and any(f"Kk_{func}(" in open(f).read() for f in glob.glob("kaiserkn/src/kk_*.c") if f != dst):
-            print("shared routine: running the full test (~1 min)", flush=True)
-            if fulltest():
-                open(dst, "w").write(prev); open(INC, "w").write(inc0)
-                print("REFUSED: the full test fails with this version (failures above: its callers, or someone else's change); rolled back"); return 1
     print(f"ACCEPTED {dst}"); return 0
 
 
@@ -284,6 +283,35 @@ def show(a):
         else: flush(); cur = [k, k, st]
     flush()
     for p, m in captures(a): print("  capture", os.path.basename(p), m)
+
+
+def callers_ok(func, src):
+    """run the installed tests of every routine that (transitively) calls Kk_FUNC, linked with the draft"""
+    calls = {}
+    for f in glob.glob("kaiserkn/src/kk_*.c"):
+        me = os.path.basename(f)[3:-2]
+        for x in set(re.findall(r"\bKk_([0-9A-F]{6})\(", open(f).read())) - {me}: calls.setdefault(x, set()).add(me)
+    todo, aff = [func], set()
+    while todo:
+        for c in calls.get(todo.pop(), ()):
+            if c not in aff: aff.add(c); todo.append(c)
+    aff.discard(func)
+    inc = [l for l in open(INC) if (m := re.search(r", Kk_([0-9A-F]{6}),", l)) and m[1] in aff]
+    if not inc: return True
+    print(f"testing {len(inc)} captures of {len(aff)} callers", flush=True)
+    with tempfile.TemporaryDirectory(dir="build", prefix="gapcall_") as T:
+        d = f"{T}/kk_{func}.c"; shutil.copy(src, d); open(f"{T}/i.inc", "w").writelines(inc)
+        subprocess.run(["ar", "rcs", f"{T}/a.a", *objs(f"kaiserkn/src/kk_{func}.c")], check=True)
+        c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *IQ, *DEFS, f'-DGAME_INC="{os.path.abspath(T)}/i.inc"', '-DGAME_HDR="../kaiserkn/src/kk_auto.h"',
+                            "-o", f"{T}/t", "tests/test_fn.c", d, f"{T}/a.a", "build/libf3.a"], capture_output=True, text=True)
+        if c.returncode: print(c.stderr[-1500:]); return False
+        out = subprocess.run([f"{T}/t"], capture_output=True, text=True, errors="replace").stdout
+    ok = "fn: PASS (0 failing" in out[-200:]
+    if not ok:
+        for l in out.splitlines():
+            m = re.search(r"calls bit-exact", l) and re.search(r"(\d+)/\s*(\d+) calls", l)
+            if m and (m[1] != m[2] or m[2] == "0"): print("   ", l[:130])
+    return ok
 
 
 def fulltest():

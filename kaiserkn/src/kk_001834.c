@@ -11,7 +11,7 @@ int Kk_001834(const f3mem_t *m, f3regs_t *r)
     r->d[5] <<= (r->d[0] & 0x1F);
 
     /* 0x001836  cmpi.b #$4, -$1e53(a5) — compare byte at A5-0x1E53 with 4 */
-    if (rd8(m, a5 - 0x1E53u) == 4u) {
+    if (rd8(m, a5 - 0x1E53u) == 4u) {  /* 0x00183C beq.b $1846 */
         /* 0x001846  clr.b -$1e57(a5) */
         wr8(m, a5 - 0x1E57u, 0u);
         /* 0x00184A  clr.b -$1e53(a5) */

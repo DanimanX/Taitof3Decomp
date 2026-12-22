@@ -45,6 +45,7 @@ int Kk_04474E(const f3mem_t *m, f3regs_t *r)
     int16_t idx;
 
     if ((d0b & 0x04u) != 0u) {                                     /* 0x04474E..0x044752 btst.b #$2, d0 ; bne.w $44822 */
+        /* DATA 0x04480E-0x044821: 5 handler addresses, base of the jmp ([$4480e,pc,d7.w*4]) at 0x044822 */
         idx = (int16_t)(r->d[7] & 0xFFFFu);
         uint32_t target = rd32(m, (uint32_t)((int32_t)0x0004480Eu + (int32_t)idx * 4)); /* 0x044822 jmp ([$4480e, pc, d7.w * 4]) */
         switch (target) {

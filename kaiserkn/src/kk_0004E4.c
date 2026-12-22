@@ -26,16 +26,18 @@ L_0004E4:
         push_long(m, r, r->d[i]);
     /* 0x0004F4..0x000502  cmpa.l #$400000, a7 ; bcs $546 ; cmpa.l #$417ffe, a7 ; bcc $546 */
     if (r->a[7] < 0x00400000u || r->a[7] >= 0x00417FFEu) {
-        /* 0x000546 (no capture reaches it yet, not counted) */
-        return -1;
+        /* `reset` only pulses the RESET line of the external devices: no RAM or register changes. */
+        r->pc = 0x0000F2u;                                         /* 0x000546 reset ; 0x000548 jmp $f2.l (cold boot) */
+        return 0;
     }
     /* 0x000504  move.l $3e(a7), d0 */
     d0 = rd32(m, r->a[7] + 0x3Eu);
     r->d[0] = d0;
     /* 0x000508..0x000516  cmpi.l #$0, d0 ; bcs $546 ; cmpi.l #$1fff8e, d0 ; bcc $546 */
     if (d0 >= 0x001FFF8Eu) {
-        /* 0x000546 (no capture reaches it yet, not counted) */
-        return -1;
+        /* `reset` only pulses the RESET line of the external devices: no RAM or register changes. */
+        r->pc = 0x0000F2u;                                         /* 0x000546 reset ; 0x000548 jmp $f2.l (cold boot) */
+        return 0;
     }
     /* 0x000518  lea.l $410000.l, a5 */
     r->a[5] = 0x00410000u;

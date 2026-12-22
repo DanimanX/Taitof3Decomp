@@ -54,7 +54,7 @@ l_adfa:
     r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);
 
     /* 0x02ADFE: addi.w #$10, d0 */
-    r->d[0] = (uint32_t)((int32_t)r->d[0] + 0x10);
+    r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(r->d[0] + 0x10u);
 
     /* 0x02AE02: rts */
     r->a[7] += 4u;

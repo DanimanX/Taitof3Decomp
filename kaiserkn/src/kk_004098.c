@@ -37,7 +37,7 @@ int Kk_004098(const f3mem_t *m, f3regs_t *r)
         d4 = (d4 & 0xFFFF0000u) | rd16(m, a0);     /* 0x0040AE move.w (a0)+, d4 */
         a0 += 2u;
         d4 = (d4 << 16) | (d4 >> 16);              /* 0x0040B0 swap d4 */
-        d0 = 0x00000010u;                          /* 0x0040B2 moveq #$10, d0 */
+        d0 = 0x00000010u;                          /* 0x0040B2 moveq #$10, d0 ; 0x0040B4 bra.w $3fe0 */
     } else {
         d0 = (uint32_t)(-(int32_t)d0);             /* 0x0040B8 neg.l d0 */
         a0 = d0;                                   /* 0x0040BA movea.l d0, a0 */
@@ -53,7 +53,7 @@ int Kk_004098(const f3mem_t *m, f3regs_t *r)
         d1 = (d1 & 0xFFFF0000u) | (uint16_t)(-(int16_t)(uint16_t)d1); /* 0x0040CA neg.w d1 */
         d4 ^= 0x00004000u;                         /* 0x0040CC eori.w #$4000, d4 */
         d4 = (d4 << 16) | (d4 >> 16);              /* 0x0040D0 swap d4 */
-        d0 = 0x00000010u;                          /* 0x0040D2 moveq #$10, d0 */
+        d0 = 0x00000010u;                          /* 0x0040D2 moveq #$10, d0 ; 0x0040D4 bra.w $3fe0 */
     }
 
 L_3FE0:

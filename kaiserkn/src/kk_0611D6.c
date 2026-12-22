@@ -224,7 +224,7 @@ int Kk_0611D6(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000611EAu);                                  /* 0x0611E4 jsr $5fd28.l */
     if (Kk_05FD28(m, r) < 0)
         return -1;
-    r->d[0] = set_word(r->d[0], 0x40E2u);                          /* 0x0611EA move.w #$40e2,d0 */
+    r->d[0] = set_word(r->d[0], 0x40E2u);                          /* 0x0611EA..0x0611EC move.w #$40e2,d0 (0x0611EC is its operand; it decodes apart from the bogus entry 0x0611E8) */
     push_long(m, r, 0x000611F4u);                                  /* 0x0611EE jsr $4817c.l */
     if (Kk_04817C(m, r) < 0)
         return -1;

@@ -15,7 +15,6 @@ int Kk_00D71C(const f3mem_t *m, f3regs_t *r)
     }
 
     if (rd8(m, a5 + 0x3C25u) != 0u) {                              /* 0x00D71C..0x00D720 tst.b $3c25(a5) ; beq.b $d72c */
-        /* 0x00D722..0x00D726 (no capture reaches it yet, not counted) */
         push_word(m, r, 1u);                                       /* 0x00D722 move.w #$1,-(a7) */
         push_long(m, r, 0x0000D72Au);                              /* 0x00D726 jsr $a86.w */
         r->pc = 0x000A86u;
@@ -30,7 +29,7 @@ L_00D72C:
         wr16(m, a5 + 0x13A8u, 0x0200u);                            /* 0x00D736 move.w #$200,$13a8(a5) */
         if ((rd8(m, a2 + 3u) & 0x40u) == 0u) {                     /* 0x00D73C..0x00D742 btst.b #$6,$3(a2) ; bne.b $d75c */
             wr16(m, a2 + 0x64u, 0x001Eu);                          /* 0x00D744 move.w #$1e,$64(a2) */
-            wr16(m, rd32(m, a2 + 0x6Cu) + 0x64u, 0x001Eu);         /* 0x00D74A move.w #$1e,([$6c,a2],$64) */
+            wr16(m, rd32(m, a2 + 0x6Cu) + 0x64u, 0x001Eu);         /* 0x00D74A move.w #$1e,([$6c,a2],$64) ; 0x00D754 bra.b $d75c */
         }
     } else {
         wr16(m, a5 + 0x13A8u, 0x0028u);                            /* 0x00D756 move.w #$28,$13a8(a5) */

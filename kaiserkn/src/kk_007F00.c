@@ -57,7 +57,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00096F00u);                                  /* 0x096EFC jsr $96f0c(pc,d0.w) */
     switch ((uint32_t)(0x00096F0Cu + (int32_t)(int16_t)disp)) {
     case 0x96F16u: {
-        /* 0x096F16 (no capture reaches it yet, not counted) */
+        /* 0x096F16 */
         uint8_t ch = (uint8_t)(rd8(m, a0) & 0x7Fu);
         uint8_t active = rd8(m, a5 + 0x7622u + (uint32_t)ch);
         if (active != 0u) {
@@ -97,7 +97,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
         break;
     }
     default:
-        /* 0x096F8A (no capture reaches it yet, not counted) */
+        /* 0x096F8A */
         break;
     }
     r->a[7] += 4u;                                                 /* handler rts */
@@ -130,7 +130,7 @@ int Kk_007F00(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[5] + 0x27DCu, rd16(m, 0x0010DCB8u));              /* 0x007F0C move.w $10dcb8.l, $27dc(a5) */
 
     /* ROM 0x007EA8: load D6.w=0x8500, D0.w=*(A1), and call Kk_002370 to format 4 hex digits before A0. */
-    r->d[6] = set_word(r->d[6], 0x8500u);                          /* 0x007EA8 move.w #$8500, d6 */
+    r->d[6] = set_word(r->d[6], 0x8500u);                          /* 0x007F14 bra.b $7ea8 ; 0x007EA8 move.w #$8500, d6 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[1]));                 /* 0x007EAC move.w (a1), d0 */
     push_long(m, r, 0x00007EB4u);                                  /* 0x007EAE jsr $2370.l */
     if (Kk_002370(m, r) < 0) {

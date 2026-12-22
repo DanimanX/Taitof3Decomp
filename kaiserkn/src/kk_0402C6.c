@@ -25,14 +25,14 @@ int Kk_0402C6(const f3mem_t *m, f3regs_t *r)
     r->d[1] = (r->d[1] & 0xFFFF0000u) | rd16(m, a5 + 0x4558u);       /* 0x0402C6 move.w $4558(a5),d1 */
     r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, a5 + 0x4559u);        /* 0x0402CA move.b $4559(a5),d1 */
     if ((uint16_t)r->d[1] == 0x0101u) {                              /* 0x0402CE cmpi.w #$101,d1; 0x0402D2 beq.b $402e8 */
-        r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0200u;                 /* 0x0402E8 move.w #$200,d0 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0200u;                 /* 0x0402E8 move.w #$200,d0; 0x0402EC bra.b $402f8 */
     } else if (rd8(m, a5 + 0x4558u) == 0u ||                         /* 0x0402D4 tst.b $4558(a5); 0x0402D8 beq.b $402ee */
                rd8(m, a5 + 0x4559u) == 0u) {                         /* 0x0402DA tst.b $4559(a5); 0x0402DE beq.b $402ee */
-        r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x020Cu;                 /* 0x0402EE move.w #$20c,d0 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x020Cu;                 /* 0x0402EE move.w #$20c,d0; 0x0402F2 bra.b $402f8 */
     } else if (rd16(m, a5 + 0x13A6u) > 9u) {                         /* 0x0402E0 cmpi.w #$9,$13a6(a5); 0x0402E6 bhi.b $402f4 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x020Du;                 /* 0x0402F4 move.w #$20d,d0 */
     } else {
-        r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0200u;                 /* 0x0402E8 move.w #$200,d0 */
+        r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0200u;                 /* 0x0402E8 move.w #$200,d0; 0x0402EC bra.b $402f8 */
     }
     push_word(m, r, 0x000Au);                                        /* 0x0402F8 move.w #$a,-(a7) */
     push_long(m, r, 0x00040300u);                                    /* 0x0402FC jsr $a86.w */

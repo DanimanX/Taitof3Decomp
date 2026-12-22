@@ -21,14 +21,14 @@ static void sKk_00C45A(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, r->d[1]);                                      /* 0x00C45A movem.l d1,-(a7) */
     if ((uint16_t)r->d[0] == 0u) {                                 /* 0x00C45E tst.w d0 ; bne.b $c472 */
-        ctrl &= (uint8_t)~0x04u;                                   /* 0x00C462 bclr.b #$2,$3148(a5) */
+        ctrl &= (uint8_t)~0x04u;                                   /* 0x00C462 bclr.b #$2,$3148(a5) ; 0x00C470 bra.b $c480 */
     } else {
         ctrl |= 0x04u;                                             /* 0x00C472 bset.b #$2,$3148(a5) */
     }
     wr8(m, a5 + 0x3148u, ctrl);
     wr8(m, 0x004A0013u, ctrl);                                     /* 0x00C468/0x00C478 move.b $3148(a5),$4a0013.l */
 
-    ctrl |= 0x08u;                                                 /* 0x00C482 bset.b #$3,$3148(a5) */
+    ctrl |= 0x08u;                                                 /* 0x00C480 nop ; 0x00C482 bset.b #$3,$3148(a5) */
     wr8(m, a5 + 0x3148u, ctrl);
     wr8(m, 0x004A0013u, ctrl);                                     /* 0x00C488 move.b $3148(a5),$4a0013.l */
     push_long(m, r, 0x0000C492u);                                  /* 0x00C490 bsr.b $c4b6 */
@@ -53,6 +53,8 @@ static void sKk_00C3EE(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint8_t ctrl;
     uint16_t d1w;
+
+    if (r->pc == 0x00C432u) goto L_00C432;                         /* entered after the last poll (D0 = 0: the EEPROM never got ready) */
 
     r->a[7] -= 8u;                                                 /* 0x00C3EE movem.l d0-d1,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[0]);
@@ -87,9 +89,9 @@ static void sKk_00C3EE(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = 0u;                                                  /* 0x00C42C..0x00C42E */
     push_long(m, r, 0x0000C432u); sKk_00C45A(m, r);
+L_00C432:
     if ((uint16_t)r->d[0] == 0u) {                                 /* 0x00C432..0x00C434 */
-        /* 0x00C436 (no capture reaches it yet, not counted) */
-        wr8(m, a5 + 0x3149u, 0xFFu);
+        wr8(m, a5 + 0x3149u, 0xFFu);                               /* 0x00C436 st.b $3149(a5) */
     }
 
     r->d[0] = 0u;                                                  /* 0x00C43A..0x00C43C */
@@ -174,7 +176,7 @@ static void sKk_00C292(const f3mem_t *m, f3regs_t *r)
 
     d7w = (uint16_t)(r->d[0] & 0x003Fu);                           /* 0x00C2A4..0x00C2A6 */
     d7w = (uint16_t)((d7w << 6) | (d7w >> 10));                    /* 0x00C2AA rol.w #$6,d7 */
-    d7w |= 0x7000u;                                                /* 0x00C2AC ori.w #$7000,d7 */
+    d7w |= 0x7000u;                                                /* 0x00C2AC ori.w #$7000,d7 ; 0x00C2B0 bra.b $c276 */
     r->d[7] = (r->d[7] & 0xFFFF0000u) | d7w;
 
     r->d[1] = d1w;                                                 /* 0x00C276 moveq #$a,d1 */
@@ -391,6 +393,12 @@ static void sKk_00C130(const f3mem_t *m, f3regs_t *r)
 
 int Kk_00C116(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x00C432u) {                                      /* the end of 0x00C3EE alone (time-out case) */
+        uint32_t back = rd32(m, r->a[7] + 8u);
+        sKk_00C3EE(m, r);
+        r->pc = back;
+        return 0;
+    }
     push_long(m, r, 0x0000C11Au);                                  /* 0x00C116 jsr $c168(pc) */
     sKk_00C168(m, r);
 

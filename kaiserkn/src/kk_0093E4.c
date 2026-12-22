@@ -36,7 +36,7 @@ int Kk_0093E4(const f3mem_t *m, f3regs_t *r)
         if (b == 0u) {                                             /* 0x0093EE beq.b $93f4 */
             break;
         }
-        r->a[0] -= 2u;                                             /* 0x0093F0 move.w d6,-(a0) */
+        r->a[0] -= 2u;                                             /* 0x0093F0 move.w d6,-(a0) ; 0x0093F2 bra.b $93ec */
         wr16(m, r->a[0], (uint16_t)r->d[6]);
     }
 

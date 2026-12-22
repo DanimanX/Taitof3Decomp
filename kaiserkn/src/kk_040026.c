@@ -114,6 +114,12 @@ int Kk_040026(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x04002Cu);
         return kk_0507C2_yield(m, r);
 
+    case 0x040030u:                                                /* return of 0x03F44C */
+        push_word(m, r, 0x0001u);                                  /* 0x040030 move.w #$1,-(a7) */
+        push_long(m, r, 0x00040038u);                              /* 0x040034 jsr $a86.w */
+        r->pc = 0x00000A86u;
+        return 0;
+
     case 0x040038u:
         /* 0x040038: addq.l #$2, a7 */
         r->a[7] += 2u;

@@ -22,7 +22,7 @@ static int sKk_0093AC(const f3mem_t *m, f3regs_t *r)
     cnt = (uint16_t)(rd16(m, a5 + 0x27D8u) + 1u);                  /* 0x0093D2 addq.w #$1,$27d8(a5) */
     wr16(m, a5 + 0x27D8u, cnt);
     if (cnt < 0x0019u) {                                           /* 0x0093D6..0x0093DC */
-        /* 0x0093E0 (no capture reaches it yet, not counted) */
+        /* 0x0093E0 */
         d0b = 0xFFu;
     }
 
@@ -57,7 +57,7 @@ int Kk_008498(const f3mem_t *m, f3regs_t *r)
         if ((int8_t)(uint8_t)d3 <= 0) {                            /* 0x0084AE..0x0084B0 tst.b d3 ; ble.b $84ba */
             d3 = set_word(d3, (uint16_t)r->d[2]);                  /* 0x0084BA move.w d2,d3 */
         } else if ((uint8_t)d3 > d2b) {                            /* 0x0084B2..0x0084B4 cmp.b d2,d3 ; bls.b $84bc */
-            d3 = 1u;                                               /* 0x0084B6 moveq #$1,d3 */
+            d3 = 1u;                                               /* 0x0084B6 moveq #$1,d3 ; 0x0084B8 bra.b $84bc */
         }
     }
 

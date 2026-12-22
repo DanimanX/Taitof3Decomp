@@ -85,7 +85,6 @@ L_042F56:
         goto L_042F4E;
     }
     if (rd16(m, a5 + 0x13A6u) == 0x0Cu) {                          /* 0x042F5E..0x042F64 cmpi.w #$c,$13a6(a5) ; bne.b $42f6e */
-        /* 0x042F66 (no capture reaches it yet, not counted) */
         wr8(m, a5 + 0x4556u, 0u);                                  /* 0x042F66 sf.b $4556(a5) */
         r->pc = 0x042A10u;                                         /* 0x042F6A bra.w $42a10 */
         return 0;

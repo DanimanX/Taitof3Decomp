@@ -73,7 +73,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     r->a[7] -= 4u;                                                 /* 0x002C94 movem.l a0-a1,-(a7) */
     wr32(m, r->a[7] + 0u, r->a[0]);
     wr32(m, r->a[7] + 4u, r->a[1]);
-    (void)ret;
+    push_long(m, r, ret);                                          /* 0x002C98 move.l d1,-(a7) */
 
     do {
         if (rd32(m, a0) == 0u) {                                   /* 0x002CA0 tst.l (a0) ; 0x002CA2 beq.b $2cac */
@@ -84,8 +84,9 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     } while (cnt-- != 0u);                                         /* 0x002CA8 dbra d1,$2ca0 */
 
     r->a[0] = a0;
-    r->d[1] = found ? cnt : ((r->d[1] & 0xFFFF0000u) | cnt);
-    return found ? 0 : 1;                                          /* 002CAC rts */
+    r->d[1] = cnt;                                                 /* moveq #$f,d1 cleared the high word */
+    r->a[7] += 4u;                                                 /* 0x002CAC rts */
+    return found ? 0 : 1;
 }
 
 /* ROM 0x002CAE: advance A0 by 4 and store next non-zero DMA sequence ID (A5-0x16C) at (A0). */
@@ -114,11 +115,10 @@ static int sKk_002D04(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00002D08u);                                  /* 0x002D06 bsr.b $2c92 */
     z_neq = sKk_002C92(m, r);
     if (z_neq != 0) {                                              /* 0x002D08 bne.b $2cfa */
-        /* 0x002CFA (no capture reaches it yet, not counted) */
-        r->a[0] = rd32(m, r->a[7] + 0u);
+        r->a[0] = rd32(m, r->a[7] + 0u);                           /* 0x002CFA movem.l (a7)+,a0-a1 */
         r->a[1] = rd32(m, r->a[7] + 4u);
-        r->d[1] = rd32(m, r->a[7] + 8u);
-        r->a[7] += 16u;
+        r->d[1] = rd32(m, r->a[7] + 8u);                           /* 0x002CFE movem.l (a7)+,d1 */
+        r->a[7] += 16u;                                            /* 0x002D02 rts */
         return 0;
     }
 

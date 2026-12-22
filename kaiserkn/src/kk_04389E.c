@@ -48,7 +48,7 @@ L_0438BC:
     r->d[4] = set_word(r->d[4], d4w);
     push_long(m, r, 0x000438C6u);                                  /* 0x0438C2 jsr $43940(pc) */
     if (Kk_043940(m, r) != 0) return -1;
-    if ((uint16_t)r->d[4] != 0x0080u) {                            /* 0x0438C6 cmpi.w #$80,d4 ; bne.b $438a4 */
+    if ((uint16_t)r->d[4] != 0x0080u) {                            /* 0x0438C6 cmpi.w #$80,d4 ; 0x0438CA bne.b $438a4 */
         goto L_0438A4;
     }
     r->d[1] = 0xFF060020u;                                         /* 0x0438CC move.l #$ff060020,d1 */

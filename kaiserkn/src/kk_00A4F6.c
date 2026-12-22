@@ -35,6 +35,7 @@ int Kk_00A4F6(const f3mem_t *m, f3regs_t *r)
     case 0x00A4F6u: goto L_A4F6;
     case 0x00A4FCu: goto L_A4FC;
     case 0x00A518u: goto L_A518;
+    case 0x00A550u: goto L_A550;
     default: return -1;
     }
 
@@ -83,5 +84,11 @@ L_A53A:
     if (Kk_0515C0(m, r) < 0) return -1;
     if (r->pc == 0x000A86u)                                           /* the debug menu task yields in 0x051A14 */
         return 0;
-    return -1;   /* 0x00A550..0x00A556 jsr $2640.w ; addq.l #2,a7 ; rts (no capture reaches it yet) */
+L_A550:                                                               /* the debug menu came back */
+    push_long(m, r, 0x00A554u);                                       /* 0x00A550 jsr $2640.w */
+    if (Kk_002640(m, r) < 0) return -1;
+    r->a[7] += 2u;                                                    /* 0x00A554 addq.l #2,a7 */
+    r->pc = rd32(m, r->a[7]);                                         /* 0x00A556 rts */
+    r->a[7] += 4u;
+    return 0;
 }

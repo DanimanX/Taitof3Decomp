@@ -190,6 +190,7 @@ int Kk_00A59A(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
     if (d0b == 0u) {                                               /* 0x00A5BC bne.b $a5c4 */
         push_long(m, r, 0x0000A5C4u);                              /* 0x00A5BE jsr $29bae.l */
+        r->pc = 0x00029BAEu;
         if (Kk_029BAE(m, r) < 0) {
             return -1;
         }

@@ -70,6 +70,7 @@ int Kk_042FB8(const f3mem_t *m, f3regs_t *r)
 
     switch (r->pc) {
     case 0x042FB8u: goto L_042FB8;
+    case 0x040E68u: goto L_040E68;                                 /* retry of a queued upload */
     case 0x042FC0u: goto L_042FC0;
     case 0x042FE6u: goto L_042FE6;
     case 0x043096u: goto L_043096;
@@ -80,6 +81,17 @@ int Kk_042FB8(const f3mem_t *m, f3regs_t *r)
     case 0x043230u: goto L_043230;
     default: return -1;
     }
+
+L_040E68:
+    r->a[7] += 2u;                                                 /* 0x040E68 addq.l #$2,a7 */
+    d0 = rd32(m, r->a[7]);
+    rc = sKk_040E5A(m, r);                                         /* 0x040E6A bra.b $40e5a */
+    if (rc != 0) {
+        return rc > 0 ? 0 : -1;
+    }
+    if (d0 == 0x00043056u) goto L_043056;
+    if (d0 == 0x00043140u) goto L_043140;
+    return -1;
 
 L_042FB8:
     push_word(m, r, 1u);                                           /* 0x042FB8 move.w #$1,-(a7) */
@@ -93,7 +105,7 @@ L_042FC0:
         goto L_042FB8;
     }
     if (rd16(m, a5 + 0x13A6u) == 0x0Cu) {                          /* 0x042FC8..0x042FCE */
-        /* 0x042FD0 (no capture reaches it yet, not counted) */
+        /* 0x042FD0 */
         wr8(m, a5 + 0x4556u, 0u);                                  /* 0x042FD0 sf.b $4556(a5) */
         r->pc = 0x042A7Eu;                                         /* 0x042FD4 bra.w $42a7e */
         return 0;
@@ -134,6 +146,7 @@ L_042FE6:
     if (rc != 0) {
         return rc > 0 ? 0 : -1;
     }
+L_043056:
     d0w = (uint16_t)((rd16(m, r->a[6] - 0x20u) << 5) + 0x1200u);   /* 0x043056..0x04305C */
     r->d[0] = ((uint32_t)d0w << 16) | 0x001Fu;                     /* 0x043060..0x043062 */
     r->a[0] = 0x0003F16Cu;                                         /* 0x043066 lea.l $3f16c(pc),a0 */
@@ -204,7 +217,7 @@ L_0430AC:
     }
     d0 = (uint32_t)((int32_t)r->d[0] << 7);                        /* 0x0430D8 asl.l #$7,d0 */
     if (rd16(m, r->a[6] - 0x20u) == 0u) {                          /* 0x0430DA..0x0430DE */
-        wr32(m, a5 - 0x7ED4u, rd32(m, a5 - 0x7ED4u) + d0);         /* 0x0430E0 add.l d0,-$7ed4(a5) */
+        wr32(m, a5 - 0x7ED4u, rd32(m, a5 - 0x7ED4u) + d0);         /* 0x0430E0 add.l d0,-$7ed4(a5) ; 0x0430E4 bra.b $430f0 */
     } else {
         d0 -= 0x0000FFFFu;                                         /* 0x0430E6 subi.l #$ffff,d0 */
         wr32(m, a5 - 0x7EB4u, rd32(m, a5 - 0x7EB4u) - d0);         /* 0x0430EC sub.l d0,-$7eb4(a5) */
@@ -246,6 +259,7 @@ L_0430AC:
             }
         }
     }
+L_043140:
     push_word(m, r, 1u);                                           /* 0x043140 move.w #$1,-(a7) */
     push_long(m, r, 0x00043148u);                                  /* 0x043144 jsr $a86.w */
     r->pc = 0x000A86u;
@@ -347,7 +361,7 @@ L_043230:
         goto L_043254;
     }
 
-L_043224:
+L_043224:                                                          /* 0x04324E bra.b $43224 (loop) */
     push_long(m, r, 0x00043228u);                                  /* 0x043224 jsr $42e4c(pc) */
     if (Kk_042E4C(m, r) < 0) {
         return -1;

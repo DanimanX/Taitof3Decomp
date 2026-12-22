@@ -2,7 +2,7 @@
  * 0x45B4(A5), kills task 0x15 and resets fighter round fields (0x03F374),
  * and runs 0x050682 (scroll/palette setup) up to its yield. The rest
  * (jsr 0x03F3B0, move.w #1,$13a4(a5), fall-through into 0x040026) runs
- * after 0x050682 resumes and is not reached by these segments. */
+ * after 0x050682 resumes and returns to 0x04001C. */
 #include "kk_auto.h"
 
 /* ROM 0x03F374: kill task 0x15 (0x000B56) and clear per-round fighter state */
@@ -35,6 +35,8 @@ int Kk_040004(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x040004u: goto L_040004;
     case 0x04000Cu: goto L_04000C;
+    case 0x04001Cu: goto L_04001C;                                 /* return of 0x050682 after its yields */
+    case 0x040020u: goto L_040020;                                 /* return of 0x03F3B0 after its yield */
     default: return -1;
     }
 
@@ -53,7 +55,15 @@ L_04000C:
     r->pc = 0x050682u;
     if (Kk_050682(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;              /* 0x050682 yields (via 0x04CCD6) */
-    /* 0x04001C..0x040020 and the fall-through into 0x040026: 0x050682 always
-     * yields first, so this segment ends there (no capture reaches it yet) */
     return -1;
+
+L_04001C:
+    push_long(m, r, 0x00040020u);                                  /* 0x04001C jsr $3f3b0(pc) */
+    r->pc = 0x0003F3B0u;
+    return Kk_03F3B0(m, r);                                        /* always yields */
+
+L_040020:
+    wr16(m, r->a[5] + 0x13A4u, 0x0001u);                           /* 0x040020 move.w #$1,$13a4(a5) */
+    r->pc = 0x00040026u;
+    return Kk_040026(m, r);                                        /* falls into 0x040026 */
 }

@@ -385,6 +385,8 @@
 0117FC	g3	seg
 0117FC	g4	seg
 0117FC	g5	seg
+0117FC	g6	seg
+0117FC	g7	seg
 011D38	g0	seg
 0121A6	g0	seg
 0121A6	g1	seg
@@ -458,6 +460,8 @@
 017166	a	seg
 0171AA	a	seg
 017256	g0	seg
+017256	g1	seg
+017256	g2	seg
 017314	a	seg
 017384	a	seg
 017490	a	seg
@@ -500,6 +504,7 @@
 01E000	g0	seg
 01E000	g1	seg
 01E952	g0	full
+01EB78	g0	seg
 01ECE6	g0	seg
 01ECE6	g1	seg
 01ECE6	g2	seg

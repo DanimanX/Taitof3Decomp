@@ -1,5 +1,6 @@
 /* ROM 0x0410FC: 3D particle update loop task (8 entries at A6-0x110, stride 0x20); projects positions by Z+0x100, draws sprites via Kk_003E3C, kills offscreen/expired particles, and yields 1 frame via jsr $A86.
- * ROM 0x0411E6: Ghidra's separate entry for the displacement word of the `dbra d7,$4111e` at 0x0411E4 (mid-instruction; covered by this translation). */
+ * ROM 0x0411E6: Ghidra's separate entry for the displacement word of the `dbra d7,$4111e` at 0x0411E4 (mid-instruction; covered by this translation).
+ * DATA 0x0411E6-0x0411E7: displacement word of that dbra; DATA 0x0411EA-0x0411EB: displacement word of the bra.w at 0x0411E8 */
 #include "kk_auto.h"
 
 static uint32_t s_divs_w(uint32_t dst, uint16_t src)
@@ -134,12 +135,12 @@ L_041104:
         }
 
     next_particle:
-        r->a[4] = a4 + 0x20u;                                      /* 0x0411E0/0411F4 lea.l $20(a4), a4 */
+        r->a[4] = a4 + 0x20u;                                      /* 0x0411E0 or 0x0411F4 lea.l $20(a4), a4 */
         {
             uint16_t d7w = (uint16_t)((uint16_t)r->d[7] - 1u);     /* 0x0411E4/0411F8 dbra d7, $4111e */
             r->d[7] = set_word(r->d[7], d7w);
             if (d7w == 0xFFFFu) {
-                break;
+                break;                                             /* 0x0411E8 bra.w $410fc */
             }
         }
     }

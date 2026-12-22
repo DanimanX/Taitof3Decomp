@@ -9,26 +9,31 @@ static int yield_frame(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t 
     return 0;
 }
 
-/* 0x040DAC: first iteration of fade loop (yields via jsr $A86 at 0x040DD2). */
-static int sub_040DAC_entry(const f3mem_t *m, f3regs_t *r)
+/* ROM 0x040DAC: fade the mix register $40dc(a5) in 8 steps of D5 frames; returns 1 at its rts, 0 when it yields. */
+static int fade_040DAC(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a5 = r->a[5];
-    uint32_t d7 = 7u;                                              /* 0x040DAC moveq #$7, d7 */
-    uint16_t d6 = rd16(m, a5 + 0x40DCu);                           /* 0x040DAE move.w $40dc(a5), d6 */
-    uint16_t d0;
-
-    d6 &= 0xF0F0u;                                                 /* 0x040DB2 andi.w #$f0f0, d6 */
-    d0 = (uint16_t)(0x000Fu - (uint16_t)d7);                       /* 0x040DB6..0x040DB8 */
-    d0 = (uint16_t)((d0 << 8) & 0x0F00u);                          /* 0x040DBA..0x040DBC */
-    d6 |= d0;                                                      /* 0x040DC0 or.w d0, d6 */
-    d0 = (uint16_t)((0x0007u + (uint16_t)d7) & 0x000Fu);           /* 0x040DC2..0x040DC6 */
-    d6 |= d0;                                                      /* 0x040DCA or.w d0, d6 */
-    wr16(m, a5 + 0x40DCu, d6);                                     /* 0x040DCC move.w d6, $40dc(a5) */
-
-    r->d[0] = set_word(r->d[0], d0);
-    r->d[6] = set_word(r->d[6], d6);
-    r->d[7] = d7;
-    return yield_frame(m, r, (uint16_t)r->d[5], 0x00040DD6u);      /* 0x040DD0..0x040DD2 */
+    if (r->pc == 0x00040DD6u) goto L_040DD6;
+    r->d[7] = 7u;                                                       /* 0x040DAC moveq #$7,d7 */
+L_040DAE:
+    r->d[6] = set_word(r->d[6], rd16(m, r->a[5] + 0x40DCu));            /* 0x040DAE move.w $40dc(a5),d6 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] & 0xF0F0u)); /* 0x040DB2 andi.w #$f0f0,d6 */
+    r->d[0] = 0x0000000Fu;                                              /* 0x040DB6 moveq #$f,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - (uint16_t)r->d[7])); /* 0x040DB8 sub.w d7,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] << 8));    /* 0x040DBA lsl.w #8,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] & 0x0F00u)); /* 0x040DBC andi.w #$f00,d0 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] | (uint16_t)r->d[0])); /* 0x040DC0 or.w d0,d6 */
+    r->d[0] = 7u;                                                       /* 0x040DC2 moveq #$7,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[7])); /* 0x040DC4 add.w d7,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] & 0x000Fu)); /* 0x040DC6 andi.w #$f,d0 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] | (uint16_t)r->d[0])); /* 0x040DCA or.w d0,d6 */
+    wr16(m, r->a[5] + 0x40DCu, (uint16_t)r->d[6]);                      /* 0x040DCC move.w d6,$40dc(a5) */
+    push_word(m, r, (uint16_t)r->d[5]);                                 /* 0x040DD0 move.w d5,-(a7) */
+    push_long(m, r, 0x00040DD6u); r->pc = 0x00000A86u; return 0;        /* 0x040DD2 jsr $a86.w */
+L_040DD6:
+    r->a[7] += 2u;                                                      /* 0x040DD6 addq.l #2,a7 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x040DD8 dbra d7,$40dae */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_040DAE;                    /* dbra taken */
+    r->a[7] += 4u; return 1;                                            /* 0x040DDC rts */
 }
 
 int Kk_040C8C(const f3mem_t *m, f3regs_t *r)
@@ -39,6 +44,7 @@ int Kk_040C8C(const f3mem_t *m, f3regs_t *r)
     case 0x040C8Cu: goto L_040C8C;
     case 0x040C94u: goto L_040C94;
     case 0x040CBCu: goto L_040CBC;
+    case 0x040DD6u: goto L_fade;                                   /* resumes inside the fade */
     case 0x040CDCu: goto L_040CDC;
     case 0x040CF6u: goto L_040CF6;
     default: return -1;
@@ -63,7 +69,13 @@ L_040CBC:
     r->a[7] += 2u;                                                 /* 0x040CBC addq.l #$2, a7 */
     r->d[5] = 2u;                                                  /* 0x040CBE moveq #$2, d5 */
     push_long(m, r, 0x00040CC4u);                                  /* 0x040CC0 jsr $40dac(pc) */
-    return sub_040DAC_entry(m, r);
+L_fade:
+    if (fade_040DAC(m, r) == 0) return 0;
+    r->a[0] = 0x00611000u;                                              /* 0x040CC4 lea $611000.l,a0 */
+    r->d[1] = 0x00001000u;                                              /* 0x040CCA move.l #$1000,d1 */
+    push_long(m, r, 0x00040CD4u); if (Kk_001FC4(m, r) < 0) return -1;   /* 0x040CD0 jsr $1fc4.w */
+    push_word(m, r, 0x0001u);                                           /* 0x040CD4 move.w #$1,-(a7) */
+    push_long(m, r, 0x00040CDCu); r->pc = 0x00000A86u; return 0;        /* 0x040CD8 jsr $a86.w */
 
 L_040CDC:
     r->a[7] += 2u;                                                 /* 0x040CDC addq.l #$2, a7 */

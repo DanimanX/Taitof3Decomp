@@ -1,6 +1,5 @@
-/* ROM 0x01E952: clamp a signed 16-bit distance to [-0x40,+0x40] and store
- * the corresponding field from A1 into A2+0x1C when the bit-0 flag at A2+0x0C
- * is clear; otherwise store the alternate field. */
+/* ROM 0x01E952: choose A2+0x1C from A1+8 or A1+0xA by the side of the screen centre where the fighter is (distance above or
+ * below 0x40; nothing changes when it is 0x40) and by the direction bit 0 of A2+0x0C. */
 #include "kk_auto.h"
 
 int Kk_01E952(const f3mem_t *m, f3regs_t *r)
@@ -31,7 +30,7 @@ int Kk_01E952(const f3mem_t *m, f3regs_t *r)
             /* 0x01E974  move.w $8(a1), $1c(a2) */
             wr16(m, a2 + 0x001Cu, rd16(m, a1 + 0x0008u));
         }
-    } else if ((int16_t)d0 < -0x40) {
+    } else if ((int16_t)d0 < 0x40) {                                /* 0x01E964 cmpi.w #$40, d0 (the same limit as above) */
         /* 0x01E968  blt.b $1e97c */
         /* 0x01E97C  btst.b #$0, $c(a2) */
         if (rd8(m, a2 + 0x000Cu) & 0x01) {

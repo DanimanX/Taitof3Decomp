@@ -46,7 +46,7 @@ L_00AF42:
     r->d[6] = set_word(r->d[6], 0x8700u);                          /* 0x00AEC4 move.w #$8700,d6 */
     if ((uint16_t)r->d[2] == 0x0140u) {                            /* 0x00AEC8..0x00AECC cmpi.w #$140,d2 ; bne.w $af06 */
         r->a[0] = 0x0061CED2u;                                     /* 0x00AED0 lea.l $61ced2.l,a0 */
-        push_long(m, r, 0x0000AEDAu);                              /* 0x00AED6 jsr $22b2.w ("     WAIT     ") */
+        push_long(m, r, 0x0000AEDAu);                              /* 0x00AED6 jsr $22b2.w */ /* DATA 0x00AEDA-0x00AEE9: "     WAIT     \0", the inline string printed by that jsr, which returns after it */
         sub_0022B2(m, r);
         r->a[0] = 0x0061CE52u;                                     /* 0x00AEEA lea.l $61ce52.l,a0 */
         push_long(m, r, 0x0000AEF4u);                              /* 0x00AEF0 jsr $22b2.w ("   A MOMENT   ") */

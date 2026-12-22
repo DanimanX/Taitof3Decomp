@@ -44,7 +44,7 @@ static void sKk_009D94(const f3mem_t *m, f3regs_t *r)
 int Kk_00A00C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    uint32_t a0 = 0x0000A09Eu;
+    uint32_t a0 = 0x0000A09Eu;                                     /* 0x00A01E lea.l $a09e(pc),a0 */
     uint32_t d0, d1, d2;
     int16_t idx0, idx1, idx2;
 

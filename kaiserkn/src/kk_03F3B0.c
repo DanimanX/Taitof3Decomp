@@ -52,14 +52,13 @@ L_03F3B0:
     r->a[7] += 2u;                                                 /* 0x03F3D8 addq.l #$2, a7 */
 
     if ((rd8(m, a5 + 0x3161u) & 0x04u) != 0u) {                    /* 0x03F3DA..0x03F3E0 btst.b #$2, $3161(a5) ; beq.b $3f3ec */
-        /* 0x03F3E2..0x03F3EA (no capture reaches it yet) */
-        push_word(m, r, 0x0065u);
-        push_long(m, r, 0x0003F3EAu);
+        push_word(m, r, 0x0065u);                                  /* 0x03F3E2 move.w #$65, -(a7) */
+        push_long(m, r, 0x0003F3EAu);                              /* 0x03F3E6 jsr $cba.w */
         {
             int rc = kk_03f3b0_cba(m, r);
             if (rc != 0) return rc > 0 ? 0 : -1;
         }
-        r->a[7] += 2u;
+        r->a[7] += 2u;                                             /* 0x03F3EA addq.l #$2, a7 */
     }
 
     push_word(m, r, 0x0001u);                                      /* 0x03F3EC move.w #$1, -(a7) */

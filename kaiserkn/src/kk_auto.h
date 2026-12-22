@@ -2019,5 +2019,7 @@ int Kk_0553F6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0553F6 */
 int Kk_05540E(const f3mem_t *m, f3regs_t *r); /* ROM 0x05540E */
 int Kk_05C3F8(const f3mem_t *m, f3regs_t *r); /* ROM 0x05C3F8 */
 int Kk_015850(const f3mem_t *m, f3regs_t *r); /* ROM 0x015850 */
+int Kk_010DA8(const f3mem_t *m, f3regs_t *r); /* ROM 0x010DA8 */
+int Kk_015E86(const f3mem_t *m, f3regs_t *r); /* ROM 0x015E86 */
 /* END generated */
 #endif

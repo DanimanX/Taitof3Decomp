@@ -84,7 +84,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
             break;
     }
     r->a[0] = a0;
-    r->d[1] = set_word(r->d[1], cnt);
+    r->d[1] = cnt;
     r->a[7] += 4u;                                                 /* 0x002CAC */
     return found;
 }
@@ -227,6 +227,20 @@ int Kk_0618F6(const f3mem_t *m, f3regs_t *r)
     case 0x061D62u: goto L_061D62;
     case 0x061D8Eu: goto L_061D8E;
     case 0x061DBAu: goto L_061DBA;
+    case 0x06193Au: goto L_06193A;
+    case 0x061990u: goto L_061990;
+    case 0x0619C6u: goto L_0619C6;
+    case 0x061A42u: goto L_061A42;
+    case 0x061A4Cu: goto L_061A4C;
+    case 0x061B14u: goto L_061B14;
+    case 0x061B34u: goto L_061B34;
+    case 0x061BC8u: goto L_061BC8;
+    case 0x061C1Cu: goto L_061C1C;
+    case 0x061C50u: goto L_061C50;
+    case 0x061CA2u: goto L_061CA2;
+    case 0x061CD6u: goto L_061CD6;
+    case 0x061D48u: goto L_061D48;
+    case 0x061D6Eu: goto L_061D6E;
     default:
         return -1;
     }
@@ -261,8 +275,9 @@ L_0618F6:
     r->d[0] = set_word(r->d[0], 0xFF0Cu);                          /* 0x06192C move.w #$ff0c,d0 */
     r->d[1] = set_word(r->d[1], 0x0003u);                          /* 0x061930 move.w #$3,d1 */
     push_long(m, r, 0x0006193Au);                                  /* 0x061934 jsr $5c6d8.l */
-    if (Kk_05C6D8(m, r) != 0)
-        return -1;
+    if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_06193A:
 
     r->d[0] = 7u;                                                  /* 0x06193A moveq #$7,d0 */
     r->d[4] = 0u;                                                  /* 0x06193C moveq #$0,d4 */
@@ -294,6 +309,8 @@ L_061986:
     r->d[0] = set_word(r->d[0], 0x000Cu);                          /* 0x061986 move.w #$c,d0 */
     push_long(m, r, 0x00061990u);                                  /* 0x06198A jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061990:
     push_long(m, r, 0x00061994u);                                  /* 0x061990 jsr $61e3c(pc) */
     if (Kk_061E3C(m, r) < 0) return -1;
     push_long(m, r, 0x00061998u);                                  /* 0x061994 jsr $61dc0(pc) */
@@ -311,6 +328,8 @@ L_0619BC:
     r->d[0] = set_word(r->d[0], 0x000Cu);                          /* 0x0619BC move.w #$c,d0 */
     push_long(m, r, 0x000619C6u);                                  /* 0x0619C0 jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_0619C6:
     if ((int16_t)r->d[0] < 0) goto L_0619E0;                       /* 0x0619C6 tst.w d0 ; 0x0619C8 bmi.w $619e0 */
     push_long(m, r, 0x000619D0u);                                  /* 0x0619CC jsr $61e3c(pc) */
     if (Kk_061E3C(m, r) < 0) return -1;
@@ -358,10 +377,13 @@ L_061A2A:
     r->d[1] = set_word(r->d[1], 0x0003u);                          /* 0x061A38 move.w #$3,d1 */
     push_long(m, r, 0x00061A42u);                                  /* 0x061A3C jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
 L_061A42:
     r->d[0] = set_word(r->d[0], 0x000Du);                          /* 0x061A42 move.w #$d,d0 */
     push_long(m, r, 0x00061A4Cu);                                  /* 0x061A46 jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061A4C:
     if ((int16_t)r->d[0] < 0) goto L_061A76;                       /* 0x061A4C tst.w d0 ; 0x061A4E bmi.w $61a76 */
     r->d[0] = 0x8001000Au;                                         /* 0x061A52 move.l #$8001000a,d0 */
     r->d[4] = 0x00u;                                               /* 0x061A58 moveq #$0,d4 */
@@ -430,6 +452,8 @@ L_061AF6:
     r->d[1] = set_word(r->d[1], 0x0003u);                          /* 0x061B0A move.w #$3,d1 */
     push_long(m, r, 0x00061B14u);                                  /* 0x061B0E jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061B14:
     r->d[5] = set_word(r->d[5], 0x0080u);                          /* 0x061B14 move.w #$80,d5 */
     r->d[0] = 0x00u;                                               /* 0x061B18 moveq #$0,d0 */
     wr16(m, a5 + 0x677Eu, 0x0000u);                                /* 0x061B1A move.w #$0,$677e(a5) */
@@ -440,6 +464,8 @@ L_061B26:
     r->d[0] = set_word(r->d[0], 0x000Eu);                          /* 0x061B2A move.w #$e,d0 */
     push_long(m, r, 0x00061B34u);                                  /* 0x061B2E jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061B34:
     r->d[5] = (r->d[5] & 0xFFFFFF00u) | (uint8_t)(r->d[5] + 0xFEu); /* 0x061B34 addi.b #$fe,d5 */
     r->d[5] = set_word(r->d[5], (uint16_t)(r->d[5] + 0x0400u));    /* 0x061B38 addi.w #$400,d5 */
     r->d[4] = 0x00u;                                               /* 0x061B3C moveq #$0,d4 */
@@ -486,6 +512,8 @@ L_061BBC:
     r->d[0] = set_word(r->d[0], 0x000Eu);                          /* 0x061BBE move.w #$e,d0 */
     push_long(m, r, 0x00061BC8u);                                  /* 0x061BC2 jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061BC8:
     if ((int16_t)r->d[0] >= 0) goto L_061BAE;                      /* 0x061BC8 tst.w d0 ; 0x061BCA bpl.b $61bae */
     r->d[2] = set_word(r->d[2], 0x0040u);                          /* 0x061BCC move.w #$40,d2 */
 L_061BD0:
@@ -514,6 +542,8 @@ L_061BFE:
     r->d[1] = set_word(r->d[1], 0x0003u);                          /* 0x061C12 move.w #$3,d1 */
     push_long(m, r, 0x00061C1Cu);                                  /* 0x061C16 jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061C1C:
     r->d[0] = 0x06u;                                               /* 0x061C1C moveq #$6,d0 */
     r->d[4] = 0x00u;                                               /* 0x061C1E moveq #$0,d4 */
     push_long(m, r, 0x00061C26u);                                  /* 0x061C20 jsr $5fb48.l */
@@ -531,6 +561,8 @@ L_061C42:
     r->d[0] = set_word(r->d[0], 0x000Fu);                          /* 0x061C46 move.w #$f,d0 */
     push_long(m, r, 0x00061C50u);                                  /* 0x061C4A jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061C50:
     r->d[5] = (r->d[5] & 0xFFFFFF00u) | (uint8_t)(r->d[5] - 0xFFu); /* 0x061C50 subi.b #$ff,d5 */
     r->d[5] = set_word(r->d[5], (uint16_t)(r->d[5] - 0x0200u));    /* 0x061C54 subi.w #$200,d5 */
     r->d[4] = 0x00u;                                               /* 0x061C58 moveq #$0,d4 */
@@ -558,6 +590,8 @@ L_061C94:
     r->d[0] = set_word(r->d[0], 0x000Fu);                          /* 0x061C98 move.w #$f,d0 */
     push_long(m, r, 0x00061CA2u);                                  /* 0x061C9C jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061CA2:
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x061CA2 movem.l (a7)+,d0 */
     r->a[7] += 4u;
     if ((int16_t)rd16(m, a5 + 0x67BAu) <= (int16_t)0xFF60u) goto L_061CBE; /* 0x061CA6 cmpi.w #$ff60,$67ba(a5) ; 0x061CAC ble.b $61cbe */
@@ -576,6 +610,8 @@ L_061CCA:
     r->d[0] = set_word(r->d[0], 0x000Fu);                          /* 0x061CCC move.w #$f,d0 */
     push_long(m, r, 0x00061CD6u);                                  /* 0x061CD0 jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061CD6:
     if ((int16_t)r->d[0] >= 0) goto L_061CBE;                      /* 0x061CD6 tst.w d0 ; 0x061CD8 bpl.b $61cbe */
     r->d[0] = set_word(r->d[0], 0x0040u);                          /* 0x061CDA move.w #$40,d0 */
 L_061CDE:
@@ -615,6 +651,8 @@ L_061D14:
     r->d[1] = set_word(r->d[1], 0x0003u);                          /* 0x061D3E move.w #$3,d1 */
     push_long(m, r, 0x00061D48u);                                  /* 0x061D42 jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061D48:
     return yield_0618F6(m, r, 0x0001u, 0x00061D50u);               /* 0x061D48..0x061D4C move.w #$1,-(a7) ; jsr $a86 */
 L_061D50:
     r->a[7] += 2u;                                                 /* 0x061D50 addq.l #$2,a7 */
@@ -629,6 +667,8 @@ L_061D62:
     r->d[0] = set_word(r->d[0], 0x0010u);                          /* 0x061D64 move.w #$10,d0 */
     push_long(m, r, 0x00061D6Eu);                                  /* 0x061D68 jsr $5c6d8.l */
     if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_061D6E:
     if ((int16_t)r->d[0] >= 0) goto L_061D52;                      /* 0x061D6E tst.w d0 ; 0x061D70 bpl.b $61d52 */
     r->d[0] = set_word(r->d[0], 0x0020u);                          /* 0x061D72 move.w #$20,d0 */
 L_061D76:

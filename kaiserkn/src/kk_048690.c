@@ -68,7 +68,7 @@ int Kk_048690(const f3mem_t *m, f3regs_t *r)
     r->d[6] = set_word(r->d[6], d6w);
     d7w = (uint16_t)(r->d[7] - 0x0010u);                           /* 0x0486A2 subi.w #$10,d7 */
     r->d[7] = set_word(r->d[7], d7w);
-    if ((int16_t)d7w <= 0) {                                       /* 0x0486A6 ble.b $486d6 */
+    if ((int16_t)(d7w + 0x0010u) <= 0x0010) {                                       /* 0x0486A6 ble.b $486d6 */
         r->a[7] += 4u;                                             /* 0x0486D6 rts */
         return 0;
     }

@@ -62,7 +62,7 @@ static int sKk_03A7F6_cont(const f3mem_t *m, f3regs_t *r)
           (int16_t)rd16(m, a3 + 0x58u) <= 0x1F) &&
         (int16_t)d2w >= 0 && (uint16_t)d2w <= 0x44u) {
         /* 0x03A8F6..0x03A906: tst.w d2 ; bmi ; cmpi.w #$44,d2 ; bhi ; move.w #$fff4,d1 ; moveq #$0,d0 ; rts -> 0x03A9A4 */
-        r->d[1] = 0xFFF4u;
+        r->d[1] = set_word(r->d[1], 0xFFF4u);
         r->d[0] = 0u;
         return sKk_03A9A4(m, r);
     }

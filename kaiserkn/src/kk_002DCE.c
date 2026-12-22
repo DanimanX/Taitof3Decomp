@@ -28,7 +28,7 @@ int Kk_002DCE(const f3mem_t *m, f3regs_t *r)
 
     /* 0x002DE0: rts */
     r->a[4] = a4;
-    r->d[3] = d3 & 0xFFFFu;
+    r->d[3] = set_word(r->d[3], (uint16_t)d3);
     r->d[1] = (r->d[1] & 0xFFFF0000u) | (d1 & 0xFFFFu);
     r->a[7] += 4u;
     return 0;

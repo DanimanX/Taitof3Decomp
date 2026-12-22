@@ -41,9 +41,9 @@ int Kk_0700F8(const f3mem_t *m, f3regs_t *r)
     r->d[1] = rd8(m, a0);
 
     /* 0x07017A  rts */
-    r->d[0] = d0;
-    r->d[2] = d2;
-    r->d[3] = d3;
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | (uint8_t)d0;
+    r->d[2] = set_word(r->d[2], (uint16_t)d2);
+    r->d[3] = set_word(r->d[3], (uint16_t)d3);
     r->a[0] = a0;
     r->a[7] = r->a[7] + 4u;
     return 0;

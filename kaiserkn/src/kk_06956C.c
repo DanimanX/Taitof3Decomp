@@ -318,7 +318,7 @@ L_0697E0:
 L_0697EC:
     r->a[7] += 2u;                                                  /* 0x0697EC addq.l #$2, a7 */
     r->d[0] = r->d[0] + r->d[1];                                    /* 0x0697EE add.l d1, d0 */
-    if ((int32_t)r->d[0] <= 0) goto L_0697E0;                       /* 0x0697F0 ble.b $697e0 */
+    if ((int64_t)(int32_t)(r->d[0] - r->d[1]) + (int32_t)r->d[1] <= 0) goto L_0697E0;                       /* 0x0697F0 ble.b $697e0 */
     r->d[0] = 0x00014000u; goto L_0697C8;                           /* 0x0697F2 move.l #$14000, d0 ; 0x0697F8 bra.w $697c8 */
 L_0697FC:
     r->d[0] = 0x00000107u;                                          /* 0x0697FC move.l #$107, d0 */

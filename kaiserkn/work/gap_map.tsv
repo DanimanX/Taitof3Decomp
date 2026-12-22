@@ -142,6 +142,7 @@
 00220C	z1	seg
 002230	z2	seg
 002230	z3	seg
+00233C	mga	full
 002424	a	seg
 002424	b	seg
 0024B8	a	seg
@@ -173,9 +174,12 @@
 002B12	stepu	full
 002BC8	hw	full
 002BC8	zw	full
+002BE0	zw	full
 002BF0	wait	full
 002C34	run	full
+002CAE	zw	full
 002CD8	sr	full
+002DCE	zw	full
 002F52	dead	seg
 002F52	syna	full
 002F52	synb	full
@@ -213,6 +217,7 @@
 0043A4	ret	seg
 0043A4	rounda	seg
 0043A4	roundb	seg
+0043A4	zw	seg
 00462E	aa	seg
 00462E	ba	seg
 00462E	bb	seg
@@ -566,7 +571,9 @@
 00AFBC	a	seg
 00AFBC	b	seg
 00AFBC	c	seg
+00AFBC	mga	seg
 00AFBC	r	seg
+00AFBC	zw	seg
 00B0DC	y3table	full
 00B140	a09	seg
 00B140	a1	seg
@@ -1826,6 +1833,7 @@
 02FFAC	z4b0	seg
 02FFBE	g0	seg
 02FFF8	g1	seg
+030074	mga	seg
 0300B8	cpa	seg
 030132	cpa	seg
 03018A	cpa	seg
@@ -1891,6 +1899,7 @@
 032A70	cpa	seg
 032AAC	cpa	seg
 032B90	cpa	seg
+032BD0	cpa	seg
 032BE2	cpa	seg
 032BFE	cpa	seg
 032C3A	cpa	seg
@@ -1905,6 +1914,8 @@
 032FD8	y2c	seg
 03305E	cpa	seg
 03321A	cpa	seg
+0332A2	cpa	seg
+0332BC	mga	seg
 0332EC	cpa	seg
 03332C	cpa	seg
 03332C	cpb	seg
@@ -1931,6 +1942,8 @@
 033872	cpa	seg
 0338FE	cpa	seg
 033A3A	cpa	seg
+033A82	cpa	seg
+033A96	cpa	seg
 033AAC	cpa	seg
 033AE4	cpa	seg
 033AE4	cpb	seg
@@ -1949,6 +1962,7 @@
 034368	cpa	seg
 0343A4	cpa	seg
 0343EA	cpa	seg
+034408	cpa	seg
 034418	cpa	seg
 034442	cpa	seg
 0344F0	cpa	seg
@@ -1969,6 +1983,7 @@
 034E16	cpb	seg
 034EF8	cpa	seg
 034EF8	sg	seg
+034F4C	cpa	seg
 034F64	cpa	seg
 034FB6	cpa	seg
 034FC6	cpa	seg
@@ -1981,6 +1996,7 @@
 0351CE	cpa	seg
 035242	cpa	seg
 035242	cpb	seg
+03539E	cpa	seg
 0353B0	cpa	seg
 0353E8	cpa	seg
 03541E	cpa	seg
@@ -2013,10 +2029,12 @@
 035E00	cpb	seg
 035F62	cpa	seg
 035F80	cpa	seg
+035FA2	cpa	seg
 035FB0	cpa	seg
 036022	cpa	seg
 03608A	cpa	seg
 0360FA	cpa	seg
+03615E	cpa	seg
 03616C	cpa	seg
 0361C2	cpa	seg
 03638E	cpa	seg
@@ -2073,6 +2091,7 @@
 037762	cpa	seg
 037762	cpb	seg
 037850	cpa	seg
+0378C0	cpa	seg
 0378CE	cpa	seg
 0378CE	cpb	seg
 03798C	cpa	seg
@@ -2114,6 +2133,7 @@
 038A9C	cpa	seg
 038AF8	cpa	seg
 038BB2	cpa	seg
+038BEA	cpa	seg
 038BF8	cpa	seg
 038C74	cpa	seg
 038CE4	cpa	seg
@@ -2150,9 +2170,11 @@
 039E10	cpa	seg
 039E10	cpb	seg
 039F0C	cpa	seg
+039FDA	cpa	seg
 03A008	cpa	seg
 03A03E	cpa	seg
 03A03E	cqa	seg
+03A03E	zw	seg
 03A2C4	cpa	seg
 03A3D8	cpa	seg
 03A3D8	y2c	seg
@@ -2161,7 +2183,11 @@
 03A4A4	y2c	seg
 03A4A4	zsr	seg
 03A548	cpa	seg
+03A57C	cpa	seg
+03A5B8	cpa	seg
+03A5C8	cpa	seg
 03A5CC	cpa	seg
+03A5D0	cpa	seg
 03A5EA	cpa	seg
 03A65A	cpa	seg
 03A684	cpa	seg
@@ -2175,6 +2201,7 @@
 03AA94	cpa	seg
 03AA94	cpb	seg
 03AC0E	cpa	seg
+03AC9E	cpa	seg
 03AD88	cpa	seg
 03ADCE	cpa	seg
 03ADE8	cpa	seg
@@ -2196,6 +2223,7 @@
 03B400	cpb	seg
 03B49A	a	seg
 03B4BC	cpa	seg
+03B4EA	cpa	seg
 03B500	cpa	seg
 03B500	cpb	seg
 03B6AA	cpa	seg
@@ -2233,6 +2261,7 @@
 03C8F2	hitd	full
 03C8F2	hite	full
 03CA00	air	full
+03CA2C	mga	full
 03CBEC	snd	full
 03CD12	spark	full
 03CD7A	face	full
@@ -2492,7 +2521,9 @@
 04435C	v4	seg
 04473A	step	full
 04474E	ends	full
+04474E	wrap	full
 0447FC	nxt	full
+044AD0	zw	full
 0453AE	a	full
 0453E6	atk	seg
 0453E6	end	seg
@@ -2593,6 +2624,7 @@
 04E3EE	xb	seg
 04E3EE	xc	seg
 04E3EE	xd	seg
+04E4A0	zw	full
 04E4D2	a	seg
 04E4D2	b	seg
 04E4D2	c	seg
@@ -2738,6 +2770,7 @@
 0553F6	a	seg
 05540E	a	seg
 05542E	a	seg
+05572C	zw	full
 05576C	a	seg
 05576C	b	seg
 05576C	xr	seg
@@ -2814,6 +2847,7 @@
 05DBD6	step	full
 05DE70	legs	full
 05DE70	start	full
+05E67C	zw	full
 05FB8A	hold	full
 05FB8A	off	full
 05FB8A	step	full
@@ -2912,6 +2946,7 @@
 067012	w	seg
 0673E4	end	seg
 0673E4	high	seg
+0673E4	mga	seg
 067500	t9	seg
 067500	v0a	seg
 067500	v0b	seg
@@ -2959,6 +2994,7 @@
 068898	v1b	seg
 068C9C	n6a	seg
 068CBE	a	seg
+068E3C	zw	full
 068E4E	v0a	seg
 068E4E	v0b	seg
 068E4E	v0c	seg
@@ -3057,12 +3093,16 @@
 06F5E8	n6c	seg
 06F6B4	region	seg
 06F826	hund	seg
+06F9E8	zw	full
 06F9FE	rows	seg
+06FB04	mga	full
 06FC8E	quads	full
 06FD68	a	full
 06FFE4	a	seg
 070070	a	seg
+0700F8	zw	full
 0703D4	quads	full
+072B0C	zw	full
 080C1C	ovf	seg
 080C1C	ovf2	seg
 080C1C	qf	seg
@@ -3194,6 +3234,7 @@
 08A758	eq	seg
 08A758	run	seg
 096C9C	expire	full
+096F16	zw	full
 097068	c	full
 097068	d	full
 0970DC	q	full

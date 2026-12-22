@@ -90,7 +90,7 @@ int Kk_048626(const f3mem_t *m, f3regs_t *r)
     d7w = (uint16_t)(d7w + 8u);                                    /* 0x048668 addq.w #$8,d7 */
     r->d[6] = set_word(r->d[6], d6w);
     r->d[7] = set_word(r->d[7], d7w);
-    if ((int16_t)d7w >= 0 || (int16_t)d6w <= (int16_t)0xFF60u) {   /* 0x04866A..0x048670 bge.b $486a0 ; cmpi.w #$ff60,d6 ; ble.b $486a0 */
+    if ((int16_t)(d7w - 8u) >= -8 || (int16_t)d6w <= (int16_t)0xFF60u) {   /* 0x04866A..0x048670 bge.b $486a0 ; cmpi.w #$ff60,d6 ; ble.b $486a0 */
         goto L_0486A0;
     }
 
@@ -121,7 +121,7 @@ L_0486A0:
     r->d[6] = set_word(r->d[6], d6w);
     d7w = (uint16_t)(d7w - 0x0010u);
     r->d[7] = set_word(r->d[7], d7w);
-    if ((int16_t)d7w <= 0 || (int16_t)d6w >= 0x00A0) {
+    if ((int16_t)(d7w + 0x0010u) <= 0x0010 || (int16_t)d6w >= 0x00A0) {
         r->a[7] += 4u;
         return 0;
     }

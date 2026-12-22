@@ -63,9 +63,11 @@ static void helper_0703D4(const f3mem_t *m, f3regs_t *r)
         if (idx >= 32u) {
             k = 5u;
             d1w = 0x0020u;
+            r->d[1] = 0u;                                          /* moveq #$20,d1 clears the high word */
         } else if (idx >= 16u) {
             k = 4u;
             d1w = 0x0010u;
+            r->d[1] = 0u;                                          /* moveq #$10,d1 clears the high word */
         } else if (idx >= 8u) {
             k = 3u;
         } else if (idx >= 4u) {

@@ -12,7 +12,7 @@ int Kk_000BC0(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, r->a[6]);                          /* 0x000BC0 move.l a6,-(a7) */
     for (a6 = 0x408162u; a6 < 0x40E162u; a6 += 0x200u) { /* 0x000BC2 lea; 0x000BCE..0x000BD8 lea $200(a6),a6 ; cmpa.l ; bcs */
-        if (rd16(m, a6) != 0u)                         /* 0x000BC8 tst.w (a6) ; beq.b $bce */
+        if (rd16(m, a6) != 0u)                         /* 0x000BC8 tst.w (a6) ; 0x000BCA beq.b $bce */
             wr8(m, a6, (uint8_t)(rd8(m, a6) + 1u));    /* 0x000BCC addq.b #$1,(a6) */
     }
     a6 = rd32(m, 0x40E162u);                           /* 0x000BDA movea.l $40e162.l,a6 */

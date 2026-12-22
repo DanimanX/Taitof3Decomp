@@ -5,10 +5,10 @@ int Kk_06F9E8(const f3mem_t *m, f3regs_t *r)
 {
     (void)m;
     /* 0x06F9E8  move.w d3, d4 */
-    r->d[4] = (r->d[3] & 0xFFFFu);
+    r->d[4] = set_word(r->d[4], (uint16_t)r->d[3]);
 
     /* 0x06F9EA  lsr.w #$5, d4 */
-    r->d[4] = (uint16_t)(r->d[4] >> 5);
+    r->d[4] = set_word(r->d[4], (uint16_t)((uint16_t)r->d[4] >> 5));
 
     /* 0x06F9EC  bra.b $6F9F8 */
     goto loop_cond;
@@ -24,7 +24,7 @@ loop_body:
 
 do_subq:
     /* 0x06F9F6  subq.w #$1, d7 */
-    r->d[7] = (uint16_t)(r->d[7] - 1);
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));
 
 loop_cond:
     /* 0x06F9F8  cmp.w d4, d7 */

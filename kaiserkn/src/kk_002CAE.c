@@ -12,13 +12,13 @@ int Kk_002CAE(const f3mem_t *m, f3regs_t *r)
     a0 += 4;
 
     /* 0x002CB0  move.w -$16c(a5), d1 */
-    d1 = rd16(m, a5 + (int16_t)0xFE94);
+    d1 = set_word(r->d[1], rd16(m, a5 + (int16_t)0xFE94));
 
     /* 0x002CB4  addq.w #$1, d1 */
-    d1 = (d1 + 1) & 0xFFFF;
+    d1 = set_word(d1, (uint16_t)(d1 + 1u));
 
     /* 0x002CB6  bne.b $2CBA */
-    if (d1 != 0) {
+    if ((uint16_t)d1 != 0) {
         /* 0x002CBA  move.w d1, -$16c(a5) */
         wr16(m, a5 + (int16_t)0xFE94, (uint16_t)d1);
     } else {

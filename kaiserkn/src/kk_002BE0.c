@@ -10,7 +10,6 @@ int Kk_002BE0(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
 
     d0 = 0x8F;                                      /* 0x002BE4 move.w #$8f, d0 */
-    r->d[0] = (uint32_t)(d0 & 0xFFFF);
 
     do {                                           /* 0x002BE8 clr.w (a0)+ */
         wr16(m, a0, 0u);
@@ -18,7 +17,7 @@ int Kk_002BE0(const f3mem_t *m, f3regs_t *r)
     } while (--d0 != -1);                          /* 0x002BEA dbra d0, $2be8 */
 
     r->a[0] = a0;
-    r->d[0] = (uint32_t)(d0 & 0xFFFF);
+    r->d[0] = set_word(r->d[0], (uint16_t)d0);      /* move.w and dbra keep the high word */
 
     r->a[7] += 4u;                                 /* 0x002BEE rts */
     return 0;

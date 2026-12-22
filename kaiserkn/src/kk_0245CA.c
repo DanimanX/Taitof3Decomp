@@ -229,13 +229,14 @@ L_0241BE:
         /* 0x024206  subi.w #$20, d0 */
         d0 = (int16_t)((uint16_t)d0 - 0x20u);
         /* 0x02420A  sub.w d1, d0 */
+        cmp_x = d0; /* the signed branches test N^V: they compare the two operands */
         d0 = (int16_t)((uint16_t)d0 - (uint16_t)d1);
         r->d[0] = set_word(r->d[0], (uint16_t)d0);
         /* 0x02420C  blt.w $24380 */
-        if (d0 < 0)
+        if (cmp_x < d1)
             goto L_024380;
         /* 0x024210  bgt.b $2427a */
-        if (d0 > 0)
+        if (cmp_x > d1)
             goto L_02427A;
         /* 0x024212  cmpi.b #$1, $139a(a5) (no capture reaches it yet, not counted) */
         if (rd8(m, r->a[5] + 0x139Au) == 1u)

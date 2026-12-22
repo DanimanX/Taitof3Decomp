@@ -18,7 +18,7 @@ int Kk_068E3C(const f3mem_t *m, f3regs_t *r)
             break;
 
         /* 0x068E48: dbra d0, $68E40 — decrement d0, branch if d0 != -1 */
-        r->d[0] = (uint16_t)(r->d[0] - 1u);
+        r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 1u));
         if ((int16_t)r->d[0] != -1)
             continue;
         break;

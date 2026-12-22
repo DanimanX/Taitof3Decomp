@@ -16,7 +16,7 @@ static int Kk_00AFBC_B222(const f3mem_t *m, f3regs_t *r)
         r->a[0] += 2u;
         r->a[1] += 2u;
     }
-    r->d[1] = set_word(r->d[1], 0xFFFFu);
+    r->d[1] = 0x0000FFFFu;                                  /* 0x00B22A moveq #$9,d1, then dbra */
     r->d[0] = r->d[7];                                      /* 0x00B232 */
     push_long(m, r, 0x00B238u);                             /* 0x00B234 */
     if (Kk_00B496(m, r)) return -1;

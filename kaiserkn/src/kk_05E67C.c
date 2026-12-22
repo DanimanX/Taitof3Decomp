@@ -93,7 +93,7 @@ at_5e6de:
     a0 = rd32(m, r->a[7] + 4u);
     r->a[7] = sp + 4u;
     /* 0x05E6EC: rts */
-    r->d[0] = d0;
+    r->d[0] = set_word(r->d[0], (uint16_t)d0);                     /* only .b/.w operations: the high word stays */
     r->d[1] = d1;
     r->a[0] = a0;
     return 0;
@@ -108,7 +108,7 @@ at_5e6ee:
     a0 = rd32(m, r->a[7] + 4u);
     r->a[7] = sp + 4u;
     /* 0x05E6F8: rts */
-    r->d[0] = d0;
+    r->d[0] = set_word(r->d[0], (uint16_t)d0);                     /* only .b/.w operations: the high word stays */
     r->d[1] = d1;
     r->a[0] = a0;
     return 0;

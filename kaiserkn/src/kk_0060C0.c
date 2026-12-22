@@ -368,7 +368,7 @@ int Kk_0060C0(const f3mem_t *m, f3regs_t *r)
             } else {
                 uint16_t w = (uint16_t)(rd16(m, a2 + 0x88u) - 2u); /* 0x0060DC subq.w #$2, $88(a2) */
                 wr16(m, a2 + 0x88u, w);
-                if ((int16_t)w > 0) {                              /* 0x0060E0 bgt.b $60fc */
+                if ((int16_t)(w + 2u) > 2) {                              /* 0x0060E0 bgt.b $60fc */
                     uint8_t d0b, d1b;
 
                     d0b = (uint8_t)(rd8(m, a2 + 0x66u) & 0x0Fu);   /* 0x0060FC..0x006104 */

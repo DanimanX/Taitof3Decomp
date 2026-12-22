@@ -24,8 +24,8 @@ int Kk_0099B4(const f3mem_t *m, f3regs_t *r)
     }
 
     for (;;) {
-        if ((rd16(m, r->a[0]) & 0x8000u) != 0u &&                      /* 0x0099BC tst.w (a0) ; bpl.b $99c8 */
-            rd16(m, r->a[0] + 6u) == 0x0039u) {                        /* 0x0099C0 cmpi.w #$39,$6(a0) ; beq.b $99d4 */
+        if ((rd16(m, r->a[0]) & 0x8000u) != 0u &&                      /* 0x0099BC tst.w (a0) ; 0x0099BE bpl.b $99c8 */
+            rd16(m, r->a[0] + 6u) == 0x0039u) {                        /* 0x0099C0 cmpi.w #$39,$6(a0) ; 0x0099C6 beq.b $99d4 */
             r->d[0] = 0u;                                              /* 0x0099D4 moveq #$0,d0 */
             r->pc = 0x0099D6u;                                         /* 0x0099D6 rts (pair exit) */
             return 0;

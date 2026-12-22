@@ -300,9 +300,9 @@ static int sKk_00A8FE(const f3mem_t *m, f3regs_t *r)
     r->d[1] = set_word(r->d[1], d1w);
     r->d[3] = d3w;
     r->d[4] = d4w;
-    r->d[5] = d5w;
-    r->d[6] = (r->d[6] & 0xFFFF0000u) | d6w;
-    r->d[7] = (r->d[7] & 0xFFFF0000u) | d7w;
+    r->d[5] = set_word(r->d[5], d5w);
+    r->d[6] = d6w;
+    r->d[7] = d7w;
     r->a[0] = a0;
 
     push_word(m, r, 1u);                                           /* 0x00A95C move.w #$1,-(a7) */

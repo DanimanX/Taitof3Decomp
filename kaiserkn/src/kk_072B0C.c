@@ -21,8 +21,7 @@ int Kk_072B0C(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 20u, d7);
 
     /* 0x072B10: move.w d1,d7 ; lsl.w #4,d7 ; addi.w #f,d7 */
-    i = (int16_t)r->d[1];
-    i = (i << 4) + 0xF;                                            /* 0x072B12 lsl.w #$4, d7 ; 0x072B14 addi.w #$f, d7 */
+    i = (uint16_t)(((uint16_t)r->d[1] << 4) + 0xFu);                                            /* 0x072B12 lsl.w #$4, d7 ; 0x072B14 addi.w #$f, d7 */
 
     /* 0x072B18: movem.l $6DD0(a5),d4-d6 */
     d4 = rd32(m, a5 + 0x6DD0u);
@@ -69,7 +68,8 @@ int Kk_072B0C(const f3mem_t *m, f3regs_t *r)
         }
 
         /* 0x072B5C: mulu.w #$B0,d1 */
-        d1 = (uint16_t)(d1 * 0x00B0u);
+        r->d[1] = (uint32_t)d1 * 0x00B0u;
+        d1 = (uint16_t)r->d[1];
 
         /* 0x072B60: clr.b (a1)+ */
         wr8(m, a1, 0u);
@@ -77,22 +77,25 @@ int Kk_072B0C(const f3mem_t *m, f3regs_t *r)
 
         /* 0x072B62-0x072B6E: muls.w d4,d0 ; swap/add/swap ; move.b d0,(a1)+ */
         {
-            int32_t prod = (int32_t)(int16_t)d1 * (int32_t)(int16_t)d4;
-            wr8(m, a1, (uint8_t)((uint32_t)prod >> 24));
+            uint32_t prod = (uint32_t)((int32_t)(int16_t)d1 * (int32_t)(int16_t)d4);
+            r->d[0] = (prod << 16) | (uint16_t)((prod >> 16) + (d4 >> 16));
+            wr8(m, a1, (uint8_t)r->d[0]);
             a1 += 1u;
         }
 
         /* 0x072B70-0x072B7C: muls.w d5,d0 ; swap/add/swap ; move.b d0,(a1)+ */
         {
-            int32_t prod = (int32_t)(int16_t)d1 * (int32_t)(int16_t)d5;
-            wr8(m, a1, (uint8_t)((uint32_t)prod >> 24));
+            uint32_t prod = (uint32_t)((int32_t)(int16_t)d1 * (int32_t)(int16_t)d5);
+            r->d[0] = (prod << 16) | (uint16_t)((prod >> 16) + (d5 >> 16));
+            wr8(m, a1, (uint8_t)r->d[0]);
             a1 += 1u;
         }
 
         /* 0x072B7E-0x072B8A: muls.w d6,d0 ; swap/add/swap ; move.b d0,(a1)+ */
         {
-            int32_t prod = (int32_t)(int16_t)d1 * (int32_t)(int16_t)d6;
-            wr8(m, a1, (uint8_t)((uint32_t)prod >> 24));
+            uint32_t prod = (uint32_t)((int32_t)(int16_t)d1 * (int32_t)(int16_t)d6);
+            r->d[0] = (prod << 16) | (uint16_t)((prod >> 16) + (d6 >> 16));
+            wr8(m, a1, (uint8_t)r->d[0]);
             a1 += 1u;
         }
 
@@ -113,7 +116,6 @@ int Kk_072B0C(const f3mem_t *m, f3regs_t *r)
     r->a[7] = sp + 4u;
 
     /* 0x072B94: rts */
-    r->d[0] = 0;  /* D0 is not restored by movem.l (a7)+,d2-d7 */
     r->d[2] = d2; r->d[3] = d3; r->d[4] = d4;
     r->d[5] = d5; r->d[6] = d6; r->d[7] = d7;
     r->a[0] = a0; r->a[1] = a1;

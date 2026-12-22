@@ -236,26 +236,27 @@ int Kk_047BA4(const f3mem_t *m, f3regs_t *r)
     d5w = d7w;                                                     /* 0x047C9C */
 
     /* 0x047C9E bra.b $47cc0 */
+    /* the signed branches below test N^V (compare the operands), not the sign of the result */
     d4w = (uint16_t)(d4w - d6w);                                   /* 0x047CC0 */
-    if ((int16_t)d4w < 0) {                                        /* 0x047CC2 */
+    if ((int16_t)(d4w + d6w) < (int16_t)d6w) {                                        /* 0x047CC2 */
         /* 0x047CC4 (no capture reaches it yet, not counted) */
         d2w = (uint16_t)(d2w + d4w);
         d6w = (uint16_t)(d6w + d4w);
     }
     d5w = (uint16_t)(d5w - d7w);                                   /* 0x047CC8 */
-    if ((int16_t)d5w > 0) {                                        /* 0x047CCA */
+    if ((int16_t)(d5w + d7w) > (int16_t)d7w) {                                        /* 0x047CCA */
         /* 0x047CCC (no capture reaches it yet, not counted) */
         d3w = (uint16_t)(d3w + d5w);
         d7w = (uint16_t)(d7w + d5w);
     }
 
     d4w = (uint16_t)(d6w - 0x0010u);                               /* 0x047CD0..0x047CD2 */
-    if ((int16_t)d4w < 0) {                                        /* 0x047CD6 */
+    if ((int16_t)d6w < 0x0010) {                                        /* 0x047CD6 */
         d2w = (uint16_t)(d2w - d4w);                               /* 0x047CD8 */
         d6w = (uint16_t)(d6w - d4w);                               /* 0x047CDA */
     }
     d5w = (uint16_t)(d7w - 0x00F0u);                               /* 0x047CDC..0x047CDE */
-    if ((int16_t)d5w > 0) {                                        /* 0x047CE2 */
+    if ((int16_t)d7w > 0x00F0) {                                        /* 0x047CE2 */
         d3w = (uint16_t)(d3w - d5w);                               /* 0x047CE4 */
         d7w = (uint16_t)(d7w - d5w);                               /* 0x047CE6 */
     }
@@ -272,7 +273,7 @@ int Kk_047BA4(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     r->a[1] = a1;
     r->a[4] = a4;
-    if ((int16_t)d3w <= 0) {                                       /* 0x047CEA */
+    if ((int16_t)(d3w + d2w) <= (int16_t)d2w) {                                       /* 0x047CEA */
         r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x047D2A rts */
         return 0;
     }

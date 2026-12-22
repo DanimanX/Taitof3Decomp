@@ -60,7 +60,7 @@ static int sKk_080C1C_002C68(const f3mem_t *m, f3regs_t *r)
     }
 
     if (!found) {
-        r->d[1] = set_word(r->d[1], d1w);
+        r->d[1] = d1w;
         r->a[0] = rd32(m, r->a[7]);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 12u;
@@ -234,22 +234,22 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
     d5w = d7w;                                                     /* 0x047C9C move.w d7, d5 */
 
     d4w = (uint16_t)(d4w - d6w);                                   /* 0x047CC0 sub.w d6, d4 */
-    if ((int16_t)d4w < 0) {                                        /* 0x047CC2 bge.b $47cc8 */
+    if ((int16_t)(d4w + d6w) < (int16_t)d6w) {                                        /* 0x047CC2 bge.b $47cc8 */
         d2w = (uint16_t)(d2w + d4w);
         d6w = (uint16_t)(d6w + d4w);
     }
     d5w = (uint16_t)(d5w - d7w);                                   /* 0x047CC8 sub.w d7, d5 */
-    if ((int16_t)d5w > 0) {                                        /* 0x047CCA ble.b $47cd0 */
+    if ((int16_t)(d5w + d7w) > (int16_t)d7w) {                                        /* 0x047CCA ble.b $47cd0 */
         d3w = (uint16_t)(d3w + d5w);
         d7w = (uint16_t)(d7w + d5w);
     }
     d4w = (uint16_t)(d6w - 0x0010u);                               /* 0x047CD0..0x047CD2 */
-    if ((int16_t)d4w < 0) {                                        /* 0x047CD6 bge.b $47cdc */
+    if ((int16_t)d6w < 0x0010) {                                        /* 0x047CD6 bge.b $47cdc */
         d2w = (uint16_t)(d2w - d4w);
         d6w = (uint16_t)(d6w - d4w);
     }
     d5w = (uint16_t)(d7w - 0x00F0u);                               /* 0x047CDC..0x047CDE */
-    if ((int16_t)d5w > 0) {                                        /* 0x047CE2 ble.b $47ce8 */
+    if ((int16_t)d7w > 0x00F0) {                                        /* 0x047CE2 ble.b $47ce8 */
         d3w = (uint16_t)(d3w - d5w);
         d7w = (uint16_t)(d7w - d5w);
     }
@@ -267,7 +267,7 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
     r->a[4] = a4;
 
-    if ((int16_t)d3w <= 0) {                                       /* 0x047CEA ble.b $47d2a */
+    if ((int16_t)(d3w + d2w) <= (int16_t)d2w) {                                       /* 0x047CEA ble.b $47d2a */
         r->a[7] += 4u;
         return 0;
     }

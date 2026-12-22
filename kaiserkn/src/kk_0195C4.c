@@ -99,7 +99,7 @@ L_01969C:
     r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x04u));                  /* 0x01969C move.w $4(a2), d0 */
     push_long(m, r, 0x0196A6u);                                        /* 0x0196A0 jsr $4f858.l */
     if (Kk_04F858(m, r) < 0) return -1;
-    if ((r->sr & 0x0004u) != 0u) goto L_0196B6;                        /* 0x0196A6 beq.b $196b6 */
+    if ((uint16_t)r->d[0] == 0u) goto L_0196B6;                         /* 0x0196A6 beq.b $196b6 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - 0x0001u)); /* 0x0196A8 subq.w #$1, d0 */
     if ((uint16_t)r->d[0] != 0u) goto L_0196B6;                        /* 0x0196AA bne.b $196b6 */
     wr16(m, a2 + 0x5Au, (uint16_t)(rd16(m, a2 + 0x5Au) + 0x000Fu));    /* 0x0196AC addi.w #$f, $5a(a2) */

@@ -126,7 +126,7 @@ int Kk_002BC8(const f3mem_t *m, f3regs_t *r)
     }
 
     r->d[2] = (r->d[2] & 0xFFFF0000u) | d2w;
-    r->d[4] = (r->d[4] & 0xFFFF0000u) | 0xFFFFu;
+    r->d[4] = 0x0000FFFFu;                                         /* moveq cleared the high word, dbra ends at FFFF */
     r->d[7] = d7;
 
     if ((int8_t)(d7 & 0xFFu) >= 0) {                               /* 0x002B64 tst.b d7 ; 0x002B66 bpl.w $2bd8 */

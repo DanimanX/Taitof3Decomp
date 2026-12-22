@@ -189,7 +189,7 @@ int Kk_04E4A0(const f3mem_t *m, f3regs_t *r)
 
     /* 0x04E57E */
     d7w = 0x000Fu;                                                 /* 0x04E57E moveq #$f,d7 */
-    r->d[7] = (r->d[7] & 0xFFFF0000u) | d7w;
+    r->d[7] = d7w;
     a4 = a2 + 4u;                                                  /* 0x04E580 lea.l $4(a2),a4 */
     r->a[4] = a4;
 

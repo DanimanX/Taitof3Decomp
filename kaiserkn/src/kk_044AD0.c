@@ -84,7 +84,7 @@ int Kk_044AD0(const f3mem_t *m, f3regs_t *r)
     }
 
     r->d[2] = 0xFFFF0000u | d2w;
-    r->d[3] = set_word(r->d[3], d3w);
+    r->d[3] = d3w;
     r->a[0] = a0;
     r->a[1] = a1;
     r->a[4] = a4;

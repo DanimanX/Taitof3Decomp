@@ -13,7 +13,7 @@ static int sKk_044A4C(const f3mem_t *m, f3regs_t *r)
     if (val1e == 0u) {                                             /* 0x044A52 bne.b $44a7a */
         idx = (uint16_t)(rd16(m, a2 + 0x18u) + 1u);                /* 0x044A54 addq.w #$1, $18(a2) */
         if (idx > 0x000Bu) {                                       /* 0x044A58..0x044A5E cmpi.w #$b, $18(a2) ; bls.b $44a7a */
-            idx = 0u;                                              /* 0x044A60 clr.w $18(a2) */
+            idx = 0u;                                              /* 0x044A60 clr.w $18(a2) ; 0x044A64 bra.b $44a7a */
         }
         wr16(m, a2 + 0x18u, idx);
     } else {

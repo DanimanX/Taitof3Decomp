@@ -91,24 +91,25 @@ int Kk_047CA0(const f3mem_t *m, f3regs_t *r)
     d6w = (uint16_t)(d2w - d0w);                                   /* 0x047CB8..0x047CBC move.w d2,d6 ; sub.w d0,d6 */
     d7w = (uint16_t)(d3w - d0w);                                   /* 0x047CBA..0x047CBE move.w d3,d7 ; sub.w d0,d7 */
 
+    /* the signed branches below test N^V (compare the operands), not the sign of the result */
     d4w = (uint16_t)(d4w - d6w);                                   /* 0x047CC0 sub.w d6,d4 */
-    if ((int16_t)d4w < 0) {                                        /* 0x047CC2 bge.b $47cc8 */
+    if ((int16_t)(d4w + d6w) < (int16_t)d6w) {                                        /* 0x047CC2 bge.b $47cc8 */
         d2w = (uint16_t)(d2w + d4w);                               /* 0x047CC4 add.w d4,d2 */
         d6w = (uint16_t)(d6w + d4w);                               /* 0x047CC6 add.w d4,d6 */
     }
     d5w = (uint16_t)(d5w - d7w);                                   /* 0x047CC8 sub.w d7,d5 */
-    if ((int16_t)d5w > 0) {                                        /* 0x047CCA ble.b $47cd0 */
+    if ((int16_t)(d5w + d7w) > (int16_t)d7w) {                                        /* 0x047CCA ble.b $47cd0 */
         d3w = (uint16_t)(d3w + d5w);                               /* 0x047CCC add.w d5,d3 */
         d7w = (uint16_t)(d7w + d5w);                               /* 0x047CCE add.w d5,d7 */
     }
 
     d4w = (uint16_t)(d6w - 0x0010u);                               /* 0x047CD0..0x047CD2 move.w d6,d4 ; subi.w #$10,d4 */
-    if ((int16_t)d4w < 0) {                                        /* 0x047CD6 bge.b $47cdc */
+    if ((int16_t)d6w < 0x0010) {                                        /* 0x047CD6 bge.b $47cdc */
         d2w = (uint16_t)(d2w - d4w);                               /* 0x047CD8 sub.w d4,d2 */
         d6w = (uint16_t)(d6w - d4w);                               /* 0x047CDA sub.w d4,d6 */
     }
     d5w = (uint16_t)(d7w - 0x00F0u);                               /* 0x047CDC..0x047CDE move.w d7,d5 ; subi.w #$f0,d5 */
-    if ((int16_t)d5w > 0) {                                        /* 0x047CE2 ble.b $47ce8 */
+    if ((int16_t)d7w > 0x00F0) {                                        /* 0x047CE2 ble.b $47ce8 */
         d3w = (uint16_t)(d3w - d5w);                               /* 0x047CE4 sub.w d5,d3 */
         d7w = (uint16_t)(d7w - d5w);                               /* 0x047CE6 sub.w d5,d7 */
     }
@@ -120,7 +121,7 @@ int Kk_047CA0(const f3mem_t *m, f3regs_t *r)
     r->d[5] = set_word(r->d[5], d5w);
     r->d[6] = set_word(r->d[6], d6w);
     r->d[7] = set_word(r->d[7], d7w);
-    if ((int16_t)d3w <= 0) {                                       /* 0x047CEA ble.b $47d2a */
+    if ((int16_t)(d3w + d2w) <= (int16_t)d2w) {                                       /* 0x047CEA ble.b $47d2a */
         r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x047D2A rts */
         return 0;
     }

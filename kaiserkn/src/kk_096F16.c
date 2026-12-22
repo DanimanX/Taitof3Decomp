@@ -46,7 +46,7 @@ int Kk_096F16(const f3mem_t *m, f3regs_t *r)
     a2 = a5 + 0x7622u;                              /* 0x096F1E lea.l $7622(a5),a2 */
     r->a[2] = a2;
     d2 = rd8(m, a2 + d0);                           /* 0x096F22 move.b (a2,d0.w),d2 */
-    r->d[2] = d2;
+    r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2;
 
     if (d2 == 0) {                                  /* 0x096F26 beq.b $96F4C */
         r->a[7] = r->a[7] + 4u;                    /* 0x096F4C rts */

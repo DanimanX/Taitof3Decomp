@@ -20,7 +20,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         if (rd32(m, a0) == 0u) {                                   /* 0x002CA0..0x002CA2 tst.l (a0) ; beq.b $2cac */
             r->a[0] = a0;
-            r->d[1] = set_word(r->d[1], cnt);
+            r->d[1] = cnt;
             r->a[7] += 4u;                                         /* 0x002CAC rts */
             return 1;
         }
@@ -32,7 +32,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = a0;
-    r->d[1] = set_word(r->d[1], cnt);
+    r->d[1] = cnt;
     r->a[7] += 4u;                                                 /* 0x002CAC rts */
     return 0;
 }
@@ -47,7 +47,7 @@ int Kk_04DA2C(const f3mem_t *m, f3regs_t *r)
 
     if (rd8(m, a5 + 0x5796u) != 0u ||                              /* 0x04DA2C..0x04DA30 tst.b $5796(a5) ; bne.b $4da2a */
         (rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                       /* 0x04DA32..0x04DA38 btst.b #$0,$13a9(a5) ; bne.b $4da2a */
-        r->a[7] += 4u;                                             /* 0x04DA2A rts */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DA2A rts */
         return 0;
     }
 
@@ -56,14 +56,14 @@ int Kk_04DA2C(const f3mem_t *m, f3regs_t *r)
     stg = rd8(m, a5 + 0x5EA1u);                                    /* 0x04DA3E move.b $5ea1(a5),d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | stg;
     if ((rd8(m, a6 + 7u) & (uint8_t)(1u << (stg & 7u))) == 0u) {   /* 0x04DA42..0x04DA46 btst d0,$7(a6) ; beq.b $4da2a */
-        r->a[7] += 4u;                                             /* 0x04DA2A rts */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DA2A rts */
         return 0;
     }
 
     timer = (uint16_t)(rd16(m, a2) - 1u);                          /* 0x04DA48 subq.w #$1,(a2) */
     wr16(m, a2, timer);
     if (timer != 0u) {                                             /* 0x04DA4A bne.b $4da2a */
-        r->a[7] += 4u;                                             /* 0x04DA2A rts */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DA2A rts */
         return 0;
     }
 

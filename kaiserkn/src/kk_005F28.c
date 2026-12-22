@@ -2,14 +2,19 @@
  * spawn effect and play sound, then query object state via 0x3CF3E */
 #include "kk_auto.h"
 
-/* ROM 0x04D7D6: push delay value 0x1ED and call 0x96D0A (frame delay) */
-static void sKk_04D7D6(const f3mem_t *m, f3regs_t *r)
+/* 0x04D7D6: spark effect of kind D0 at x = D1: sound 0x1ED (0x096D0A plays it only when 0x1398 or
+ * 0x3156 of A5 allow it), then falls into 0x04D7E2 */
+static int spark(const f3mem_t *m, f3regs_t *r)
 {
-    r->a[7] -= 2;
-    wr16(m, r->a[7], 0x01ED);
-    push_long(m, r, 0x0004D7E0);
-    Kk_096D1A(m, r);
-    r->a[7] += 2;
+    push_word(m, r, 0x01EDu);                                          /* 0x04D7D6 move.w #$1ed, -(a7) */
+    push_long(m, r, 0x04D7E0u);                                        /* 0x04D7DA jsr $96d0a.l */
+    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) != 0u || (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) {
+        if (Kk_096D1A(m, r) < 0) return -1;
+    } else {
+        r->a[7] += 4u;                                                 /* 0x096D18 rts (no capture reaches it yet, not counted) */
+    }
+    r->a[7] += 2u;                                                     /* 0x04D7E0 addq.l #$2, a7 */
+    return Kk_04D7E2(m, r);
 }
 
 int Kk_005F28(const f3mem_t *m, f3regs_t *r)
@@ -70,7 +75,7 @@ int Kk_005F28(const f3mem_t *m, f3regs_t *r)
 
     /* 0x005F62: jsr $4d7d6.l */
     push_long(m, r, 0x005F68);
-    sKk_04D7D6(m, r);
+    spark(m, r);
 
     /* 0x005F68: movem.l (a7)+, a1 */
     r->a[1] = rd32(m, r->a[7]);
@@ -125,6 +130,7 @@ skip_block:
 
 done:
     /* rts: pop return address */
+    r->pc = rd32(m, entry_sp);
     r->a[7] = entry_sp + 4u;
     return 0;
 }

@@ -88,11 +88,14 @@ int Kk_04E3AA(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0004E3B6u);                                  /* 0x04E3B2 jsr $4dc7c(pc) */
     rc = Kk_04DC7C(m, r);
-    if (rc < 0) {
-        return rc;
-    }
+    if (rc != 0) return rc < 0 ? rc : 0;                           /* 1: the script went to a new handler, which has returned to our caller */
 
     a0 = rd32(m, a2 + 0x0Eu);                                      /* 0x04E3B6 bra.w $4e2d0 ; 0x04E2D0 movea.l $e(a2),a0 */
     r->a[0] = a0;
-    return helper_04E2DC(m, r, rd16(m, a0), rd16(m, a0 + 2u));     /* 0x04E2D4..0x04E2DA */
+    {     /* 0x04E2D4..0x04E2DA */
+        const uint32_t ret = rd32(m, r->a[7]);
+        if (helper_04E2DC(m, r, rd16(m, a0), rd16(m, a0 + 2u)) < 0) return -1;
+        r->pc = ret;
+        return 0;
+    }
 }

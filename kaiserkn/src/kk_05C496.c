@@ -1,5 +1,6 @@
 /* ROM 0x05C496: overlay tile-cycle animation slots (20 pointers at 0x05C688). D0.l < 0: start slot
  * D0.b at tile A0 (D1.w 0x1010 and D0.w sign choose the sequence); D0.l >= 0: step every slot. */
+/* DATA 0x05C688-0x05C6D7: 20 pointers to the animation slots, read through a1 at 0x05C4AA, 0x05C4BE.. and 0x05C55C */
 #include "kk_auto.h"
 
 int Kk_05C496(const f3mem_t *m, f3regs_t *r)

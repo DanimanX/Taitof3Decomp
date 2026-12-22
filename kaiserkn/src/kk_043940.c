@@ -20,7 +20,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         if (rd32(m, a0) == 0u) {                                   /* 0x002CA0 tst.l (a0) ; 0x002CA2 beq.b $2cac */
             r->a[0] = a0;
-            r->d[1] = set_word(r->d[1], cnt);
+            r->d[1] = cnt;
             r->a[7] += 4u;                                         /* 0x002CAC rts */
             return 1;
         }
@@ -32,7 +32,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = a0;
-    r->d[1] = set_word(r->d[1], cnt);
+    r->d[1] = cnt;
     r->a[7] += 4u;                                                 /* 0x002CAC rts */
     return 0;
 }
@@ -157,6 +157,6 @@ int Kk_043940(const f3mem_t *m, f3regs_t *r)
     sKk_048246(m, r);
     wr32(m, a5 - 0x7EE4u, r->d[2]);                                /* 0x043954 move.l d2,-$7ee4(a5) */
     wr32(m, a5 - 0x7EECu, r->d[3]);                                /* 0x043958 move.l d3,-$7eec(a5) */
-    r->a[7] += 4u;                                                 /* 0x04395C rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04395C rts */
     return 0;
 }

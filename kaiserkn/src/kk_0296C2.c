@@ -54,14 +54,14 @@ L_0296E8:                                                          /* region wor
         push_long(m, r, 0x000296F2u);                              /* 0x0296EE jsr $22b2.w */
         sKk_0022B2(m, r);
         r->a[0] = 0x0061C23Cu;                                     /* 0x02970C lea.l $61c23c.l,a0 */
-        break;
+        goto L_029778;                                             /* 0x029712 bra.b $29778 */
     case 0x00029714u:
 L_029714:                                                          /* region word 2 (USA) */
         r->a[0] = 0x0061C348u;                                     /* 0x029714 lea.l $61c348.l,a0 */
         push_long(m, r, 0x0002971Eu);                              /* 0x02971A jsr $22b2.w */
         sKk_0022B2(m, r);
         r->a[0] = 0x0061C23Au;                                     /* 0x029740 lea.l $61c23a.l,a0 */
-        break;
+        goto L_029778;                                             /* 0x029746 bra.b $29778 */
     case 0x00029748u:
     default:
         r->a[0] = 0x0061C346u;                                     /* 0x029748 lea.l $61c346.l,a0 */
@@ -71,6 +71,7 @@ L_029714:                                                          /* region wor
         break;
     }
 
+L_029778:
     push_long(m, r, 0x0002977Cu);                                  /* 0x029778 jsr $22b2.w */
     sKk_0022B2(m, r);
     r->pc = rd32(m, r->a[7]);

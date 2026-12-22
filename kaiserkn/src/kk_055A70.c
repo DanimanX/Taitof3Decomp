@@ -233,6 +233,7 @@ int Kk_055A70(const f3mem_t *m, f3regs_t *r)
     case 0x055AC0u: goto L_055AC0;
     case 0x055B36u: goto L_055B36;
     case 0x055B76u: goto L_055B76;
+    case 0x055B5Au: goto L_055B5A;
     default: return -1;
     }
 
@@ -344,8 +345,9 @@ L_055B44:
 L_055B50:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[0] + 3u));            /* 0x055B50 move.w $3(a0),d0 */
     push_long(m, r, 0x00055B5Au);                                  /* 0x055B54 jsr $5c6d8.l */
-    if (Kk_05C6D8(m, r) < 0)
-        return -1;
+    if (Kk_05C6D8(m, r) < 0) return -1;
+    if (r->pc == 0x00000A86u) return 0;                            /* the text is full: 0x056E24 yields */
+L_055B5A:
     if ((r->d[0] & 0x8000u) != 0u)                               /* 0x055B5A..0x055B5C tst.w d0 ; bmi.w $55b76 */
         goto L_055B76;
     return yield_055A70(m, r, 0x0001u, 0x00055B68u);               /* 0x055B60..0x055B64 */

@@ -12,9 +12,7 @@ int Kk_04DCE2(const f3mem_t *m, f3regs_t *r)
     r->a[4] = a4;
     push_long(m, r, 0x0004DCEEu);                                  /* 0x04DCEA jsr $4dc7c(pc) */
     rc = Kk_04DC7C(m, r);
-    if (rc < 0) {
-        return rc;
-    }
-    r->a[7] += 4u;                                                 /* 0x04DCEE rts */
+    if (rc != 0) return rc < 0 ? rc : 0;                           /* 1: the script went to a new handler, which has returned to our caller */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DCEE rts */
     return 0;
 }

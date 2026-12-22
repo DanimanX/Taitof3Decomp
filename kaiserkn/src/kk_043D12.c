@@ -15,12 +15,237 @@ static int divs_w(uint32_t *d, uint16_t by)
     return 0;
 }
 
+/* ROM 0x043F24: the same for mode > 0: the rows go down from the start row; 0x04402C is the variant for the flipped screen */
+static int sKk_043F24(const f3mem_t *m, f3regs_t *r)
+{
+    int ovf;
+
+    if (rd8(m, r->a[5] - 0x7EFAu) != 0u) goto L_04402C;                 /* 0x043F24 tst.b -$7efa(a5); 0x043F28 bne $4402c */
+    r->d[6] = set_word(r->d[6], rd16(m, r->a[4] + 0x2u));               /* 0x043F2C move.w $2(a4),d6 */
+    r->d[7] = set_word(r->d[7], rd16(m, r->a[4] + 0x4u));               /* 0x043F30 move.w $4(a4),d7 */
+    r->a[4] += 8u;                                                      /* 0x043F34 addq.l #8,a4 */
+    r->d[4] = set_word(r->d[4], 0x0070u);                               /* 0x043F36 move.w #$70,d4 */
+    r->d[5] = set_word(r->d[5], 0x00E0u);                               /* 0x043F3A move.w #$e0,d5 */
+    r->a[1] = rd32(m, r->a[5] + 0x45C4u);                               /* 0x043F3E movea.l $45c4(a5),a1 */
+    r->a[2] = 0x0041A004u;                                              /* 0x043F42 lea $41a004.l,a2 */
+    r->a[3] = 0x000439F8u;                                              /* 0x043F48 lea $439f8(pc),a3 */
+L_043F4C:
+    r->d[1] = rd32(m, r->a[4]); r->a[4] += 4u;                          /* 0x043F4C move.l (a4)+,d1 */
+    r->d[1] = r->d[1] - r->a[1];                                        /* 0x043F4E sub.l a1,d1 */
+    ovf = divs_w(&r->d[1], rd16(m, r->a[4])); r->a[4] += 2u;            /* 0x043F50 divs.w (a4)+,d1 */
+    if (ovf != 0) goto L_043F78;                                        /* 0x043F52 bvs $43f78 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[4])); /* 0x043F54 add.w d4,d1 */
+    if ((uint16_t)r->d[1] >= (uint16_t)r->d[5]) goto L_043F84;          /* 0x043F56 cmp.w d5,d1; 0x043F58 bcc $43f84 */
+    r->d[3] = set_word(r->d[3], (uint16_t)r->d[1]);                     /* 0x043F5A move.w d1,d3 */
+    r->a[4] += 2u;                                                      /* 0x043F5C addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x043F5E dbra d7,$43fba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_043FBA;                    /* dbra taken */
+    goto L_04402A;                                                      /* 0x043F62 bra $4402a */
+L_043F66:
+    r->d[1] = rd32(m, r->a[4]); r->a[4] += 4u;                          /* 0x043F66 move.l (a4)+,d1 */
+    r->d[1] = r->d[1] - r->a[1];                                        /* 0x043F68 sub.l a1,d1 */
+    ovf = divs_w(&r->d[1], rd16(m, r->a[4])); r->a[4] += 2u;            /* 0x043F6A divs.w (a4)+,d1 */
+    if (ovf != 0) goto L_043F78;                                        /* 0x043F6C bvs $43f78 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[4])); /* 0x043F6E add.w d4,d1 */
+    if ((uint16_t)r->d[1] >= (uint16_t)r->d[5]) goto L_043F84;          /* 0x043F70 cmp.w d5,d1; 0x043F72 bcc $43f84 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] + 0x0001u)); /* 0x043F74 addq.w #1,d6 */
+    goto L_043FC8;                                                      /* 0x043F76 bra $43fc8 */
+L_043F78:
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x043F78 subq.w #1,d6 */
+    r->a[4] += 2u;                                                      /* 0x043F7A addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x043F7C dbra d7,$43f4c */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_043F4C;                    /* dbra taken */
+    goto L_04402A;                                                      /* 0x043F80 bra $4402a */
+L_043F84:
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x043F84 subq.w #1,d6 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - (uint16_t)r->d[4])); /* 0x043F86 sub.w d4,d1 */
+    if ((int16_t)(uint16_t)r->d[1] < 0) goto L_043F98;                  /* 0x043F88 bmi $43f98 */
+    r->d[3] = set_word(r->d[3], 0x00DFu);                               /* 0x043F8A move.w #$df,d3 */
+    r->a[4] += 2u;                                                      /* 0x043F8E addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x043F90 dbra d7,$43f66 */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_043F66;                    /* dbra taken */
+    goto L_04402A;                                                      /* 0x043F94 bra $4402a */
+L_043F98:
+    r->d[3] = 0u;                                                       /* 0x043F98 moveq #$0,d3 */
+    r->a[4] += 2u;                                                      /* 0x043F9A addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x043F9C dbra d7,$43f66 */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_043F66;                    /* dbra taken */
+    goto L_04402A;                                                      /* 0x043FA0 bra $4402a */
+L_043FA4:
+    if ((int16_t)r->d[1] <= (int16_t)r->d[4]) goto L_043FB0;            /* 0x043FA4 cmp.w d4,d1; 0x043FA6 ble $43fb0 */
+    r->d[1] = set_word(r->d[1], 0x00E0u);                               /* 0x043FA8 move.w #$e0,d1 */
+    goto L_043FC8;                                                      /* 0x043FAC bra $43fc8 */
+L_043FB0:
+    r->d[1] = 0xFFFFFFFFu;                                              /* 0x043FB0 moveq #$ff,d1 */
+    goto L_043FC8;                                                      /* 0x043FB2 bra $43fc8 */
+L_043FB6:
+    goto L_04402A;                                                      /* 0x043FB6 bra $4402a */
+L_043FBA:
+    r->d[1] = rd32(m, r->a[4]); r->a[4] += 4u;                          /* 0x043FBA move.l (a4)+,d1 */
+    r->d[1] = r->d[1] - r->a[1];                                        /* 0x043FBC sub.l a1,d1 */
+    ovf = divs_w(&r->d[1], rd16(m, r->a[4])); r->a[4] += 2u;            /* 0x043FBE divs.w (a4)+,d1 */
+    if (ovf != 0) goto L_043FB6;                                        /* 0x043FC0 bvs $43fb6 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[4])); /* 0x043FC2 add.w d4,d1 */
+    if ((uint16_t)r->d[1] >= (uint16_t)r->d[5]) goto L_043FA4;          /* 0x043FC4 cmp.w d5,d1; 0x043FC6 bcc $43fa4 */
+L_043FC8:
+    if ((uint16_t)r->d[1] == (uint16_t)r->d[3]) goto L_04401E;          /* 0x043FC8 cmp.w d3,d1; 0x043FCA beq $4401e */
+    if ((int16_t)r->d[1] < (int16_t)r->d[3]) goto L_043FF6;             /* 0x043FCC blt $43ff6 */
+    r->d[2] = set_word(r->d[2], rd16(m, r->a[4])); r->a[4] += 2u;       /* 0x043FCE move.w (a4)+,d2 */
+    r->d[0] = set_word(r->d[0], (uint16_t)r->d[6]);                     /* 0x043FD0 move.w d6,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - (uint16_t)r->d[3])); /* 0x043FD2 sub.w d3,d0 */
+    r->a[0] = r->a[2] + (uint32_t)(int32_t)(int16_t)r->d[3] * 2u;       /* 0x043FD4 lea $0(a2,d3.w*2),a0 */
+L_043FD8:
+    wr8(m, r->a[0] + 0x388u, (uint8_t)r->d[2]);                         /* 0x043FD8 move.b d2,$388(a0) */
+    wr16(m, r->a[0] + 0x1C4u, rd16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)r->d[2] * 2u)); /* 0x043FDC move.w $0(a3,d2.w*2),$1c4(a0) */
+    wr16(m, r->a[0], (uint16_t)r->d[0]); r->a[0] += 2u;                 /* 0x043FE2 move.w d0,(a0)+ */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - 0x0001u)); /* 0x043FE4 subq.w #1,d0 */
+    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + 0x0001u)); /* 0x043FE6 addq.w #1,d3 */
+    if ((uint16_t)r->d[3] != (uint16_t)r->d[1]) goto L_043FD8;          /* 0x043FE8 cmp.w d1,d3; 0x043FEA bne $43fd8 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x043FEC subq.w #1,d6 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x043FEE dbra d7,$43fba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_043FBA;                    /* dbra taken */
+    goto L_04402A;                                                      /* 0x043FF2 bra $4402a */
+L_043FF6:
+    r->d[2] = set_word(r->d[2], rd16(m, r->a[4])); r->a[4] += 2u;       /* 0x043FF6 move.w (a4)+,d2 */
+    r->d[0] = set_word(r->d[0], (uint16_t)r->d[6]);                     /* 0x043FF8 move.w d6,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - (uint16_t)r->d[3])); /* 0x043FFA sub.w d3,d0 */
+    r->a[0] = r->a[2] + 0x2u + (uint32_t)(int32_t)(int16_t)r->d[3] * 2u; /* 0x043FFC lea $2(a2,d3.w*2),a0 */
+L_044000:
+    { uint16_t v = (uint16_t)r->d[0];  r->a[0] -= 2u; wr16(m, r->a[0], v); } /* 0x044000 move.w d0,-(a0) */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x0001u)); /* 0x044002 addq.w #1,d0 */
+    wr8(m, r->a[0] + 0x388u, (uint8_t)r->d[2]);                         /* 0x044004 move.b d2,$388(a0) */
+    wr16(m, r->a[0] + 0x1C4u, rd16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)r->d[2] * 2u)); /* 0x044008 move.w $0(a3,d2.w*2),$1c4(a0) */
+    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] - 0x0001u)); /* 0x04400E subq.w #1,d3 */
+    if ((uint16_t)r->d[3] != (uint16_t)r->d[1]) goto L_044000;          /* 0x044010 cmp.w d1,d3; 0x044012 bne $44000 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x044014 subq.w #1,d6 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x044016 dbra d7,$43fba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_043FBA;                    /* dbra taken */
+    goto L_04402A;                                                      /* 0x04401A bra $4402a */
+L_04401E:
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x04401E subq.w #1,d6 */
+    r->a[4] += 2u;                                                      /* 0x044020 addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x044022 dbra d7,$43fba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_043FBA;                    /* dbra taken */
+    goto L_04402A;                                                      /* 0x044026 bra $4402a */
+L_04402A:
+    r->a[7] += 4u; return 0;                                            /* 0x04402A rts */
+L_04402C:
+    r->d[6] = set_word(r->d[6], rd16(m, r->a[4] + 0x2u));               /* 0x04402C move.w $2(a4),d6 */
+    r->d[7] = set_word(r->d[7], rd16(m, r->a[4] + 0x4u));               /* 0x044030 move.w $4(a4),d7 */
+    r->a[4] += 8u;                                                      /* 0x044034 addq.l #8,a4 */
+    r->d[4] = set_word(r->d[4], 0x0070u);                               /* 0x044036 move.w #$70,d4 */
+    r->d[5] = set_word(r->d[5], 0x00E0u);                               /* 0x04403A move.w #$e0,d5 */
+    r->a[1] = rd32(m, r->a[5] + 0x45C4u);                               /* 0x04403E movea.l $45c4(a5),a1 */
+    r->a[2] = 0x0041A004u;                                              /* 0x044042 lea $41a004.l,a2 */
+    r->a[3] = 0x000439F8u;                                              /* 0x044048 lea $439f8(pc),a3 */
+L_04404C:
+    r->d[1] = rd32(m, r->a[4]); r->a[4] += 4u;                          /* 0x04404C move.l (a4)+,d1 */
+    r->d[1] = r->d[1] - r->a[1];                                        /* 0x04404E sub.l a1,d1 */
+    ovf = divs_w(&r->d[1], rd16(m, r->a[4])); r->a[4] += 2u;            /* 0x044050 divs.w (a4)+,d1 */
+    if (ovf != 0) goto L_044078;                                        /* 0x044052 bvs $44078 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[4])); /* 0x044054 add.w d4,d1 */
+    if ((uint16_t)r->d[1] >= (uint16_t)r->d[5]) goto L_044084;          /* 0x044056 cmp.w d5,d1; 0x044058 bcc $44084 */
+    r->d[3] = set_word(r->d[3], (uint16_t)r->d[1]);                     /* 0x04405A move.w d1,d3 */
+    r->a[4] += 2u;                                                      /* 0x04405C addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x04405E dbra d7,$440ba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_0440BA;                    /* dbra taken */
+    goto L_04412A;                                                      /* 0x044062 bra $4412a */
+L_044066:
+    r->d[1] = rd32(m, r->a[4]); r->a[4] += 4u;                          /* 0x044066 move.l (a4)+,d1 */
+    r->d[1] = r->d[1] - r->a[1];                                        /* 0x044068 sub.l a1,d1 */
+    ovf = divs_w(&r->d[1], rd16(m, r->a[4])); r->a[4] += 2u;            /* 0x04406A divs.w (a4)+,d1 */
+    if (ovf != 0) goto L_044078;                                        /* 0x04406C bvs $44078 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[4])); /* 0x04406E add.w d4,d1 */
+    if ((uint16_t)r->d[1] >= (uint16_t)r->d[5]) goto L_044084;          /* 0x044070 cmp.w d5,d1; 0x044072 bcc $44084 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] + 0x0001u)); /* 0x044074 addq.w #1,d6 */
+    goto L_0440C8;                                                      /* 0x044076 bra $440c8 */
+L_044078:
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x044078 subq.w #1,d6 */
+    r->a[4] += 2u;                                                      /* 0x04407A addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x04407C dbra d7,$4404c */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_04404C;                    /* dbra taken */
+    goto L_04412A;                                                      /* 0x044080 bra $4412a */
+L_044084:
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x044084 subq.w #1,d6 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - (uint16_t)r->d[4])); /* 0x044086 sub.w d4,d1 */
+    if ((int16_t)(uint16_t)r->d[1] < 0) goto L_044098;                  /* 0x044088 bmi $44098 */
+    r->d[3] = set_word(r->d[3], 0x00DFu);                               /* 0x04408A move.w #$df,d3 */
+    r->a[4] += 2u;                                                      /* 0x04408E addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x044090 dbra d7,$44066 */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_044066;                    /* dbra taken */
+    goto L_04412A;                                                      /* 0x044094 bra $4412a */
+L_044098:
+    r->d[3] = 0u;                                                       /* 0x044098 moveq #$0,d3 */
+    r->a[4] += 2u;                                                      /* 0x04409A addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x04409C dbra d7,$44066 */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_044066;                    /* dbra taken */
+    goto L_04412A;                                                      /* 0x0440A0 bra $4412a */
+L_0440A4:
+    if ((int16_t)r->d[1] <= (int16_t)r->d[4]) goto L_0440B0;            /* 0x0440A4 cmp.w d4,d1; 0x0440A6 ble $440b0 */
+    r->d[1] = set_word(r->d[1], 0x00E0u);                               /* 0x0440A8 move.w #$e0,d1 */
+    goto L_0440C8;                                                      /* 0x0440AC bra $440c8 */
+L_0440B0:
+    r->d[1] = 0xFFFFFFFFu;                                              /* 0x0440B0 moveq #$ff,d1 */
+    goto L_0440C8;                                                      /* 0x0440B2 bra $440c8 */
+L_0440B6:
+    goto L_04412A;                                                      /* 0x0440B6 bra $4412a */
+L_0440BA:
+    r->d[1] = rd32(m, r->a[4]); r->a[4] += 4u;                          /* 0x0440BA move.l (a4)+,d1 */
+    r->d[1] = r->d[1] - r->a[1];                                        /* 0x0440BC sub.l a1,d1 */
+    ovf = divs_w(&r->d[1], rd16(m, r->a[4])); r->a[4] += 2u;            /* 0x0440BE divs.w (a4)+,d1 */
+    if (ovf != 0) goto L_0440B6;                                        /* 0x0440C0 bvs $440b6 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[4])); /* 0x0440C2 add.w d4,d1 */
+    if ((uint16_t)r->d[1] >= (uint16_t)r->d[5]) goto L_0440A4;          /* 0x0440C4 cmp.w d5,d1; 0x0440C6 bcc $440a4 */
+L_0440C8:
+    if ((uint16_t)r->d[1] == (uint16_t)r->d[3]) goto L_04411E;          /* 0x0440C8 cmp.w d3,d1; 0x0440CA beq $4411e */
+    if ((int16_t)r->d[1] < (int16_t)r->d[3]) goto L_0440F6;             /* 0x0440CC blt $440f6 */
+    r->d[2] = set_word(r->d[2], rd16(m, r->a[4])); r->a[4] += 2u;       /* 0x0440CE move.w (a4)+,d2 */
+    r->d[0] = set_word(r->d[0], (uint16_t)r->d[3]);                     /* 0x0440D0 move.w d3,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - (uint16_t)r->d[6])); /* 0x0440D2 sub.w d6,d0 */
+    r->a[0] = r->a[2] + (uint32_t)(int32_t)(int16_t)r->d[3] * 2u;       /* 0x0440D4 lea $0(a2,d3.w*2),a0 */
+L_0440D8:
+    wr8(m, r->a[0] + 0x388u, (uint8_t)r->d[2]);                         /* 0x0440D8 move.b d2,$388(a0) */
+    wr16(m, r->a[0] + 0x1C4u, rd16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)r->d[2] * 2u)); /* 0x0440DC move.w $0(a3,d2.w*2),$1c4(a0) */
+    wr16(m, r->a[0], (uint16_t)r->d[0]); r->a[0] += 2u;                 /* 0x0440E2 move.w d0,(a0)+ */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x0001u)); /* 0x0440E4 addq.w #1,d0 */
+    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + 0x0001u)); /* 0x0440E6 addq.w #1,d3 */
+    if ((uint16_t)r->d[3] != (uint16_t)r->d[1]) goto L_0440D8;          /* 0x0440E8 cmp.w d1,d3; 0x0440EA bne $440d8 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x0440EC subq.w #1,d6 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x0440EE dbra d7,$440ba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_0440BA;                    /* dbra taken */
+    goto L_04412A;                                                      /* 0x0440F2 bra $4412a */
+L_0440F6:
+    r->d[2] = set_word(r->d[2], rd16(m, r->a[4])); r->a[4] += 2u;       /* 0x0440F6 move.w (a4)+,d2 */
+    r->d[0] = set_word(r->d[0], (uint16_t)r->d[3]);                     /* 0x0440F8 move.w d3,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - (uint16_t)r->d[6])); /* 0x0440FA sub.w d6,d0 */
+    r->a[0] = r->a[2] + 0x2u + (uint32_t)(int32_t)(int16_t)r->d[3] * 2u; /* 0x0440FC lea $2(a2,d3.w*2),a0 */
+L_044100:
+    { uint16_t v = (uint16_t)r->d[0];  r->a[0] -= 2u; wr16(m, r->a[0], v); } /* 0x044100 move.w d0,-(a0) */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - 0x0001u)); /* 0x044102 subq.w #1,d0 */
+    wr8(m, r->a[0] + 0x388u, (uint8_t)r->d[2]);                         /* 0x044104 move.b d2,$388(a0) */
+    wr16(m, r->a[0] + 0x1C4u, rd16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)r->d[2] * 2u)); /* 0x044108 move.w $0(a3,d2.w*2),$1c4(a0) */
+    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] - 0x0001u)); /* 0x04410E subq.w #1,d3 */
+    if ((uint16_t)r->d[3] != (uint16_t)r->d[1]) goto L_044100;          /* 0x044110 cmp.w d1,d3; 0x044112 bne $44100 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x044114 subq.w #1,d6 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x044116 dbra d7,$440ba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_0440BA;                    /* dbra taken */
+    goto L_04412A;                                                      /* 0x04411A bra $4412a */
+L_04411E:
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] - 0x0001u)); /* 0x04411E subq.w #1,d6 */
+    r->a[4] += 2u;                                                      /* 0x044120 addq.l #2,a4 */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x044122 dbra d7,$440ba */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_0440BA;                    /* dbra taken */
+    goto L_04412A;                                                      /* 0x044126 bra $4412a */
+L_04412A:
+    r->a[7] += 4u; return 0;                                            /* 0x04412A rts */
+}
+
 int Kk_043D12(const f3mem_t *m, f3regs_t *r)
 {
     int ovf;
 
     if (rd16(m, r->a[4]) == 0u) goto L_043D1C;                          /* 0x043D12 tst.w (a4); 0x043D14 beq $43d1c */
-    if ((int16_t)rd16(m, r->a[4]) >= 0) return -1;                /* 0x043D16 bpl $43f24 (that routine has no C) */
+    if ((int16_t)rd16(m, r->a[4]) >= 0) return sKk_043F24(m, r); /* 0x043D16 bpl $43f24 */
     r->a[7] += 4u; return 0;                                            /* 0x043D1A rts */
 L_043D1C:
     if (rd8(m, r->a[5] - 0x7EFAu) != 0u) goto L_043E24;                 /* 0x043D1C tst.b -$7efa(a5); 0x043D20 bne $43e24 */

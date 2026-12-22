@@ -33,7 +33,7 @@ static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
         r->a[0] = rd32(m, r->a[7] + 0u);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;
-        r->d[1] = set_word(r->d[1], d1w);
+        r->d[1] = d1w;
         r->a[7] += 4u;
         return 0;
     }
@@ -107,10 +107,12 @@ int Kk_04D14C(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0004D1A6u);                                  /* 0x04D1A2 jsr $2cc2.w */
     sKk_002CC2(m, r);
     if (r->d[1] != 0u) {                                           /* 0x04D1A6 beq.b $4d1b4 */
-        /* 0x04D1A8..0x04D1B2 (no capture reaches it yet, not counted): task yield via 0x000A86 */
-        return -1;
+        push_word(m, r, 0x0001u);                                  /* 0x04D1A8 move.w #$1, -(a7) */
+        push_long(m, r, 0x0004D1B0u);                              /* 0x04D1AC jsr $a86.w: the task goes on in Kk_04D176 at 0x04D1B0 */
+        r->pc = 0x00000A86u;
+        return 0;
     }
 
-    r->a[7] += 4u;                                                 /* 0x04D1B4 rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04D1B4 rts */
     return 0;
 }

@@ -191,9 +191,7 @@ int Kk_04DE96(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0004DEA2u);                                  /* 0x04DE9E jsr $4dc7c(pc) */
     rc = Kk_04DC7C(m, r);
-    if (rc < 0) {
-        return rc;
-    }
+    if (rc != 0) return rc < 0 ? rc : 0;                           /* 1: the script went to a new handler, which has returned to our caller */
 
     if ((rd8(m, a5 + 0x13A5u) & 1u) == 0u) {                       /* 0x04DEA2..0x04DEA8 btst.b #$0,$13a5(a5) ; beq.b $4dee4 */
         a6 = r->a[6];
@@ -211,6 +209,6 @@ int Kk_04DE96(const f3mem_t *m, f3regs_t *r)
         return helper_04DBA4(m, r);                                /* 0x04DF00 bra.w $4dba4 */
     }
 
-    r->a[7] += 4u;                                                 /* 0x04DEAA rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DEAA rts */
     return 0;
 }

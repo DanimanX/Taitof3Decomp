@@ -68,6 +68,8 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
     r->d[1] = set_word(r->d[1], d1w);
 
     for (;;) {
+        /* DATA 0x02B5DC-0x02B5E3: first four weights of record zero, indexed by D1 at $2b6d6. */
+        /* DATA 0x02B634-0x02B647: weights 8..15 and handler pointer of record two, read at $2b6d6 and $2b6e2. */
         uint16_t w = rd16(m, a0 + (uint32_t)(int32_t)(int16_t)d1w); /* 0x02B6D6 sub.w (a0,d1.w),d0 */
         int borrow = (d0w < w);
         d0w = (uint16_t)(d0w - w);

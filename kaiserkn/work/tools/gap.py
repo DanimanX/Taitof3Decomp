@@ -34,6 +34,14 @@ BAD = re.compile(r"not counted|not translated|no capture reach|untranslated")
 md = capstone.Cs(capstone.CS_ARCH_M68K, capstone.CS_MODE_BIG_ENDIAN | capstone.CS_MODE_M68K_020); md.skipdata = True
 
 
+os.makedirs("build/tmp", exist_ok=True); os.environ["TMPDIR"] = os.path.abspath("build/tmp")   # /tmp is a small RAM disk; gcc temporaries go to the disk
+
+
+def put(path, text):
+    """replace a shared file in one step, so nobody reads it half written"""
+    t = f"{path}.{os.getpid()}.tmp"; open(t, "w").write(text); os.replace(t, path)
+
+
 class Lock:
     def __init__(s, p): s.p = p
     def __enter__(s): s.f = open(s.p, "w"); fcntl.flock(s.f, fcntl.LOCK_EX)
@@ -243,8 +251,8 @@ def accept(func, src, fix=False):
             if f'"{p}"' not in inc:
                 inc += f'    {{ "Kk 0x{func} {os.path.basename(p)[len("gap_" + func) + 1:]} gap", "{p}", Kk_{func}, {"SEGREGS" if mode == "seg" else "FULLREGS"} }},\n'
         proto = f"int Kk_{func}(const f3mem_t *m, f3regs_t *r); /* ROM 0x{func} */\n"
-        if f"int Kk_{func}(" not in h: open(HDR, "w").write(h.replace("/* END generated */", proto + "/* END generated */"))
-        open(dst + ".tmp", "w").write(code); os.replace(dst + ".tmp", dst); open(INC, "w").write(inc)
+        if f"int Kk_{func}(" not in h: put(HDR, h.replace("/* END generated */", proto + "/* END generated */"))
+        open(dst + ".tmp", "w").write(code); os.replace(dst + ".tmp", dst); put(INC, inc)
     print(f"ACCEPTED {dst}"); return 0
 
 
@@ -274,7 +282,7 @@ def cap(func, tag, state, hook, args):
         print(f"{func} {tag} pairs=0"); print((r.stdout + r.stderr)[-400:]); return
     with Lock("kaiserkn/work/night/.gapmap"):
         rs = [x for x in rows(MAP) if x[:2] != [func, tag]] + [[func, tag, o["MODE"]]]
-        open(MAP, "w").write("".join("\t".join(x) + "\n" for x in sorted(rs)))
+        put(MAP, "".join("\t".join(x) + "\n" for x in sorted(rs)))
         open("kaiserkn/work/gap_recipes.tsv", "a").write("\t".join([func, tag, state, hook, " ".join(args)]) + "\n")
     print(f"{func} {tag} {state} pairs={n}")
 
@@ -285,7 +293,7 @@ def drop(func, tag):
     for f in glob.glob(pfx + "_*"): os.remove(f)
     with Lock("kaiserkn/work/night/.gapmap"):
         rs = [x for x in rows(MAP) if x[:2] != [func, tag]]
-        open(MAP, "w").write("".join("\t".join(x) + "\n" for x in rs))
+        put(MAP, "".join("\t".join(x) + "\n" for x in rs))
     print("dropped", func, tag)
 
 

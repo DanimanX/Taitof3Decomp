@@ -1,4 +1,5 @@
 /* ROM 0x004CD4: stop the round sound, update match progress, and prepare the next scene. */
+/* DATA 0x052336-0x052375: palette of 32 colors, queued at 0x0569EC-0x0569F6 */
 #include "kk_auto.h"
 
 static int yield_frame(const f3mem_t *m, f3regs_t *r, uint32_t resume)

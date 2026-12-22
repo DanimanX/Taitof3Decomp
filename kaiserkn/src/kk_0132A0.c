@@ -143,8 +143,8 @@ L_013482:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[3])); r->a[3] += 2u;      /* 0x013492 move.w (a3)+, d0 */
     if ((uint16_t)r->d[0] == 0u) goto L_0134B6;                        /* 0x013494 beq.b $134b6 */
     if ((int16_t)(uint16_t)r->d[0] >= 0) goto L_01349C;                /* 0x013496 bpl.b $1349c */
-    r->a[3] = rd32(m, r->a[3]);                                        /* 0x013498 movea.l (a3), a3 (no capture reaches it yet, not counted) */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[3])); r->a[3] += 2u;      /* 0x01349A move.w (a3)+, d0 (no capture reaches it yet, not counted) */
+    r->a[3] = rd32(m, r->a[3]);                                        /* 0x013498 movea.l (a3), a3 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[3])); r->a[3] += 2u;      /* 0x01349A move.w (a3)+, d0 */
 L_01349C:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + rd16(m, a2 + 0x16u))); /* 0x01349C add.w $16(a2), d0 */
     wr16(m, r->a[0], (uint16_t)r->d[0]); r->a[0] += 2u;                /* 0x0134A0 move.w d0, (a0)+ */

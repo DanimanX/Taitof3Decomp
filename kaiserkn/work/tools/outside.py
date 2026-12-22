@@ -116,6 +116,11 @@ for x in range(0x400, LIM, 2):
             if not c: break
             b -= c
         push(b, f"call {x:06X}"); drain()
+# addresses of C comments at the start of a line's range (0xA or 0xA..0xB) that no list spans: code somebody translated from no list
+for f in sorted(glob.glob("kaiserkn/src/kk_*.c")):
+    for h in re.findall(r"/\*\s*0x([0-9A-Fa-f]{6})(?![0-9A-Fa-f])", open(f).read()):
+        x = int(h, 16)
+        if x < LIM and not x & 1 and sp[x] == 0 and x not in seen and clean(x): push(x, "C " + os.path.basename(f)[3:-2]); drain()
 while todo:
     x, why = todo.pop()
     while x not in seen and 0x400 <= x < LIM and sp[x] == 0:

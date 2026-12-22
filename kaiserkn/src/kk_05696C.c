@@ -1,4 +1,5 @@
 /* ROM 0x05696C: call Kk_0027FA with A0=table at 0x0522B6 and D0=0x1C00001F */
+/* DATA 0x0522B6-0x0522F5: palette of 32 colors, queued by the jsr $27fa at 0x056976 */
 #include "kk_auto.h"
 
 int Kk_05696C(const f3mem_t *m, f3regs_t *r)

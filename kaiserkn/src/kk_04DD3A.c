@@ -151,9 +151,7 @@ int Kk_04DD3A(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0004DD46u);                                  /* 0x04DD42 jsr $4dc7c(pc) */
     rc = Kk_04DC7C(m, r);
-    if (rc < 0) {
-        return rc;
-    }
+    if (rc != 0) return rc < 0 ? rc : 0;                           /* 1: the script went to a new handler, which has returned to our caller */
 
     if ((rd8(m, a5 + 0x13A5u) & 1u) == 0u) {                       /* 0x04DD46..0x04DD4C btst.b #$0,$13a5(a5) ; beq.b $4dd6a */
         a6 = r->a[6];
@@ -161,9 +159,14 @@ int Kk_04DD3A(const f3mem_t *m, f3regs_t *r)
         r->d[3] = 0u;                                              /* 0x04DD6C moveq #$0,d3 */
         r->d[4] = (uint32_t)rd16(m, a6 + 8u);                      /* 0x04DD6E..0x04DD70 moveq #$0,d4 ; move.w $8(a6),d4 */
         r->d[5] = set_word(r->d[5], rd16(m, a6 + 0x0Au));          /* 0x04DD74 move.w $a(a6),d5 */
-        return helper_04DBA4(m, r);                                /* 0x04DD78 bra.w $4dba4 */
+        {                                /* 0x04DD78 bra.w $4dba4 */
+            const uint32_t ret = rd32(m, r->a[7]);
+            if (helper_04DBA4(m, r) < 0) return -1;
+            r->pc = ret;
+            return 0;
+        }
     }
 
-    r->a[7] += 4u;                                                 /* 0x04DD4E rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DD4E rts */
     return 0;
 }

@@ -184,7 +184,7 @@ int Kk_04DDE0(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0004DDECu);                                  /* 0x04DDE8 jsr $4dc7c(pc) */
     rc = Kk_04DC7C(m, r);
-    if (rc < 0) return rc;
+    if (rc != 0) return rc < 0 ? rc : 0;                           /* 1: the script went to a new handler, which has returned to our caller */
 
     r->d[2] = 0u;                                                  /* 0x04DDEC moveq #0,d2 */
     r->d[3] = 0u;                                                  /* 0x04DDEE moveq #0,d3 */
@@ -225,9 +225,9 @@ int Kk_04DDE0(const f3mem_t *m, f3regs_t *r)
 
     if ((uint16_t)(r->d[3] & 0xFFFFu) >= 0x0100u) {                /* 0x04DE4E..0x04DE52 cmpi.w #$100,d3 ; bcc.b $4de60 */
         wr32(m, a2 - 0x0Cu, 0x00047AE0u);                          /* 0x04DE60 move.l #$47ae0,-$c(a2) */
-        r->a[7] += 4u;                                             /* 0x04DE68 rts */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DE68 rts */
         return 0;
     }
-    r->a[7] += 4u;                                                 /* 0x04DE54 rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x04DE54 rts */
     return 0;
 }

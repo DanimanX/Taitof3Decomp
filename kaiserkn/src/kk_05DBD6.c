@@ -1,5 +1,6 @@
 /* ROM 0x05DBD6: background script player. D0 < 0: start script D0.b in channel (D0>>16)&3 (table 0x05DE60, scripts
  * 0x05DD08; bit 15 = loop). D0 >= 0: step the channel; D0.w = 0 running, 0xFFFF looped, 0xFFF7 ended. */
+/* DATA 0x05DE60-0x05DE6F: 4 pointers to the channels, read at 0x05DBF8 and 0x05DCC6 */
 #include "kk_auto.h"
 
 static void pop_long(const f3mem_t *m, f3regs_t *r, uint32_t *reg)

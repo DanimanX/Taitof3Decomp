@@ -123,3 +123,5 @@ kaiserkn/work/night/lists/. Mostly fighter move handlers (`move.w T(pc,d0.w),d0 
 Lists kaiserkn/work/night/lists/N*.tsv: code behind inline strings and code that nothing known reaches but that calls known routines (test menus, unused screens).
 It is a static finding: the first bytes of a row may be the tail of a table (then mark them DATA, or tell me if nothing reads them). Nothing calls some of it:
 capture it by injecting PC at its start, and say so in a comment.
+- /tmp is a small RAM disk that has filled up (odd compile or capture failures): use kaiserkn/work/drafts/gaps/ or build/tmp (TMPDIR=$PWD/build/tmp), and delete
+  only temporary files you created yourself.

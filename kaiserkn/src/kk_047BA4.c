@@ -30,7 +30,7 @@ static int sKk_002C68(const f3mem_t *m, f3regs_t *r)
 
     if (!found) {                                                  /* 0x002C6A bne.b $2c8c */
         /* 0x002C8C (no capture reaches it yet, not counted) */
-        r->d[1] = set_word(r->d[1], d1w);
+        r->d[1] = d1w;
         r->a[0] = rd32(m, r->a[7]);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;
@@ -273,7 +273,7 @@ int Kk_047BA4(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
     r->a[4] = a4;
     if ((int16_t)d3w <= 0) {                                       /* 0x047CEA */
-        r->a[7] += 4u;                                             /* 0x047D2A rts */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x047D2A rts */
         return 0;
     }
 
@@ -294,6 +294,6 @@ int Kk_047BA4(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00047D28u);                                  /* 0x047D24 jsr $2c68.w */
     sKk_002C68(m, r);
 
-    r->a[7] += 4u;                                                 /* 0x047D28 rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x047D28 rts */
     return 0;
 }

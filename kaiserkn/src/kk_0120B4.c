@@ -67,7 +67,7 @@ L_012118:
     if ((uint16_t)r->d[0] != rd16(m, a2 + 0x62u)) goto L_012134;       /* 0x012124..0x012128 cmp.w $62(a2), d0 ; bne.b $12134 */
     r->a[3] += 0x0002u;                                                /* 0x01212A addq.w #$2, a3 */
     if ((int16_t)rd16(m, r->a[3]) >= 0) goto L_012134;                 /* 0x01212C..0x01212E tst.w (a3) ; bpl.b $12134 */
-    r->a[3] = 0x0120AAu;                                               /* 0x012130 lea.l $120aa(pc), a3 (no capture reaches it yet, not counted) */
+    r->a[3] = 0x0120AAu;                                               /* 0x012130 lea.l $120aa(pc), a3 */
 L_012134:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[3]));                     /* 0x012134 move.w (a3), d0 */
     if ((uint16_t)r->d[0] == 0u) goto L_012154;                        /* 0x012136 beq.b $12154 */

@@ -30,6 +30,8 @@ int Kk_05576C(const f3mem_t *m, f3regs_t *r)
         goto L_0557BE;
     case 0x0557D2u:
         goto L_0557D2;
+    case 0x0557D8u:
+        goto L_0557D8;
     default:
         return -1;
     }
@@ -83,5 +85,9 @@ L_0557D2:
     r->a[7] += 2u;                                                 /* 0x0557D2 addq.l #$2,a7 */
     push_long(m, r, 0x000557D8u);                                  /* 0x0557D4 jsr $cfe.w (task exit) */
     r->pc = 0x000CFEu;
+    return 0;
+
+L_0557D8:                                                          /* the game never gets here: 0x000CFE ends the task */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                       /* 0x0557D8 rts */
     return 0;
 }

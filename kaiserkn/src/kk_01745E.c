@@ -6,6 +6,10 @@ static int sKk_017520(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
     uint16_t d0w;
+    const int resume = r->pc == 0x017554u || r->pc == 0x0175BCu || r->pc == 0x0175C2u;
+    if (r->pc == 0x0175BCu) goto after_effect;
+    if (r->pc == 0x0175C2u) goto update;                            /* 0x0175C2 bra.b $17554 */
+    if (resume) goto update;
 
     push_long(m, r, 0x00017524u);                                  /* 0x017520 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
@@ -29,13 +33,14 @@ static int sKk_017520(const f3mem_t *m, f3regs_t *r)
     }
 
     for (;;) {
+    update:
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x017554..0x017558 tst.w $5e(a2) ; bne.b $175c4 */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x0175C4 clr.w $5c(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x0175C8 clr.w $5e(a2) */
+            r->pc = 0x016B3Eu;
             return 0;                                              /* 0x0175CC bra.w $16b3e (tail jump, stack untouched) */
         }
 
-        /* 0x01755A (no capture reaches it yet, not counted) */
         if ((uint16_t)r->d[7] == 0u) {                             /* 0x01755A..0x01755C tst.w d7 ; bne.b $17598 */
             if (rd8(m, r->a[4] + 6u) == 0u) {                      /* 0x01755E..0x017562 tst.b $6(a4) ; beq.b $175be */
                 goto L_0175BE;
@@ -54,8 +59,8 @@ static int sKk_017520(const f3mem_t *m, f3regs_t *r)
             r->a[7] += 4u;
 
             if ((rd8(m, a2 + 0x0Cu) & 1u) != 0u) {                 /* 0x017588..0x01758E btst.b #$0,$c(a2) ; beq.b $17598 */
-                wr32(m, a2 + 0x34u, (uint32_t)(-(int32_t)rd32(m, a2 + 0x34u))); /* 0x017590 neg.l $34(a2) */
-                wr32(m, a2 + 0x38u, (uint32_t)(-(int32_t)rd32(m, a2 + 0x38u))); /* 0x017594 neg.l $38(a2) */
+                wr32(m, a2 + 0x34u, (uint32_t)(0u - rd32(m, a2 + 0x34u))); /* 0x017590 neg.l $34(a2) */
+                wr32(m, a2 + 0x38u, (uint32_t)(0u - rd32(m, a2 + 0x38u))); /* 0x017594 neg.l $38(a2) */
             }
         }
 
@@ -73,14 +78,17 @@ static int sKk_017520(const f3mem_t *m, f3regs_t *r)
             push_long(m, r, r->d[0]);                              /* 0x0175B2 move.l d0,-(a7) */
             push_word(m, r, 0x0026u);                              /* 0x0175B4 move.w #$26,-(a7) */
             push_long(m, r, 0x000175BCu);                          /* 0x0175B8 jsr $cc4.w */
+            if (resume) { r->pc = 0x000CC4u; return 0; }
             if (Kk_000CC4(m, r) < 0) {
                 return -1;
             }
+        after_effect:
             r->a[7] += 6u;                                         /* 0x0175BC addq.l #$6,a7 */
         }
 
     L_0175BE:
         push_long(m, r, 0x000175C2u);                              /* 0x0175BE jsr $66de.w */
+        if (resume) { r->pc = 0x0066DEu; return 0; }
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
@@ -89,6 +97,9 @@ static int sKk_017520(const f3mem_t *m, f3regs_t *r)
 
 int Kk_01745E(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x017554u || r->pc == 0x0175BCu || r->pc == 0x0175C2u)
+        return sKk_017520(m, r);
+
     uint32_t a2 = r->a[2];
 
     push_long(m, r, 0x00017462u);                                  /* 0x01745E jsr $6a32.w */

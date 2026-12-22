@@ -16,8 +16,7 @@ int Kk_00BF0C(const f3mem_t *m, f3regs_t *r)
         goto l_bf4e;
     }
 
-    /* 0x00BF16 (no capture reaches it yet, not counted) */
-    wr8(m, a1 + 2u, (uint8_t)(rd8(m, a1 + 2u) + 1u));
+    wr8(m, a1 + 2u, (uint8_t)(rd8(m, a1 + 2u) + 1u));              /* 0x00BF16 addq.b #$1,$2(a1) */
     v = (uint8_t)(rd8(m, a1 + 1u) - 1u);
     wr8(m, a1 + 1u, v);
     if ((v & 0x80u) == 0u) {
@@ -54,6 +53,7 @@ l_bf4e:
     r->a[1] = rd32(m, r->a[7] + 4u);
     r->a[7] += 8u;
 
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x00BF72 rts */
     return 0;
 }

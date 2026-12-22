@@ -25,6 +25,7 @@ L_0283BC:
     r->d[1] = set_word(r->d[1], (uint16_t)r->d[0]);                    /* 0x0283C8 move.w d0, d1 */
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[1])); /* 0x0283CA add.w d1, d1 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[1])); /* 0x0283CC add.w d1, d0 */
+    /* DATA 0x028326-0x028333: Name positioning records, three words per stack index, read at $283FA, $2840E and $28412. */
     r->a[0] = 0x00028326u + (uint32_t)(int32_t)(int16_t)r->d[0] * 2u;  /* 0x0283CE lea.l $ff56(a16, d0.w * 2), a0 */
     wr16(m, r->a[6] - 0x30u, 0x0111u);                                 /* 0x0283D4 move.w #$111, -$30(a6) */
     wr16(m, r->a[6] - 0x2Eu, 0x00BEu);                                 /* 0x0283DA move.w #$be, -$2e(a6) */

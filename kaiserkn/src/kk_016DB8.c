@@ -64,8 +64,13 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
 
 int Kk_016DB8(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x016DEAu) {
+        r->pc = (int16_t)r->d[0] >= 0 ? 0x0179B4u : 0x016DF0u;     /* 0x016DEA..0x016DEC tst.w d0, bpl.w $179b4 */
+        return 0;
+    }
     uint32_t a2 = r->a[2];
     uint16_t d0w;
+    if (r->pc == 0x016DDCu) goto distance;
 
     if (rd8(m, a2) & 0x80u)                                        /* 0x016DB8 btst.b #$7,$0(a2) ; 0x016DBE bne.w $170be */
         return -1;                                                 /* 0x0170BE (no capture reaches it yet, not counted) */
@@ -79,9 +84,13 @@ int Kk_016DB8(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00016DDCu);                                  /* 0x016DD8 jsr $7722.w */
     if (Kk_007722(m, r) < 0)
         return -1;
+distance:
     if ((int16_t)(uint16_t)r->d[0] <= 0x42) {                      /* 0x016DDC cmpi.w #$42,d0 ; 0x016DE0 bgt.b $16df0 */
-        /* 0x016DE2 moveq #$12,d0 ; moveq #$0,d1 ; jsr $7a58.w (no capture reaches it yet, not counted) */
-        return -1;
+        r->d[0] = 0x12u;                                           /* 0x016DE2 moveq #$12,d0 */
+        r->d[1] = 0u;                                              /* 0x016DE4 moveq #0,d1 */
+        push_long(m, r, 0x016DEAu);                                /* 0x016DE6 jsr $7a58.w */
+        r->pc = 0x007A58u;
+        return 0;
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x016DF0 movem.l d0,-(a7) */

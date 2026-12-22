@@ -7,6 +7,8 @@ int Kk_0188D2(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a4 = r->a[4];
 
+    if (r->pc == 0x00018908u) goto L_0188D2;                       /* 0x018908 bra.b $188d2 (after the yield) */
+L_0188D2:
     if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x0188D2..0x0188D6 tst.w $5e(a2) ; bne.b $1890a */
         wr16(m, a2 + 0x5Eu, 0x0000u);                              /* 0x01890A clr.w $5e(a2) */
         wr32(m, a2 + 0x34u, 0x00000000u);                          /* 0x01890E clr.l $34(a2) */

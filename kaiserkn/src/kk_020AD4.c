@@ -22,6 +22,7 @@ L_020AD4:
     r->a[4] = 0x00020B26u;                                         /* 0x020AD6 lea.l $20b26(pc), a4 */
 
 L_020ADA:
+    /* DATA 0x020B26-0x020B55: Animation words read through A4 at $20ADA until the negative sentinel. The next table starts at $20B56. */
     d0w = rd16(m, r->a[4]);                                        /* 0x020ADA move.w (a4), d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if ((int16_t)d0w < 0) {                                        /* 0x020ADC bmi.b $20b22 */

@@ -55,6 +55,8 @@ int Kk_01697E(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x005B10u: goto L_005B10;
     case 0x016A42u: goto L_016A42;
+    case 0x016992u: goto L_016992;
+    case 0x0169A6u: goto L_0169A6;
     default: goto L_01697E;
     }
 L_005A74:
@@ -115,6 +117,15 @@ L_01697E:
     r->d[7] = 0x90000u;                                                /* 0x016984 move.l #$90000, d7 */
     wr16(m, a2 + 0x5Au, 0x0061u);                                      /* 0x01698A..0x016990 move.w #$61, $5a(a2) ; bra.b $169b8 */
     goto L_0169B8;
+L_016992:   /* the two stronger forms: other handlers jump here */
+    r->d[6] = 0x20000u;                                                /* 0x016992 move.l #$20000, d6 */
+    r->d[7] = 0x80000u;                                                /* 0x016998 move.l #$80000, d7 */
+    wr16(m, a2 + 0x5Au, 0x0062u);                                      /* 0x01699E..0x0169A4 move.w #$62, $5a(a2) ; bra.b $169b8 */
+    goto L_0169B8;
+L_0169A6:
+    r->d[6] = 0x20000u;                                                /* 0x0169A6 move.l #$20000, d6 */
+    r->d[7] = 0x90000u;                                                /* 0x0169AC move.l #$90000, d7 */
+    wr16(m, a2 + 0x5Au, 0x0063u);                                      /* 0x0169B2 move.w #$63, $5a(a2) */
 L_0169B8:
     push_long(m, r, 0x0169BCu);                                        /* 0x0169B8 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;

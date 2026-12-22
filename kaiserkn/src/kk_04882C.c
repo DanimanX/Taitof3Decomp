@@ -114,6 +114,47 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* ROM 0x0485A0: throw D7+1 pieces of a broken wall from the table A1 */
+static int sKk_0485A0(const f3mem_t *m, f3regs_t *r)
+{
+L_0485A0:
+    r->d[0] = rd32(m, r->a[1]); r->d[1] = rd32(m, r->a[1] + 0x4u); r->d[2] = rd32(m, r->a[1] + 0x8u); r->a[1] += 12u; /* 0x0485A0 movem.l (a1)+,d0/d1/d2 */
+    r->d[2] = set_word(r->d[2], (uint16_t)((int16_t)r->d[2] >> 1));     /* 0x0485A4 asr.w #1,d2 */
+    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x0010u)); /* 0x0485A6 addi.w #$10,d2 */
+    r->d[3] = r->d[5];                                                  /* 0x0485AA move.l d5,d3 */
+    r->d[3] = set_word(r->d[3], rd16(m, r->a[1])); r->a[1] += 2u;       /* 0x0485AC move.w (a1)+,d3 */
+    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + (uint16_t)r->a[3])); /* 0x0485AE add.w a3,d3 */
+    r->d[2] = r->d[2] + r->d[6];                                        /* 0x0485B0 add.l d6,d2 */
+    push_long(m, r, 0x000485B6u); if (Kk_04D1CE(m, r) < 0) return -1;   /* 0x0485B2 jsr $4d1ce(pc) */
+    r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u));              /* 0x0485B6 dbra d7,$485a0 */
+    if ((uint16_t)r->d[7] != 0xFFFFu) goto L_0485A0;                    /* dbra taken */
+    r->a[7] += 4u; return 0;                                            /* 0x0485BA rts */
+}
+
+/* ROM 0x048574: throw the 11 pieces of the second half of a broken wall */
+static int sKk_048574(const f3mem_t *m, f3regs_t *r)
+{
+    r->a[1] = 0x000483FEu;                                              /* 0x048574 lea $483fe(pc),a1 */
+    r->a[3] = (uint32_t)(int32_t)(int16_t)(uint16_t)r->d[0];            /* 0x048578 movea.w d0,a3 */
+    r->d[5] = r->d[1];                                                  /* 0x04857A move.l d1,d5 */
+    r->d[0] = set_word(r->d[0], (uint16_t)r->d[2]);                     /* 0x04857C move.w d2,d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - 0x00A0u)); /* 0x04857E subi.w #$a0,d0 */
+    if ((int16_t)(uint16_t)r->d[0] < 0) goto L_04858A;                  /* 0x048582 bmi $4858a */
+    r->a[1] = 0x00048498u;                                              /* 0x048584 lea $48498(pc),a1 */
+    r->d[5] = (r->d[5] >> 16) | (r->d[5] << 16);                        /* 0x048588 swap d5 */
+L_04858A:
+    r->d[6] = set_word(r->d[6], (uint16_t)r->d[2]);                     /* 0x04858A move.w d2,d6 */
+    r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] + rd16(m, r->a[5] + 0x616Au))); /* 0x04858C add.w $616a(a5),d6 */
+    r->d[6] = (r->d[6] >> 16) | (r->d[6] << 16);                        /* 0x048590 swap d6 */
+    r->d[6] = set_word(r->d[6], 0u);                                    /* 0x048592 clr.w d6 */
+    r->d[4] = 0u;                                                       /* 0x048594 moveq #$0,d4 */
+    r->d[7] = 7u;                                                       /* 0x048596 moveq #$7,d7 */
+    push_long(m, r, 0x0004859Cu); if (sKk_0485A0(m, r) < 0) return -1;  /* 0x048598 jsr $485a0(pc) */
+    r->d[5] = (r->d[5] >> 16) | (r->d[5] << 16);                        /* 0x04859C swap d5 */
+    r->d[7] = 2u;                                                       /* 0x04859E moveq #$2,d7 */
+    return sKk_0485A0(m, r);                                            /* falls into 0x0485A0 */
+}
+
 int Kk_04882C(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -121,6 +162,8 @@ int Kk_04882C(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x000488A2u: goto L_0488A2;
     case 0x000488C4u: goto L_0488C4;
+    case 0x000488FAu: goto L_0488FA;
+    case 0x00048A3Au: goto L_048A3A;                                 /* the wall breaks */
     case 0x0004887Cu: goto L_04887C;
     default: goto L_04882C;
     }
@@ -327,4 +370,28 @@ L_0489FC:
 L_048A30:
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x048A30 rts  */
     return 0;
+L_048A3A:
+    wr32(m, r->a[2] - 0xCu, 0x00048A32u);                               /* 0x048A3A move.l #$48a32,-$c(a2) */
+    wr16(m, r->a[2] + 0x2u, 0x0001u);                                   /* 0x048A42 move.w #$1,$2(a2) */
+    push_long(m, r, 0x00048A4Cu); if (Kk_0483B8(m, r) < 0) return -1;   /* 0x048A48 jsr $483b8(pc) */
+    push_long(m, r, 0x00048A50u); r->pc = 0x000488FAu; if (Kk_04882C(m, r) < 0) return -1;    /* 0x048A4C jsr $488fa(pc) */
+    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x0008u)); /* 0x048A50 addq.w #8,d2 */
+    push_long(m, r, r->d[2]);                                           /* 0x048A52 move.l d2,-(a7) */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[4] + 0x14u));              /* 0x048A54 move.w $14(a4),d0 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[4] + 0xCu));               /* 0x048A58 move.w $c(a4),d1 */
+    r->d[1] = (r->d[1] >> 16) | (r->d[1] << 16);                        /* 0x048A5C swap d1 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[4] + 0x10u));              /* 0x048A5E move.w $10(a4),d1 */
+    push_long(m, r, 0x00048A66u); if (sKk_048532(m, r) < 0) return -1;  /* 0x048A62 jsr $48532(pc) */
+    r->d[2] = rd32(m, r->a[7]); r->a[7] += 4u;                          /* 0x048A66 move.l (a7)+,d2 */
+    if ((int16_t)r->d[2] >= 160) goto L_048A74;                         /* 0x048A68 cmpi.w #$a0,d2; 0x048A6C bge $48a74 */
+    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x0040u)); /* 0x048A6E addi.w #$40,d2 */
+    goto L_048A78;                                                      /* 0x048A72 bra $48a78 */
+L_048A74:
+    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] - 0x0040u)); /* 0x048A74 subi.w #$40,d2 */
+L_048A78:
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[4] + 0x1Au));              /* 0x048A78 move.w $1a(a4),d0 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[4] + 0x16u));              /* 0x048A7C move.w $16(a4),d1 */
+    r->d[1] = (r->d[1] >> 16) | (r->d[1] << 16);                        /* 0x048A80 swap d1 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[4] + 0x16u));              /* 0x048A82 move.w $16(a4),d1 */
+    { const uint32_t ret = rd32(m, r->a[7]); if (sKk_048574(m, r) < 0) return -1; r->pc = ret; return 0; }                                           /* 0x048A86 bra $48574 */
 }

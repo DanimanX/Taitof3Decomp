@@ -148,6 +148,11 @@ int Kk_00BE16(const f3mem_t *m, f3regs_t *r)
         goto L_00BE16;
     case 0x00BEB2u:
         goto L_00BEB2;
+    case 0x00BE34u:                                                /* a letter list in RAM: the ROM lists never hold 0 (stage number) nor 0x63 */
+        a0 = r->a[0];
+        a1 = r->a[1];
+        d1w = (uint16_t)r->d[1];
+        goto L_00BE34;
     default:
         return -1;
     }
@@ -168,11 +173,12 @@ L_00BE16:
     a1 = r->a[6];                                                  /* 0x00BE30 movea.l a6,a1 */
     d1w = rd16(m, a0); a0 += 2u;                                   /* 0x00BE32 move.w (a0)+,d1 */
     for (;;) {
+L_00BE34:
         d0w = rd16(m, a0); a0 += 2u;                               /* 0x00BE34 move.w (a0)+,d0 */
         if (d0w == 0u) {                                           /* 0x00BE36 bne.b $be3e */
-            d0w = rd16(m, r->a[5] + 0x13A6u);                      /* 0x00BE38 move.w $13a6(a5),d0 */
+            d0w = rd16(m, r->a[5] + 0x13A6u);                      /* 0x00BE38 move.w $13a6(a5),d0 ; 0x00BE3C bra.b $be5e */
         } else if (d0w <= 0x39u) {                                 /* 0x00BE3E..0x00BE42 cmpi.w #$39,d0 ; bhi.b $be4a */
-            d0w = (uint16_t)(d0w - 0x30u);                         /* 0x00BE44 subi.w #$30,d0 */
+            d0w = (uint16_t)(d0w - 0x30u);                         /* 0x00BE44 subi.w #$30,d0 ; 0x00BE48 bra.b $be5e */
         } else {
             if (d0w <= 0x5Au) {                                    /* 0x00BE4A..0x00BE4E cmpi.w #$5a,d0 ; bhi.b $be54 */
                 d0w = (uint16_t)(d0w - 0x37u);                     /* 0x00BE50 subi.w #$37,d0 */
@@ -249,6 +255,7 @@ L_00BEB2:
     if (((r->d[6] & 0xFFFFu) & 0x8000u) == 0u) {                   /* 0x00BEBE..0x00BEC0 tst.w d6 ; bpl.b $be80 */
         goto L_00BE80;
     }
-    /* 0x00BEC2 jsr $cfe.w (no capture reaches it yet, not counted) */
-    return -1;
+    push_long(m, r, 0x0000BEC6u);                                  /* 0x00BEC2 jsr $cfe.w: the task ends */
+    r->pc = 0x000CFEu;
+    return 0;
 }

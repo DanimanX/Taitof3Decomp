@@ -1,4 +1,4 @@
-/* ROM 0x005B7A: set AI-check limit D7.w to 4 and run 0x005B7C fighter attack/move state loop until cancelled/done, exiting via jmp ($78(A2)). */
+/* ROM 0x005B7A: set AI-check limit D7 to 2 or 4 and run 0x005B7C fighter attack/move state loop until cancelled/done, exiting via jmp ($78(A2)). */
 #include "kk_auto.h"
 
 int Kk_005B7A(const f3mem_t *m, f3regs_t *r)
@@ -6,8 +6,17 @@ int Kk_005B7A(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint16_t d0w;
 
+    if (r->pc == 0x005BE8u) {
+        r->pc = r->a[0];                                           /* 0x005BE8 jmp (a0) */
+        return 0;
+    }
+    if (r->pc == 0x005B6Au) {
+        r->d[7] = 2u;                                              /* 0x005B6A moveq #2,d7 */
+        goto L_005B7C;                                             /* 0x005B6C bra.s $5b7c */
+    }
     r->d[7] = 4u;                                                  /* 0x005B7A moveq #$4,d7 */
 
+L_005B7C:
     push_long(m, r, 0x00005B80u);                                  /* 0x005B7C jsr $66d0(pc) */
     if (Kk_0066D0(m, r) < 0) {
         return -1;
@@ -49,7 +58,8 @@ int Kk_005B7A(const f3mem_t *m, f3regs_t *r)
                 wr16(m, a2 + 0x9Au, 0x0032u);                      /* 0x005BDE move.w #$32,$9a(a2) */
             }
             r->a[0] = rd32(m, a2 + 0x78u);                         /* 0x005BE4 movea.l $78(a2),a0 */
-            return 0;                                              /* 0x005BE8 jmp (a0) (stack untouched) */
+            r->pc = 0x005BE8u;                                     /* stop before the indirect jump */
+            return 0;
         }
 
         /* 0x005BEA (no capture reaches it yet, not counted) */

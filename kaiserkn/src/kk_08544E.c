@@ -126,9 +126,9 @@ int Kk_08544E(const f3mem_t *m, f3regs_t *r)
             r->d[1] = 0x40040010u;                                 /* 0x085504 */
             push_long(m, r, 0x00085510u);                          /* 0x08550A jsr $28aa.l */
             if (!sKk_0028AA_z(m, r)) {                             /* 0x085510 beq.b $85516 */
-                wr16(m, a2 + 0x0Cu, (uint16_t)(rd16(m, a2 + 0x0Cu) - 1u)); /* 0x085512 */
+                wr16(m, a2 + 0x0Cu, (uint16_t)(rd16(m, a2 + 0x0Cu) - 1u)); /* 0x085512 subq.w #$1,$c(a2) */
             }
-            break;
+            break;                                                 /* 0x085516 bra.b $85576 */
         case 0x00085518u:
             r->a[0] = 0x00085978u;                                 /* 0x085518 */
             r->d[0] = 0x12700002u;                                 /* 0x08551E */

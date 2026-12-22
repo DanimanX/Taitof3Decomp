@@ -29,7 +29,6 @@ static int entry_03A3D8(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x0003A64Cu);                              /* 0x03A646 jsr $2a96a.l */
         r->pc = 0x0002A96Au;
         return Kk_02A96A(m, r);
-        /* 0x03A64C moveq #$0, d0 ; 0x03A64E jmp (a4) (no capture reaches it yet, not counted) */
     }
 
     r->d[0] = set_word(r->d[0], 0x000Du);                          /* 0x03A3E4 bra.w $3a650 ; 0x03A650 move.w #$d, d0 */
@@ -50,6 +49,7 @@ int Kk_03A3D8(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x03A3E8u: goto L_03A3E8;   /* other entry of this span */
+    case 0x0003A64Cu: goto L_03A64C;
     default: return entry_03A3D8(m, r);
     }
 
@@ -60,4 +60,7 @@ L_03A3E8:
     if (Kk_001FFA(m, r) < 0) return -1;
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0xCu));           /* 0x03A400 andi.w #$c, d0 */
     return leave(r, rd32(m, 0x03A3C8u + (uint32_t)(int16_t)r->d[0]));  /* 0x03A404 jmp ([$4a3c8, pc, d0.w]) */
+L_03A64C:
+    r->d[0] = 0u;                                                      /* 0x03A64C moveq #$0, d0 */
+    return leave(r, r->a[4]);                                          /* 0x03A64E jmp (a4) */
 }

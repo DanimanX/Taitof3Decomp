@@ -24,6 +24,7 @@ int Kk_00B0DC(const f3mem_t *m, f3regs_t *r)
     a0 = a5 + 0x3124u;                                             /* 0x00B10A lea.l $3124(a5),a0 */
     d1w = 9u;                                                      /* 0x00B10E moveq #$9,d1 */
     do {
+        /* DATA 0x00B0C8-0x00B0DB: $B106 selects this template and $B110 copies ten words to A5+$3124. */
         wr16(m, a0, rd16(m, a1));                                  /* 0x00B110 move.w (a1)+,(a0)+ */
         a1 += 2u;
         a0 += 2u;

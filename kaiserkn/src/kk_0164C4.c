@@ -376,7 +376,7 @@ int Kk_0164C4(const f3mem_t *m, f3regs_t *r)
         return -1;
 
     r->d[6] = 1u;                                                  /* 0x0164C4 moveq #$1, d6 */
-    wr16(m, a2 + 0x5Au, 0x004Au);                                  /* 0x0164C6 move.w #$4a, $5a(a2) */
+    wr16(m, a2 + 0x5Au, 0x004Au);                                  /* 0x0164C6..0x0164CC move.w #$4a, $5a(a2) ; bra.b $164ea */
     push_long(m, r, 0x000164EEu);                                  /* 0x0164EA jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0)
         return -1;

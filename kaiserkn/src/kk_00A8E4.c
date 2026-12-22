@@ -20,8 +20,7 @@ L_00A8F6:
 L_00A8E4:
     /* 0x00A8E4  tst.b $13cb(a5) ; 0x00A8E8  bne.b $a8fa */
     if (rd8(m, r->a[5] + 0x13CBu) != 0u) {
-        /* 0x00A8FA (no capture reaches it yet, not counted) */
-        push_long(m, r, 0x0000A8FEu);
+        push_long(m, r, 0x0000A8FEu);                              /* 0x00A8FA jsr $cfe.w */
         r->pc = 0x00000CFEu;
         return 0;
     }

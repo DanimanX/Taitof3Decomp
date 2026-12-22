@@ -119,7 +119,7 @@ static int sKk_04D422(const f3mem_t *m, f3regs_t *r)
 }
 
 /* ROM 0x04D45C: effect callbacks of table 0x04D78E: 0x04D45C (stage 5 burst, else as 0x04D4F2), 0x04D4F2 (A0+8 list), 0x04D51E / 0x04D526
- * (2 / 1 random entries of the A0+8 list). 0x04D51A (6 entries) has no reference in the ROM: dead code, not counted. */
+ * (2 / 1 random entries of the A0+8 list). 0x04D51A (6 entries) has no reference in the ROM: only entered with r->pc = 0x04D51A. */
 static int sKk_04D45C(const f3mem_t *m, f3regs_t *r, uint32_t entry)
 {
     const uint32_t a5 = r->a[5];
@@ -127,6 +127,7 @@ static int sKk_04D45C(const f3mem_t *m, f3regs_t *r, uint32_t entry)
     switch (entry) {
     case 0x0004D45Cu: goto L_04D45C;
     case 0x0004D4F2u: goto L_04D4F2;
+    case 0x0004D51Au: goto L_04D51A;
     case 0x0004D51Eu: goto L_04D51E;
     case 0x0004D526u: goto L_04D526;
     default: return -1;
@@ -224,6 +225,9 @@ L_04D500:
     r->d[4] = set_word(r->d[4], rd16(m, r->a[1]));                     /* 0x04D514 move.w (a1)+, d4 */
     r->a[1] += 2u;
     goto L_04D436;                                                     /* 0x04D516 bra.w $4d436 */
+L_04D51A:
+    r->d[7] = 5u;                                                      /* 0x04D51A moveq #$5, d7 */
+    goto L_04D528;                                                     /* 0x04D51C bra.b $4d528 */
 L_04D51E:
     r->d[7] = 0x00010000u;                                             /* 0x04D51E move.l #$10000, d7 */
     goto L_04D528;                                                     /* 0x04D524 bra.b $4d528 */
@@ -270,6 +274,12 @@ int Kk_04D7E2(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w, d1w, d2w, d3w, d4w;
     uint32_t d0, d1, a0, target1, target2;
 
+    if (r->pc == 0x0004D51Au) {                                    /* the callback that no table refers to, called alone */
+        const uint32_t ret = rd32(m, sp);
+        if (sKk_04D45C(m, r, 0x0004D51Au) < 0) return -1;
+        r->pc = ret;
+        return 0;
+    }
     r->a[7] = sp - 24u;                                            /* 0x04D7E2 movem.l d2-d7,-(a7) */
     wr32(m, r->a[7] + 0u, r->d[2]);
     wr32(m, r->a[7] + 4u, r->d[3]);

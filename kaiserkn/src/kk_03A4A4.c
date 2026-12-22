@@ -77,6 +77,7 @@ int Kk_03A4A4(const f3mem_t *m, f3regs_t *r)
     case 0x03A4C4u: goto L_03A4C4;   /* other entry of this span */
     case 0x03A4DAu: goto L_03A4DA;   /* other entry of this span */
     case 0x03A4E8u: goto L_03A4E8;   /* other entry of this span */
+    case 0x0003A4FEu: goto L_03A4FE;
     default: return entry_03A4A4(m, r);
     }
 
@@ -98,4 +99,7 @@ L_03A4E8:
     if ((int32_t)rd32(m, r->a[3] + 8u) > 0) return leave(r, 0x03A4FEu); /* 0x03A4F4 tst.l $8(a3); 0x03A4F8 bgt.b $3a4fe */
     r->d[0] = 0xFFFFFFFFu;                                             /* 0x03A4FA moveq #$ff, d0 */
     return rts(m, r);                                                  /* 0x03A4FC rts */
+L_03A4FE:
+    r->d[0] = 0u;                                                      /* 0x03A4FE moveq #$0, d0 */
+    return rts(m, r);                                                  /* 0x03A500 rts */
 }

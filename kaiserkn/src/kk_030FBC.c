@@ -106,7 +106,7 @@ static int pick_31b64(const f3mem_t *m, f3regs_t *r)
         w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)d1w);  /* 0x031B8A sub.w (a0,d1.w),d0 */
         if (d0w < w) { d0w = (uint16_t)(d0w - w); break; }       /* 0x031B8E bcs.b $31b96 */
         d0w = (uint16_t)(d0w - w);
-        r->a[0] += 0x24u;                                        /* 0x031B90 lea $24(a0),a0 ; bra */
+        r->a[0] += 0x24u;                                        /* 0x031B90 lea $24(a0),a0 ; 0x031B94 bra.b $31b8a */
     }
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d1w;

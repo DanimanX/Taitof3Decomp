@@ -159,6 +159,8 @@ int Kk_03F64E(const f3mem_t *m, f3regs_t *r)
     case 0x0003F66Au: goto L_03F66A;
     case 0x0003F694u: goto L_03F694;
     case 0x0003F870u: goto L_03F870;
+    case 0x0003F880u: goto L_03F880;
+    case 0x0003F8E4u: goto L_03F8E4;
     default: return -1;
     }
 
@@ -333,4 +335,27 @@ L_03F870:
     push_long(m, r, 0x0003F87Au); if (Kk_000B56(m, r) < 0) return -1;   /* 0x03F876 jsr $b56.w */
     r->a[7] += 2u;                                                      /* 0x03F87A addq.l #2,a7 */
     goto L_03F6E6;                                                      /* 0x03F87C bra $3f6e6 */
+L_03F880:
+    r->a[2] = r->a[5] + 0x31CCu;                                                 /* 0x03F880 */
+    r->a[3] = r->a[5] + 0x33CCu;                                                 /* 0x03F884 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x454Cu));                     /* 0x03F888 */
+    wr8(m, r->a[2] + 0xE8u, rd8(m, rd32(m, 0x0003F1ACu + 4u * (uint32_t)(int16_t)r->d[0]) + 1u)); /* 0x03F88C */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x454Eu));                     /* 0x03F896 */
+    wr8(m, r->a[3] + 0xE8u, rd8(m, rd32(m, 0x0003F1ACu + 4u * (uint32_t)(int16_t)r->d[0]) + 1u)); /* 0x03F89A */
+    wr8(m, r->a[2] + 0xE9u, (rd8(m, r->a[5] + 0x4558u) & 0x80u) ? 0xFFu : 0u); /* 0x03F8A8 */ /* 0x03F8A4 */
+    wr8(m, r->a[3] + 0xE9u, (rd8(m, r->a[5] + 0x4559u) & 0x80u) ? 0xFFu : 0u); /* 0x03F8B0 */ /* 0x03F8AC */
+    r->d[0] = set_word(r->d[0], rd8(m, r->a[5] + 0x455Au) >> 7); /* 0x03F8B8..0x03F8BA */ /* 0x03F8B4 */
+    wr16(m, r->a[2] + 0xF0u, (uint16_t)r->d[0]);                                 /* 0x03F8BE */
+    r->d[0] = set_word(r->d[0], rd8(m, r->a[5] + 0x455Bu) >> 7); /* 0x03F8C6..0x03F8C8 */ /* 0x03F8C2 */
+    wr16(m, r->a[3] + 0xF0u, (uint16_t)r->d[0]);                                 /* 0x03F8CC */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0xF1u));                       /* 0x03F8D0 */
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[2] + 0xE8u);                 /* 0x03F8D4 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[3] + 0xF1u));                       /* 0x03F8D8 */
+    r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, r->a[3] + 0xE8u);                 /* 0x03F8DC */
+    push_long(m, r, 0x0003F8E4u);  /* 0x03F8E0 jsr palette task */
+    r->pc = 0x0004353Cu;
+    return 0;
+L_03F8E4:
+    r->pc = 0x0003FF26u;           /* 0x03F8E4 bra.w */
+    return 0;
 }

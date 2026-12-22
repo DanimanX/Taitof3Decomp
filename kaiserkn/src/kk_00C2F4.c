@@ -64,7 +64,7 @@ int Kk_00C2F4(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 + 0x3148u, ctrl);
     wr8(m, 0x004A0013u, ctrl);                                     /* 0x00C2FE move.b $3148(a5),$4a0013.l */
 
-    r->d[7] = (r->d[7] & 0xFFFF0000u) | d7w;                       /* 0x00C306 move.w #$4000,d7 */
+    r->d[7] = (r->d[7] & 0xFFFF0000u) | d7w;                       /* 0x00C306 move.w #$4000,d7 ; 0x00C30A bra.b $c2c8 */
     r->d[1] = 0x0000000Au;                                         /* 0x00C2C8 moveq #$a,d1 */
 
     for (;;) {

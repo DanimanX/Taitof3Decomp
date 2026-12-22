@@ -1,8 +1,10 @@
 /* ROM 0x042F0A: draw character select portrait tilemap for slot -(A6+0x20) via Kk_003FBE (1P) or Kk_003F94 (2P). */
 #include "kk_auto.h"
 
-int Kk_042F0A(const f3mem_t *m, f3regs_t *r)
+static int run(const f3mem_t *m, f3regs_t *r)
 {
+
+    if (r->pc == 0x00042F32u) goto L_042F32;
     r->d[6] = set_word(r->d[6], rd16(m, r->a[6] - 0x20u));              /* 0x042F0A move.w -$20(a6),d6 */
     r->d[6] = set_word(r->d[6], rd16(m, r->a[5] + 0x454Cu + (uint32_t)(int32_t)(int16_t)r->d[6] * 2u)); /* 0x042F0E move.w ($454c,a5,d6.w*2),d6 */
     r->a[3] = rd32(m, 0x0003F1ACu + (uint32_t)(int32_t)(int16_t)r->d[6] * 4u); /* 0x042F14 movea.l ($3f1ac,d6.w*4),a3 */
@@ -22,4 +24,14 @@ L_042F42:
 L_042F46:
     r->a[7] += 0x0000000Au;                                             /* 0x042F46 adda.l #$a,a7 */
     r->a[7] += 4u; return 0;                                            /* 0x042F4C rts */
+}
+
+/* Region 1 only; the ROM region word 0x1FFFFE is 3, so the game never gets there: 0x042F32 is entered directly, and pc is then where the rts returned to. */
+int Kk_042F0A(const f3mem_t *m, f3regs_t *r)
+{
+    const int direct = r->pc == 0x00042F32u;
+    const int rc = run(m, r);
+
+    if (direct && rc == 0) r->pc = rd32(m, r->a[7] - 4u);
+    return rc;
 }

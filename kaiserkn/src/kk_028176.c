@@ -135,6 +135,7 @@ L_028176:
         wr16(m, a6 - 0x04u, 0x03F2u);                              /* 0x028188 move.w #$3f2, -$4(a6) */
     }
     d0w = (uint16_t)d0;
+    /* DATA 0x028202-0x028209: Two angle and radius pairs read by $28196 and $2819E. */
     a0 = 0x00028202u + (uint32_t)((int32_t)(int16_t)d0w * 4);      /* 0x02818E..0x028194 lea.l $28202(pc, d0.w*4), a0 ; nop ; nop */
     wr16(m, a6 - 0x20u, rd16(m, a0));                              /* 0x028196 move.w (a0)+, -$20(a6) */
     a0 += 2u;

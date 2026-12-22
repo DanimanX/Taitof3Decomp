@@ -14,11 +14,12 @@ static int sKk_001FFA(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-int Kk_04331E(const f3mem_t *m, f3regs_t *r)
+static int run(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t w;
     uint32_t addr;
 
+    if (r->pc == 0x00043334u) goto L_043334;
     push_long(m, r, 0x043322u);                                    /* 0x04331E jsr $1ffa.w */
     sKk_001FFA(m, r);
     r->d[0] &= 0x0000FFFFu;                                        /* 0x043322 andi.l #$ffff,d0 */
@@ -30,7 +31,8 @@ int Kk_04331E(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                   /* 0x04332C swap d0 */
     w = (uint16_t)r->d[0];                                         /* 0x04332E cmpi.w #$9,d0 */
     if (w >= 9u) {                                                 /* 0x043332 bcs.b $43336 */
-        r->d[0] = 0u;                                              /* 0x043334 (no capture reaches it yet, not counted) */
+L_043334:
+        r->d[0] = 0u;                                              /* 0x043334 moveq #0,d0 */
     }
     r->a[0] = r->a[5] + 0x456Eu;                                   /* 0x043336 lea.l $456e(a5),a0 */
     r->d[5] = 0u;                                                  /* 0x04333A moveq #0,d5 */
@@ -96,4 +98,14 @@ int Kk_04331E(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[5] + 0x45BCu, 0u);                                /* 0x04339A clr.w $45bc(a5) */
     r->a[7] += 4u;                                                 /* 0x04339E rts */
     return 0;
+}
+
+/* The remainder of a division by 9 is never 9 or more: 0x043334 is entered directly, and pc is then where the rts returned to. */
+int Kk_04331E(const f3mem_t *m, f3regs_t *r)
+{
+    const int direct = r->pc == 0x00043334u;
+    const int rc = run(m, r);
+
+    if (direct && rc == 0) r->pc = rd32(m, r->a[7] - 4u);
+    return rc;
 }

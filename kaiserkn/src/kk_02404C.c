@@ -205,6 +205,7 @@ L_02418E:
         r->d[0] = set_word(r->d[0], (uint16_t)(x + 0x20u));           /* 0x0241A0 */
         if ((int16_t)r->d[0] > (int16_t)rd16(m, a2 + 4u))             /* 0x0241A4, 0x0241A8 */
             goto L_0241BE;
+        goto L_0241BA;                                                /* 0x0241AA bra.b $241ba */
     } else {
         r->d[0] = set_word(r->d[0], (uint16_t)(x - 0x20u));           /* 0x0241B0 */
         if ((int16_t)r->d[0] < (int16_t)rd16(m, a2 + 4u))             /* 0x0241B4, 0x0241B8 */
@@ -212,6 +213,7 @@ L_02418E:
     }
 
     /* ROM 0x02449E: Turn toward the parent when the facing words differ. */
+L_0241BA:
     push_long(m, r, 0x0241BEu);                                       /* 0x0241BA */
     r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x0Cu));                 /* 0x02449E */
     r->d[1] = set_word(r->d[1], rd16(m, a3 + 0x0Cu));                 /* 0x0244A2 */

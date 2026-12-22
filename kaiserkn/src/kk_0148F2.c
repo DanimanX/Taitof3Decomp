@@ -69,9 +69,9 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
         }
     } else if ((int16_t)d0w < -0x0040) {                           /* 0x014942..0x014946 cmpi.w #$ffc0, d0 ; bge.b $14968 */
         if ((rd8(m, a2 + 0x0Cu) & 0x01u) != 0u) {                  /* 0x014948..0x01494E */
-            wr16(m, a2 + 0x1Cu, rd16(m, r->a[1] + 8u));            /* 0x01495A move.w $8(a1), $1c(a2) */
+            wr16(m, a2 + 0x1Cu, rd16(m, r->a[1] + 8u));            /* 0x01495A..0x014960 move.w $8(a1), $1c(a2) ; bra.b $14968 */
         } else {
-            wr16(m, a2 + 0x1Cu, rd16(m, r->a[1] + 0x0Au));         /* 0x014962 move.w $a(a1), $1c(a2) */
+            wr16(m, a2 + 0x1Cu, rd16(m, r->a[1] + 0x0Au));         /* 0x014950 bra.b $14962 ; 0x014962 move.w $a(a1), $1c(a2) */
         }
     }
 
@@ -98,7 +98,7 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
 
     if ((uint16_t)r->d[7] == 0xFFFFu) {                            /* 0x014982..0x014986 cmpi.w #$ffff, d7 ; bne.w $14836 */
         r->d[7] = 0xFFFFFFFEu;                                     /* 0x01498A moveq #$fe, d7 */
-        wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x04u));      /* 0x01498C bclr.b #$2, $2(a2) */
+        wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x04u));      /* 0x01498C..0x014992 bclr.b #$2, $2(a2) ; bra.w $14836 */
     }
 
     /* 0x014836: loop exit check */

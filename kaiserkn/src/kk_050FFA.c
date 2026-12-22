@@ -80,6 +80,8 @@ int Kk_050FFA(const f3mem_t *m, f3regs_t *r)
     case 0x000510A0u: goto L_0510A0;
     case 0x000510C2u: goto L_0510C2;
     case 0x000510CAu: goto L_0510CA;
+    case 0x0005120Au: goto L_05120A;
+    case 0x00051230u: goto L_051230;
     default: return -1;
     }
 
@@ -289,7 +291,30 @@ L_0511FA:
     push_long(m, r, 0x00051206u);                                      /* 0x051200 jsr $4d7e2.l */
     if (Kk_04D7E2(m, r) < 0) return -1;
     goto L_0510A2;                                                     /* 0x051206 bra.w $510a2 */
-    /* 0x05120A-0x051238: a scroll-back effect loop that no instruction reaches (no capture reaches it yet, not counted) */
+    /* 0x05120A-0x05123A: scroll back in steps of 4 with a debris burst per frame; nothing in the ROM refers to it */
+L_05120A:
+    r->d[6] = r->d[2];                                                 /* 0x05120A move.l d2, d6 */
+    r->d[2] = (r->d[2] >> 16) | (r->d[2] << 16);                       /* 0x05120C swap d2 */
+    r->d[7] = set_word(r->d[7], (uint16_t)r->d[2]);                    /* 0x05120E move.w d2, d7 */
+    r->d[7] = set_word(r->d[7], (uint16_t)((uint16_t)r->d[7] - 0x00A0u)); /* 0x051210 subi.w #$a0, d7 */
+    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x00A0u)); /* 0x051214 addi.w #$a0, d2 */
+L_051218:
+    r->d[1] = set_word(r->d[1], (uint16_t)r->d[2]);                    /* 0x051218 move.w d2, d1 */
+    r->d[1] = (r->d[1] >> 16) | (r->d[1] << 16);                       /* 0x05121A swap d1 */
+    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] - 0x0004u)); /* 0x05121C subq.w #$4, d2 */
+    r->d[1] = set_word(r->d[1], (uint16_t)r->d[2]);                    /* 0x05121E move.w d2, d1 */
+    r->d[0] = 1u;                                                      /* 0x051220 moveq #$1, d0 */
+    push_long(m, r, 0x00051228u);                                      /* 0x051222 jsr $4d7e2.l */
+    if (Kk_04D7E2(m, r) < 0) return -1;
+    push_word(m, r, 0x0001u);                                          /* 0x051228 move.w #$1, -(a7) */
+    push_long(m, r, 0x00051230u);                                      /* 0x05122C jsr $a86.w */
+    r->pc = 0x00000A86u;
+    return 0;
+L_051230:
+    r->a[7] += 2u;                                                     /* 0x051230 addq.l #$2, a7 */
+    if ((int16_t)r->d[2] >= (int16_t)r->d[7]) goto L_051218;           /* 0x051232..0x051234 cmp.w d7, d2 ; bge.b $51218 */
+    r->d[2] = r->d[6];                                                 /* 0x051236 move.l d6, d2 */
+    goto L_0510A2;                                                     /* 0x051238 bra.w $510a2 */
 L_05123C:
     wr8(m, r->a[6], (uint8_t)~rd8(m, r->a[6]));                        /* 0x05123C..0x05123E not.b (a6) ; bne.w $510a2 */
     if (rd8(m, r->a[6]) != 0u) goto L_0510A2;

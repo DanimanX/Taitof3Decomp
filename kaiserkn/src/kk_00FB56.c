@@ -67,7 +67,7 @@ int Kk_00FB56(const f3mem_t *m, f3regs_t *r)
     s58 = rd16(m, a2 + 0x58u);
     if (s58 == 1u) {                                               /* 0x00FBA8..0x00FBAE cmpi.w #$1, $58(a2) ; bne.b $fbba */
         if ((rd8(m, a2 + 0x0Cu) & 1u) != 0u) {                     /* 0x00FBB0..0x00FBB6 btst.b #$0, $c(a2) ; bne.b $fbca */
-            wr32(m, a2 + 0x34u, 0xFFFF6000u);                      /* 0x00FBCA move.l #$ffff6000, $34(a2) */
+            wr32(m, a2 + 0x34u, 0xFFFF6000u);                      /* 0x00FBCA move.l #$ffff6000, $34(a2) ; 0x00FBD2 bra.b $fbdc */
         } else {
             wr32(m, a2 + 0x34u, 0x0000A000u);                      /* 0x00FBD4 move.l #$a000, $34(a2) */
         }

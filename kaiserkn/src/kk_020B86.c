@@ -18,6 +18,7 @@ L_020B86:
     r->a[7] += 4u;
     r->d[7] = 3u;                                                      /* 0x020B88 moveq #$3, d7 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x56u));             /* 0x020B8A move.w $56(a2), d0 */
+    /* DATA 0x020B56-0x020B67: Beginning of the paired X/Y offsets indexed by fighter type at $20B8E and $20BA2. */
     r->d[2] = set_word(r->d[2], rd16(m, 0x00020B56u + (uint32_t)(int32_t)(int16_t)r->d[0] * 4u)); /* 0x020B8E move.w $20b56(pc, d0.w), d2 */
     if ((rd8(m, r->a[2] + 0xCu) & 0x1u) != 0u) goto L_020B9E;          /* 0x020B92..0x020B98 btst.b #$0, $c(a2) ; bne.b $20b9e */
     r->d[2] = set_word(r->d[2], (uint16_t)(0u - (uint16_t)r->d[2]));   /* 0x020B9A neg.w d2 */

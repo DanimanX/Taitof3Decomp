@@ -7,8 +7,28 @@ int Kk_017A66(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    r->d[6] = 0u;                                                  /* 0x017A66 moveq #$0, d6 */
-    wr16(m, a2 + 0x5Au, 0x004Bu);                                  /* 0x017A68 move.w #$4b, $5a(a2) */
+    switch (r->pc) {                                               /* one entry per strength; the default is the weakest */
+    case 0x017A70u:
+        r->d[6] = 1u;                                              /* 0x017A70 moveq #$1, d6 */
+        wr16(m, a2 + 0x5Au, 0x004Cu);                              /* 0x017A72..0x017A78 move.w #$4c, $5a(a2) ; bra.b $17a96 */
+        break;
+    case 0x017A7Au:
+        r->d[6] = 2u;                                              /* 0x017A7A moveq #$2, d6 */
+        wr16(m, a2 + 0x5Au, 0x004Du);                              /* 0x017A7C..0x017A82 move.w #$4d, $5a(a2) ; bra.b $17a96 */
+        break;
+    case 0x017A84u:
+        r->d[6] = 3u;                                              /* 0x017A84 moveq #$3, d6 */
+        wr16(m, a2 + 0x5Au, 0x004Eu);                              /* 0x017A86..0x017A8C move.w #$4e, $5a(a2) ; bra.b $17a96 */
+        break;
+    case 0x017A8Eu:
+        r->d[6] = 4u;                                              /* 0x017A8E moveq #$4, d6 */
+        wr16(m, a2 + 0x5Au, 0x004Fu);                              /* 0x017A90 move.w #$4f, $5a(a2) */
+        break;
+    default:
+        r->d[6] = 0u;                                              /* 0x017A66 moveq #$0, d6 */
+        wr16(m, a2 + 0x5Au, 0x004Bu);                              /* 0x017A68 move.w #$4b, $5a(a2) */
+        break;
+    }
 
     push_long(m, r, 0x00017A9Au);                                  /* 0x017A6E bra.b $17a96 ; 0x017A96 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
@@ -57,6 +77,7 @@ int Kk_017A66(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x08u));  /* 0x017BB6 bclr.b #$3, $2(a2) */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x017BBC clr.w $5c(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x017BC0 clr.w $5e(a2) */
+            r->pc = 0x016B3Eu;
             return 0;                                              /* 0x017BC4 bra.w $16b3e (tail jump, stack untouched) */
         }
 
@@ -123,8 +144,12 @@ int Kk_017A66(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, r->a[3]);                                  /* 0x017BA6 movem.l d6/a3, -(a7) */
         push_long(m, r, r->d[6]);
         push_long(m, r, 0x00017BAEu);                              /* 0x017BAA jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
+        }
+        if (r->pc == 0x000A86u) {
+            return 0;                                              /* yielded: the task resumes at the return address */
         }
         r->d[6] = rd32(m, r->a[7]);                                /* 0x017BAE movem.l (a7)+, d6/a3 */
         r->a[3] = rd32(m, r->a[7] + 4u);

@@ -1,10 +1,12 @@
 /* ROM 0x04395E: unpack title/HUD RLE tilemap block(s) via Kk_003FBE (and Kk_003F94 when ROM 0x1FFFFE == 2). */
 #include "kk_auto.h"
 
-int Kk_04395E(const f3mem_t *m, f3regs_t *r)
+static int run(const f3mem_t *m, f3regs_t *r)
 {
+
+    if (r->pc == 0x00043982u) goto L_043982;
     if (rd16(m, 0x001FFFFEu) == 2u) {                             /* 0x04395E..0x043966 cmpi.w #$2, $1ffffe.l ; beq.b $43982 */
-        /* 0x043982 (no capture reaches it yet, not counted) */
+L_043982:
         push_word(m, r, 0xC422u);                                  /* 0x043982 move.w #$c422, -(a7) */
         push_long(m, r, 0x006127A8u);                              /* 0x043986 pea.l $6127a8.l */
         push_long(m, r, 0x0010685Eu);                              /* 0x04398C pea.l $10685e.l */
@@ -43,4 +45,14 @@ int Kk_04395E(const f3mem_t *m, f3regs_t *r)
     }
     r->a[7] += 14u;                                                /* 0x04397C..0x043980 lea.l $a(a7), a7 ; rts */
     return 0;
+}
+
+/* Region 2 only; the ROM region word 0x1FFFFE is 3, so the game never gets there: 0x043982 is entered directly, and pc is then where the rts returned to. */
+int Kk_04395E(const f3mem_t *m, f3regs_t *r)
+{
+    const int direct = r->pc == 0x00043982u;
+    const int rc = run(m, r);
+
+    if (direct && rc == 0) r->pc = rd32(m, r->a[7] - 4u);
+    return rc;
 }

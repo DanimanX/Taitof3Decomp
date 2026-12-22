@@ -110,3 +110,12 @@ and was not measured. kaiserkn/work/extra_code.tsv (START, span) lists it; exec_
   file: `gap.py accept PARENT draft` counts the gain wherever the address is. If it is entered on its own, a new kk_START.c is fine.
 - The list was made by following branches statically: if a run is really data (inline string after a call that prints it, table),
   mark it DATA with the reading instruction. If you find more real code in no list (jump-table targets), report the addresses.
+- Static reading, to be re-checked: probably DATA, not code: 0208F8 (lea at 020896), 020B26 (lea at 020AD6; from 020B56 read by 020B8E/020BA2), 0275A0 (02766C),
+  028202 (02818E), 028326 (0283CE), 0288E0 (lea at 026610, 026C08, 026C16, 029308). The DATA mark goes in the C file of the reading routine.
+## Second batch of unlisted code (12:40): jump-table targets
+outside.py now follows word jump tables, AI weight tables and pointer tables: about 77 KB more real code, in extra_code.tsv; one list per worker in
+kaiserkn/work/night/lists/. Mostly fighter move handlers (`move.w T(pc,d0.w),d0 ; jmp T(pc,d0.w)`) and AI handlers.
+- Generators: move handlers = kaiserkn/work/drafts/gaps/sg_mv.py `all FUNC..` (or mv_auto.py; copy settings into your own folder first); AI = drafts/gaps/cpuai/.
+- A row is a run of contiguous code, not always one routine: it may hold several handlers. A handler reached by `jmp T(pc,d0.w)` can be its own kk_ADDR.c
+  (task style: r->pc in, r->pc out), with the shared exits as EXIT addresses.
+- If part of a row is data, mark it DATA with the reading instruction.

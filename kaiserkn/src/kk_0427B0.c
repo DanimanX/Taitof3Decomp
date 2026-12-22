@@ -11,8 +11,10 @@ static int divs_w(uint32_t *d, uint16_t by)
 }
 
 
-int Kk_0427B0(const f3mem_t *m, f3regs_t *r)
+static int run(const f3mem_t *m, f3regs_t *r)
 {
+
+    if (r->pc == 0x0004295Au) goto L_04295A;
     r->d[0] = set_word(r->d[0], rd16(m, r->a[6] - 0x3Au));              /* 0x0427B0 move.w -$3a(a6),d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x0001u)); /* 0x0427B4 addq.w #1,d0 */
     if ((uint16_t)r->d[0] < 0x0009u) goto L_0427BE;                     /* 0x0427B6 cmpi.w #$9,d0; 0x0427BA bcs $427be */
@@ -149,11 +151,21 @@ L_042942:
     push_long(m, r, 0x00042958u); if (Kk_003E3C(m, r) < 0) return -1;   /* 0x042952 jsr $3e3c.l */
     goto L_042966;                                                      /* 0x042958 bra $42966 */
 L_04295A:
-    r->d[0] = set_word(r->d[0], rd16(m, rd32(m, r->a[3]) + 0x2u));      /* 0x04295A move.w ([$0,a3],$2),d0 (ROM region 0x1FFFFE is 3, never 1: not counted) */
-    push_long(m, r, 0x00042966u); if (Kk_003E3C(m, r) < 0) return -1;   /* 0x042960 jsr $3e3c.l (ROM region 0x1FFFFE is 3, never 1: not counted) */
+    r->d[0] = set_word(r->d[0], rd16(m, rd32(m, r->a[3]) + 0x2u));      /* 0x04295A move.w ([$0,a3],$2),d0 */
+    push_long(m, r, 0x00042966u); if (Kk_003E3C(m, r) < 0) return -1;   /* 0x042960 jsr $3e3c.l */
 L_042966:
     r->a[3] += 4u;                                                      /* 0x042966 addq.l #4,a3 */
     r->d[7] = set_word(r->d[7], (uint16_t)((uint16_t)r->d[7] + 0x0001u)); /* 0x042968 addq.w #1,d7 */
     if ((uint16_t)r->d[7] < 0x0009u) goto L_0427D4;                     /* 0x04296A cmpi.w #$9,d7; 0x04296E bcs $427d4 */
     r->a[7] += 4u; return 0;                                            /* 0x042972 rts */
+}
+
+/* Region 1 only; the ROM region word 0x1FFFFE is 3, so the game never gets there: 0x04295A is entered directly, and pc is then where the rts returned to. */
+int Kk_0427B0(const f3mem_t *m, f3regs_t *r)
+{
+    const int direct = r->pc == 0x0004295Au;
+    const int rc = run(m, r);
+
+    if (direct && rc == 0) r->pc = rd32(m, r->a[7] - 4u);
+    return rc;
 }

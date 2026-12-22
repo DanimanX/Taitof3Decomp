@@ -1,41 +1,33 @@
-/* ROM 0x00C7B0: snapshot input words into object +0x66/+0x68 and shift two
- * 222-byte history buffers at +0x70/+0x74 by one byte, inserting the new low
- * bytes at index 0. */
+/* ROM 0x00C7B0: copy the inputs of this side to A2+0x66..0x69 and push them into the two input histories (0xDC bytes). */
 #include "kk_auto.h"
 
 int Kk_00C7B0(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-    uint32_t a0, a1;
-    uint16_t d0w;
-
-    if (rd16(m, a2 + 0x14u) == 6u) {              /* 0x00C7B0..0x00C7B6 */
-        wr16(m, a2 + 0x66u, rd16(m, a5 + 0x138Au)); /* 0x00C7B8 */
-        wr16(m, a2 + 0x68u, rd16(m, a5 + 0x138Eu)); /* 0x00C7BE */
-    } else {                                       /* 0x00C7C4..0x00C7CC (no capture reaches it yet, not counted) */
-        wr16(m, a2 + 0x66u, rd16(m, a5 + 0x138Cu));
-        wr16(m, a2 + 0x68u, rd16(m, a5 + 0x1390u));
-    }
-
-    d0w = 0x00DCu;                                 /* 0x00C7D2 */
-    a0 = rd32(m, a2 + 0x70u) + 0x00DCu;            /* 0x00C7D6, 0x00C7DE */
-    a1 = rd32(m, a2 + 0x74u) + 0x00DCu;            /* 0x00C7DA, 0x00C7E2 */
-    do {                                           /* 0x00C7E6..0x00C7F2 */
-        wr8(m, a0 + 1u, rd8(m, a0));               /* 0x00C7E6 */
-        wr8(m, a1 + 1u, rd8(m, a1));               /* 0x00C7EA */
-        a0 -= 1u;                                  /* 0x00C7EE */
-        a1 -= 1u;                                  /* 0x00C7F0 */
-    } while (d0w-- != 0u);                         /* 0x00C7F2 dbra */
-
-    a0 = rd32(m, a2 + 0x70u);                      /* 0x00C7F6 */
-    a1 = rd32(m, a2 + 0x74u);                      /* 0x00C7FA */
-    wr8(m, a0, rd8(m, a2 + 0x67u));                /* 0x00C7FE */
-    wr8(m, a1, rd8(m, a2 + 0x69u));                /* 0x00C802 */
-
-    r->d[0] = set_word(r->d[0], 0xFFFFu);
-    r->a[0] = a0;
-    r->a[1] = a1;
-    r->a[7] += 4u;                                 /* 0x00C806 rts */
+    if (rd16(m, r->a[2] + 0x14u) != 6u) goto L_00C7C6;               /* 0x00C7B0 cmpi.w #$6, $14(a2) ; 0x00C7B6 bne.b $c7c6 */
+    wr16(m, r->a[2] + 0x66u, rd16(m, r->a[5] + 0x138Au));            /* 0x00C7B8 move.w $138a(a5), $66(a2) */
+    wr16(m, r->a[2] + 0x68u, rd16(m, r->a[5] + 0x138Eu));            /* 0x00C7BE move.w $138e(a5), $68(a2) */
+    goto L_00C7D2;                                                   /* 0x00C7C4 bra.b $c7d2 */
+L_00C7C6:
+    wr16(m, r->a[2] + 0x66u, rd16(m, r->a[5] + 0x138Cu));            /* 0x00C7C6 move.w $138c(a5), $66(a2) */
+    wr16(m, r->a[2] + 0x68u, rd16(m, r->a[5] + 0x1390u));            /* 0x00C7CC move.w $1390(a5), $68(a2) */
+L_00C7D2:
+    r->d[0] = set_word(r->d[0], 0xDCu);                              /* 0x00C7D2 move.w #$dc, d0 */
+    r->a[0] = rd32(m, r->a[2] + 0x70u);                              /* 0x00C7D6 movea.l $70(a2), a0 */
+    r->a[1] = rd32(m, r->a[2] + 0x74u);                              /* 0x00C7DA movea.l $74(a2), a1 */
+    r->a[0] += 0xDCu;                                                /* 0x00C7DE adda.w #$dc, a0 */
+    r->a[1] += 0xDCu;                                                /* 0x00C7E2 adda.w #$dc, a1 */
+L_00C7E6:
+    wr8(m, r->a[0] + 1u, rd8(m, r->a[0]));                           /* 0x00C7E6 move.b (a0), $1(a0) */
+    wr8(m, r->a[1] + 1u, rd8(m, r->a[1]));                           /* 0x00C7EA move.b (a1), $1(a1) */
+    r->a[0] -= 1u;                                                   /* 0x00C7EE subq.w #$1, a0 */
+    r->a[1] -= 1u;                                                   /* 0x00C7F0 subq.w #$1, a1 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 1u));           /* 0x00C7F2 dbra d0, $c7e6 */
+    if ((uint16_t)r->d[0] != 0xFFFFu) goto L_00C7E6;
+    r->a[0] = rd32(m, r->a[2] + 0x70u);                              /* 0x00C7F6 movea.l $70(a2), a0 */
+    r->a[1] = rd32(m, r->a[2] + 0x74u);                              /* 0x00C7FA movea.l $74(a2), a1 */
+    wr8(m, r->a[0], rd8(m, r->a[2] + 0x67u));                        /* 0x00C7FE move.b $67(a2), (a0) */
+    wr8(m, r->a[1], rd8(m, r->a[2] + 0x69u));                        /* 0x00C802 move.b $69(a2), (a1) */
+    r->pc = rd32(m, r->a[7]);                                        /* 0x00C806 rts */
+    r->a[7] += 4u;
     return 0;
 }

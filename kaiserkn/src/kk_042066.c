@@ -31,6 +31,8 @@ int Kk_042066(const f3mem_t *m, f3regs_t *r)
         goto L_0421B8;
     case 0x0004235Au:
         goto L_04235A;
+    case 0x000425C6u:
+        goto L_0425C6;
     case 0x00042716u:
         goto L_042716;
     case 0x00042762u:
@@ -528,7 +530,8 @@ L_0425BE:
     if ((uint16_t)r->d[0] >= rd16(m, r->a[0])) goto L_0425C8;           /* 0x0425C0 bcc $425c8 */
     r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] - 1u));              /* 0x0425C2 dbra d1,$425be */
     if ((uint16_t)r->d[1] != 0xFFFFu) goto L_0425BE;                    /* dbra taken */
-    r->d[1] = 0u;                                                       /* 0x0425C6 moveq #$0,d1: unreachable, the table entry 0 is 0 (no capture reaches it yet, not counted) */
+L_0425C6:
+    r->d[1] = 0u;                                                       /* 0x0425C6 moveq #$0,d1 (table entry 0 is 0, so the loop always leaves by the bcc) */
 L_0425C8:
     wr16(m, r->a[6] - 0x3Eu, (uint16_t)r->d[1]);                        /* 0x0425C8 move.w d1,-$3e(a6) */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[6] - 0x32u));              /* 0x0425CC move.w -$32(a6),d0 */

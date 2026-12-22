@@ -12,12 +12,16 @@ static inline uint32_t set_byte(uint32_t reg, uint8_t b) { return (reg & 0xFFFFF
 
 int Kk_02CE2C(const f3mem_t *m, f3regs_t *r)
 {
+    /* Original segments end at the wait call. A resumed segment runs through the next yield. */
+    const int resumed = r->pc == 0x02CEC2u;
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02CE54u: goto L_02CE54;
     case 0x02CE60u: goto L_02CE60;
     case 0x02CE88u: goto L_02CE88;
     case 0x02CE8Cu: goto L_02CE8C;          /* entered by a branch from another fragment */
     case 0x02CEACu: goto L_02CEAC;
+    case 0x02CEBCu: goto L_02CEBC;
+    case 0x02CEC2u: goto L_02CEC2;
     default: break;
     }
 L_02CE2C:
@@ -62,5 +66,9 @@ L_02CEAC:
 L_02CEB0:
     if ((int32_t)r->d[6] >= 0) { r->pc = 0x02C068u; return 0; }      /* 0x02CEB0 tst.l d6 ; 0x02CEB2 bpl.w $2c068 */
     CALL(Kk_02A770, 0x02A770u, 0x02CEBCu);                           /* 0x02CEB6 jsr $2a770.l */
-    r->pc = 0x02CEBCu; return 0;
+    if (!resumed) { r->pc = 0x02CEBCu; return 0; }
+L_02CEBC:
+    CALL(Kk_02A8A2, 0x02A8A2u, 0x02CEC2u);                           /* 0x02CEBC jsr $2a8a2.l */
+L_02CEC2:
+    goto L_02CE96;                                                   /* 0x02CEC2 bra.b $2ce96 */
 }

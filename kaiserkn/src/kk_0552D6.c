@@ -1,4 +1,5 @@
 /* ROM 0x0552D6: Background animation task; polls flag byte 0x631A(A5), yields via 0x000A86, cycles through handler table at 0x05533E. */
+/* DATA 0x05533E-0x055381: three lists of handlers, each ended by 0 (0x05533E, 0x055352, 0x055376), read at 0x055310 and 0x05532A */
 #include "kk_auto.h"
 
 /* ROM 0x000CFE: deactivate current task slot and exit to scheduler at 0x000A92. */

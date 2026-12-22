@@ -297,8 +297,13 @@ int Kk_011CF0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    r->d[6] = 3u;                                                  /* 0x011CF0 moveq #$3,d6 */
-    wr16(m, a2 + 0x5Au, 0x0060u);                                  /* 0x011CF2 move.w #$60,$5a(a2) */
+    if (r->pc == 0x011CFAu) {                                      /* second entry: the stronger form, move 0x61 */
+        r->d[6] = 4u;                                              /* 0x011CFA moveq #$4,d6 */
+        wr16(m, a2 + 0x5Au, 0x0061u);                              /* 0x011CFC move.w #$61,$5a(a2) */
+    } else {
+        r->d[6] = 3u;                                              /* 0x011CF0 moveq #$3,d6 */
+        wr16(m, a2 + 0x5Au, 0x0060u);                              /* 0x011CF2..0x011CF8 move.w #$60,$5a(a2) ; bra.b $11d02 */
+    }
 
     push_long(m, r, 0x00011D06u);                                  /* 0x011D02 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
@@ -324,7 +329,11 @@ int Kk_011CF0(const f3mem_t *m, f3regs_t *r)
 
     if (rd32(m, a2 + 8u) == 0u) {                                  /* 0x011D38..0x011D3C tst.l $8(a2) ; beq.w $11de2 */
         wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x08u));      /* 0x011DE2 bclr.b #$3,$2(a2) */
-        return sKk_005A74(m, r);                                   /* 0x011DE8 jmp $5a74.w */
+        if (sKk_005A74(m, r) < 0) {                                /* 0x011DE8 jmp $5a74.w */
+            return -1;
+        }
+        r->pc = 0x005B04u;                                         /* the jmp (a0) of the dispatcher is left to the caller */
+        return 0;
     }
 
     /* 0x011D40..0x011DDE (no capture reaches it yet, not counted) -> 0x000C3E / 0x0066DE -> 0x000A86 */

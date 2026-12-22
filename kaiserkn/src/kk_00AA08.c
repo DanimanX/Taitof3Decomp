@@ -9,7 +9,7 @@ static int helper_00AEA2(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u; /* 0x00AEA0  rts */
         return 0;
     }
-    /* 0x00AEA8 (no capture reaches it yet, not counted) */
+    /* 0x00AEA8 */
     return -1;
 }
 
@@ -42,12 +42,12 @@ L_00AA08:
     r->d[3] = (r->d[3] & 0xFFFF0000u) | 0x00E0u;
     /* 0x00AA20  tst.b (a2) ; 0x00AA22  beq.w $ac06 */
     if (rd8(m, r->a[2]) == 0u) {
-        /* 0x00AC06 (no capture reaches it yet, not counted) */
+        /* 0x00AC06 */
         return -1;
     }
     /* 0x00AA26  tst.b -$7ef4(a5) ; 0x00AA2A  beq.w $ab86 */
     if (rd8(m, r->a[5] - 0x7EF4u) == 0u) {
-        /* 0x00AB86 (no capture reaches it yet, not counted) */
+        /* 0x00AB86 */
         return -1;
     }
     /* 0x00AA2E  st.b $13cf(a5) */
@@ -73,7 +73,7 @@ L_00AA38:
         /* 0x00AA4C  cmp.b d0, d1 ; 0x00AA4E  beq.b $aa54 */
         /* 0x00AA50  moveq #$1, d7 */
         r->d[7] = 1u;
-        /* 0x00AA52  bra.b $aa6e */
+        /* 0x00AA50  moveq #$1, d7 ; 0x00AA52  bra.b $aa6e */
         goto L_00AA6E;
     }
 
@@ -105,7 +105,7 @@ L_00AA6E:
         r->d[6] = (r->d[6] & 0xFFFF0000u) | d6w;
         /* 0x00AA74  bmi.b $aace */
         if ((d6w & 0x8000u) != 0u) {
-            /* 0x00AACE (no capture reaches it yet, not counted) */
+            /* 0x00AACE */
             return -1;
         }
         /* 0x00AA76  move.w #$3c, d7 */
@@ -119,7 +119,7 @@ L_00AA6E:
     if (rd16(m, 0x001FFFFEu) == 0x0002u) {
         /* 0x00AA88  cmpi.w #$1e, d7 ; 0x00AA8C  ble.b $aada */
         if ((int16_t)(r->d[7] & 0xFFFFu) <= 0x001E) {
-            /* 0x00AADA (no capture reaches it yet, not counted) */
+            /* 0x00AADA */
             return -1;
         }
     }

@@ -23,11 +23,11 @@ int Kk_0256D0(const f3mem_t *m, f3regs_t *r)
     r->d[6] = set_word(r->d[6], 0x8500u);                              /* 0x025704 move.w #$8500, d6 */
     push_long(m, r, 0x0002570Cu);                                      /* 0x025708 jsr $22ca.w */
     if (Kk_0022CA(m, r) < 0) return -1;
-    if (rd8(m, a5 + 0x139Bu) == 0u) { r->a[7] += 4u; return 0; } /* 0x02570C..0x025710 tst.b $139b(a5) ; beq.b $256ce */
-    if (rd8(m, a5 + 0x139Cu) == 0u) { r->a[7] += 4u; return 0; } /* 0x025712..0x025716 tst.b $139c(a5) ; beq.b $256ce */
+    if (rd8(m, a5 + 0x139Bu) == 0u) goto early_return; /* 0x02570C..0x025710 tst.b $139b(a5) ; beq.b $256ce */
+    if (rd8(m, a5 + 0x139Cu) == 0u) goto early_return; /* 0x025712..0x025716 tst.b $139c(a5) ; beq.b $256ce */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[3] + 0xE6u));             /* 0x025718 move.w $e6(a3), d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + rd16(m, r->a[4] + 0xE6u))); /* 0x02571C..0x025720 add.w $e6(a4), d0 ; beq.b $256ce */
-    if ((uint16_t)r->d[0] == 0u) { r->a[7] += 4u; return 0; }
+    if ((uint16_t)r->d[0] == 0u) goto early_return;
     r->a[0] = 0x0061CC3Eu;                                             /* 0x025722 lea.l $61cc3e.l, a0 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[3] + 0xE6u));             /* 0x025728 move.w $e6(a3), d0 */
     r->sr = (uint16_t)((uint16_t)r->d[0] == 0u ? r->sr | 0x04u : r->sr & ~0x04u); /* Z of that move, tested at 0x02573A */
@@ -37,4 +37,7 @@ int Kk_0256D0(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], rd16(m, r->a[4] + 0xE6u));             /* 0x025736 move.w $e6(a4), d0 */
     r->sr = (uint16_t)((uint16_t)r->d[0] == 0u ? r->sr | 0x04u : r->sr & ~0x04u); /* Z of that move, tested at 0x02573A */
     return Kk_02573A(m, r);                                            /* falls into 0x02573A */
+early_return:
+    r->a[7] += 4u;  /* 0x0256CE rts */
+    return 0;
 }

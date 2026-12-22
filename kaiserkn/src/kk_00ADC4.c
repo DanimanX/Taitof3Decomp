@@ -107,7 +107,8 @@ int Kk_00ADC4(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = 0x0061CE16u;                                         /* 0x00ADCC lea.l $61ce16.l,a0 */
-    push_long(m, r, 0x0000ADD6u);                                  /* 0x00ADD2 jsr $22b2.w ("TO CONTINUE") */
+    push_long(m, r, 0x0000ADD6u);                                  /* 0x00ADD2 jsr $22b2.w */
+    /* DATA 0x00ADD6-0x00ADE1: "TO CONTINUE", the string that 0x0022B2 reads after its return address */
     sub_0022B2(m, r);
 
     d0w = rd16(m, a5 - 0x1E4Cu);                                   /* 0x00ADE2 move.w -$1e4c(a5),d0 */

@@ -97,7 +97,8 @@ int Kk_00A878(const f3mem_t *m, f3regs_t *r)
     uint16_t d0_w;
     uint8_t d1_b;
 
-    if (rd16(m, 0x001FFFFEu) != 2u) {                              /* 0x00A878..0x00A880 */
+    if (r->pc != 0x00A882u &&                                      /* 0x00A882: the path of region 2 (ROM word 0x1FFFFE == 2) */
+        rd16(m, 0x001FFFFEu) != 2u) {                              /* 0x00A878..0x00A880 */
         goto show_credit;
     }
     d1_b = rd8(m, a5 + 0x139Eu);                                   /* 0x00A882 move.b $139e(a5),d1 */
@@ -134,14 +135,16 @@ show_credit:
     sKk_0022F8(m, r, 0x0000A8B6u);                                 /* 0x00A8B2 jsr $22f8.w */
     r->a[0] = 0x0061C116u;                                         /* 0x00A8B6 lea.l $61c116.l,a0 */
     sKk_0022B2(m, r, 0x0000A8C0u);                                 /* 0x00A8BC jsr $22b2.w */
+    /* DATA 0x00A8C0-0x00A8C7: "CREDIT ", the string that 0x0022B2 reads after its return address */
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x00A8C8 rts */
     return 0;
 
 show_enjoy:
-    /* 0x00A8CA (no capture reaches it yet, not counted) */
-    r->d[6] = (r->d[6] & 0xFFFF0000u) | 0x8900u;
-    r->a[0] = 0x0061C116u;
-    sKk_0022B2(m, r, 0x0000A8D8u);
-    r->a[7] += 4u;
+    r->d[6] = (r->d[6] & 0xFFFF0000u) | 0x8900u;                   /* 0x00A8CA move.w #$8900,d6 */
+    r->a[0] = 0x0061C116u;                                         /* 0x00A8CE lea.l $61c116.l,a0 */
+    sKk_0022B2(m, r, 0x0000A8D8u);                                 /* 0x00A8D4 jsr $22b2.w */
+    r->pc = rd32(m, r->a[7]);
+    r->a[7] += 4u;                                                 /* 0x00A8E2 rts */
     return 0;
 }

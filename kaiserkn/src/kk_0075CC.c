@@ -17,15 +17,15 @@ static int sub_003E34(const f3mem_t *m, f3regs_t *r)
     r->d[2] = (r->d[2] & 0xFFFF0000u) | d2_w;                      /* 0x003E34 sub.w $616a(a5),d2 */
     r->d[3] = (r->d[3] & 0xFFFF0000u) | d3_w;                      /* 0x003E38 sub.w $616e(a5),d3 */
 
-    if (d0_w >= 0x1527u)                                           /* 0x003E1E (no capture reaches it yet, not counted) */
+    if (d0_w >= 0x1527u)                                           /* 0x003E1E */
         return -1;
-    if (rd8(m, a5 - 0x1E92u) != 0u) {                              /* 0x003E32 (no capture reaches it yet, not counted) */
+    if (rd8(m, a5 - 0x1E92u) != 0u) {                              /* 0x003E32 */
         r->a[7] += 4u;
         return 0;
     }
 
     a1 = a5 - 0x0168u;                                             /* 0x003E48 lea.l -$168(a5),a1 */
-    if (a1 >= 0x00410C9Cu)                                         /* 0x003E28 (no capture reaches it yet, not counted) */
+    if (a1 >= 0x00410C9Cu)                                         /* 0x003E28 */
         return -1;
 
     push_long(m, r, 0x00003F5Au);                                  /* 0x003E54 pea.l $3f5a(pc) */
@@ -72,7 +72,8 @@ int Kk_0075CC(const f3mem_t *m, f3regs_t *r)
     uint16_t d0_w;
     uint16_t d5_w;
 
-    if ((rd8(m, a5 + 0x45B4u) & 0x80u) != 0u) {                    /* 0x0075EA (no capture reaches it yet, not counted) */
+    if ((rd8(m, a5 + 0x45B4u) & 0x80u) != 0u) {                    /* 0x0075CC tst.b $45b4(a5) ; 0x0075D0 bmi.b $75ea ; 0x0075EA rts */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;
         return 0;
     }
@@ -92,6 +93,7 @@ int Kk_0075CC(const f3mem_t *m, f3regs_t *r)
     if (sub_003E34(m, r) < 0)
         return -1;
 
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x0075EA rts */
     return 0;
 }

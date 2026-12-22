@@ -49,7 +49,7 @@ int Kk_00A690(const f3mem_t *m, f3regs_t *r)
     case 0x0000A69Cu:
         goto L_00A69C;
     case 0x0000A6D6u:
-        /* 0x00A6D6..0x00A6DC (no capture reaches it yet) */
+        /* 0x00A6D6..0x00A6DC */
         r->a[7] += 2u;                                             /* 0x00A6D6 addq.l #$2, a7 */
         d7w = (uint16_t)((uint16_t)r->d[7] - 1u);                  /* 0x00A6D8 dbra d7, $a6a6 */
         r->d[7] = set_word(r->d[7], d7w);
@@ -72,7 +72,7 @@ L_00A690:
     return 0;
 
 L_00A69C:
-    /* 0x00A69C..0x00A6D2 (no capture reaches it yet, not counted) */
+    /* 0x00A69C..0x00A6D2 */
     r->a[7] += 2u;                                                 /* 0x00A69C addq.l #$2, a7 */
     d7w = (uint16_t)((uint16_t)r->d[7] - 1u);                      /* 0x00A69E dbra d7, $a672 */
     r->d[7] = set_word(r->d[7], d7w);
@@ -88,8 +88,8 @@ L_00A69C:
     r->d[7] = set_word(r->d[7], 0x001Du);                          /* 0x00A6A2 move.w #$1d, d7 */
 L_00A6A6:
     if (rd32(m, r->a[5] - 0x1E8Cu) != 0u) {                        /* 0x00A6A6..0x00A6AA tst.l -$1e8c(a5) ; bne.b $a6de */
-        /* 0x00A6DE..0x00A76E (no capture reaches it yet) */
-        return -1;
+        r->pc = 0x00A6DEu;
+        return Kk_00A6CA(m, r);                                    /* 0x00A6DE.. in kk_00A6CA.c */
     }
     r->d[6] = set_word(r->d[6], 0x8900u);                          /* 0x00A6AC move.w #$8900, d6 */
     r->a[0] = 0x0061C538u;                                         /* 0x00A6B0 lea.l $61c538.l, a0 */

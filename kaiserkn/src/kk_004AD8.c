@@ -118,7 +118,7 @@ static int start_result_display(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
     wr8(m, a5 + 0x3146u, 0xFFu);                                      /* 0x00AF48 */
-    if ((int16_t)r->d[7] >= 0 && rd16(m, a5 + 0x13A4u) != 4u) {       /* 0x00AF4C–0x00AF56 */
+    if ((int16_t)r->d[7] >= 0 && rd16(m, a5 + 0x13A4u) != 4u) {       /* 0x00AF4C tst.w d7 ; 0x00AF4E bmi.b $af60 ; 0x00AF50 cmpi.w #$4,$13a4(a5) ; 0x00AF56 beq.b $af60 */
         wr16(m, a5 - 0x1E96u, 0);                                     /* 0x00AF58 */
         wr8(m, a5 + 0x3146u, 1u);                                     /* 0x00AF5C */
     }
@@ -311,6 +311,9 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
     case 0x004B08u: goto L_004B08;
     case 0x004B4Cu: goto L_004B4C;
     case 0x004BA2u: goto L_004BA2;
+    case 0x00AF48u:
+        if (start_result_display(m, r) != 0) return -1;
+        return poll_result_display(m, r);
     case 0x00AFAEu: goto L_00AFAE;
     case 0x004C12u: goto L_004C12;
     case 0x00A9E2u: goto L_00A9E2;

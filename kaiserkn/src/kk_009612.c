@@ -180,6 +180,8 @@ L_00961A:
             goto L_009612;
     } else if ((d3b & 0x80u) != 0u) {                              /* 0x00964C..0x009650 btst.b #$7, d3 ; bne.b $9612 */
         goto L_009612;
+    } else {
+        r->pc = 0x009662u;                                         /* 0x009652 bra.b $9662 */
     }
     r->pc = 0x0096E2u;                                             /* 0x009662 jmp $96e2(pc) */
     return 0;

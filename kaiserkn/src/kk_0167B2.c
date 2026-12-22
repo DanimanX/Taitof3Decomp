@@ -60,6 +60,9 @@ int Kk_0167B2(const f3mem_t *m, f3regs_t *r)
     uint32_t a3;
     int rc;
 
+    const int resume = r->pc == 0x016922u || r->pc == 0x016942u;
+    if (r->pc == 0x016922u) goto finish_motion;
+    if (r->pc == 0x016942u) goto wait_done;                        /* 0x016942 bra.b $16938 */
     r->d[6] = d6;
     r->d[7] = d7;
     wr16(m, a2 + 0x5Au, 0x0053u);                                  /* 0x0167BE move.w #$53, $5a(a2) */
@@ -136,7 +139,7 @@ int Kk_0167B2(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;
     }
 
-    /* 0x0168F8..0x016952 (no capture reaches it yet, not counted) */
+    /* 0x0168F8..0x01691E (no capture reaches it yet, not counted) */
     r->a[4] += 0x1Au;                                              /* 0x0168F8 lea.l $1a(a4), a4 */
     r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x04u));              /* 0x0168FC move.w $4(a2), d0 */
     push_long(m, r, r->d[0]);                                      /* 0x016900 move.l d0, -(a7) */
@@ -151,11 +154,18 @@ int Kk_0167B2(const f3mem_t *m, f3regs_t *r)
     wr32(m, a2 + 0x40u, 0u);                                       /* 0x016914 clr.l $40(a2) */
     wr16(m, a2 + 0x1Eu, rd16(m, a2 + 0x20u));                      /* 0x016918 move.w $20(a2), $1e(a2) */
     wr16(m, a2 + 0xA8u, 0u);                                       /* 0x01691E clr.w $a8(a2) */
+finish_motion:
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x016922 clr.w $62(a2) */
     if (s_play_sfx_0167B2(m, r, 0x0096u, 0x00016934u) < 0) {       /* 0x016926..0x016934 */
         return -1;
     }
+wait_done:
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x016938..0x01693C tst.w $5e(a2) ; bne.b $16944 */
+        if (resume) {
+            push_long(m, r, 0x016942u);                              /* 0x01693E jsr $66de.w */
+            r->pc = 0x0066DEu;
+            return 0;
+        }
         rc = s_yield_0066de_0167B2(m, r, 0x00016942u);             /* 0x01693E jsr $66de.w */
         if (rc != 0) {
             return (rc > 0) ? 0 : -1;

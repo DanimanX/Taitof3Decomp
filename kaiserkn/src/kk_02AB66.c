@@ -25,11 +25,15 @@ int Kk_02AB66(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02AB7Cu: goto L_02AB7C;
+    case 0x02AB70u: goto L_02AB70;
     default: break;
     }
     wr16(m, r->a[2] + 0x58u, 2u);                                    /* 0x02AB66 move.w #$2, $58(a2) */
     r->d[1] = set_word(r->d[1], (uint16_t)r->d[0]);                  /* 0x02AB6C move.w d0, d1 */
     goto L_02AB78;                                                   /* 0x02AB6E bra.b $2ab78 */
+L_02AB70:                                                            /* entry of the walk with command 1 */
+    wr16(m, r->a[2] + 0x58u, 1u);                                    /* 0x02AB70 move.w #$1, $58(a2) */
+    r->d[1] = set_word(r->d[1], (uint16_t)r->d[0]);                  /* 0x02AB76 move.w d0, d1 */
 L_02AB78:
     CALL(Kk_02A8A2, 0x02A8A2u, 0x02AB7Cu);                           /* 0x02AB78 jsr $2a8a2(pc) */
 L_02AB7C:

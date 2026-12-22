@@ -27,6 +27,7 @@ L_027660:
     d0w = (uint16_t)(d0w + d1w);                                   /* 0x02766A add.w d1, d0 */
     r->d[0] = set_word(d0, d0w);
     r->d[1] = set_word(r->d[1], d1w);
+    /* DATA 0x0275A0-0x027631: Graphics records, 24 bytes per stack index. The LEA below selects A4 for the word and long loads starting at $2767E. */
     a4 = 0x000275A0u + (uint32_t)(int32_t)(int16_t)d0w;            /* 0x02766C lea.l $ff32(pc, d0.w), a4 (base 0x02766E - 0xCE) */
     r->a[4] = a4;
 

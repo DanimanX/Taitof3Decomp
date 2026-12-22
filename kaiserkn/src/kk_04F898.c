@@ -94,8 +94,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
         return yield_frames(m, r, 1u, 0x04F900u);
     }
     case 0x04F578u:
-        /* 0x04F578, 0x04F57A */
-        r->a[7] += 2u;
+        r->a[7] += 2u;                                                 /* 0x04F578 addq.l #2,a7; 0x04F57A bra $4f570 */
         goto inactive;
 
     case 0x04F900u:
@@ -252,8 +251,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
     }
 
 inactive:
-    /* 0x04F570 (no capture reaches it yet, not counted), 0x04F574 */
-    return yield_frames(m, r, 1u, 0x04F578u);
+    return yield_frames(m, r, 1u, 0x04F578u);                          /* 0x04F570 move.w #1,-(a7); 0x04F574 jsr $a86.w */
 
 start_second_task:
     /* 0x04F95C, 0x04F95E, 0x04F964, 0x04F968, 0x04F96C */

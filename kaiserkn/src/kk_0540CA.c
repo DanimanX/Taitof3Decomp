@@ -35,6 +35,8 @@ int Kk_0540CA(const f3mem_t *m, f3regs_t *r)
 
     switch (r->pc) {
     case 0x0540CAu: goto L_0540CA;
+    case 0x0028A0u: goto L_0028A0; /* wait loop of 0x0028A2, after its yield */
+    case 0x0540E8u: goto L_0540E8;
     case 0x054122u: goto L_054122; /* return point of the last jsr $b56 (functions.tsv 0x054122 is this fragment) */
     case 0x05413Eu: goto L_05413E;
     default: return -1;
@@ -49,6 +51,7 @@ L_0540CA:
     if (Kk_00290A(m, r) != 0) return -1;
     push_long(m, r, 0x0540E8u);                                   /* 0x0540E2 jsr $28a2.l */
     /* ROM 0x0028A2: wait while A5-0x48E is non-zero */
+L_0028A2:
     if (rd16(m, a5 - 0x48Eu) != 0u) {                             /* 0x0028A2 tst.w -$48e(a5) ; bne $2898 */
         push_word(m, r, 1u);                                      /* 0x002898 move.w #1,-(a7) */
         push_long(m, r, 0x0028A0u);                               /* 0x00289C jsr $a86.w */
@@ -56,10 +59,17 @@ L_0540CA:
         return 0;
     }
     r->a[7] += 4u;                                                /* 0x0028A8 rts */
+    goto L_0540E8;
+
+L_0028A0:
+    r->a[7] += 2u;                                                /* 0x0028A0 addq.l #2,a7 */
+    goto L_0028A2;
+
+L_0540E8:
 
     for (i = 0; i < 6; i++) {
         push_word(m, r, ids[i]);                                  /* 0x0540E8.. move.w #id,-(a7) */
-        push_long(m, r, rets[i]);                                 /* jsr $b56.w */
+        push_long(m, r, rets[i]);                                 /* 0x0540EC jsr $b56.w, the first of the six */
         if (Kk_000B56(m, r) != 0) return -1;
         if (i == 5) break;
         r->a[7] += 2u;                                            /* addq.l #2,a7 */

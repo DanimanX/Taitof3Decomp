@@ -11,7 +11,7 @@ int Kk_0077E4(const f3mem_t *m, f3regs_t *r)
     r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                  /* every path ends in rts */
     if (rd8(m, a2 + 2u) & 0x80u) {                  /* 0x0077E4 btst / 0x0077EA beq */
-        r->d[0] = 0u;                               /* 0x0077EC */
+        r->d[0] = 0u;                               /* 0x0077EC moveq #$0, d0 ; 0x0077EE rts */
         return 0;
     }
 

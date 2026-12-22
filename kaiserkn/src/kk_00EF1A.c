@@ -8,9 +8,14 @@ int Kk_00EF1A(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = r->a[0];
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x00690Au)
+        goto resume_animation;
+    if (r->pc == 0x00EF58u)
+        goto loop_back;
+
     /* 0x00EF1A  ori.l #$426A00A2,-(A0) */
     a0 -= 4;
-    wr32(m, a0, 0x426A00A2u);
+    wr32(m, a0, rd32(m, a0) | 0x426A00A2u);
     r->a[0] = a0;
 
     /* 0x00EF20  clr.w $A4(A2) */
@@ -33,6 +38,7 @@ int Kk_00EF1A(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00EF3Cu);
     Kk_0076F0(m, r);
 
+check_done:
     /* 0x00EF3C  tst.w $5E(A2) */
     {
         uint16_t v5e = rd16(m, a2 + 0x005Eu);
@@ -46,7 +52,8 @@ int Kk_00EF1A(const f3mem_t *m, f3regs_t *r)
             wr16(m, a2 + 0x005Eu, 0u);
 
             /* 0x00EF4C  rts */
-            r->a[7] = r->a[7] + 4u;
+            r->pc = rd32(m, r->a[7]);
+            r->a[7] += 4u;
             return 0;
         }
     }
@@ -58,8 +65,13 @@ int Kk_00EF1A(const f3mem_t *m, f3regs_t *r)
     }
 
     /* 0x00EF54  jsr $66DE.W */
-    push_long(m, r, 0x00EF58u);
-    Kk_0066DE(m, r);
-
-    return 0;
+    push_long(m, r, 0x0000EF58u);
+    r->pc = 0x0066DEu;
+resume_animation:
+    if (Kk_0066DE(m, r) < 0)
+        return -1;
+    if (r->pc != 0x00EF58u)
+        return 0;
+loop_back:
+    goto check_done;                                /* 0x00EF58 bra.s $ef3c */
 }

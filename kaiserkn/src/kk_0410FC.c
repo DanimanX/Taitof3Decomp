@@ -33,8 +33,7 @@ L_041104:
     r->a[7] += 2u;                                                 /* 0x041104 addq.l #$2, a7 */
     if (rd8(m, a5 + 0x4562u) >= 0x20u ||                           /* 0x041106..0x04110C cmpi.b #$20, $4562(a5) ; bcc.w $41200 */
         (int16_t)rd16(m, a6 - 4u) < 0) {                           /* 0x041110..0x041114 tst.w -$4(a6) ; bmi.w $41200 */
-        /* 0x041200 (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x00041204u); r->pc = 0x00000CFEu; return 0; /* 0x041200 jsr $cfe.w */
     }
 
     r->d[7] = 7u;                                                  /* 0x041118 moveq #$7, d7 */
@@ -137,10 +136,10 @@ L_041104:
     next_particle:
         r->a[4] = a4 + 0x20u;                                      /* 0x0411E0 or 0x0411F4 lea.l $20(a4), a4 */
         {
-            uint16_t d7w = (uint16_t)((uint16_t)r->d[7] - 1u);     /* 0x0411E4/0411F8 dbra d7, $4111e */
+            uint16_t d7w = (uint16_t)((uint16_t)r->d[7] - 1u);     /* 0x0411E4 or 0x0411F8 dbra d7, $4111e */
             r->d[7] = set_word(r->d[7], d7w);
             if (d7w == 0xFFFFu) {
-                break;                                             /* 0x0411E8 bra.w $410fc */
+                break;                                             /* 0x0411E8 or 0x0411FC bra.w $410fc */
             }
         }
     }

@@ -63,6 +63,9 @@ int Kk_03740C(const f3mem_t *m, f3regs_t *r)
     case 0x037480u: goto L_037480;
     case 0x037484u: goto L_037484;   /* other entry of this span */
     case 0x0374B4u: goto L_0374B4;
+    case 0x000374B6u: goto L_0374B6;
+    case 0x0374E6u: goto L_0374E6;
+    case 0x0374F8u: goto L_0374F8;
     default: return entry_03740C(m, r);
     }
 
@@ -110,4 +113,24 @@ L_037484:
     return leave(r, 0x02A8A2u);
 L_0374B4:
     goto L_037484;                                                     /* 0x0374B4 bra.b $37484 */
+L_0374B6:
+    if ((int32_t)r->d[6] >= 0) return leave(r, 0x0367D6u);             /* 0x0374B6 tst.l d6; 0x0374B8 bpl.w $367d6 */
+    if (rd16(m, r->a[3] + 0x5Cu) == 6u) return leave(r, 0x03756Au);    /* 0x0374BC cmpi.w #$6, $5c(a3); 0x0374C2 beq.w $3756a */
+    if (rd16(m, r->a[3] + 0x5Cu) == 0xBu) return leave(r, 0x03798Cu);  /* 0x0374C6 cmpi.w #$b, $5c(a3); 0x0374CC beq.w $3798c */
+    if ((uint16_t)r->d[2] <= 0x50u) goto L_0374E8;                     /* 0x0374D0 cmpi.w #$50, d2; 0x0374D4 bls.b $374e8 */
+L_0374D6:
+    push_long(m, r, 0x0374DCu);                                        /* 0x0374D6 jsr $2a770.l */
+    if (Kk_02A770(m, r) < 0) return -1;
+    wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x0374DC clr.w $58(a2) */
+    push_long(m, r, 0x0374E6u);                                        /* 0x0374E0 jsr $2a8a2.l */
+    return leave(r, 0x02A8A2u);
+L_0374E6:
+    goto L_0374B6;                                                     /* 0x0374E6 bra.b $374b6 */
+L_0374E8:
+    if ((int16_t)r->d[3] > 0x58) goto L_0374D6;                        /* 0x0374E8 cmpi.w #$58, d3; 0x0374EC bgt.b $374d6 */
+    r->d[0] = set_word(r->d[0], 0x18u);                                /* 0x0374EE move.w #$18, d0 */
+    push_long(m, r, 0x0374F8u);                                        /* 0x0374F2 jsr $2a96a.l */
+    return leave(r, 0x02A96Au);
+L_0374F8:
+    return leave(r, 0x0367D6u);                                        /* 0x0374F8 bra.w $367d6 */
 }

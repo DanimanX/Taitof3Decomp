@@ -87,6 +87,7 @@ int Kk_017256(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x017A00u: goto L_017A00;
     case 0x005BEEu: goto L_005BEE;
     default: goto L_017256;
     }
@@ -176,5 +177,6 @@ L_017A00:
     wr16(m, a2 + 0xB4u, 0x000Eu);                                      /* 0x017A3A move.w #$e, $b4(a2) */
     wr32(m, a2 + 0xB8u, 0x17A52u);                                     /* 0x017A40 move.l #$17a52, $b8(a2) */
     wr16(m, a2 + 0xBEu, 0x00DFu);                                      /* 0x017A48..0x017A4E move.w #$df, $be(a2) ; jmp $6360.w */
+    if (r->pc == 0x017A00u) { r->pc = 0x006360u; return 0; }
     return tail(m, r, Kk_006360, 0x006360u);
 }

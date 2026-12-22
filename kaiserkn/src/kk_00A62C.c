@@ -93,7 +93,7 @@ static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
 static int sKk_029CB6(const f3mem_t *m, f3regs_t *r)
 {
     if (rd16(m, 0x001FFFFEu) == 2u) {                              /* 0x029CB6 cmpi.w #$2, $1ffffe.l; 0x029CBE bne.w $29da6 */
-        /* 0x029CC2..0x029DA4 (no capture reaches it yet) */
+        /* 0x029CC2..0x029DA4 */
         return -1;
     }
     r->a[7] += 4u;                                                 /* 0x029DA6 rts */
@@ -188,7 +188,7 @@ L_00A62C:
     if (w != 0u) {                                                 /* 0x00A63C beq.w $a5a4 */
         w = (uint16_t)(w - 2u);                                    /* 0x00A640 subq.w #$2, $13c0(a5) */
         if ((int16_t)w < 0) {                                      /* 0x00A644 bpl.w $a5a4 */
-            w = 0u;                                                /* 0x00A648 clr.w $13c0(a5) */
+            w = 0u;                                                /* 0x00A648 clr.w $13c0(a5) ; 0x00A64C bra.w $a5a4 */
         }
         wr16(m, a5 + 0x13C0u, w);
     }

@@ -6,12 +6,15 @@ int Kk_00A82C(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x00A82Cu: break;
     case 0x00A86Au: goto L_00A86A;
+    case 0x00A836u: goto L_00A836;                                   /* the path of region 2 (ROM word 0x1FFFFE == 2) */
     default: return -1;
     }
 
     if (rd16(m, 0x001FFFFEu) == 2u) {                                /* 0x00A82C cmpi.w #$2,$1ffffe.l; 0x00A834 bne.b $a83a */
-        /* 0x00A836 jsr $cfe.w (no capture reaches it yet) */
-        return -1;
+L_00A836:
+        push_long(m, r, 0x00A83Au);                                  /* 0x00A836 jsr $cfe.w (ends the task) */
+        r->pc = 0x000CFEu;
+        return 0;
     }
     r->d[7] = 0u;                                                    /* 0x00A83A moveq #0,d7 */
     r->d[6] = 0xFFFFFFFFu;                                           /* 0x00A83C moveq #$ff,d6 */

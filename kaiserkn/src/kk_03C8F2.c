@@ -282,8 +282,12 @@ L_03CE98:
     r->a[7] += 4u; return 0;                                            /* 0x03CEA8 rts */
 }
 
-int Kk_03C8F2(const f3mem_t *m, f3regs_t *r)
+static int run(const f3mem_t *m, f3regs_t *r)
 {
+
+    if (r->pc == 0x0003C976u) goto L_03C976;
+    if (r->pc == 0x0003CB02u) goto L_03CB02;                            /* air hit, entered after D5/D6 are chosen */
+    if (r->pc == 0x0003CB38u) goto L_03CB38;                            /* same, light hits */
     r->d[4] = set_word(r->d[4], (uint16_t)r->d[0]);                     /* 0x03C8F2 move.w d0,d4 */
     r->d[4] = (r->d[4] >> 16) | (r->d[4] << 16);                        /* 0x03C8F4 swap d4 */
     r->a[6] = rd32(m, r->a[2] + 0x6Cu);                                 /* 0x03C8F6 movea.l $6c(a2),a6 */
@@ -317,8 +321,9 @@ L_03C964:
     push_long(m, r, 0x0003C96Eu); if (Kk_03CF60(m, r) < 0) return -1;   /* 0x03C96A jsr $3cf60(pc) */
     if (r->d[0] == 0u) goto L_03C97C;                                   /* 0x03C96E beq $3c97c */
     goto L_03CAAE;                                                      /* 0x03C972 bra $3caae */
-    r->d[5] = set_word(r->d[5], 0x0020u);                               /* 0x03C976 move.w #$20,d5 (dead code after the bra, nothing branches here: not counted) */
-    goto L_03C99A;                                                      /* 0x03C97A bra $3c99a (dead code after the bra, nothing branches here: not counted) */
+L_03C976:
+    r->d[5] = set_word(r->d[5], 0x0020u);                               /* 0x03C976 move.w #$20,d5 */
+    goto L_03C99A;                                                      /* 0x03C97A bra $3c99a */
 L_03C97C:
     r->d[5] = set_word(r->d[5], rd16(m, 0x0003C70Cu + (uint32_t)(int32_t)(int16_t)r->d[6] * 2u)); /* 0x03C97C move.w ($3c70c,d6.w*2),d5 */
     goto L_03C99A;                                                      /* 0x03C982 bra $3c99a */
@@ -488,4 +493,14 @@ L_03CB5C:
     wr8(m, r->a[2] + 0xCu, (uint8_t)r->d[0]);                           /* 0x03CB60 move.b d0,$c(a2) */
     wr8(m, r->a[2] + 0x84u, (uint8_t)r->d[0]);                          /* 0x03CB64 move.b d0,$84(a2) */
     goto L_03CA50;                                                      /* 0x03CB68 bra $3ca50 */
+}
+
+/* 0x03C976 is dead code after a bra: 0x03C976 is entered directly (0x03CB02 and 0x03CB38 too, for the captures), and pc is then where the rts returned to. */
+int Kk_03C8F2(const f3mem_t *m, f3regs_t *r)
+{
+    const int direct = r->pc == 0x0003C976u || r->pc == 0x0003CB02u || r->pc == 0x0003CB38u;
+    const int rc = run(m, r);
+
+    if (direct && rc == 0) r->pc = rd32(m, r->a[7] - 4u);
+    return rc;
 }

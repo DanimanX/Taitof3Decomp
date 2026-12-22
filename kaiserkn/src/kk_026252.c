@@ -389,6 +389,7 @@ L_0265D4:
 L_026608:
     r->a[7] += 2u;                                                     /* 0x026608 addq.l #$2, a7 */
     r->d[0] = 0x0EA0001Fu;                                             /* 0x02660A move.l #$ea0001f, d0 */
+    /* DATA 0x0288E0-0x02895F: Palette source for $26614. D0 selects 32 words of $FFFE. The adjacent bank repeats $F008 32 times before the next palette at $28960. */
     r->a[0] = 0x000288E0u;                                             /* 0x026610 lea.l $288e0(pc), a0 */
     push_long(m, r, 0x00026618u);                                      /* 0x026614 jsr $27fa.w */
     if (Kk_0027FA(m, r) < 0) return -1;

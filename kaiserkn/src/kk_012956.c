@@ -41,6 +41,7 @@ int Kk_012956(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x012960u: goto L_012960;
     case 0x005B10u: goto L_005B10;
     case 0x005BEEu: goto L_005BEE;
     case 0x005D0Au: goto L_005D0A;
@@ -174,5 +175,8 @@ L_005D0C:
     r->pc = 0x005D1Au; return 0;
 L_012956:
     wr16(m, a2 + 0x5Au, 0x0034u);                                      /* 0x012956..0x01295C move.w #$34, $5a(a2) ; jmp $5ca8.w */
+    goto L_005CA8;
+L_012960:
+    wr16(m, a2 + 0x5Au, 0x003Eu);                                      /* 0x012960..0x012966 move.w #$3e, $5a(a2) ; jmp $5ca8.w */
     goto L_005CA8;
 }

@@ -76,16 +76,16 @@ int Kk_00C5E8(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x58u, sKk_00C6A0_dir(m, a2, &d0, 1u, 2u));
         break;
     case 0x0000C6F8u:                                              /* ROM 0x00C6F8 */
-        wr16(m, a2 + 0x58u, 4u);                                   /* 0x00C6F8 move.w #$4, $58(a2) */
+        wr16(m, a2 + 0x58u, 4u);                                   /* 0x00C6F8 move.w #$4, $58(a2) ; 0x00C6FE bra.w $c4de */
         break;
     case 0x0000C702u:                                              /* ROM 0x00C702 */
-        wr16(m, a2 + 0x58u, 3u);                                   /* 0x00C702 move.w #$3, $58(a2) */
+        wr16(m, a2 + 0x58u, 3u);                                   /* 0x00C702 move.w #$3, $58(a2) ; 0x00C708 bra.w $c4de */
         break;
     case 0x0000C70Cu:                                              /* ROM 0x00C70C */
         wr16(m, a2 + 0x58u, sKk_00C6A0_dir(m, a2, &d0, 6u, 5u));
         break;
     case 0x0000C738u:                                              /* ROM 0x00C738 */
-        wr16(m, a2 + 0x58u, 3u);                                   /* 0x00C738 move.w #$3, $58(a2) */
+        wr16(m, a2 + 0x58u, 3u);                                   /* 0x00C738 move.w #$3, $58(a2) ; 0x00C73E bra.w $c4de */
         break;
     case 0x0000C742u:                                              /* ROM 0x00C742 */
         wr16(m, a2 + 0x58u, sKk_00C6A0_dir(m, a2, &d0, 5u, 6u));

@@ -256,6 +256,15 @@ int Kk_086D18(const f3mem_t *m, f3regs_t *r)
         goto L_086E8C;
     case 0x086E9Cu:
         goto L_086E9C;
+    case 0x086D00u:                                                /* called by 0x053A54 and 0x053B54; the scene 0x086BB2 calls it too */
+        r->d[0] = 0xFFFFFFFFu;                                     /* 0x086D00 moveq #$ff, d0 */
+        wr8(m, a5 + 0x760Eu, 0xFFu);                               /* 0x086D02 move.b d0, $760e(a5) */
+        wr8(m, a5 + 0x760Fu, 0xFFu);                               /* 0x086D06 move.b d0, $760f(a5) */
+        wr8(m, a5 + 0x7614u, 0u);                                  /* 0x086D0A sf.b $7614(a5) */
+        r->a[0] = a5 + 0x7610u;                                    /* 0x086D0E lea.l $7610(a5), a0 */
+        r->d[5] = set_word(r->d[5], 0xFB00u);                      /* 0x086D12 move.w #$fb00, d5 */
+        r->d[7] = 2u;                                              /* 0x086D16 moveq #$2, d7 */
+        goto L_086D18;
     default:
         return -1;
     }

@@ -8,6 +8,7 @@ static int Kk_00AFBC_B222(const f3mem_t *m, f3regs_t *r)
 {
     unsigned i;
 
+    if (r->pc == 0x00B250u) goto L_B250;
     r->a[1] = 0x00B20Eu;                                    /* 0x00B222 */
     r->a[0] = r->a[5] + 0x3104u;                            /* 0x00B226 */
     for (i = 0; i < 10u; i++) {                             /* 0x00B22A..0x00B22E */
@@ -28,6 +29,14 @@ static int Kk_00AFBC_B222(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00B250u);                             /* 0x00B24C jsr $a86 */
     r->pc = 0x000A86u;
     return 0;
+L_B250:
+    r->a[7] += 2u;                                          /* 0x00B250 addq.l #2,a7 */
+    wr32(m, r->a[2] + 0xE0u, rd32(m, r->a[2] + 0xE0u) + r->d[7]); /* 0x00B252 add.l d7,$e0(a2): the score */
+    if (rd32(m, r->a[2] + 0xE0u) > 99999999u)               /* 0x00B256 cmpi.l #$5f5e0ff,$e0(a2) ; 0x00B25E bls.b $b268 */
+        wr32(m, r->a[2] + 0xE0u, 99999999u);                /* 0x00B260 move.l #$5f5e0ff,$e0(a2) */
+    r->pc = rd32(m, r->a[7]);                               /* 0x00B268 rts */
+    r->a[7] += 4u;
+    return 0;
 }
 
 int Kk_00AFBC(const f3mem_t *m, f3regs_t *r)
@@ -35,6 +44,10 @@ int Kk_00AFBC(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t wait;
 
+    if (r->pc == 0x00B250u) {                               /* 0x00B222 goes on after its wait and returns */
+        if (Kk_00AFBC_B222(m, r)) return -1;
+        if (r->pc != 0x00B024u && r->pc != 0x00B05Eu) return 0;
+    }
     switch (r->pc) {
     case 0x00AFDCu: goto L_AFDC;
     case 0x00AFE8u: goto L_AFE8;

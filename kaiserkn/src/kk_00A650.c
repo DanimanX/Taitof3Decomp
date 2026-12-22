@@ -30,12 +30,13 @@ static int sKk_00A770(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x00A7EA rts */
         return 0;
     }
-    /* 0x00A77A (no capture reaches it yet, not counted) */
+    /* 0x00A77A */
     return -1;
 }
 
 int Kk_00A650(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x00A660u) goto L_00A660;              /* the path of region 2 (ROM word 0x1FFFFE == 2) */
     /* 0x00A650  moveq #$0, d5 */
     r->d[5] = 0u;
     /* 0x00A652  sf.b $30c2(a5) */
@@ -43,8 +44,13 @@ int Kk_00A650(const f3mem_t *m, f3regs_t *r)
     /* 0x00A656  cmpi.w #$2, $1ffffe.l */
     /* 0x00A65E  bne.b $a672 */
     if (rd16(m, 0x001FFFFEu) == 0x0002u) {
-        /* 0x00A660 (no capture reaches it yet, not counted) */
-        return -1;
+L_00A660:
+        r->d[0] = (r->d[0] & 0xFFFFFF00u) | (rd8(m, r->a[5] + 0x3158u) & 0xF0u);  /* 0x00A660 move.b $3158(a5), d0 ; 0x00A664 andi.b #$f0, d0 */
+        if ((uint16_t)r->d[0] != 0x0010u) {             /* 0x00A668 cmpi.w #$10, d0 ; 0x00A66C bne.b $a6de */
+            r->pc = 0x00A6DEu;
+            return Kk_00A6CA(m, r);
+        }
+        r->d[7] = set_word(r->d[7], 0x001Du);           /* 0x00A66E move.w #$1d, d7 */
     }
     /* 0x00A672  move.w #$8300, d6 */
     r->d[6] = (r->d[6] & 0xFFFF0000u) | 0x8300u;

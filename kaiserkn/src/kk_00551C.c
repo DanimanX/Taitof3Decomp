@@ -36,6 +36,7 @@ L_005548:
     goto L_00556A;                                                   /* 0x00555A bra.b $556a */
 L_00555C:
     r->d[0] = 0x1620001Fu;                                           /* 0x00555C move.l #$1620001f, d0 */
+    /* DATA 0x005572-0x0055B1: $5562 loads A0 for $27FA, which queues 32 palette words (D0.w = $1F) via $27E8 and $2D7A. */
     r->a[0] = 0x005572u;                                             /* 0x005562 lea.l $5572(pc), a0 */
     CALL(Kk_0027FA, 0x0027FAu, 0x00556Au);                           /* 0x005566 jsr $27fa.w */
 L_00556A:

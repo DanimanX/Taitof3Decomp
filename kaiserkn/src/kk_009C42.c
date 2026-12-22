@@ -17,18 +17,19 @@ int Kk_009C42(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, a5 + 0x27F8u);
     /* 0x009C50  bpl.b $9c56 */
     if ((d0w & 0x8000u) != 0u) {
-        /* 0x009C52  move.w #$1f, d0 (no capture reaches it yet, not counted) */
+        /* 0x009C52  move.w #$1f, d0 */
         d0w = 0x001Fu;
     }
     /* 0x009C56  cmpi.w #$1f, d0 ; 0x009C5A  ble.b $9c5e */
     if ((int16_t)d0w > 0x001F) {
-        /* 0x009C5C  clr.w d0 (no capture reaches it yet, not counted) */
+        /* 0x009C5C  clr.w d0 */
         d0w = 0x0000u;
     }
     /* 0x009C5E  move.w d0, $27f8(a5) */
     r->d[0] = set_word(r->d[0], d0w);
     wr16(m, a5 + 0x27F8u, d0w);
 
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                  /* 0x009C62  rts */
     return 0;
 }

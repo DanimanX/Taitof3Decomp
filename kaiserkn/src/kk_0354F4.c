@@ -1,0 +1,19 @@
+/* ROM 0x0354F4: AI handlers 0x0354F4-0x035509 (ptr targets of the jump table 0x03381A), ending in 0x0338FE, 0x0341F4 */
+#include "kk_auto.h"
+
+/* leave the segment at another ROM address (external branch, or a callee that can yield) */
+static int leave(f3regs_t *r, uint32_t pc)
+{
+    r->pc = pc;
+    return 0;
+}
+
+int Kk_0354F4(const f3mem_t *m, f3regs_t *r)
+{
+    wr16(m, r->a[2] + 0x138u, 0u);                                     /* 0x0354F4 clr.w $138(a2) */
+    push_long(m, r, 0x0354FEu);                                        /* 0x0354F8 jsr $2ae04.l */
+    if (Kk_02AE04(m, r) < 0) return -1;
+    if ((uint16_t)r->d[0] == 0u) return leave(r, 0x0338FEu);           /* 0x0354FE beq.w $338fe */
+    r->a[0] = 0x03550Au;                                               /* 0x035502 lea.l $3550a(pc), a0 */
+    return leave(r, 0x0341F4u);                                        /* 0x035506 bra.w $341f4 */
+}

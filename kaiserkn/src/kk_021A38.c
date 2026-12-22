@@ -68,31 +68,10 @@ L_021A38:
     wr32(m, a2 + 0x04u, rd32(m, a2 + 0x04u) + d1);
     /* 0x021A9A  jsr $4f858.l */
     push_long(m, r, 0x00021AA0u);
-    if (Kk_04F858(m, r) != 0)
+    if (Kk_04F858(m, r) < 0)
         return -1;
-
-    /* 0x021AA0  beq.b $21ac0 ; 0x021AA2  cmpi.w #$1, d0 ; 0x021AA6  bne.b $21ac0 */
-    if ((r->d[0] & 0xFFFFu) == 1u) {
-        /* 0x021AA8..0x021ABE (no capture reaches it yet, not counted) */
-        return -1;
-    }
-
-    /* 0x021AC0  lea.l $22564(pc), a4 */
-    r->a[4] = 0x00022564u;
-    /* 0x021AC4  cmpi.w #$3, $56(a2) ; 0x021ACA  blt.b $21ad0 */
-    if ((int16_t)rd16(m, a2 + 0x56u) >= 3) {
-        /* 0x021ACC  lea.l $226bc(pc), a4 */
-        r->a[4] = 0x000226BCu;
-    }
-
-    /* 0x021AD0  tst.w $54(a2) ; 0x021AD4  bne.b $21adc */
-    if (rd16(m, a2 + 0x54u) != 0u) {
-        /* 0x021ADC (no capture reaches it yet, not counted) */
-        return -1;
-    }
-
-    /* 0x021AD6  jsr $220b6(pc) */
-    push_long(m, r, 0x00021ADAu);
-    r->pc = 0x000220B6u;
-    return Kk_0220B6(m, r);
+    /* 0x021AA0 begins with the beq on the Z flag of that result (kk_021AA0.c) */
+    r->sr = (uint16_t)((uint16_t)r->d[0] == 0u ? r->sr | 0x04u : r->sr & ~0x04u);
+    r->pc = 0x00021AA0u;
+    return Kk_021AA0(m, r);
 }

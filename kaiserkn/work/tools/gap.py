@@ -55,7 +55,7 @@ def insns():
 def line_claims(l):
     """addresses one source line claims as translated (same rule as real_cov.py)"""
     if BAD.search(l): return set()
-    s = {int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6})", l)}
+    s = {int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6})(?![0-9A-Fa-f])", l)}
     for b, e in re.findall(r"0x([0-9A-Fa-f]{6})\s*(?:\.\.|-)\s*0x([0-9A-Fa-f]{6})", l):
         b, e = int(b, 16), int(e, 16)
         if 0 <= e - b <= 0x400: s |= set(range(b, e + 1))

@@ -124,7 +124,7 @@ int Kk_029374(const f3mem_t *m, f3regs_t *r)
         off12 = (int16_t)rd16(m, a6 - 0x12u);
         d0w = (uint16_t)(d0w + (uint16_t)off12 + 0x00CFu);         /* 0x029472..0x029476 add.w -$12(a6),d0 ; addi.w #$cf,d0 */
         if ((int16_t)d0w < 0) {                                    /* 0x02947A bpl.b $29480 */
-            d0w = 0u;                                              /* 0x02947C moveq #$0,d0 */
+            d0w = 0u;                                              /* 0x02947C..0x02947E moveq #$0,d0 ; bra.b $29492 */
         } else if (d0w > 0x00FFu) {                                /* 0x029480..0x029484 cmpi.w #$ff,d0 ; bls.b $29492 */
             if (d0w > 0x01FFu) {                                   /* 0x029486..0x02948A cmpi.w #$1ff,d0 ; bls.b $2948e */
                 d0w = 0x00FFu;                                     /* 0x02948C moveq #$ff,d0 */
@@ -134,7 +134,7 @@ int Kk_029374(const f3mem_t *m, f3regs_t *r)
 
         d1w = (uint16_t)(d1w + (uint16_t)off12 + 0x00CFu);         /* 0x029492..0x029496 add.w -$12(a6),d1 ; addi.w #$cf,d1 */
         if ((int16_t)d1w < 0) {                                    /* 0x02949A bpl.b $294a0 */
-            d1w = 0u;                                              /* 0x02949C moveq #$0,d1 */
+            d1w = 0u;                                              /* 0x02949C..0x02949E moveq #$0,d1 ; bra.b $294b2 */
         } else if (d1w > 0x00FFu) {                                /* 0x0294A0..0x0294A4 cmpi.w #$ff,d1 ; bls.b $294b2 */
             if (d1w > 0x01FFu) {                                   /* 0x0294A6..0x0294AA cmpi.w #$1ff,d1 ; bls.b $294ae */
                 d1w = 0x00FFu;                                     /* 0x0294AC moveq #$ff,d1 */
@@ -161,12 +161,12 @@ int Kk_029374(const f3mem_t *m, f3regs_t *r)
             }
             d5w = (uint16_t)(d5w - 1u);                            /* 0x0294D8 dbra d5,$294b6 */
             if (d5w == 0xFFFFu) {
-                break;
+                break;                                             /* 0x0294DC bra.w $29436 */
             }
         }
     }
 
-    a4 = rd32(m, a6 - 8u);                                         /* 0x0294E2 movea.l -$8(a6),a4 */
+    a4 = rd32(m, a6 - 8u);                                         /* 0x0294E0..0x0294E2 moveq #$0,d0 (the zero stored below) ; movea.l -$8(a6),a4 */
     while (a0 > a4) {                                              /* 0x0294E6..0x0294EE cmpa.l a4,a0 ; bls.b $294f0 */
         a1 -= 2u;                                                  /* 0x0294EA move.w d0,-(a1) */
         wr16(m, a1, 0u);

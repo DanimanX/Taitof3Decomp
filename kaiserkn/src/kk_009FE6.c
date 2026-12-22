@@ -52,7 +52,7 @@ int Kk_009FE6(const f3mem_t *m, f3regs_t *r)
         }
         r->d[6] = (r->d[6] & 0xFFFF0000u) | attr;
         r->a[0] = r->a[1];                                         /* 0x009FF4 movea.l a1,a0 */
-        val = rd16(m, r->a[2]);                                    /* 0x009FF6 move.w (a2)+,d0 */
+        val = rd16(m, r->a[2]);                                    /* 0x009FF6 move.w (a2)+,d0 ; 0x009FF8 move.w d0,d0 */
         r->a[2] += 2u;
         r->d[0] = (r->d[0] & 0xFFFF0000u) | val;
 

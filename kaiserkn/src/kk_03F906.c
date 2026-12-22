@@ -155,7 +155,6 @@ static int sKk_040E46(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x040E58 rts */
         return 0;
     }
-    /* 0x040E4C..0x040E56 (no capture reaches it yet, not counted) */
     push_word(m, r, 1u);
     push_long(m, r, 0x00040E54u);
     r->pc = 0x000A86u;
@@ -203,6 +202,7 @@ int Kk_03F906(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x03F906u: goto L_03F906;
     case 0x03F928u: goto L_03F928;
+    case 0x03F9BEu: goto L_03F9BE;                                 /* 0x0436B6 yields inside itself and returns here */
     case 0x03F9DAu: goto L_03F9DA;
     default: return -1;
     }
@@ -304,10 +304,16 @@ L_03F928:
     if (rc > 0) {
         return 0;
     }
-    /* 0x03F9BE..0x03F9D6 (no capture reaches it yet, not counted) */
-    return -1;
-
+L_03F9BE:
+    wr8(m, r->a[5] + 0x4557u, 0xFFu);                                   /* 0x03F9BE st $4557(a5) */
+    if (rd16(m, r->a[5] + 0x13A6u) == 0x0001u) goto L_03F9CE;           /* 0x03F9C2 cmpi.w #$1,$13a6(a5); 0x03F9C8 beq $3f9ce */
+    wr8(m, r->a[5] + 0x4557u, 0u);                                      /* 0x03F9CA sf $4557(a5) */
+L_03F9CE:
+    push_long(m, r, 0x0003F9D2u); if (Kk_04331E(m, r) < 0) return -1;   /* 0x03F9CE jsr $4331e(pc) */
+    push_word(m, r, 0x0001u);                                           /* 0x03F9D2 move.w #$1,-(a7) */
+    push_long(m, r, 0x0003F9DAu); r->pc = 0x00000A86u; return 0;        /* 0x03F9D6 jsr $a86.w */
 L_03F9DA:
-    /* 0x03F9DA..0x03F9E0 (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 2u;                                                      /* 0x03F9DA addq.l #2,a7 */
+    wr8(m, r->a[5] + 0x45B7u, 0xFFu);                                   /* 0x03F9DC st $45b7(a5) */
+    r->pc = 0x0003F9E6u; return 0;                                          /* 0x03F9E0 bra $3f9e6 */
 }

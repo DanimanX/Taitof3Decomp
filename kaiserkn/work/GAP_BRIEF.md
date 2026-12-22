@@ -99,3 +99,7 @@ missing branch, translate and capture it like any other gap. Never put an addres
 - Kk_0066DE protocol (fixed 06:45, stable): with r->pc = 0x0066DE (or 0x00690A to resume) it runs as a task: pushes and returns 0 with
   r->pc = 0xA86 at the yield. With any other r->pc it returns -1 at 0x006902 BEFORE the two pushes (older callers do them). Do not change it.
 - A shared routine keeps its contract with the installed callers; `accept` tests all (transitive) callers against your draft before installing (seconds, outside the lock).
+- "Dead" code (a test whose result is fixed in this ROM, code nobody jumps to) is still validated: inject in mid-routine with
+  F3_INJECT_REGS=PC=<insn after the impossible test>,Dn=... and let the C resume there through r->pc. Only leave a stub when MAME itself cannot
+  run it to a stable exit. Say in a comment that the game never gets there.
+- 0xXXXXXXXX (8 digits) literals no longer count as addresses: write 6-digit addresses in the comments.

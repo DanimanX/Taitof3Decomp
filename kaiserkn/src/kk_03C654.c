@@ -3,6 +3,7 @@
 
 int Kk_03C654(const f3mem_t *m, f3regs_t *r)
 {
+    /* DATA 0x03C70C-0x03C70F: first words of the table that 0x03C97C and 0x03CAAE read with move.w ($3c70c,d6.w*2),d5; it follows the bra */
     switch (r->pc) {
     case 0x0003C654u: goto L_03C654;
     case 0x0003C678u: goto L_03C678;

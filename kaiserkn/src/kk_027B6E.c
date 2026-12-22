@@ -16,9 +16,9 @@ int Kk_027B6E(const f3mem_t *m, f3regs_t *r)
     r->a[7] = (uint32_t)((int32_t)r->a[7] - 0x0108);
 
     wr32(m, r->a[6] - 0x0108u,
-         rd32(m, 0x00027E20u + (uint32_t)((int32_t)(int16_t)d0 * 4))); /* 0x027B76 move.l (0x2a8,pc,d0.w*4),-$108(a6) */
+         rd32(m, 0x00027E20u + (uint32_t)((int32_t)(int16_t)d0 * 4))); /* 0x027B76..0x027B7E move.l (0x2a8,pc,d0.w*4),-$108(a6) ; nop */
     wr16(m, r->a[6] - 0x0102u,
-         rd16(m, 0x00027E2Cu + (uint32_t)((int32_t)(int16_t)d0 * 2))); /* 0x027B80 move.w (0x2aa,pc,d0.w*2),-$102(a6) */
+         rd16(m, 0x00027E2Cu + (uint32_t)((int32_t)(int16_t)d0 * 2))); /* 0x027B80..0x027B88 move.w (0x2aa,pc,d0.w*2),-$102(a6) ; nop */
 
     d7w = 0x000Fu;                                                   /* 0x027B8A moveq #$f,d7 */
     a4 = r->a[6] - 0x0100u;                                          /* 0x027B8C lea -$100(a6),a4 */

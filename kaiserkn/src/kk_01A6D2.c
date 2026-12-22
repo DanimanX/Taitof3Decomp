@@ -238,8 +238,7 @@ int Kk_01A6D2(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((int16_t)(uint16_t)r->d[0] > 0x0048) {                     /* 0x01A704..0x01A708 cmpi.w #$48,d0 ; ble.b $1a714 */
-        /* 0x01A70A (no capture reaches it yet, not counted) */
-        wr16(m, a2 + 0x5Au, 0x0025u);
+        wr16(m, a2 + 0x5Au, 0x0025u);                              /* 0x01A70A move.w #$25,$5a(a2) */
     } else {
         wr16(m, a2 + 0x5Au, 0x001Bu);                              /* 0x01A714 move.w #$1b,$5a(a2) */
     }

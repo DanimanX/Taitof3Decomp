@@ -83,8 +83,9 @@ L_0552AC:
     goto L_055310;
 
 L_0552D2:
-    /* 0x0552D2 (no capture reaches it yet): jsr $cfe.w */
-    return -1;
+    push_long(m, r, 0x000552D6u);                                      /* 0x0552D2 jsr $cfe.w */
+    r->pc = 0x00000CFEu;
+    return 0;
 
 L_0552DE:
     /* 0x0552DE (no capture reaches it yet): addq.l #$2, a7 */

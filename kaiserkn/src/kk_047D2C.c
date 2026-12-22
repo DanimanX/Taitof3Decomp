@@ -3,15 +3,14 @@
 
 int Kk_047D2C(const f3mem_t *m, f3regs_t *r)
 {
-    uint16_t d1w = (uint16_t)(r->d[0] & 0xFF00u);                  /* 0x047D32/3C move.w d0,d1 ; clr.b d1 */
-    uint16_t factor;
-
-    if (rd16(m, r->a[5] - 0x7EFAu) == 0u) {                        /* 0x047D2C..0x047D30 tst.w -$7efa(a5) ; bne.b $47d3c */
-        factor = 0x00AFu;                                          /* 0x047D32..0x047D3A (no capture reaches it yet, not counted) */
-    } else {
-        factor = 0x00AEu;                                          /* 0x047D40 mulu.w #$ae,d1 */
-    }
-    r->d[1] = (uint32_t)d1w * (uint32_t)factor;
-    r->a[7] += 4u;                                                 /* 0x047D3A / 0x047D44 rts */
-    return 0;
+    if (rd16(m, r->a[5] - 0x7EFAu) != 0u) goto L_047D3C;                /* 0x047D2C tst.w -$7efa(a5); 0x047D30 bne $47d3c */
+    r->d[1] = set_word(r->d[1], (uint16_t)r->d[0]);                     /* 0x047D32 move.w d0,d1 */
+    r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0u;                             /* 0x047D34 clr.b d1 */
+    r->d[1] = (uint32_t)(uint16_t)r->d[1] * 0x00AFu;                    /* 0x047D36 mulu.w #$af,d1 */
+    r->a[7] += 4u; return 0;                                            /* 0x047D3A rts */
+L_047D3C:
+    r->d[1] = set_word(r->d[1], (uint16_t)r->d[0]);                     /* 0x047D3C move.w d0,d1 */
+    r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0u;                             /* 0x047D3E clr.b d1 */
+    r->d[1] = (uint32_t)(uint16_t)r->d[1] * 0x00AEu;                    /* 0x047D40 mulu.w #$ae,d1 */
+    r->a[7] += 4u; return 0;                                            /* 0x047D44 rts */
 }

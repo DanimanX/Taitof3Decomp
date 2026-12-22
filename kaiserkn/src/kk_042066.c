@@ -151,7 +151,7 @@ L_0420D8:
             if (rd16(m, r->a[6] - 0x40u) == 0u) /* 0x04215C addi.w #$182, d0; 0x042160 bra $42166 */
                 r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 0x0182u));
             else
-                r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 0x0194u));
+                r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 0x0194u)); /* 0x042162 addi.w #$194, d0 */
             /* 0x042166 lsl.w #$4, d0; 0x042168 swap d0; 0x04216A move.w #$1f, d0 */
             r->d[0] = set_word(r->d[0], (uint16_t)((r->d[0] & 0xFFFFu) << 4));
             r->d[0] = (r->d[0] >> 16) | (r->d[0] << 16);

@@ -11,7 +11,7 @@ int Kk_06EDFE(const f3mem_t *m, f3regs_t *r)
     byte0 = rd8(m, a0);                            /* 0x06EDFE cmpi.b #$2f,(a0) */
 
     if (byte0 == 0x2F || byte0 == 0x23) {          /* 0x06EE02/0x06EE08 beq */
-        wr8(m, a0, 0x20);                          /* 0x06EE1A move.b #$20,(a0) */
+        wr8(m, a0, 0x20);                          /* 0x06EE1A move.b #$20,(a0) ; 0x06EE1E bra.b $6ee18 */
     } else {
         /* 0x06EE0A jsr $6EE32 */
         push_long(m, r, 0x06EE0E);

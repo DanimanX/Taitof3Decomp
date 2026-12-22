@@ -571,7 +571,6 @@ L_004592:
     r->a[0] = a5 + 0x31CCu;                                        /* 0x004594 lea.l $31cc(a5),a0 */
     r->a[1] = a5 + 0x33CCu;                                        /* 0x004598 lea.l $33cc(a5),a1 */
     if (rd16(m, a5 + 0x13A4u) == 1u && rd8(m, a5 + 0x45B6u) == 0u) { /* 0x00459C..0x0045A8 */
-        /* 0x0045AA (no capture reaches it yet, not counted) */
         push_word(m, r, 0x28u);                                    /* 0x0045AA move.w #$28,-(a7) */
         push_long(m, r, 0x000045B2u);                              /* 0x0045AE jsr $a86.w */
         r->pc = 0x000A86u;

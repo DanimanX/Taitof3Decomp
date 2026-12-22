@@ -12,7 +12,7 @@ int Kk_024024(const f3mem_t *m, f3regs_t *r)
     }
 
     if (rd16(m, a3 + 0x14u) == 6u) {                               /* 0x02402E..0x024034 cmpi.w #$6,$14(a3) ; bne.b $2403e */
-        r->a[1] = 0x00444740u;                                     /* 0x024036 movea.l #$444740,a1 */
+        r->a[1] = 0x00444740u;                                     /* 0x024036..0x02403C movea.l #$444740,a1 ; bra.b $24044 */
     } else {
         r->a[1] = 0x004447C0u;                                     /* 0x02403E movea.l #$4447c0,a1 */
     }

@@ -1,55 +1,36 @@
 /* ROM 0x02D630: roll PRNG attack distance/delay in D0, check range via Kk_02AC20 (D0.w=0xE0) and aggressiveness via Kk_02AE04, exiting to 0x02D4D8. */
 #include "kk_auto.h"
 
-/* ROM 0x001FFA: advance 16-bit PRNG state at (A5-0x1E40) and return new word in D0.w. */
-static void helper_001FFA(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d0w = rd16(m, a5 - 0x1E40u);                          /* 0x001FFA move.w -$1e40(a5),d0 */
-
-    d0w ^= 0x9630u;                                                /* 0x001FFE eori.w #$9630,d0 */
-    d0w = (uint16_t)(d0w - 0x6553u);                               /* 0x002002 subi.w #$6553,d0 */
-    d0w = (uint16_t)((d0w << 2) | (d0w >> 14));                    /* 0x002006 rol.w #2,d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    wr16(m, a5 - 0x1E40u, d0w);                                    /* 0x002008 move.w d0,-$1e40(a5) */
-    r->a[7] += 4u;                                                 /* 0x00200C rts */
-}
+/* jsr: push the return address and run the callee; when it (or a helper below it) yields
+ * at 0x000A86, stop here: the task goes on later at one of the resume PCs of the switch. */
+#define CALL(fn, target, ret) do { \
+        push_long(m, r, ret); r->pc = (target); \
+        if (fn(m, r) < 0) return -1; \
+        if (r->pc == 0x000A86u) return 0; } while (0)
 
 int Kk_02D630(const f3mem_t *m, f3regs_t *r)
 {
-    uint16_t d0w;
-
-    do {
-        push_long(m, r, 0x0002D634u);                              /* 0x02D630 jsr $1ffa.w */
-        helper_001FFA(m, r);
-        d0w = (uint16_t)(r->d[0] & 0x0003u);                       /* 0x02D634 andi.w #$3,d0 */
-        r->d[0] = set_word(r->d[0], d0w);
-    } while (d0w == 0u);                                           /* 0x02D638 beq.b $2d630 */
-
-    d0w = (uint16_t)(d0w << 3);                                    /* 0x02D63A lsl.w #$3,d0 */
-    r->d[0] = ((uint32_t)d0w << 16) | 0x00E0u;                     /* 0x02D63C..0x02D63E swap d0 ; move.w #$e0,d0 */
-
-    push_long(m, r, 0x0002D648u);                                  /* 0x02D642 jsr $2ac20.l */
-    if (Kk_02AC20(m, r) < 0) {
-        return -1;
+    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x02D648u: goto L_02D648;
+    case 0x02D662u: goto L_02D662;
+    default: break;
     }
-
-    push_long(m, r, 0x0002D64Eu);                                  /* 0x02D648 jsr $2ae04.l */
-    if (Kk_02AE04(m, r) < 0) {
-        return -1;
-    }
-    if ((uint16_t)r->d[0] != 0u) {                                 /* 0x02D64E bne.w $2d4d8 */
-        return 0;                                                  /* exits to 0x02D4D8 (stack untouched) */
-    }
-
-    push_long(m, r, 0x0002D656u);                                  /* 0x02D652 jsr $1ffa.w */
-    helper_001FFA(m, r);
-    d0w = (uint16_t)(r->d[0] & 0x0003u);                           /* 0x02D656 andi.w #$3,d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w == 0u) {                                               /* 0x02D65A beq.w $2d4d8 */
-        return 0;                                                  /* exits to 0x02D4D8 (stack untouched) */
-    }
-
-    /* 0x02D65E (no capture reaches it yet, not counted) -> 0x02D86C -> 0x02A96A -> 0x02A8A2 -> 0x000A86 (task yield, undecompiled) */
-    return -1;
+L_02D630:
+    CALL(Kk_001FFA, 0x001FFAu, 0x02D634u);                           /* 0x02D630 jsr $1ffa.w */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 3u));           /* 0x02D634 andi.w #$3, d0 */
+    if ((uint16_t)r->d[0] == 0u) goto L_02D630;                      /* 0x02D638 beq.b $2d630 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] << 3));           /* 0x02D63A lsl.w #$3, d0 */
+    r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                     /* 0x02D63C swap d0 */
+    r->d[0] = set_word(r->d[0], 0xE0u);                              /* 0x02D63E move.w #$e0, d0 */
+    CALL(Kk_02AC20, 0x02AC20u, 0x02D648u);                           /* 0x02D642 jsr $2ac20.l */
+L_02D648:
+    CALL(Kk_02AE04, 0x02AE04u, 0x02D64Eu);                           /* 0x02D648 jsr $2ae04.l */
+    if ((uint16_t)r->d[0] != 0u) { r->pc = 0x02D4D8u; return 0; }    /* 0x02D64E bne.w $2d4d8 */
+L_02D652:
+    CALL(Kk_001FFA, 0x001FFAu, 0x02D656u);                           /* 0x02D652 jsr $1ffa.w */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 3u));           /* 0x02D656 andi.w #$3, d0 */
+    if ((uint16_t)r->d[0] == 0u) { r->pc = 0x02D4D8u; return 0; }    /* 0x02D65A beq.w $2d4d8 */
+    CALL(Kk_02D86C, 0x02D86Cu, 0x02D662u);                           /* 0x02D65E jsr $2d86c(pc) */
+L_02D662:
+    goto L_02D652;                                                   /* 0x02D662 bra.b $2d652 */
 }

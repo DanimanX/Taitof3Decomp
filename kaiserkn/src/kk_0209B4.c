@@ -49,8 +49,9 @@ L_0209CA:
     r->d[3] = (r->d[3] >> 16) | (r->d[3] << 16);
     /* 0x0209D0  cmpi.w #$60, d7 ; 0x0209D4  beq.b $20a1a */
     if ((r->d[7] & 0xFFFFu) == 0x0060u) {
-        /* 0x020A1A (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x00020A1Eu);                    /* 0x020A1A jsr $cfe.w (task ends) */
+        r->pc = 0x00000CFEu;
+        return 0;
     }
     /* 0x0209D6  cmpi.w #$40, d7 ; 0x0209DA  ble.b $209e2 */
     if ((int16_t)(r->d[7] & 0xFFFFu) > 0x0040) {

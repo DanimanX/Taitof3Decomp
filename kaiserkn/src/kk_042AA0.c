@@ -55,7 +55,7 @@ L_042AA0:
     r->a[7] = a6 - 0x20u;
 
     wr32(m, a6 - 0x0Cu, 0x00070000u);                              /* 0x042AB4 move.l #$70000, -$c(a6) */
-    wr8(m, a6 - 0x02u, 0x00u);                                     /* 0x042ABC sf.b -$2(a6) */
+    wr8(m, a6 - 0x02u, 0x00u);                                     /* 0x042ABC sf.b -$2(a6) ; 0x042AC0 bra.b $42ace */
 
     /* 0x042ACE */
     wr16(m, a6 - 0x20u, 0x0001u);                                  /* 0x042ACE move.w #$1, -$20(a6) */

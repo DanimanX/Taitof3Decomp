@@ -8,7 +8,7 @@ static int sKk_047AFE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint32_t a0 = a5 + 0x4E14u;                                    /* 0x047AFE lea.l $4e14(a5),a0 */
-    uint32_t a1 = a5 + 0x5254u;                                    /* 0x047B02 lea.l $5254(a5),a1 */
+    uint32_t a1 = a5 + 0x5254u;                                    /* 0x047B02 lea.l $5254(a5),a1 ; 0x047B06 bra.b $47b10 */
     uint32_t d0 = 0x00800080u;                                     /* 0x047B18 move.l #$800080,d0 */
     uint32_t d1 = 0x003F003Fu;                                     /* 0x047B1E move.l #$3f003f,d1 */
     uint16_t d2w;

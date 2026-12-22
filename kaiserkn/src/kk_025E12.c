@@ -4,7 +4,7 @@
 int Kk_025E12(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t idx = (uint16_t)(r->d[0] & 0x00FFu);                  /* 0x025E12 andi.w #$ff, d0 */
-    uint16_t task_id = rd16(m, 0x00025E30u + (uint32_t)idx * 2u);  /* 0x025E16 move.w $25e30(pc, d0.w*2), d0 */
+    uint16_t task_id = rd16(m, 0x00025E30u + (uint32_t)idx * 2u);  /* 0x025E16..0x025E1C move.w $25e30(pc, d0.w*2), d0 ; nop ; nop */
 
     r->d[0] = set_word(r->d[0], task_id);
     push_long(m, r, r->a[0]);                                      /* 0x025E1E move.l a0, -(a7) */

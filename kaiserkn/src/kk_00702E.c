@@ -55,7 +55,7 @@ static int sKk_007864(const f3mem_t *m, f3regs_t *r)
     r->d[1] = d1;
     r->d[2] = d2;
     if ((rd8(m, a2 + 2u) & 0x80u) != 0u) {                         /* 0x007882..0x007888 */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078BC (no capture reaches it yet, not counted) */
+        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078BC */
         r->a[7] += 4u;
         return 0;
     }
@@ -84,7 +84,7 @@ static int sKk_007864(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         d3 = (d3 & 0xFFFFFF00u) | (uint8_t)(~rd8(m, a0));          /* 0x0078AA..0x0078AC */
         if ((d3 & (1u << d1)) == 0u) {                             /* 0x0078AE..0x0078B0 */
-            r->d[0] = 0xFFFFFFFFu;                                 /* 0x0078BC (no capture reaches it yet, not counted) */
+            r->d[0] = 0xFFFFFFFFu;                                 /* 0x0078BC */
             r->d[3] = d3;
             r->d[4] = d4;
             r->a[0] = a0;
@@ -120,7 +120,7 @@ static int sKk_0078C8(const f3mem_t *m, f3regs_t *r)
 
     r->a[0] = a0;
     if (rd8(m, r->a[5] + 0x139Au) != 0u || (rd8(m, a2 + 2u) & 0x80u) != 0u) { /* 0x0078CC..0x0078D8 */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078FC (no capture reaches it yet, not counted) */
+        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078FC */
         r->a[7] += 4u;
         return 0;
     }
@@ -152,7 +152,7 @@ static int sKk_0078C8(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    r->d[0] = 0xFFFFFFFFu;                                         /* 0x0078FC (no capture reaches it yet, not counted) */
+    r->d[0] = 0xFFFFFFFFu;                                         /* 0x0078FC */
     r->d[2] = d2;
     r->d[3] = d3;
     r->d[4] = d4;
@@ -192,7 +192,7 @@ static int sKk_007904(const f3mem_t *m, f3regs_t *r)
             r->d[1] = d1;
             r->a[0] = a0;
             r->a[1] = a1;
-            r->a[7] += 4u;                                         /* 0x00793A (no capture reaches it yet, not counted) */
+            r->a[7] += 4u;                                         /* 0x00793A */
             return 0;
         }
     }
@@ -218,7 +218,7 @@ static int sKk_007904(const f3mem_t *m, f3regs_t *r)
                 r->d[1] = d1;
                 r->a[0] = a0;
                 r->a[1] = a1;
-                r->a[7] += 4u;                                     /* 0x007954 (no capture reaches it yet, not counted) */
+                r->a[7] += 4u;                                     /* 0x007954 */
                 return 0;
             }
         }
@@ -231,7 +231,7 @@ static int sKk_007904(const f3mem_t *m, f3regs_t *r)
         uint8_t b = (uint8_t)((uint8_t)(~rd8(m, a0)) & 0x0Fu);     /* 0x00796E..0x007972 */
         d1 = (d1 & 0xFFFFFF00u) | b;
         if (b != rd8(m, a1)) {                                     /* 0x007976..0x007978 */
-            r->d[0] = 0xFFFFFFFFu;                                 /* 0x007984 (no capture reaches it yet, not counted) */
+            r->d[0] = 0xFFFFFFFFu;                                 /* 0x007984 */
             r->d[1] = d1;
             r->a[0] = a0;
             r->a[1] = a1;
@@ -308,13 +308,13 @@ int Kk_00702E(const f3mem_t *m, f3regs_t *r)
         }
         /* 0x00708E */
         if (rd16(m, rd32(m, a2 + 0x2Cu) + 0x58u) != 0u) {          /* 0x00708E..0x007096 tst.w ([$2c,a2],$58) ; bne.w $6a6e */
-            r->a[7] += 4u;                                         /* 0x006A6E (no capture reaches it yet, not counted) */
+            r->a[7] += 4u;                                         /* 0x006A6E */
             return 0;
         }
         d0w = rd16(m, 0x00006BACu + (uint32_t)(int16_t)d7w * 2u) & 0x00FFu; /* 0x00709A..0x0070A0 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
         if (d0w == 0u) {                                           /* 0x0070A4 beq.w $6a6e */
-            r->a[7] += 4u;                                         /* 0x006A6E (no capture reaches it yet, not counted) */
+            r->a[7] += 4u;                                         /* 0x006A6E */
             return 0;
         }
         push_long(m, r, 0x000070ACu);                              /* 0x0070A8 jsr $786a(pc) */
@@ -359,7 +359,7 @@ int Kk_00702E(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0070EA */
     if (rd16(m, rd32(m, a2 + 0x30u) + 0x5Au) == 0u) {              /* 0x0070EA..0x0070F2 tst.w ([$30,a2],$5a) ; bne.b $7120 */
-        d0w = rd16(m, 0x00006B7Cu + (uint32_t)(int16_t)d7w * 2u) & 0x00FFu; /* 0x0070F4..0x0070FA (no capture reaches it yet, not counted) */
+        d0w = rd16(m, 0x00006B7Cu + (uint32_t)(int16_t)d7w * 2u) & 0x00FFu; /* 0x0070F4..0x0070FA */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
         if (d0w != 0u) {                                           /* 0x0070FE beq.w $7120 */
             push_long(m, r, 0x00007106u);                          /* 0x007102 jsr $786a(pc) */
@@ -384,7 +384,7 @@ int Kk_00702E(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, 0x00006B6Cu + (uint32_t)(int16_t)d7w * 2u) & 0x00FFu; /* 0x007120..0x007126 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
     if (d0w == 0u) {                                               /* 0x00712A beq.w $6a6e */
-        r->a[7] += 4u;                                             /* 0x006A6E (no capture reaches it yet, not counted) */
+        r->a[7] += 4u;                                             /* 0x006A6E */
         return 0;
     }
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d7w;                       /* 0x00712E move.w d7,d1 */
@@ -393,7 +393,7 @@ int Kk_00702E(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if ((int16_t)r->d[0] < 0) {                                    /* 0x007134..0x007136 tst.w d0 ; bmi.w $6a6e */
-        r->a[7] += 4u;                                             /* 0x006A6E (no capture reaches it yet, not counted) */
+        r->a[7] += 4u;                                             /* 0x006A6E */
         return 0;
     }
     wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) | 0x20u));           /* 0x00713A bset.b #$5,$1(a2) */

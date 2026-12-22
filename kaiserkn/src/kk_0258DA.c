@@ -7,9 +7,9 @@ int Kk_0258DA(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w, d1w, d4w;
 
     if (timer > 0x003C) {                                          /* 0x0258DA..0x0258DE cmpi.w #$3c,d0 ; ble.b $258e4 */
-        r->d[0] = 0u;                                              /* 0x0258E0 moveq #$0,d0 */
+        r->d[0] = 0u;                                              /* 0x0258E0..0x0258E2 moveq #$0,d0 ; bra.b $258f0 */
     } else if (timer > 0x001E) {                                   /* 0x0258E4..0x0258E8 cmpi.w #$1e,d0 ; ble.b $258ee */
-        r->d[0] = 1u;                                              /* 0x0258EA moveq #$1,d0 */
+        r->d[0] = 1u;                                              /* 0x0258EA..0x0258EC moveq #$1,d0 ; bra.b $258f0 */
     } else {
         r->d[0] = 2u;                                              /* 0x0258EE moveq #$2,d0 */
     }

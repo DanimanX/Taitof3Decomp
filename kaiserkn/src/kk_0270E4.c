@@ -31,7 +31,7 @@ L_0270FC:
     r->a[7] += 2u;                                                /* 0x0270FC addq.l #2,a7 */
     d1 = (uint16_t)(r->d[1] + 1u);                                /* 0x0270FE addq.w #1,d1 */
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d1;
-    if (d1 < 0x10u) goto L_0270E6;                                /* 0x027100 cmpi.w #$10,d1 ; bcs $270e6 */
+    if (d1 < 0x10u) goto L_0270E6;                                /* 0x027100..0x027104 cmpi.w #$10,d1 ; bcs.b $270e6 */
     push_long(m, r, 0x02710Au);                                   /* 0x027106 jsr $cfe.w (end task) */
     r->pc = 0x000CFEu;
     return 0;

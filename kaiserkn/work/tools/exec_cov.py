@@ -8,6 +8,10 @@ import glob, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gap
+# one run at a time and no installs meanwhile; the commit loop already holds the lock on fd 8
+VL = "kaiserkn/work/night/.vlock"
+if not (os.path.exists("/proc/self/fd/8") and os.path.realpath("/proc/self/fd/8") == os.path.realpath(VL)):
+    LK = gap.Lock(VL); LK.__enter__()
 B = "build/kk_cov"; os.makedirs(B + "/j", exist_ok=True)
 fs = sorted(glob.glob("kaiserkn/src/kk_*.c"))
 names = {os.path.basename(f)[:-2] for f in fs}

@@ -18,7 +18,11 @@ static int sKk_0551F4(const f3mem_t *m, f3regs_t *r)
     r->d[1] = 0x13030020u;                                         /* 0x0551FA move.l #$13030020,d1 */
     r->a[0] = 0x000A2F80u + 0x0300u;                               /* 0x055200..0x055206 lea.l $a2f80.l,a0 ; adda.w #$300,a0 */
     push_long(m, r, 0x00055210u);                                  /* 0x05520A jsr $28aa.l */
-    return Kk_0028AA(m, r);
+    if (Kk_0028AA(m, r) < 0) {
+        return -1;
+    }
+    r->a[7] += 4u;                                                 /* 0x055210 rts */
+    return 0;
 }
 
 static int sKk_dispatch_055318(const f3mem_t *m, f3regs_t *r, uint32_t target)
@@ -89,7 +93,7 @@ L_055326:
     r->a[7] += 2u;                                                 /* 0x055326 addq.l #$2,a7 */
     d0w = (uint16_t)((r->d[0] & 0xFFFFu) + 4u);                    /* 0x055328 addq.w #$4,d0 */
     r->d[0] = set_word(r->d[0], d0w);
-    if (rd32(m, (uint32_t)((int32_t)r->a[0] + (int16_t)d0w)) == 0u) { /* 0x05532A tst.l (a0,d0.w) */
+    if (rd32(m, (uint32_t)((int32_t)r->a[0] + (int16_t)d0w)) == 0u) { /* 0x05532A..0x05532E tst.l (a0,d0.w) ; bne.b $55332 */
         r->d[0] &= 0xFFFF0000u;                                    /* 0x055330 clr.w d0 */
     }
     d1w = (uint16_t)((r->d[1] & 0xFFFFu) + 1u);                    /* 0x055332 addq.w #$1,d1 */

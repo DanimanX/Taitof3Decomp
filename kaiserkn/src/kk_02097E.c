@@ -14,7 +14,7 @@ int Kk_02097E(const f3mem_t *m, f3regs_t *r)
     if (Kk_001FFA(m, r) < 0) return -1;
 
     if ((r->d[0] & 0x8000u) == 0u) {                            /* 0x020984 bmi.b $2098c */
-        r->a[3] = 0x00020A1Eu;                                  /* 0x020986 lea.l $20a1e(pc), a3 */
+        r->a[3] = 0x00020A1Eu;                                  /* 0x020986..0x02098A lea.l $20a1e(pc), a3 ; bra.b $20990 */
     } else {
         r->a[3] = 0x00020A2Cu;                                  /* 0x02098C lea.l $20a2c(pc), a3 */
     }

@@ -3,17 +3,28 @@
 
 int Kk_02A770(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t d6 = r->d[6];
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-    uint8_t flag = (uint8_t)(rd8(m, a5 + 0x3161u) & 0x20u);
-
-    if ((d6 & 0x80000000u) == 0u && (d6 & 0x40000000u) != 0u) {    /* 0x02A770..0x02A77A btst #$1f,d6 ; bne ; btst #$1e,d6 ; bne */
-        /* 0x02A794 (no capture reaches it yet, not counted) */
-        wr8(m, a2 + 0x67u, flag ? 0xEDu : 0xF1u);                  /* 0x02A794..0x02A7A4 */
-    } else {
-        wr8(m, a2 + 0x67u, flag ? 0xEFu : 0xF3u);                  /* 0x02A77C..0x02A784 (0x02A78C no capture reaches it yet, not counted) */
-    }
-    r->a[7] += 4u;                                                 /* 0x02A78A/0x02A792/0x02A7A2/0x02A7AA rts */
+    if ((r->d[6] & 0x80000000u) != 0u) goto L_02A77C;                /* 0x02A770 btst.b #$1f, d6 ; 0x02A774 bne.b $2a77c */
+    if ((r->d[6] & 0x40000000u) != 0u) goto L_02A794;                /* 0x02A776 btst.b #$1e, d6 ; 0x02A77A bne.b $2a794 */
+L_02A77C:
+    if ((rd8(m, r->a[5] + 0x3161u) & 0x20u) != 0u) goto L_02A78C;    /* 0x02A77C btst.b #$5, $3161(a5) ; 0x02A782 bne.b $2a78c */
+    wr8(m, r->a[2] + 0x67u, 0xF3u);                                  /* 0x02A784 move.b #$f3, $67(a2) */
+    r->pc = rd32(m, r->a[7]);                                        /* 0x02A78A rts */
+    r->a[7] += 4u;
+    return 0;
+L_02A78C:
+    wr8(m, r->a[2] + 0x67u, 0xEFu);                                  /* 0x02A78C move.b #$ef, $67(a2) */
+    r->pc = rd32(m, r->a[7]);                                        /* 0x02A792 rts */
+    r->a[7] += 4u;
+    return 0;
+L_02A794:
+    if ((rd8(m, r->a[5] + 0x3161u) & 0x20u) != 0u) goto L_02A7A4;    /* 0x02A794 btst.b #$5, $3161(a5) ; 0x02A79A bne.b $2a7a4 */
+    wr8(m, r->a[2] + 0x67u, 0xF1u);                                  /* 0x02A79C move.b #$f1, $67(a2) */
+    r->pc = rd32(m, r->a[7]);                                        /* 0x02A7A2 rts */
+    r->a[7] += 4u;
+    return 0;
+L_02A7A4:
+    wr8(m, r->a[2] + 0x67u, 0xEDu);                                  /* 0x02A7A4 move.b #$ed, $67(a2) */
+    r->pc = rd32(m, r->a[7]);                                        /* 0x02A7AA rts */
+    r->a[7] += 4u;
     return 0;
 }

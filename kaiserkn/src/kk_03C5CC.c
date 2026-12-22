@@ -12,7 +12,7 @@ int Kk_03C5CC(const f3mem_t *m, f3regs_t *r)
     uint32_t a1;
 
     if ((rd8(m, a2 + 1u) & 0x40u) != 0u) {                         /* 0x03C5D0..0x03C5D6 btst.b #$6,$1(a2) ; beq.b $3c5ee */
-        d0w = 5u;                                                  /* 0x03C5D8 move.w #$5,d0 */
+        d0w = 5u;                                                  /* 0x03C5D8 move.w #$5,d0 ; 0x03C5DC bra.b $3c5ee */
     }
     d1w = rd16(m, a2 + 0x54u);                                     /* 0x03C5EE move.w $54(a2),d1 */
     d0w ^= d1w;                                                    /* 0x03C5F2 eor.w d1,d0 */

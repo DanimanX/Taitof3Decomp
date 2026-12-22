@@ -12,7 +12,7 @@ int Kk_03C546(const f3mem_t *m, f3regs_t *r)
     uint32_t a1;
 
     if ((rd8(m, a2 + 1u) & 0x40u) != 0u) {                         /* 0x03C54A..0x03C550 btst.b #$6,$1(a2) ; beq.b $3c568 */
-        d0w = 8u;                                                  /* 0x03C552 move.w #$8,d0 */
+        d0w = 8u;                                                  /* 0x03C552 move.w #$8,d0 ; 0x03C556 bra.b $3c568 */
     }
     r->d[0] = set_word(r->d[0], d0w);
 

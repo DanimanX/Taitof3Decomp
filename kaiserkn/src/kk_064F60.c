@@ -25,7 +25,7 @@ int Kk_064F60(const f3mem_t *m, f3regs_t *r)
                 return 0;
             }
             a2 += 2u;                                              /* 0x064F6E cmp.w (a2)+,d7 */
-            if (w == target) {                                     /* 0x064F70 beq.b $64f74 */
+            if (w == target) {                                     /* 0x064F70..0x064F72 beq.b $64f74 ; bra.b $64f6a */
                 r->a[2] = a2;
                 r->d[7] = d7 & 0xFFFFFF00u;                        /* 0x064F74 move.b #0,d7 */
                 r->a[7] += 4u;                                     /* 0x064F78 rts */

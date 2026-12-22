@@ -264,6 +264,19 @@ int Kk_086BB2(const f3mem_t *m, f3regs_t *r)
     case 0x00086C16u: goto L_086C16;
     case 0x00086C3Au: goto L_086C3A;
     case 0x00086C46u: goto L_086C46;
+    case 0x00086CE8u:
+        r->a[7] += 2u;                                             /* 0x086CE8 addq.l #$2, a7 */
+        r->pc = 0x00087450u;
+        push_long(m, r, 0x00086CEEu);                              /* 0x086CEA jsr $87450(pc): yields inside, comes back at 0x086CEE */
+        return Kk_087450(m, r);
+    case 0x00086CEEu:
+        return yield_086bb2(m, r, 0x0349u, 0x00086CF6u);           /* 0x086CEE..0x086CF2 move.w #$349, -(a7) ; jsr $a86.w */
+    case 0x00086CF6u:
+        r->a[7] += 2u;                                             /* 0x086CF6 addq.l #$2, a7 */
+        r->pc = 0x0008746Eu;
+        push_long(m, r, 0x00086CFCu);                              /* 0x086CF8 jsr $8746e(pc): yields inside, comes back at 0x086CFC */
+        return Kk_08746E(m, r);
+    case 0x00086CFCu: goto L_086BB2;                               /* 0x086CFC bra.w $86bb2 */
     default: return -1;
     }
 

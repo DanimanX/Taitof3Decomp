@@ -19,7 +19,7 @@ int Kk_041FB6(const f3mem_t *m, f3regs_t *r)
     r->d[3] = set_word(r->d[3], (uint16_t)((r->d[3] & 0xFFFFu) + 0x00C0u)); /* 0x041FC6 addi.w #$c0,d3 */
 
     if (rd8(m, a6 - 0x0Cu) == 0u) {                                /* 0x041FCA..0x041FCE tst.b -$c(a6) ; bne.b */
-        r->d[6] = set_word(r->d[6], (uint16_t)(0x0128u + rd16(m, a6 - 0x10u))); /* 0x041FD0..0x041FD4 */
+        r->d[6] = set_word(r->d[6], (uint16_t)(0x0128u + rd16(m, a6 - 0x10u))); /* 0x041FD0..0x041FD4 ; 0x041FD8 bra.b $41fe2 */
     } else {
         r->d[6] = set_word(r->d[6], (uint16_t)(0x0018u - rd16(m, a6 - 0x10u))); /* 0x041FDA..0x041FDE */
     }

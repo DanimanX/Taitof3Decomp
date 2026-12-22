@@ -9,6 +9,10 @@ int Kk_020AD4(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x00020AD4u: goto L_020AD4;
     case 0x00020B0Eu: goto L_020B0E;
+    case 0x00020B22u:
+        push_long(m, r, 0x00020B26u);                              /* 0x020B22 jsr $cfe.w (task ends) */
+        r->pc = 0x00000CFEu;
+        return 0;
     default: return -1;
     }
 

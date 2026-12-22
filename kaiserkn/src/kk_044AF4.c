@@ -23,7 +23,7 @@ int Kk_044AF4(const f3mem_t *m, f3regs_t *r)
     d0 = 0u;                                                       /* 0x044B14 moveq #$0, d0 */
     d1w = 0u;                                                      /* 0x044B16 moveq #$0, d1 */
     d2w = 0xFFFFu;                                                 /* 0x044B18 moveq #$ff, d2 */
-    d3w = 0u;                                                      /* 0x044B1A moveq #$0, d3 */
+    d3w = 0u;                                                      /* 0x044B1A moveq #$0, d3 ; 0x044B1C bra.b $44b2e */
 
     for (;;) {
         wr16(m, a0, d3w);                                          /* 0x044B2E move.w d3, (a0)+ */

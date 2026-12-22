@@ -70,7 +70,6 @@ L_A97C:
     return 1;
 
 L_A9E2:
-    /* resume after the frame wait (no capture reaches it yet) */
     r->a[7] += 2u;                                                  /* 0x00A9E2 addq.l #$2,a7 */
     if ((uint16_t)r->d[4] != 0u) {                                  /* 0x00A9E4 tst.w d4 ; beq.b $a9ec */
         r->d[3] = (r->d[3] & 0xFFFF0000u) | (uint16_t)(r->d[3] + 1u); /* 0x00A9E8 addq.w #$1,d3 */
@@ -88,6 +87,7 @@ int Kk_0540B0(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x000540B0u: goto L_0540B0;
     case 0x0000A9E2u: goto L_A9E2;
+    case 0x000540BEu: goto L_0540BE;
     default: return -1;
     }
 
@@ -101,12 +101,11 @@ L_0540B0:
     goto L_0540BE;
 
 L_A9E2:
-    /* resume inside 0x00A974 (no capture reaches it yet) */
     if (Kk_00A974(m, r, 1))
         return 0;
 L_0540BE:
-    /* (no capture reaches it yet) */
     wr16(m, r->a[5] + 0x6362u, 0u);                                 /* 0x0540BE clr.w $6362(a5) */
     wr8(m, r->a[5] + 0x13CFu, 0u);                                  /* 0x0540C2 sf.b $13cf(a5) */
-    return -1;                                                      /* 0x0540C6 bra.w $535da (continues in another routine, not translated) */
+    r->pc = 0x000535DAu;                                            /* 0x0540C6 bra.w $535da */
+    return 0;
 }

@@ -24,7 +24,7 @@ L_0208C2:
     v = rd16(m, r->a[3] + (uint32_t)(int32_t)(int16_t)v); /* 0x0208C6 */
     r->d[0] = set_word(r->d[0], v);
     if (v & 0x8000u) {                                 /* 0x0208CA bmi */
-        push_long(m, r, 0x000208F8u);                  /* 0x0208F4 jsr $cfe (no capture reaches it yet) */
+        push_long(m, r, 0x000208F8u);                  /* 0x0208F4 jsr $cfe.w (task ends) */
         r->a[6] = rd32(m, 0x0040E162u);                /* 0x000CFE */
         wr16(m, r->a[6] - 2u, 0u);                     /* 0x000D04 */
         r->pc = 0x000A92u;

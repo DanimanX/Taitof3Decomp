@@ -5,7 +5,7 @@ int Kk_047DE0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
     uint32_t a5 = r->a[5];
-    uint32_t a0 = 0x00047DBAu;                                     /* 0x047DE0 lea.l $47dba(pc), a0 */
+    uint32_t a0 = 0x00047DBAu;                                     /* 0x047DE0 lea.l $47dba(pc), a0 ; 0x047DE4 bra.b $47dea */
     uint32_t a4 = rd32(m, a0);                                     /* 0x047DEA movea.l (a0)+, a4 */
     uint32_t a1;
     uint16_t w;

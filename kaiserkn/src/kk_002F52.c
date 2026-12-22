@@ -30,6 +30,22 @@ int Kk_002F52(const f3mem_t *m, f3regs_t *r)
     uint32_t d0 = r->d[0], d1 = r->d[1], d2 = r->d[2], d3 = r->d[3];
     uint32_t d4 = r->d[4], d5 = r->d[5], d6 = r->d[6], d7 = r->d[7];
     uint32_t a0 = r->a[0], a1 = r->a[1], a2, a3;
+    int resumed = 0;
+
+    /* The game never enters in the middle: these entries only exist to validate the nine dead run steps,
+     * at their `tst.w d5` with D5 != 0. */
+    switch (r->pc) {
+    case 0x002FA8u: a2 = r->a[2]; resumed = 1; goto dead_002FAC;
+    case 0x0031FCu: a2 = r->a[2]; resumed = 1; goto dead_003200;
+    case 0x003124u: a2 = r->a[2]; resumed = 1; goto dead_003128;
+    case 0x003546u: a2 = r->a[2]; resumed = 1; goto dead_00354A;
+    case 0x003456u: a2 = r->a[2]; resumed = 1; goto dead_00345A;
+    case 0x00394Cu: a2 = r->a[2]; resumed = 1; goto dead_003950;
+    case 0x00380Eu: a2 = r->a[2]; resumed = 1; goto dead_003812;
+    case 0x003CFAu: a2 = r->a[2]; resumed = 1; goto dead_003CFE;
+    case 0x003BB0u: a2 = r->a[2]; resumed = 1; goto dead_003BB4;
+    default: break;
+    }
 
     push_long(m, r, r->a[3]);                                            /* 0x002F52 movem.l a2-a3,-(a7) */
     push_long(m, r, r->a[2]);
@@ -62,6 +78,17 @@ int Kk_002F52(const f3mem_t *m, f3regs_t *r)
             wr16(m, a0 + 8u, LO(d4));                                    /* 0x002FA0 */
             d4 = set_word(d4, 0x7C00u);                                  /* 0x002FA4 */
             /* 0x002FA8, 0x002FAA: tst.w d5 / beq always taken, d5 was cleared just above: */
+            if (0) {                                                         /* dead in the game: D5 is always 0 here (captured by entering at 0x002FA8 with D5 != 0) */
+dead_002FAC:
+                if (LO(d5) & 0x8000u)                                        /* 0x002FAC bpl */
+                    d0 = set_word(d0, (uint16_t)(d0 + 1u));                  /* 0x002FAE next tile */
+                d5 = swap_w(d5);                                             /* 0x002FB0 */
+                d5 = set_word(d5, (uint16_t)(d5 - 1u));                      /* 0x002FB2 */
+                if (LO(d5) == 0u)                                            /* 0x002FB4 */
+                    d5 = 0u;                                                 /* 0x002FB6 run finished */
+                d5 = swap_w(d5);                                             /* 0x002FB8 */
+                goto have_002FAC;                                            /* 0x002FBA bra */
+            }
             d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                    /* 0x002FBC move.w (a1)+,d0 */
             if (LO(d0) & 0x8000u) {                                      /* 0x002FBE bpl */
                 uint32_t run = 0u;
@@ -76,7 +103,7 @@ int Kk_002F52(const f3mem_t *m, f3regs_t *r)
                     d0 = set_word(d0, rd16(m, a1)); a1 += 2u;            /* 0x002FDC */
                 }
             }
-            /* 0x002FAC..0x002FBA: dead copy of the run step (no capture reaches it yet, not counted) */
+have_002FAC:
             if (LO(d0) != 0u) {                                          /* 0x002FDE, 0x002FE0 */
                 d0 &= 0xFFFFu;                                           /* 0x002FE2 */
                 a3 = a2 + d0;                                            /* 0x002FE8, 0x002FEA */
@@ -173,6 +200,17 @@ int Kk_002F52(const f3mem_t *m, f3regs_t *r)
         wr16(m, a0 + 8u, LO(d4));                                        /* 0x0031F4 */
         d4 = set_word(d4, 0xCC00u);                                      /* 0x0031F8 */
         /* 0x0031FC, 0x0031FE: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x0031FC with D5 != 0) */
+dead_003200:
+            if (LO(d5) & 0x8000u)                                            /* 0x003200 bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x003202 next tile */
+            d5 = swap_w(d5);                                                 /* 0x003204 */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x003206 */
+            if (LO(d5) == 0u)                                                /* 0x003208 */
+                d5 = 0u;                                                     /* 0x00320A run finished */
+            d5 = swap_w(d5);                                                 /* 0x00320C */
+            goto have_003200;                                                /* 0x00320E bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x003210 move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x003212 bpl */
             uint32_t run = 0u;
@@ -187,7 +225,7 @@ int Kk_002F52(const f3mem_t *m, f3regs_t *r)
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x003230 */
             }
         }
-        /* 0x003200..0x00320E: dead copy of the run step (no capture reaches it yet, not counted) */
+have_003200:
         if (LO(d0) != 0u) {                                              /* 0x003232, 0x003234 */
             d0 &= 0xFFFFu;                                               /* 0x003236 */
             a3 = a2 + d0;                                                /* 0x00323C, 0x00323E */
@@ -245,6 +283,17 @@ int Kk_002F52(const f3mem_t *m, f3regs_t *r)
         wr16(m, a0 + 8u, LO(d4));                                        /* 0x00311C */
         d4 = set_word(d4, 0x7C00u);                                      /* 0x003120 */
         /* 0x003124, 0x003126: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x003124 with D5 != 0) */
+dead_003128:
+            if (LO(d5) & 0x8000u)                                            /* 0x003128 bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x00312A next tile */
+            d5 = swap_w(d5);                                                 /* 0x00312C */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x00312E */
+            if (LO(d5) == 0u)                                                /* 0x003130 */
+                d5 = 0u;                                                     /* 0x003132 run finished */
+            d5 = swap_w(d5);                                                 /* 0x003134 */
+            goto have_003128;                                                /* 0x003136 bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x003138 move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x00313A bpl */
             uint32_t run = 0u;
@@ -259,7 +308,7 @@ int Kk_002F52(const f3mem_t *m, f3regs_t *r)
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x003158 */
             }
         }
-        /* 0x003128..0x003136: dead copy of the run step (no capture reaches it yet, not counted) */
+have_003128:
         if (LO(d0) != 0u) {                                              /* 0x00315A, 0x00315C */
             d0 &= 0xFFFFu;                                               /* 0x00315E */
             a3 = a2 + d0;                                                /* 0x003164, 0x003166 */
@@ -447,6 +496,17 @@ flip_x:
         wr16(m, a0 + 8u, 0xC500u);                                       /* 0x00353C */
         d4 = set_word(d4, 0xCD00u);                                      /* 0x003542 */
         /* 0x003546, 0x003548: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x003546 with D5 != 0) */
+dead_00354A:
+            if (LO(d5) & 0x8000u)                                            /* 0x00354A bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x00354C next tile */
+            d5 = swap_w(d5);                                                 /* 0x00354E */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x003550 */
+            if (LO(d5) == 0u)                                                /* 0x003552 */
+                d5 = 0u;                                                     /* 0x003554 run finished */
+            d5 = swap_w(d5);                                                 /* 0x003556 */
+            goto have_00354A;                                                /* 0x003558 bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x00355A move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x00355C bpl */
             uint32_t run = 0u;
@@ -461,7 +521,7 @@ flip_x:
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x00357A */
             }
         }
-        /* 0x00354A..0x003558: dead copy of the run step (no capture reaches it yet, not counted) */
+have_00354A:
         if (LO(d0) != 0u) {                                              /* 0x00357C, 0x00357E */
             d0 &= 0xFFFFu;                                               /* 0x003580 */
             a3 = a2 + d0;                                                /* 0x003586, 0x003588 */
@@ -557,6 +617,17 @@ flip_x:
         wr16(m, a0 + 8u, LO(d4));                                        /* 0x00344E */
         d4 = set_word(d4, 0x7D00u);                                      /* 0x003452 */
         /* 0x003456, 0x003458: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x003456 with D5 != 0) */
+dead_00345A:
+            if (LO(d5) & 0x8000u)                                            /* 0x00345A bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x00345C next tile */
+            d5 = swap_w(d5);                                                 /* 0x00345E */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x003460 */
+            if (LO(d5) == 0u)                                                /* 0x003462 */
+                d5 = 0u;                                                     /* 0x003464 run finished */
+            d5 = swap_w(d5);                                                 /* 0x003466 */
+            goto have_00345A;                                                /* 0x003468 bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x00346A move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x00346C bpl */
             uint32_t run = 0u;
@@ -571,7 +642,7 @@ flip_x:
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x00348A */
             }
         }
-        /* 0x00345A..0x003468: dead copy of the run step (no capture reaches it yet, not counted) */
+have_00345A:
         if (LO(d0) != 0u) {                                              /* 0x00348C, 0x00348E */
             d0 &= 0xFFFFu;                                               /* 0x003490 */
             a3 = a2 + d0;                                                /* 0x003496, 0x003498 */
@@ -760,6 +831,17 @@ flip_y:
         wr16(m, a0 + 8u, LO(d4));                                        /* 0x003944 */
         d4 = set_word(d4, 0xCE00u);                                      /* 0x003948 */
         /* 0x00394C, 0x00394E: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x00394C with D5 != 0) */
+dead_003950:
+            if (LO(d5) & 0x8000u)                                            /* 0x003950 bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x003952 next tile */
+            d5 = swap_w(d5);                                                 /* 0x003954 */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x003956 */
+            if (LO(d5) == 0u)                                                /* 0x003958 */
+                d5 = 0u;                                                     /* 0x00395A run finished */
+            d5 = swap_w(d5);                                                 /* 0x00395C */
+            goto have_003950;                                                /* 0x00395E bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x003960 move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x003962 bpl */
             uint32_t run = 0u;
@@ -774,7 +856,7 @@ flip_y:
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x003980 */
             }
         }
-        /* 0x003950..0x00395E: dead copy of the run step (no capture reaches it yet, not counted) */
+have_003950:
         if (LO(d0) != 0u) {                                              /* 0x003982, 0x003984 */
             d0 &= 0xFFFFu;                                               /* 0x003986 */
             a3 = a2 + d0;                                                /* 0x00398C, 0x00398E */
@@ -839,6 +921,17 @@ flip_y:
         wr16(m, a0 + 8u, 0x7600u);                                       /* 0x003804 */
         d4 = set_word(d4, 0x7E00u);                                      /* 0x00380A */
         /* 0x00380E, 0x003810: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x00380E with D5 != 0) */
+dead_003812:
+            if (LO(d5) & 0x8000u)                                            /* 0x003812 bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x003814 next tile */
+            d5 = swap_w(d5);                                                 /* 0x003816 */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x003818 */
+            if (LO(d5) == 0u)                                                /* 0x00381A */
+                d5 = 0u;                                                     /* 0x00381C run finished */
+            d5 = swap_w(d5);                                                 /* 0x00381E */
+            goto have_003812;                                                /* 0x003820 bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x003822 move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x003824 bpl */
             uint32_t run = 0u;
@@ -853,7 +946,7 @@ flip_y:
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x003842 */
             }
         }
-        /* 0x003812..0x003820: dead copy of the run step (no capture reaches it yet, not counted) */
+have_003812:
         if (LO(d0) != 0u) {                                              /* 0x003844, 0x003846 */
             d0 &= 0xFFFFu;                                               /* 0x003848 */
             a3 = a2 + d0;                                                /* 0x00384E, 0x003850 */
@@ -1075,6 +1168,17 @@ flip_xy:
         wr16(m, a0 + 8u, 0xC700u);                                       /* 0x003CF0 */
         d4 = set_word(d4, 0xCF00u);                                      /* 0x003CF6 */
         /* 0x003CFA, 0x003CFC: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x003CFA with D5 != 0) */
+dead_003CFE:
+            if (LO(d5) & 0x8000u)                                            /* 0x003CFE bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x003D00 next tile */
+            d5 = swap_w(d5);                                                 /* 0x003D02 */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x003D04 */
+            if (LO(d5) == 0u)                                                /* 0x003D06 */
+                d5 = 0u;                                                     /* 0x003D08 run finished */
+            d5 = swap_w(d5);                                                 /* 0x003D0A */
+            goto have_003CFE;                                                /* 0x003D0C bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x003D0E move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x003D10 bpl */
             uint32_t run = 0u;
@@ -1089,7 +1193,7 @@ flip_xy:
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x003D2E */
             }
         }
-        /* 0x003CFE..0x003D0C: dead copy of the run step (no capture reaches it yet, not counted) */
+have_003CFE:
         if (LO(d0) != 0u) {                                              /* 0x003D30, 0x003D32 */
             d0 &= 0xFFFFu;                                               /* 0x003D34 */
             a3 = a2 + d0;                                                /* 0x003D3A, 0x003D3C */
@@ -1188,6 +1292,17 @@ flip_xy:
         wr16(m, a0 + 8u, 0x7700u);                                       /* 0x003BA6 */
         d4 = set_word(d4, 0x7F00u);                                      /* 0x003BAC */
         /* 0x003BB0, 0x003BB2: tst.w d5 / beq always taken, d5 was cleared just above: */
+        if (0) {                                                             /* dead in the game: D5 is always 0 here (captured by entering at 0x003BB0 with D5 != 0) */
+dead_003BB4:
+            if (LO(d5) & 0x8000u)                                            /* 0x003BB4 bpl */
+                d0 = set_word(d0, (uint16_t)(d0 + 1u));                      /* 0x003BB6 next tile */
+            d5 = swap_w(d5);                                                 /* 0x003BB8 */
+            d5 = set_word(d5, (uint16_t)(d5 - 1u));                          /* 0x003BBA */
+            if (LO(d5) == 0u)                                                /* 0x003BBC */
+                d5 = 0u;                                                     /* 0x003BBE run finished */
+            d5 = swap_w(d5);                                                 /* 0x003BC0 */
+            goto have_003BB4;                                                /* 0x003BC2 bra */
+        }
         d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                        /* 0x003BC4 move.w (a1)+,d0 */
         if (LO(d0) & 0x8000u) {                                          /* 0x003BC6 bpl */
             uint32_t run = 0u;
@@ -1202,7 +1317,7 @@ flip_xy:
                 d0 = set_word(d0, rd16(m, a1)); a1 += 2u;                /* 0x003BE4 */
             }
         }
-        /* 0x003BB4..0x003BC2: dead copy of the run step (no capture reaches it yet, not counted) */
+have_003BB4:
         if (LO(d0) != 0u) {                                              /* 0x003BE6, 0x003BE8 */
             d0 &= 0xFFFFu;                                               /* 0x003BEA */
             a3 = a2 + d0;                                                /* 0x003BF0, 0x003BF2 */
@@ -1311,5 +1426,6 @@ out:                                                                     /* 0x00
     r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3;
     r->d[4] = d4; r->d[5] = d5; r->d[6] = d6; r->d[7] = d7;
     r->a[0] = a0; r->a[1] = a1;
+    if (resumed) r->pc = rd32(m, r->a[7] - 4u);
     return 0;
 }

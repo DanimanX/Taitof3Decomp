@@ -1,87 +1,24 @@
-/* ROM 0x00CE12: run knockdown/KO state (table 0x00CD98 entries 2/6): play sound, maybe spawn tasks 0x3F/0x26, exit via jmp ($78(A2)). */
+/* ROM 0x00CE12: fighter state handler (A2 = fighter, A4 = its animation script): standing hit: voice, sometimes a spark (effect 0x3F) on the hardest one, then the stop shared with 0x00CE36.
+ * It yields in 0x0066DE every frame and ends by loading a new action through 0x00CD80 or by going back to the control routine A2+0x78. */
 #include "kk_auto.h"
 
-/* ROM 0x001FFA: advance 16-bit PRNG at A5-0x1E40 and return new value in D0.w. */
-static void sKk_001FFA(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d0w = rd16(m, a5 - 0x1E40u);                          /* 0x001FFA move.w -$1e40(a5),d0 */
-
-    d0w ^= 0x9630u;                                                /* 0x001FFE eori.w #$9630,d0 */
-    d0w = (uint16_t)(d0w - 0x6553u);                               /* 0x002002 subi.w #$6553,d0 */
-    d0w = (uint16_t)((d0w << 2) | (d0w >> 14));                    /* 0x002006 rol.w #$2,d0 */
-    wr16(m, a5 - 0x1E40u, d0w);                                    /* 0x002008 move.w d0,-$1e40(a5) */
-    r->d[0] = set_word(r->d[0], d0w);
-    r->a[7] += 4u;                                                 /* 0x00200C rts */
-}
+/* jsr: push the return address and run the callee; when it (or a helper below it) yields
+ * at 0x000A86, stop here: the task goes on later at one of the resume PCs of the switch. */
+#define CALL(fn, target, ret) do { \
+        push_long(m, r, ret); r->pc = (target); \
+        if (fn(m, r) < 0) return -1; \
+        if (r->pc == 0x000A86u) return 0; } while (0)
 
 int Kk_00CE12(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-
-    push_long(m, r, 0x0000CE16u);                                  /* 0x00CE12 jsr $e66c(pc) */
-    if (Kk_00E66C(m, r) < 0) {
-        return -1;
-    }
-
-    if (rd16(m, a2 + 0x1Au) == 3u) {                               /* 0x00CE16..0x00CE1C cmpi.w #$3,$1a(a2) ; bne.b $ce58 */
-        uint16_t d0w;
-        push_long(m, r, 0x0000CE22u);                              /* 0x00CE1E jsr $1ffa.w */
-        sKk_001FFA(m, r);
-        d0w = (uint16_t)(r->d[0] & 1u);                            /* 0x00CE22 andi.w #$1,d0 */
-        r->d[0] = set_word(r->d[0], d0w);
-        if (d0w != 0u) {                                           /* 0x00CE26 beq.b $ce58 */
-            push_long(m, r, a2);                                   /* 0x00CE28 move.l a2,-(a7) */
-            push_word(m, r, 0x003Fu);                              /* 0x00CE2A move.w #$3f,-(a7) */
-            push_long(m, r, 0x0000CE32u);                          /* 0x00CE2E jsr $cc4.w */
-            if (Kk_000CC4(m, r) < 0) {
-                return -1;
-            }
-            r->a[7] += 6u;                                         /* 0x00CE32 addq.l #$6,a7 */
-        }
-    }
-
-    if ((int16_t)rd16(m, a5 + 0x13A8u) <= 0x28) {                  /* 0x00CE58..0x00CE5E cmpi.w #$28,$13a8(a5) ; bgt.b $ce6e */
-        if ((rd8(m, a2 + 1u) & 0x10u) != 0u) {                     /* 0x00CE60..0x00CE66 btst.b #$4,$1(a2) ; beq.b $ce6e */
-            wr16(m, a5 + 0x13A8u, 0x0028u);                        /* 0x00CE68 move.w #$28,$13a8(a5) */
-        }
-    }
-
-    wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x80u));          /* 0x00CE6E bclr.b #$7,$3(a2) */
-    wr32(m, a2 + 8u, 0u);                                          /* 0x00CE74 clr.l $8(a2) */
-    wr32(m, a2 + 0x34u, 0u);                                       /* 0x00CE78 clr.l $34(a2) */
-    wr32(m, a2 + 0x38u, 0u);                                       /* 0x00CE7C clr.l $38(a2) */
-    wr32(m, a2 + 0x3Cu, 0u);                                       /* 0x00CE80 clr.l $3c(a2) */
-    wr32(m, a2 + 0x40u, 0u);                                       /* 0x00CE84 clr.l $40(a2) */
-    wr16(m, a2 + 0x62u, 0u);                                       /* 0x00CE88 clr.w $62(a2) */
-
-    while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x00CE8C..0x00CE90 tst.w $5e(a2) ; bne.b $ceb2 */
-        uint16_t d0w;
-        push_long(m, r, 0x0000CE96u);                              /* 0x00CE92 jsr $66de.w */
-        if (Kk_0066DE(m, r) < 0) {
-            return -1;
-        }
-        d0w = (uint16_t)(rd16(m, a2 + 0x62u) & 7u);                /* 0x00CE96..0x00CE9A move.w $62(a2),d0 ; andi.w #$7,d0 */
-        r->d[0] = set_word(r->d[0], d0w);
-        if (d0w == 0u) {                                           /* 0x00CE9E bne.b $ce8c */
-            /* 0x00CEA0 (no capture reaches it yet, not counted) */
-            d0w = rd16(m, a2 + 4u);
-            r->d[0] = set_word(r->d[0], d0w);
-            push_long(m, r, r->d[0]);
-            push_word(m, r, 0x0026u);
-            push_long(m, r, 0x0000CEAEu);
-            if (Kk_000CC4(m, r) < 0) {
-                return -1;
-            }
-            r->a[7] += 6u;
-        }
-    }
-
-    wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x00CEB2 clr.w $5e(a2) */
-    wr16(m, a2 + 0xA6u, 0x0014u);                                  /* 0x00CEB6 move.w #$14,$a6(a2) */
-    push_long(m, r, 0x0000CEC0u);                                  /* 0x00CEBC jsr $7c74.w (bare rts) */
-    r->a[7] += 4u;                                                 /* 0x007C74 rts */
-    r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x00CEC0 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x00CEC4 jmp (a0) (stack untouched) */
+    CALL(Kk_00E66C, 0x00E66Cu, 0x00CE16u);                           /* 0x00CE12 jsr $e66c(pc) */
+    if (rd16(m, r->a[2] + 0x1Au) != 3u) { r->pc = 0x00CE58u; return Kk_00CE36(m, r); } /* 0x00CE16 cmpi.w #$3, $1a(a2) ; 0x00CE1C bne.b $ce58 */
+    CALL(Kk_001FFA, 0x001FFAu, 0x00CE22u);                           /* 0x00CE1E jsr $1ffa.w */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 1u));           /* 0x00CE22 andi.w #$1, d0 */
+    if ((uint16_t)r->d[0] == 0u) { r->pc = 0x00CE58u; return Kk_00CE36(m, r); } /* 0x00CE26 beq.b $ce58 */
+    push_long(m, r, r->a[2]);                                        /* 0x00CE28 move.l a2, -(a7) */
+    push_word(m, r, 0x3Fu);                                          /* 0x00CE2A move.w #$3f, -(a7) */
+    CALL(Kk_000CC4, 0x000CC4u, 0x00CE32u);                           /* 0x00CE2E jsr $cc4.w */
+    r->a[7] += 6u;                                                   /* 0x00CE32 addq.l #$6, a7 */
+    r->pc = 0x00CE58u; return Kk_00CE36(m, r);                       /* 0x00CE34 bra.b $ce58 */
 }

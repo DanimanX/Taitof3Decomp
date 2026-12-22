@@ -13,7 +13,7 @@ int Kk_044AD0(const f3mem_t *m, f3regs_t *r)
             d1w = (uint16_t)(rd16(m, a2 + 0x0Eu) + 1u);            /* 0x044AD4..0x044AD8 addq.w #1,$e(a2) ; move.w $e(a2),d1 */
             wr16(m, a2 + 0x0Eu, d1w);
             if (d1w > rd16(m, a2 + 0x10u)) {                       /* 0x044ADC..0x044AE0 cmp.w $10(a2),d1 ; bls.b $44af4 */
-                wr16(m, a2 + 0x0Eu, 0u);                           /* 0x044AE2 clr.w $e(a2) */
+                wr16(m, a2 + 0x0Eu, 0u);                           /* 0x044AE2 clr.w $e(a2) ; 0x044AE6 bra.b $44af4 */
             }
         } else {
             d1w = (uint16_t)(rd16(m, a2 + 0x0Eu) - 1u);            /* 0x044AE8 subq.w #1,$e(a2) */

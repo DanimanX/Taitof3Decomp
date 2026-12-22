@@ -308,6 +308,7 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
     switch (r->pc) {
     case 0x004AD8u: break;
+    case 0x004B08u: goto L_004B08;
     case 0x004B4Cu: goto L_004B4C;
     case 0x004BA2u: goto L_004BA2;
     case 0x00AFAEu: goto L_00AFAE;
@@ -326,12 +327,14 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x58u, 0x26u);                                   /* 0x004AF2 */
         r->d[7] = 0xFFFFFFFFu;                                        /* 0x004AF8 */
         if (call(m, r, 0x004AFEu, result_sound) != 0) return -1;      /* 0x004AFA */
-        if (rd16(m, 0x1FFFFEu) == 1u &&                               /* 0x004AFE, 0x004B06 */
-            /* region word 0x1FFFFE is 3 in this ROM set: the rest is dead code here */
-            !rd8(m, a2 + 0xE9u) &&               /* 0x004B08, 0x004B0C (no capture reaches it yet, not counted) */
-            (int16_t)rd16(m, a3 + 0x60u) < 0) {  /* 0x004B0E, 0x004B12 (no capture reaches it yet, not counted) */
-            if (call_word(m, r, 0x6Bu, 0x004B1Cu, Kk_000CC4) != 0) return -1; /* 0x004B14, 0x004B18, 0x004B1C (no capture reaches it yet, not counted) */
-            wr16(m, a5 + 0x3144u, 0xFFFFu);      /* 0x004B1E (no capture reaches it yet, not counted) */
+        if (rd16(m, 0x1FFFFEu) == 1u) {                               /* 0x004AFE, 0x004B06 */
+            /* The game never gets here: the region word 0x1FFFFE is 3 in this ROM set (captured by entering at 0x004B08). */
+L_004B08:
+            if (!rd8(m, a2 + 0xE9u) &&                                /* 0x004B08, 0x004B0C */
+                (int16_t)rd16(m, a3 + 0x60u) < 0) {                   /* 0x004B0E, 0x004B12 */
+                if (call_word(m, r, 0x6Bu, 0x004B1Cu, Kk_000CC4) != 0) return -1; /* 0x004B14, 0x004B18, 0x004B1C */
+                wr16(m, a5 + 0x3144u, 0xFFFFu);                       /* 0x004B1E */
+            }
         }
     }
     wr16(m, a3 + 0x58u, 0x27u);                                       /* 0x004B24 */

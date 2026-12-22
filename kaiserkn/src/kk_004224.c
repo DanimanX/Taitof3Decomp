@@ -28,6 +28,9 @@ int Kk_004224(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x004224u:
         goto L_004224;
+    case 0x00426Au:
+        d0w = (uint16_t)r->d[0];
+        goto L_00426A;
     case 0x00425Cu:
         goto L_00425C;
     case 0x0042A0u:
@@ -67,11 +70,12 @@ L_00425C:
     d0w = 0u;                                                      /* 0x00425E moveq #$0,d0 */
     r->d[0] = 0u;
     if (rd16(m, 0x1FFFFEu) == 2u) {                                /* 0x004260..0x004268 cmpi.w #$2,$1ffffe.l ; bne.b $427a */
-        /* region word is 3 in this ROM set, so this is dead code here */
-        d0w |= rd16(m, a5 - 0x1E68u);                              /* 0x00426A or.w -$1e68(a5),d0 (no capture reaches it yet, not counted) */
-        d0w |= rd16(m, a5 - 0x1E66u);                              /* 0x00426E or.w -$1e66(a5),d0 (no capture reaches it yet, not counted) */
-        d0w |= rd16(m, a5 - 0x1E64u);                              /* 0x004272 or.w -$1e64(a5),d0 (no capture reaches it yet, not counted) */
-        d0w |= rd16(m, a5 - 0x1E62u);                              /* 0x004276 or.w -$1e62(a5),d0 (no capture reaches it yet, not counted) */
+        /* The game never gets here: the region word is 3 in this ROM set (captured by entering at 0x00426A). */
+L_00426A:
+        d0w |= rd16(m, a5 - 0x1E68u);                              /* 0x00426A or.w -$1e68(a5),d0 */
+        d0w |= rd16(m, a5 - 0x1E66u);                              /* 0x00426E or.w -$1e66(a5),d0 */
+        d0w |= rd16(m, a5 - 0x1E64u);                              /* 0x004272 or.w -$1e64(a5),d0 */
+        d0w |= rd16(m, a5 - 0x1E62u);                              /* 0x004276 or.w -$1e62(a5),d0 */
     }
     d0w |= rd16(m, a5 - 0x1E8Cu);                                  /* 0x00427A or.w -$1e8c(a5),d0 */
     d0w |= rd16(m, a5 - 0x1E8Au);                                  /* 0x00427E or.w -$1e8a(a5),d0 */

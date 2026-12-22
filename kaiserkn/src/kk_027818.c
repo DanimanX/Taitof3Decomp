@@ -36,7 +36,7 @@ int Kk_027818(const f3mem_t *m, f3regs_t *r)
 
     d4w = (uint16_t)(rd16(m, a4) * 4u);                            /* 0x02784E..0x027852 move.w (a4),d4 ; add.w d4,d4 ; add.w d4,d4 */
     r->d[4] = set_word(d4, d4w);
-    a1 = 0x0002787Cu + (uint32_t)((int32_t)(int16_t)d4w * 4);      /* 0x027854 lea.l $2787c(pc,d4.w*4),a1 */
+    a1 = 0x0002787Cu + (uint32_t)((int32_t)(int16_t)d4w * 4);      /* 0x027854..0x02785A lea.l $2787c(pc,d4.w*4),a1 ; nop ; nop */
 
     a0 = rd32(m, a1);                                              /* 0x02785C movea.l (a1)+,a0 */
     a1 += 4u;
@@ -54,8 +54,7 @@ int Kk_027818(const f3mem_t *m, f3regs_t *r)
 
     r->d[7] += 0x00006000u;                                        /* 0x02786C addi.l #$6000,d7 */
     if ((int32_t)r->d[7] < 0) {                                    /* 0x027872 bpl.b $27876 */
-        /* 0x027874 (no capture reaches it yet, not counted) */
-        r->d[7] = 0u;
+        r->d[7] = 0u;                                              /* 0x027874 moveq #$0,d7 */
     }
 
     r->d[0] = rd32(m, sp - 20u + 0u);                              /* 0x027876 movem.l (a7)+,d0-d2/a0-a1 */

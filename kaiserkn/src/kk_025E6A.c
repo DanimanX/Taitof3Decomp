@@ -79,6 +79,15 @@ L_025EF4:
         goto L_025EEC;
     }
 
-    /* 0x025EFC..0x025F58 (no capture reaches it yet, not counted) */
-    return -1;
+    push_long(m, r, 0x00025F02u);                                  /* 0x025EFC jsr $276a.l */
+    if (Kk_00276A(m, r) < 0) return -1;
+    push_word(m, r, 0x0005u);                                      /* 0x025F02 move.w #$5,-(a7) */
+    push_long(m, r, 0x00025F0Au);                                  /* 0x025F06 jsr $b56.w */
+    r->pc = 0x00000B56u;
+    if (Kk_000B56(m, r) < 0) {                                     /* the task killed itself: it leaves through 0x000A86 */
+        r->pc = 0x00000A86u;
+        return 0;
+    }
+    r->pc = 0x00025F0Au;                                           /* back at 0x025F0A, translated in kk_025F0A.c */
+    return 0;
 }

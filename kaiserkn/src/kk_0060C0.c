@@ -353,6 +353,11 @@ int Kk_0060C0(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a5 = r->a[5];
 
+    if (r->pc == 0x0000690Au) {                                    /* resumed inside 0x0066DE: finish it, then loop */
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;
+        goto L_614C;                                               /* 0x00614C bra.w $60cc */
+    }
     wr16(m, a2 + 0x1Cu, rd16(m, a2 + 0xBCu));                      /* 0x0060C0 move.w $bc(a2), $1c(a2) */
     wr16(m, a2 + 0x1Eu, rd16(m, a2 + 0x20u));                      /* 0x0060C6 move.w $20(a2), $1e(a2) */
 
@@ -411,6 +416,7 @@ L_6148:
             if (q > 0)
                 return 0;                                          /* yielded at 0x000A86 */
         }
-        /* 0x00614C bra.w $60cc */
+L_614C:
+        continue;                                                  /* 0x00614C bra.w $60cc */
     }
 }

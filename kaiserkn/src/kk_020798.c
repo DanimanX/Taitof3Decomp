@@ -85,12 +85,14 @@ L_0207B8:
             r->pc = 0x000A92u;                                     /* 0x000D08 bra.w $a92 */
             return 0;
         }
+        goto L_0207E0;                                             /* 0x0207C6 bra.b $207e0 */
     } else if ((int32_t)rd32(m, a4 + 0x0Au) < 0) {                 /* 0x0207C8..0x0207CC tst.l $a(a4) ; bpl.b $207e0 */
         r->d[7] = 1u;                                              /* 0x0207CE moveq #$1, d7 */
         wr32(m, a4 + 0x0Eu, 0x00030000u);                          /* 0x0207D0 move.l #$30000, $e(a4) */
         wr32(m, a4 + 0x28u, 0x00038000u);                          /* 0x0207D8 move.l #$38000, $28(a4) */
     }
 
+L_0207E0:
     push_long(m, r, 0x000207E4u);                                  /* 0x0207E0 jsr $2085e(pc) */
     rc = helper_02085E(m, r);
     if (rc < 0) {

@@ -16,8 +16,9 @@ int Kk_0054C0(const f3mem_t *m, f3regs_t *r)
         if (d7w != 0xFFFFu) {
             goto L_0054C8;
         }
-        /* 0x005518 jsr $cfe.w (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x0000551Cu);                              /* 0x005518 jsr $cfe.w (ends the task) */
+        r->pc = 0x00000CFEu;
+        return 0;
     default:
         return -1;
     }
@@ -32,11 +33,11 @@ L_0054C8:
     if ((int16_t)d7w > 0x000F) {                                   /* 0x0054C8..0x0054CC cmpi.w #$f, d7 ; ble.b $54d8 */
         if (d6w != 0u) {                                           /* 0x0054CE..0x0054D0 tst.w d6 ; beq.b $54e2 */
             d6w = (uint16_t)(d6w - 0x1111u);                       /* 0x0054D2 subi.w #$1111, d6 */
-            r->d[6] = set_word(r->d[6], d6w);
+            r->d[6] = set_word(r->d[6], d6w);                      /* 0x0054D6 bra.b $54e2 */
         }
-    } else {                                                       /* 0x0054D8..0x0054DE (no capture reaches it yet, not counted) */
-        if (d6w != 0xFFFFu) {
-            d6w = (uint16_t)(d6w + 0x1111u);
+    } else {                                                       /* 0x0054D8..0x0054DE */
+        if (d6w != 0xFFFFu) {                                      /* 0x0054D8 cmpi.w #$ffff, d6 ; 0x0054DC beq.b $54e2 */
+            d6w = (uint16_t)(d6w + 0x1111u);                       /* 0x0054DE addi.w #$1111, d6 */
             r->d[6] = set_word(r->d[6], d6w);
         }
     }

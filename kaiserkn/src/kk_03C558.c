@@ -50,7 +50,7 @@ int Kk_03C558(const f3mem_t *m, f3regs_t *r)
             wr16(m, a1 - 4u, (uint16_t)(rd16(m, a1 - 4u) + d3w));  /* 0x03C59E add.w d3,-$4(a1) */
             d1w = (uint16_t)(d1w - 1u);                            /* 0x03C5A2 dbra d1,$3c596 */
             if (d1w == 0xFFFFu) {
-                break;
+                break;                                             /* 0x03C5A6 bra.b $3c5c0 */
             }
         }
     } else {

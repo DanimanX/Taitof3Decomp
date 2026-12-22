@@ -10,7 +10,7 @@ static int spawn_effect(const f3mem_t *m, f3regs_t *r,
     r->a[0] = effect;
     wr32(m, effect + 0x2Cu, self);                                 /* 0x0201CE / 0x020212 / 0x020256 */
     wr8(m, effect + 1u, 0x80u);                                   /* 0x0201D2 / 0x020216 / 0x02025A */
-    if (rd16(m, self + 0x14u) != 6u)                              /* 0x0201D8 / 0x02021C / 0x020260 */
+    if (rd16(m, self + 0x14u) != 6u)                              /* 0x0201D8..0x0201DE / 0x02021C..0x020222 / 0x020260..0x020266 cmpi.w #$6, $14(a2) ; beq */
         wr8(m, effect + 1u, 0xC0u);                               /* 0x0201E0 / 0x020224 / 0x020268 */
     wr16(m, effect + 4u, rd16(m, self + 4u));                      /* 0x0201E6 / 0x02022A / 0x02026E */
     wr16(m, effect + 0xCu, rd16(m, self + 0xCu));                  /* 0x0201EC / 0x020230 / 0x020274 */

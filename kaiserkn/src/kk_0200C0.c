@@ -6,7 +6,14 @@ int Kk_0200C0(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a4 = r->a[4];
 
+    if (r->pc == 0x00020162u) {
+        r->d[6] = rd32(m, r->a[7]);                                /* 0x020162 movem.l (a7)+, d6 */
+        r->a[7] += 4u;
+        goto L_0200C2;                                             /* 0x020166 bra.w $200c2 */
+    }
+
     r->d[7] = 0u;                                                  /* 0x0200C0 moveq #$0, d7 */
+L_0200C2:
     if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x0200C2..0x0200C6 tst.w $5e(a2) ; bne.w $2016a */
         wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x08u));      /* 0x02016A bclr.b #$3, $2(a2) */
         wr16(m, a2 + 0x5Cu, 0u);                                   /* 0x020170 clr.w $5c(a2) */
@@ -46,11 +53,11 @@ int Kk_0200C0(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;
     }
 
-    if (rd8(m, a4 + 6u) == 2u) {                                   /* 0x020134..0x02013E tst.w d7 (0) ; cmpi.b #$2, $6(a4) ; bne.b $20146 */
+    if ((uint16_t)r->d[7] == 0u && rd8(m, a4 + 6u) == 2u) {        /* 0x020134..0x02013E tst.w d7 ; bne.b $20146 ; cmpi.b #$2, $6(a4) ; bne.b $20146 */
         wr16(m, a2 + 0x12u, (uint16_t)(rd16(m, a2 + 0x12u) + 4u)); /* 0x020140 addq.w #$4, $12(a2) */
         r->d[7] = 1u;                                              /* 0x020144 moveq #$1, d7 */
     }
-    if (rd8(m, a4 + 6u) == 3u) {                                   /* 0x020146..0x020152 cmpi.w #$2, d7 (0 or 1) ; cmpi.b #$3, $6(a4) ; bne.b $2015a */
+    if ((uint16_t)r->d[7] != 2u && rd8(m, a4 + 6u) == 3u) {        /* 0x020146..0x020152 cmpi.w #$2, d7 ; beq.b $2015a ; cmpi.b #$3, $6(a4) ; bne.b $2015a */
         wr16(m, a2 + 0x12u, (uint16_t)(rd16(m, a2 + 0x12u) - 4u)); /* 0x020154 subq.w #$4, $12(a2) */
         r->d[7] = 2u;                                              /* 0x020158 moveq #$2, d7 */
     }

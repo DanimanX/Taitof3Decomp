@@ -46,6 +46,7 @@ L_04813E:
     r->a[7] += 4u; return 0;                                        /* 0x048144 rts */
 }
 
+/* DATA 0x06FA56-0x06FA61: the strings "WIN" and "DEFEAT" (after the rts at 0x06FA54), read through lea at 0x06FA9E and 0x06FADA. */
 int Kk_06F9FE(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];

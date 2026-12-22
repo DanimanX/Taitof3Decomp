@@ -21,6 +21,8 @@ for f in glob.glob(f"{G}/src/*.c"):
             continue
         ment |= {int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6})", ln)}
         rng += [(int(s, 16), int(e, 16)) for s, e in re.findall(r"0x([0-9A-Fa-f]{6})\s*(?:\.\.|-)\s*0x([0-9A-Fa-f]{6})", ln)]
+# wide ranges describe data areas (e.g. the ROM checksum 0x000000..0x1FFF8D), not translated code
+rng = [(s, e) for s, e in rng if 0 <= e - s <= 0x400]
 rng.sort(); rs = [s for s, e in rng]; mx = max((e - s for s, e in rng), default=0)
 def inrng(x):
     i = bisect.bisect_right(rs, x)

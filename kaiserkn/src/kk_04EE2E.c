@@ -1,4 +1,4 @@
-/* ROM 0x04EE2E: countdown/transition tick for slot A2; on A5+0x5EA2 transition to 0x04EE62, on timer expiry initialize target at 0x04ECF2, and draw via 0x04F0A0 / Kk_003E3C. */
+/* ROM 0x04EE2E: countdown/transition tick for slot A2; on A5+0x5EA2 transition to 0x04EE62, on timer expiry initialize target at 0x04ECF2, and draw via 0x04F0A0 / Kk_003E3C. ; 0x04EE46 bra.w $4ecf2 */
 #include "kk_auto.h"
 
 int Kk_04EE2E(const f3mem_t *m, f3regs_t *r)

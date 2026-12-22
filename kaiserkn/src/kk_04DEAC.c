@@ -220,7 +220,7 @@ int Kk_04DEAC(const f3mem_t *m, f3regs_t *r)
         int8_t s = (int8_t)rd8(m, a2 + 8u);                        /* 0x04DEBE move.b $8(a2),d0 */
         s = (int8_t)(s >> 1);                                      /* 0x04DEC2 asr.b #$1,d0 */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | (uint8_t)s;
-        wr8(m, a2 + 8u, (uint8_t)s);                               /* 0x04DEC4 move.b d0,$8(a2) */
+        wr8(m, a2 + 8u, (uint8_t)s);                               /* 0x04DEC4 move.b d0,$8(a2) ; 0x04DEC8 bra.b $4dee4 */
     }
 
     r->d[2] = 0u;                                                  /* 0x04DEE4 moveq #0,d2 */

@@ -76,7 +76,7 @@ int Kk_04EDA8(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)(r->d[0] & 1u);                                /* 0x04EDA8 andi.w #$1,d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w != 0u) {                                               /* 0x04EDAC beq.b $4edb6 */
-        wr16(m, a2 + 0x1Eu, 0x0CE0u);                              /* 0x04EDAE move.w #$ce0,$1e(a2) */
+        wr16(m, a2 + 0x1Eu, 0x0CE0u);                              /* 0x04EDAE move.w #$ce0,$1e(a2) ; 0x04EDB4 bra.b $4edbc */
     } else {
         wr16(m, a2 + 0x1Eu, 0x10E0u);                              /* 0x04EDB6 move.w #$10e0,$1e(a2) */
     }

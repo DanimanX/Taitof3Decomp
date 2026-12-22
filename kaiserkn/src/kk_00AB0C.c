@@ -42,17 +42,17 @@ int Kk_00AB0C(const f3mem_t *m, f3regs_t *r)
     if ((uint16_t)(r->d[2] & 0xFFFFu) == 0x0140u) {                /* 0x00AB10..0x00AB14 cmpi.w #$140, d2 ; bne.b $ab4c */
         r->a[0] = 0x0061CED2u;                                     /* 0x00AB16 lea.l $61ced2.l, a0 */
         push_long(m, r, 0x0000AB20u);                              /* 0x00AB1C jsr $22b2.w */
-        sub_0022B2(m, r);
+        sub_0022B2(m, r);                                      /* DATA 0x00AB20-0x00AB2F: inline string of 14 blanks, NUL, pad 0xFF */
         r->a[0] = 0x0061CE52u;                                     /* 0x00AB30 lea.l $61ce52.l, a0 */
         push_long(m, r, 0x0000AB3Au);                              /* 0x00AB36 jsr $22b2.w */
-        sub_0022B2(m, r);
+        sub_0022B2(m, r);                                      /* DATA 0x00AB3A-0x00AB49: inline string of 14 blanks, NUL, pad 0xFF */
     } else {
         r->a[0] = 0x0061CE9Au;                                     /* 0x00AB4C lea.l $61ce9a.l, a0 */
         push_long(m, r, 0x0000AB56u);                              /* 0x00AB52 jsr $22b2.w */
-        sub_0022B2(m, r);
+        sub_0022B2(m, r);                                      /* DATA 0x00AB56-0x00AB65: inline string of 14 blanks, NUL, pad 0xFF */
         r->a[0] = 0x0061CE1Au;                                     /* 0x00AB66 lea.l $61ce1a.l, a0 */
         push_long(m, r, 0x0000AB70u);                              /* 0x00AB6C jsr $22b2.w */
-        sub_0022B2(m, r);
+        sub_0022B2(m, r);                                      /* DATA 0x00AB70-0x00AB7F: inline string of 14 blanks, NUL, pad 0xFF */
     }
 
     for (i = 0; i < 8; i++) {                                      /* 0x00AB80 movem.l (a7)+, d0-d7 */

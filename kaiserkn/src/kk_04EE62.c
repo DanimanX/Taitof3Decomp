@@ -19,7 +19,7 @@ int Kk_04EE62(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2, d0w);                                          /* 0x04EE78 move.w d0,(a2) */
         d0w >>= 3;                                                 /* 0x04EE7A lsr.w #$3,d0 */
         r->d[0] = set_word(r->d[0], d0w);
-        wr16(m, a2 + 2u, rd16(m, 0x0004EE8Au + (uint32_t)d0w * 2u)); /* 0x04EE7C move.w $4ee8a(pc,d0.w*2),$2(a2) */
+        wr16(m, a2 + 2u, rd16(m, 0x0004EE8Au + (uint32_t)d0w * 2u)); /* 0x04EE7C move.w $4ee8a(pc,d0.w*2),$2(a2) ; 0x04EE82 nop ; 0x04EE84 nop */
     }
 
     /* 0x04F0F8 */

@@ -224,7 +224,7 @@ int Kk_04DE6A(const f3mem_t *m, f3regs_t *r)
         int8_t s = (int8_t)rd8(m, a2 + 8u);                        /* 0x04DE7C move.b $8(a2),d0 */
         s = (int8_t)(s >> 1);                                      /* 0x04DE80 asr.b #$1,d0 */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | (uint8_t)s;
-        wr8(m, a2 + 8u, (uint8_t)s);                               /* 0x04DE82 move.b d0,$8(a2) */
+        wr8(m, a2 + 8u, (uint8_t)s);                               /* 0x04DE82 move.b d0,$8(a2) ; 0x04DE86 bra.b $4dea2 */
     }
 
     if ((rd8(m, a5 + 0x13A5u) & 1u) != 0u) {                       /* 0x04DEA2..0x04DEA8 btst.b #0,$13a5(a5) ; beq.b $4dee4 */

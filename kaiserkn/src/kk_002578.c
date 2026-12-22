@@ -1,6 +1,28 @@
 /* ROM 0x002578: clear/initialize four video RAM regions via memset-like helpers */
 #include "kk_auto.h"
 
+/* ROM 0x0025CA: mask D1/2 words at A0 with 0xFE00. */
+static int sKk_0025CA(const f3mem_t *m, f3regs_t *r)
+{
+    uint16_t mask = 0xFE00u;
+    uint32_t d1 = r->d[1] >> 1;
+    uint16_t cnt = (uint16_t)((d1 & 0xFFFFu) - 1u);
+    uint32_t a0 = r->a[0];
+
+    r->d[0] = set_word(r->d[0], mask);
+    for (;;) {
+        wr16(m, a0, (uint16_t)(rd16(m, a0) & mask));
+        a0 += 2u;
+        cnt = (uint16_t)(cnt - 1u);
+        if (cnt == 0xFFFFu)
+            break;
+    }
+    r->d[1] = (d1 & 0xFFFF0000u) | 0xFFFFu;
+    r->a[0] = a0;
+    r->a[7] += 4u;
+    return 0;
+}
+
 int Kk_002578(const f3mem_t *m, f3regs_t *r)
 {
     /* 0x002578: lea.l $613000, a0 */
@@ -32,11 +54,9 @@ int Kk_002578(const f3mem_t *m, f3regs_t *r)
     /* 0x0025A6: move.l #$200, d1 */
     r->d[1] = 0x00000200u;
 
-    /* 0x0025AC: jsr $25CA(PC) — local helper, likely memset with d0=0 */
-    /* Inline: set d0=0 and call Kk_001FC6 */
-    r->d[0] = 0u;
+    /* 0x0025AC: jsr $25CA(PC): and.w #$FE00 over 0x100 words (not a clear) */
     push_long(m, r, 0x0025B0u);
-    Kk_001FC6(m, r);
+    sKk_0025CA(m, r);
 
     /* 0x0025B0: lea.l $628600, a0 */
     r->a[0] = 0x00628600u;

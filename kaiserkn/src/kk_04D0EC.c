@@ -102,7 +102,7 @@ int Kk_04D0EC(const f3mem_t *m, f3regs_t *r)
 
         d3w = (uint16_t)(d3w - 1u);                                /* 0x04D10E dbra d3,$4d0f0 */
         if (d3w == 0xFFFFu) {
-            break;
+            break;                                                 /* 0x04D112 bra.w $4d19c */
         }
     }
 

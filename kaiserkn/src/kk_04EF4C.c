@@ -97,10 +97,10 @@ int Kk_04EF4C(const f3mem_t *m, f3regs_t *r)
             wr32(m, a2 + 4u, rd32(m, a2 + 4u) + d1);               /* 0x04EF8A add.l d1,$4(a2) */
             wr16(m, a2 + 2u, (uint16_t)(rd16(m, a2 + 2u) + 0x0020u)); /* 0x04EF8E addi.w #$20,$2(a2) */
             d0w = (uint16_t)((rd16(m, a2 + 2u) >> 7) & 7u);        /* 0x04EF94..0x04EF9A */
-            d0w = rd16(m, 0x0004F016u + (uint32_t)d0w * 2u);       /* 0x04EF9E move.w $4f016(pc,d0.w*2),d0 */
+            d0w = rd16(m, 0x0004F016u + (uint32_t)d0w * 2u);       /* 0x04EF9E move.w $4f016(pc,d0.w*2),d0 ; 0x04EFA2 nop ; 0x04EFA4 nop */
             d0w = (uint16_t)(d0w + 0x0060u);                       /* 0x04EFA6 addi.w #$60,d0 */
             d0 = set_word(d0, d0w);
-            wr16(m, a2 + 8u, d0w);                                 /* 0x04EFAA move.w d0,$8(a2) */
+            wr16(m, a2 + 8u, d0w);                                 /* 0x04EFAA move.w d0,$8(a2) ; 0x04EFAE bra.w $4f0a0 */
         }
         r->d[1] = d1;
     }

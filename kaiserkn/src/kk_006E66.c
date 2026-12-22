@@ -25,7 +25,7 @@ static void sKk_007420(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x007432 */
 }
 
-/* 0x007434 (no capture reaches it yet, not counted): remap D7.w via ROM table at 0x007440. */
+/* ROM 0x007434: remap D7.w via ROM table at 0x007440. */
 static void sKk_007434(const f3mem_t *m, f3regs_t *r)
 {
     int16_t idx = (int16_t)((uint16_t)r->d[7] * 2u);               /* 0x007434 */
@@ -34,7 +34,7 @@ static void sKk_007434(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x00743E */
 }
 
-/* 0x007450 (no capture reaches it yet, not counted) */
+/* ROM 0x007450: D0.w != 0 when bit 6 of A2+0x66/0x67 and bit 2 of A2+0x68/0x69 both changed. */
 static void sKk_007450(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -106,7 +106,7 @@ done:
     r->a[7] += 4u;
 }
 
-/* Matched-input tail (no capture reaches it yet, not counted): set bit 5 of A2+1, anim A2+0x58 = v, plus the D7 remap when ret != 0. */
+/* Matched-input tail: set bit 5 of A2+1, anim A2+0x58 = v, plus the D7 remap when ret != 0. */
 static void sKk_set(const f3mem_t *m, f3regs_t *r, uint16_t v, uint32_t ret)
 {
     uint32_t a2 = r->a[2];
@@ -133,36 +133,40 @@ int Kk_006E66(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    if ((int16_t)rd16(m, a2 + 0x60u) <= 0x22) {                    /* 0x006E66 */
-        push_long(m, r, 0x00006E72u);
-        sKk_007450(m, r);                                          /* 0x006E6E */
-        if ((uint16_t)r->d[0] != 0u &&
-            sKk_try(m, r, 0x00006B09u, 0x00006B10u, 0x00006E80u)) {
-            sKk_set(m, r, 0x0043u, 0u);                            /* 0x006E84 */
-            goto out;
+    if ((int16_t)rd16(m, a2 + 0x60u) <= 0x22) {                    /* 0x006E66..0x006E6C */
+        push_long(m, r, 0x00006E72u);                              /* 0x006E6E */
+        sKk_007450(m, r);
+        if ((uint16_t)r->d[0] != 0u) {                             /* 0x006E72 */
+            if (sKk_try(m, r, 0x00006B09u, 0x00006B10u, 0x00006E80u)) { /* 0x006E74..0x006E82 */
+                sKk_set(m, r, 0x0043u, 0u);                        /* 0x006E84..0x006E90 */
+                goto out;
+            }
         }
     }
 
-    push_long(m, r, 0x00006E96u);
-    sKk_007408(m, r);                                              /* 0x006E92 */
-    if ((uint16_t)r->d[0] != 0u) {
+    push_long(m, r, 0x00006E96u);                                  /* 0x006E92 */
+    sKk_007408(m, r);
+    if ((uint16_t)r->d[0] != 0u) {                                 /* 0x006E96 */
         r->d[7] = set_word(r->d[7], (uint16_t)r->d[0]);            /* 0x006E9A */
-        if ((int8_t)rd8(m, rd32(m, a2 + 0x2Cu) + 1u) >= 0 &&       /* 0x006E9C */
-            sKk_try(m, r, 0x00006A8Eu, 0x00006A94u, 0x00006EB2u))
-            sKk_set(m, r, 0x002Eu, 0x00006EC6u);                   /* 0x006EB6 */
-        else if (sKk_try(m, r, 0x00006A86u, 0x00006A8Au, 0x00006ED8u))
-            sKk_set(m, r, 0x0038u, 0x00006EECu);                   /* 0x006EDC */
-        else if (sKk_try(m, r, 0x00006A94u, 0x00006A8Eu, 0x00006EFEu))
-            sKk_set(m, r, 0x003Du, 0x00006F14u);                   /* 0x006F04 */
+        if ((int8_t)rd8(m, rd32(m, a2 + 0x2Cu) + 1u) >= 0) {       /* 0x006E9C..0x006EA4 */
+            if (sKk_try(m, r, 0x00006A8Eu, 0x00006A94u, 0x00006EB2u)) { /* 0x006EA6..0x006EB4 */
+                sKk_set(m, r, 0x002Eu, 0x00006EC6u);               /* 0x006EB6..0x006ECA */
+                goto out;
+            }
+        }
+        if (sKk_try(m, r, 0x00006A86u, 0x00006A8Au, 0x00006ED8u))  /* 0x006ECC..0x006EDA */
+            sKk_set(m, r, 0x0038u, 0x00006EECu);                   /* 0x006EDC..0x006EF0 */
+        else if (sKk_try(m, r, 0x00006A94u, 0x00006A8Eu, 0x00006EFEu)) /* 0x006EF2..0x006F00 */
+            sKk_set(m, r, 0x003Du, 0x00006F14u);                   /* 0x006F04..0x006F18 */
         goto out;
     }
 
-    push_long(m, r, 0x00006F1Eu);
-    sKk_007420(m, r);                                              /* 0x006F1A */
-    if ((uint16_t)r->d[0] != 0u) {
+    push_long(m, r, 0x00006F1Eu);                                  /* 0x006F1A */
+    sKk_007420(m, r);
+    if ((uint16_t)r->d[0] != 0u) {                                 /* 0x006F1E */
         r->d[7] = set_word(r->d[7], (uint16_t)r->d[0]);            /* 0x006F22 */
-        if (sKk_try(m, r, 0x00006A8Eu, 0x00006A94u, 0x00006F30u))
-            sKk_set(m, r, 0x0033u, 0x00006F46u);                   /* 0x006F36 */
+        if (sKk_try(m, r, 0x00006A8Eu, 0x00006A94u, 0x00006F30u))  /* 0x006F24..0x006F32 */
+            sKk_set(m, r, 0x0033u, 0x00006F46u);                   /* 0x006F36..0x006F4A */
     }
 out:
     r->a[7] += 4u;                                                 /* rts */

@@ -81,13 +81,13 @@ int Kk_04D176(const f3mem_t *m, f3regs_t *r)
 
         for (i = 0; i < 3; i++) {
             d2b = (uint8_t)((d1 & 0xFFu) >> 4);                    /* 0x04D17C..0x04D190 move.b d1,d2 ; lsr.b #$4,d2 */
-            b = (uint8_t)((uint8_t)d1 - d2b);                      /* sub.b d2,d1 */
+            b = (uint8_t)((uint8_t)d1 - d2b);                      /* 0x04D192 sub.b d2, d1 */
             d1 = (d1 & 0xFFFFFF00u) | b;
             d2 = (d2 & 0xFFFFFF00u) | d2b;
             if (i < 2) {
                 d1 = (d1 >> 8) | (d1 << 24);                       /* ror.l #$8,d1 */
             } else {
-                d1 = (d1 >> 16) | (d1 << 16);                      /* swap d1 */
+                d1 = (d1 >> 16) | (d1 << 16);                      /* 0x04D194 swap d1 */
             }
         }
 

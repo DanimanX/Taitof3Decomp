@@ -317,7 +317,7 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
     default: return -1;
     }
 
-    if (!(r->sr & 4u) && !rd8(m, a2 + 0xE4u)) {                       /* 0x004AD8–0x004ADE */
+    if (!(r->sr & 4u) && !rd8(m, a2 + 0xE4u)) {                       /* 0x004AD8, 0x004ADA, 0x004ADE */
         wr8(m, a2 + 0xE4u, (uint8_t)r->d[0]);                         /* 0x004AE0 */
         wr16(m, a2 + 0x58u, 0x25u);                                   /* 0x004AE4 */
         r->d[7] = 0u;                                                 /* 0x004AEA, 0x004AEC */
@@ -327,10 +327,11 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
         r->d[7] = 0xFFFFFFFFu;                                        /* 0x004AF8 */
         if (call(m, r, 0x004AFEu, result_sound) != 0) return -1;      /* 0x004AFA */
         if (rd16(m, 0x1FFFFEu) == 1u &&                               /* 0x004AFE, 0x004B06 */
-            !rd8(m, a2 + 0xE9u) &&                                    /* 0x004B08, 0x004B0C */
-            (int16_t)rd16(m, a3 + 0x60u) < 0) {                       /* 0x004B0E, 0x004B12 */
-            if (call_word(m, r, 0x6Bu, 0x004B1Cu, Kk_000CC4) != 0) return -1; /* 0x004B14–0x004B1C */
-            wr16(m, a5 + 0x3144u, 0xFFFFu);                           /* 0x004B1E */
+            /* region word 0x1FFFFE is 3 in this ROM set: the rest is dead code here */
+            !rd8(m, a2 + 0xE9u) &&               /* 0x004B08, 0x004B0C (no capture reaches it yet, not counted) */
+            (int16_t)rd16(m, a3 + 0x60u) < 0) {  /* 0x004B0E, 0x004B12 (no capture reaches it yet, not counted) */
+            if (call_word(m, r, 0x6Bu, 0x004B1Cu, Kk_000CC4) != 0) return -1; /* 0x004B14, 0x004B18, 0x004B1C (no capture reaches it yet, not counted) */
+            wr16(m, a5 + 0x3144u, 0xFFFFu);      /* 0x004B1E (no capture reaches it yet, not counted) */
         }
     }
     wr16(m, a3 + 0x58u, 0x27u);                                       /* 0x004B24 */
@@ -351,7 +352,9 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 6u;                                                /* 0x004B68 */
         r->d[6] = 0xFFFFFFFFu;                                        /* 0x004B6A */
         uint16_t wins = (uint16_t)(rd16(m, a5 + 0x13BEu) + 1u);       /* 0x004B6C */
-        wr16(m, a5 + 0x13BEu, (int16_t)wins > 0x1F ? 0x1Fu : wins);   /* 0x004B70–0x004B7E */
+        wr16(m, a5 + 0x13BEu, wins);
+        if ((int16_t)wins > 0x1F)                                     /* 0x004B70, 0x004B76 */
+            wr16(m, a5 + 0x13BEu, 0x1Fu);                             /* 0x004B78, 0x004B7E */
     } else {
         r->d[0] = 0u;                                                 /* 0x004B80 */
         r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x56u));             /* 0x004B82 */
@@ -387,12 +390,13 @@ L_00AFAE:
     r->a[7] += 4u;
     if (rd16(m, a5 + 0x45ACu) != 0xBu ||                              /* 0x004BC2, 0x004BC8 */
         rd16(m, a5 + 0x13A6u) != 0xCu ||                              /* 0x004BCA, 0x004BD0 */
-        (int16_t)r->d[7] >= 0 || !(uint16_t)r->d[6]) goto L_004C24;   /* 0x004BD2–0x004BD8 */
+        (int16_t)r->d[7] >= 0 ||                                      /* 0x004BD2, 0x004BD4 */
+        !(uint16_t)r->d[6]) goto L_004C24;                            /* 0x004BD6, 0x004BD8 */
     wr8(m, a5 + 0x75E6u, 0xFFu);                                      /* 0x004BDA */
-    if (call_word(m, r, 8u, 0x004BE6u, Kk_000B56) != 0) return -1;    /* 0x004BDE–0x004BE6 */
-    if (call_word(m, r, 0xEu, 0x004BF0u, Kk_000B56) != 0) return -1;  /* 0x004BE8–0x004BF0 */
-    if (call_word(m, r, 0x3Eu, 0x004BFAu, Kk_000B56) != 0) return -1; /* 0x004BF2–0x004BFA */
-    if (call_word(m, r, 0x5Eu, 0x004C04u, Kk_000B56) != 0) return -1; /* 0x004BFC–0x004C04 */
+    if (call_word(m, r, 8u, 0x004BE6u, Kk_000B56) != 0) return -1;    /* 0x004BDE, 0x004BE2, 0x004BE6 */
+    if (call_word(m, r, 0xEu, 0x004BF0u, Kk_000B56) != 0) return -1;  /* 0x004BE8, 0x004BEC, 0x004BF0 */
+    if (call_word(m, r, 0x3Eu, 0x004BFAu, Kk_000B56) != 0) return -1; /* 0x004BF2, 0x004BF6, 0x004BFA */
+    if (call_word(m, r, 0x5Eu, 0x004C04u, Kk_000B56) != 0) return -1; /* 0x004BFC, 0x004C00, 0x004C04 */
     if (call(m, r, 0x004C0Au, Kk_0025DA) != 0) return -1;             /* 0x004C06 */
     goto L_004C0A;
 L_004C12:
@@ -407,7 +411,9 @@ L_004C0A:
 L_004B4C:
     r->a[7] += 2u;                                                    /* 0x004B4C, 0x004B4E */
 L_004C24:
-    if ((int8_t)r->d[7] < 0 || rd16(m, a5 + 0x13A4u) == 4u)           /* 0x004C24–0x004C30 */
+    if ((int8_t)r->d[7] < 0)                                          /* 0x004C24, 0x004C26 */
+        goto L_004C8E;
+    if (rd16(m, a5 + 0x13A4u) == 4u)                                  /* 0x004C2A, 0x004C30 */
         goto L_004C8E;
     push_long(m, r, 0x004C38u);                                       /* 0x004C34 */
     r->d[3] = 0u;                                                     /* 0x00A974 */
@@ -416,6 +422,9 @@ L_004C24:
     return fade_frame(m, r);
 
 L_00A9E2:
+    /* 0x00A974 is shared: the stacked return address tells which task is fading */
+    if (rd32(m, r->a[7] + 2u) == 0x06F958u) return Kk_06F826(m, r);
+    if (rd32(m, r->a[7] + 2u) != 0x004C38u) return -1;
     r->a[7] += 2u;                                                    /* 0x00A9E2 */
     if ((uint16_t)r->d[4]) {                                          /* 0x00A9E4, 0x00A9E6 */
         r->d[3] = set_word(r->d[3], (uint16_t)(r->d[3] + 1u));        /* 0x00A9E8 */
@@ -423,8 +432,7 @@ L_00A9E2:
     }
     r->d[5] = set_word(r->d[5], (uint16_t)(r->d[5] - 1u));            /* 0x00A9EC */
     if ((uint16_t)r->d[5] != 0xFFFFu) return fade_frame(m, r);
-    if (rd32(m, r->a[7]) != 0x004C38u) return -1;                     /* 0x00A9F0 */
-    r->a[7] += 4u;
+    r->a[7] += 4u;                                                    /* 0x00A9F0 rts to 0x004C38 */
     if (call(m, r, 0x004C3Cu, stop_display_tasks) != 0) return -1;    /* 0x004C38 */
     wr8(m, a5 + 0x139Au, 0u);                                         /* 0x004C3C */
     uint8_t players = (uint8_t)(rd8(m, a5 + 0x139Fu) +                /* 0x004C40, 0x004C44 */
@@ -436,8 +444,8 @@ L_00A9E2:
     }
     if (call(m, r, 0x004C50u, Kk_0026BA) != 0) return -1;             /* 0x004C4C */
     if (call(m, r, 0x004C54u, reset_playfields) != 0) return -1;      /* 0x004C50 */
-    if (call_word(m, r, 0x11u, 0x004C5Cu, Kk_000B98) != 0) return -1; /* 0x004C54–0x004C5C */
-    if (call_word(m, r, 0x12u, 0x004C66u, Kk_000B98) != 0) return -1; /* 0x004C5E–0x004C66 */
+    if (call_word(m, r, 0x11u, 0x004C5Cu, Kk_000B98) != 0) return -1; /* 0x004C54, 0x004C58, 0x004C5C */
+    if (call_word(m, r, 0x12u, 0x004C66u, Kk_000B98) != 0) return -1; /* 0x004C5E, 0x004C62, 0x004C66 */
     return yield_frame(m, r, 1u, 0x004C70u);                          /* 0x004C68, 0x004C6C */
 
 L_004C70:

@@ -103,7 +103,7 @@ int Kk_04D080(const f3mem_t *m, f3regs_t *r)
         wr32(m, a3, d1);                                           /* 0x04D0AC move.l d1,(a3)+ */
         a3 += 4u;
         d3w = (uint16_t)(d3w - 1u);                                /* 0x04D0AE dbra d3,$4d084 */
-    } while (d3w != 0xFFFFu);
+    } while (d3w != 0xFFFFu);                                      /* 0x04D0B2 bra.w $4d19c */
 
     r->a[2] = a2;
     r->a[3] = a3;

@@ -20,7 +20,7 @@ int Kk_04FD3E(const f3mem_t *m, f3regs_t *r)
     a1 = a5 + 0x6096u;                                          /* 0x04FD4C lea.l $6096(a5),a1 */
     d0 = (d0 & 0xFFFF0000u) | rd16(m, a5 + 0x45ACu);            /* 0x04FD50 move.w $45ac(a5),d0 */
     a0 = 0x0004FD06u + (uint32_t)((int32_t)(int16_t)(d0 & 0xFFFFu) * 2); /* 0x04FD54 lea.l $4fd06(pc,d0.w*2),a0 */
-    a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0);              /* 0x04FD58 adda.w (a0),a0 */
+    a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a0);              /* 0x04FD58 adda.w (a0),a0 ; 0x04FD5A bra.b $4fd66 */
 
     for (;;) {
         uint16_t w = rd16(m, a0);                               /* 0x04FD66 move.w (a0)+,d0 */

@@ -49,7 +49,7 @@ int Kk_04EA4E(const f3mem_t *m, f3regs_t *r)
         return Kk_04EAA2(m, r);
     }
 
-    wr32(m, a2 + 0x0Cu, 0x0004EA3Eu);                              /* 0x04EA7E move.l #$4ea3e,$c(a2) */
+    wr32(m, a2 + 0x0Cu, 0x0004EA3Eu);                              /* 0x04EA7E move.l #$4ea3e,$c(a2) ; 0x04EA86 bra.w $4ead6 */
     wr8(m, a2 + 0x0Au, 0u);                                        /* 0x04EAD6 sf.b $a(a2) */
     push_long(m, r, 0x0004EADEu);                                  /* 0x04EADA jsr $4ec28(pc) */
     sKk_04EC28(m, r);

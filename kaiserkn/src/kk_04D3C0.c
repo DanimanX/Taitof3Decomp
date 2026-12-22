@@ -7,7 +7,7 @@ int Kk_04D3C0(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
     uint32_t d0 = r->d[0];
     uint32_t d1 = r->d[1];
-    uint32_t d2 = 0u;
+    uint32_t d2 = 0u;                                              /* 0x04D3CA moveq #$0, d2 */
     uint32_t a4 = r->a[0];                                         /* 0x04D3C4 movea.l a0,a4 */
     uint32_t a0, a1;
     uint16_t d0w;
@@ -18,7 +18,7 @@ int Kk_04D3C0(const f3mem_t *m, f3regs_t *r)
 
     wr32(m, a5 + 0x5E8Au, r->a[1]);                                /* 0x04D3C6 move.l a1,$5e8a(a5) */
     a0 = a5 + 0x5D9Au;                                             /* 0x04D3CC lea.l $5d9a(a5),a0 */
-    a1 = a5 + 0x5DCAu;                                             /* 0x04D3D0 lea.l $5dca(a5),a1 */
+    a1 = a5 + 0x5DCAu;                                             /* 0x04D3D0 lea.l $5dca(a5),a1 ; 0x04D3D4 bra.b $4d3e4 */
 
     for (;;) {
         d0w = rd16(m, a4);                                         /* 0x04D3E4 move.w (a4)+,d0 */

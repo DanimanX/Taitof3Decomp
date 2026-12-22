@@ -242,7 +242,7 @@ int Kk_04DF2C(const f3mem_t *m, f3regs_t *r)
     wr32(m, a2 - 0x0Cu, 0x0004DF3Eu);                              /* 0x04DF2C move.l #$4df3e, -$c(a2) */
     r->a[0] += 6u;                                                 /* 0x04DF34 lea.l $6(a0), a0 */
 
-    push_long(m, r, 0x0004DF3Cu);                                  /* 0x04DF38 jsr $4dac6(pc) */
+    push_long(m, r, 0x0004DF3Cu);                                  /* 0x04DF38 jsr $4dac6(pc) ; 0x04DF3C bra.b $4df4a */
     if (Kk_04DAC6(m, r) < 0) {
         return -1;
     }

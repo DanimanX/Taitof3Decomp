@@ -132,8 +132,12 @@ L_66E8:
     push_long(m, r, r->d[7]);                      /* 0x006836 movem.l d7, -(a7) */
     a3 = rd32(m, a2 + 0xAAu);                      /* 0x00683A movea.l $aa(a2), a3 */
     r->d[7] = 3u;                                  /* 0x00683E moveq #$3, d7 */
-    if (rd16(m, rd32(m, a2 + 0x6Cu) + 0x1Au) == 0u || /* 0x006840 */
-        (rd8(m, a5 + 0x13A9u) & 1u) == 0u) {       /* 0x00684A */
+    {
+        if (rd16(m, rd32(m, a2 + 0x6Cu) + 0x1Au) != 0u && /* 0x006840 */
+            (rd8(m, a5 + 0x13A9u) & 1u) != 0u) {       /* 0x00684A..0x006850 bne.b $6874: skip the first entry only */
+            a3 += 0x0Au;                           /* 0x006874 */
+            r->d[7] = 2u;                          /* 0x00687A */
+        }
         for (;;) {
             w = rd16(m, a3);                       /* 0x006852 move.w (a3), d0 */
             d0 = (d0 & 0xFFFF0000u) | w;

@@ -5,3 +5,10 @@
 03303C	data: word table 001D,0038,0038,0000 read by 0x03302A move.w $3303c(pc,d0.w),d0 with d0=(rnd&3)*2 (parent 032FD8; code resumes at 0x033044)
 03A494	data: jump table of 4 longs 03A494..03A4A3 (0003A03E 0003A650 0003A5CC 0003A4DA), indexed by 03A4C8 "andi.w #$c,d0" ; 03A4CC "jmp $3a494(pc,d0.w)" (4EFB 00C6); the previous code ends with the rts at 03A492 and code
 047600	data: pointer table 0472B0..0478C7 (390 monotonic ROM ptrs 0x1066A2..0x10D3F6; at 047600: 00109FF6 0010A022 0010A03C 0010A070; all 7 32-bit matches of 00047600 are false positives crossing instruction boundaries su
+03E3EC	data: 128-byte palette block; field +8 of character record 6 (03F28C = 0003E3EC) of record table 03F1AC (lea at 0x040DE6; read in kk_040314.c/kk_042A10.c, +8 read at 0x043118/0x04319C); decodes as bra.w + garbage
+05FB44	data: words 143A FFFF ending an FFFF-terminated tile-id list pointed to by field +8 of 16-byte records in table 05EE84 (05F1EC/05F1FC/05F20C = 0005FB44; indexed at 0x05FB4C..0x05FB74); real code starts at 05FB48
+073992	data: sprite-piece records (0103 C4E0 ... F003) in the 0x072Cxx..0x07Bxxx data area; pointer 00073992 at 07D9A0 in sprite-frame table 07D86C (descriptor 080F00)
+0739A2	data: same table/format, pointer at 07D9A4
+0739B2	data: same table/format, pointer at 07D9A8
+07AE4A	data: sprite-piece records (010E C4E8 E009 0000 F00F ...); pointer 0007AE4A at 07FFE4 in frame table 07FFB0 (descriptor 083992)
+106E32	data: sprite-piece list; entry 0x35 (at 047384) of pointer table 0472B0 read by movea.l $472b0(pc,d7.w*4),a1 at 0x047A88 (kk_047A7C.c); also in 065270.. records (06527C)

@@ -114,6 +114,7 @@ backup_ram() { # one tar.zst of kaiserkn/work/ram per hour at most
 }
 # --- lanes -------------------------------------------------------------------
 PROMPT_TAIL='No ejecutes git. PROHIBIDO borrar o mover archivos de kaiserkn/work/ram/ salvo las capturas de tus propias funciones (cap.py/inj.py); nunca uses rm con comodines ni rm -r. No recapturar funciones que ya existen en kaiserkn/src (sus capturas son las pruebas del repo). Las tareas que ceden con jsr $A86 (espera de cuadro) SÍ se hacen, por tramos: lee la sección TRAMOS de kaiserkn/work/CAPTURE_BRIEF.md (kaiserkn/work/tools/seg.py). Si una es imposible (Line-A $Axxx, puertos 0x4A0000, tabla de datos, o una tarea sin captura posible en ningún estado), sigue con la siguiente. Al final, reporte corto con la línea RESULT de cada una.'
+PROMPT_TAIL="$PROMPT_TAIL ${PROMPT_EXTRA:-}"
 run_tool() { # tool dir log addrs...
   local t=$1 d=$2 log=$3; shift 3
   if [ "$t" = strata ]; then   # one request at a time on 192.168.10.8 (shared LAN model): one lane only
@@ -127,7 +128,7 @@ run_tool() { # tool dir log addrs...
       --disallowedTools "Bash(git:*)" "Bash(rm:*)" -- \
       "Lee kaiserkn/work/AGENT_BRIEF.md (reglas) y kaiserkn/work/CAPTURE_BRIEF.md (captura con python3 kaiserkn/work/tools/cap.py / inj.py, y la sección TRAMOS con seg.py para tareas que ceden con jsr \$A86). Para cada función: si chk.py listing (o seg.py list) muestra capturas, úsalas; si no, captura; traduce hasta BIT-EXACT (chk.py check o seg.py check). Funciones: $*. Escribe los drafts SOLO en $d/ (kk_ADDR.c). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   elif [ "$t" = codex ]; then
-    timeout 10800 codex exec -s workspace-write -m gpt-6.2-sol -c model_reasoning_effort=medium -C "$ROOT" \
+    timeout 10800 codex exec -s workspace-write -m "${CODEX_MODEL:-gpt-6.2-sol}" -c model_reasoning_effort=${CODEX_EFFORT:-medium} -C "$ROOT" \
       "Lee kaiserkn/work/CAPTURE_BRIEF.md y kaiserkn/work/AGENT_BRIEF.md y síguelos (recetas de ejemplo en kaiserkn/work/capture_recipes.tsv; traducciones en kaiserkn/src/; puedes llamar a lo declarado en kaiserkn/src/kk_auto.h). Primero intenta captura normal (cap.py); si no hay pares o la captura es débil (una función vacía la pasaría), usa inyección (inj.py) con entradas que hagan trabajo real. Funciones a capturar y traducir hasta BIT-EXACT, una por una: $*. Escribe los drafts SOLO en $d/ (no en drafts/codex). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   else
     timeout 10800 agy --model "${AGY_MODEL:-Gemini 4 Hydrogen (High)}" --mode accept-edits --sandbox --settings kaiserkn/work/agy_settings.json -p \

@@ -10,7 +10,7 @@ int Kk_055FDE(const f3mem_t *m, f3regs_t *r)
         uint8_t flags = rd8(m, a5 + 0x635Eu);                      /* 0x055FEA btst.b #$0,$635e(a5) */
         if ((flags & 1u) == 0u) {                                  /* 0x055FF0 bne.b $55ffe */
             wr8(m, a5 + 0x635Eu, (uint8_t)(flags | 1u));           /* 0x055FF2 bset.b #$0,$635e(a5) */
-            d0w = 0u;                                              /* 0x055FF8 move.w #$0,d0 */
+            d0w = 0u;                                              /* 0x055FF8 move.w #$0,d0 ; 0x055FFC bra.b $56004 */
         } else {
             wr8(m, a5 + 0x635Eu, (uint8_t)(flags & ~1u));          /* 0x055FFE bclr.b #$0,$635e(a5) */
         }

@@ -193,7 +193,7 @@ int Kk_04DDE0(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                       /* 0x04DDFA..0x04DE00 btst.b #0,$13a9(a5) ; bne.b $4de56 */
         r->d[2] = set_word(r->d[2], rd16(m, a2 + 0x0Au));          /* 0x04DE56 move.w $a(a2),d2 */
-        r->d[3] = set_word(r->d[3], rd16(m, a2 + 0x0Eu));          /* 0x04DE5A move.w $e(a2),d3 */
+        r->d[3] = set_word(r->d[3], rd16(m, a2 + 0x0Eu));          /* 0x04DE5A move.w $e(a2),d3 ; 0x04DE5E bra.b $4de4a */
     } else {
         /* 0x04DE02..0x04DE22 update X velocity and position */
         d7w = rd16(m, a2 + 0x12u);
@@ -225,7 +225,9 @@ int Kk_04DDE0(const f3mem_t *m, f3regs_t *r)
 
     if ((uint16_t)(r->d[3] & 0xFFFFu) >= 0x0100u) {                /* 0x04DE4E..0x04DE52 cmpi.w #$100,d3 ; bcc.b $4de60 */
         wr32(m, a2 - 0x0Cu, 0x00047AE0u);                          /* 0x04DE60 move.l #$47ae0,-$c(a2) */
+        r->a[7] += 4u;                                             /* 0x04DE68 rts */
+        return 0;
     }
-    r->a[7] += 4u;                                                 /* 0x04DE54/04DE68 rts */
+    r->a[7] += 4u;                                                 /* 0x04DE54 rts */
     return 0;
 }

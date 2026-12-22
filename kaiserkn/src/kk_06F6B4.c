@@ -5,7 +5,7 @@ int Kk_06F6B4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint32_t a0;
-    uint32_t a1 = a5 + 0x6AACu;
+    uint32_t a1 = a5 + 0x6AACu;                                    /* 0x06F6D6 lea.l $6aac(a5), a1 */
     uint16_t cnt = 9u;
 
     if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x06F6B4..0x06F6BC cmpi.w #$1,$1ffffe.l ; bne.b $6f6d2 */

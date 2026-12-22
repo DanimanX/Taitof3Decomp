@@ -17,7 +17,7 @@ int Kk_06F17E(const f3mem_t *m, f3regs_t *r)
 
     d0b = (uint8_t)(~rd8(m, a0 + 1u) & 0x0Fu);                     /* 0x06F192..0x06F198 move.b $1(a0),d0 ; not.b d0 ; andi.b #$f,d0 */
     if (d0b == 0u) {                                               /* 0x06F19C beq.b $6f1e2 */
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | 1u;                    /* 0x06F1E2 move.b #$1, d0 */
+        r->d[0] = (r->d[0] & 0xFFFFFF00u) | 1u;                    /* 0x06F1E2 move.b #$1, d0 ; 0x06F1E6 bra.b $6f1f4 */
         r->a[7] += 4u;                                             /* 0x06F1F4 rts */
         return 0;
     }
@@ -63,7 +63,7 @@ int Kk_06F17E(const f3mem_t *m, f3regs_t *r)
         wr8(m, a1 + 1u, 0u);                                       /* 0x06F1EC clr.b $1(a1) */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0xFFu;                 /* 0x06F1F0 move.b #$ff, d0 */
     } else {
-        r->d[0] = (r->d[0] & 0xFFFFFF00u);                         /* 0x06F1DC move.b #$0, d0 */
+        r->d[0] = (r->d[0] & 0xFFFFFF00u);                         /* 0x06F1DC move.b #$0, d0 ; 0x06F1E0 bra.b $6f1f4 */
     }
 
     r->a[7] += 4u;                                                 /* 0x06F1F4 rts */

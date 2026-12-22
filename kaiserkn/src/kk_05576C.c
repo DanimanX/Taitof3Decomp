@@ -46,7 +46,7 @@ L_05576C:
         r->d[1] = set_word(r->d[1], 4u);                           /* 0x05577C move.w #$4,d1 */
     push_long(m, r, 0x00055784u);                                  /* 0x055780 jsr $55fde(pc) */
     sub_055FDE(m, r);
-    if ((uint8_t)r->d[0] == 0u)                                    /* 0x055784 tst.b d0 ; bne */
+    if ((uint8_t)r->d[0] == 0u)                                    /* 0x055784 tst.b d0 ; bne ; 0x055786 bne.b $5578a */
         r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] + 6u));     /* 0x055788 addq.w #$6,d1 */
     r->d[0] = rd32(m, a5 + 0x6348u);                               /* 0x05578A move.l */
     r->d[2] = rd32(m, a5 + 0x634Cu);                               /* 0x05578E move.l */

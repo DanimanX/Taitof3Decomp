@@ -8,7 +8,7 @@ int Kk_055606(const f3mem_t *m, f3regs_t *r)
     int16_t idx = (int16_t)rd16(m, a0 + 0x56u);                  /* 0x055608 move.w $56(a0),d1 */
     int32_t d1 = (int32_t)idx * 16;                                /* 0x05560C muls.w #$10,d1 */
     uint32_t a1 = 0x0005566Cu + (uint32_t)(int32_t)(int16_t)d1;    /* 0x055610 lea.l $5566c(pc,d1.w),a1 */
-    uint8_t d4b = 0u;
+    uint8_t d4b = 0u;                                              /* 0x055632 clr.b d4 */
     uint8_t b0, b1;
     int16_t diff;
 
@@ -32,8 +32,8 @@ int Kk_055606(const f3mem_t *m, f3regs_t *r)
         d4b = 0xFFu;                                               /* 0x05564C move.b #$ff,d4 */
     }
 
-    wr16(m, a5 + 0x6342u, (uint16_t)b0);                           /* 0x05565E move.w d2,$6342(a5) */
-    wr16(m, a5 + 0x6344u, (uint16_t)b1);                           /* 0x055662 move.w d3,$6344(a5) */
+    wr16(m, a5 + 0x6342u, (uint16_t)b0);                           /* 0x055650 move.b (a1),d2 ; 0x055656 andi.w #$ff,d2 ; 0x05565E move.w d2,$6342(a5) */
+    wr16(m, a5 + 0x6344u, (uint16_t)b1);                           /* 0x05565A andi.w #$ff,d3 ; 0x055662 move.w d3,$6344(a5) */
     wr8(m, a5 + 0x6346u, d4b);                                     /* 0x055666 move.b d4,$6346(a5) */
 
     r->d[1] = (uint32_t)d1;

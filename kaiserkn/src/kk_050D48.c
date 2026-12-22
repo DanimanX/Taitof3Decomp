@@ -25,21 +25,19 @@ int Kk_050D48(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)r->d[3];                              /* 0x050D60 move.w d3,d0 */
     h_a3 = rd16(m, a3 + 0x1Eu);                           /* 0x050D62 tst.w $1e(a3) */
     if (h_a3 == 0u) {                                     /* 0x050D66 beq.b $50d86 */
-        /* 0x050D86 (no capture reaches it yet, not counted) */
-        r->d[0] = set_word(r->d[0], 0u);
+        r->d[0] = set_word(r->d[0], 0u);                  /* 0x050D86 clr.w d0 (clears C) */
         r->d[1] = set_word(r->d[1], d1w);
         r->sr &= (uint16_t)~0x0001u;
-        r->a[7] += 4u;
+        r->a[7] += 4u;                                    /* 0x050D88 rts */
         return 0;
     }
     h_a2 = rd16(m, a2 + 0x1Eu);                           /* 0x050D68 move.w $1e(a2),d1 */
     d1w = h_a2;
     if (h_a2 == 0u) {                                     /* 0x050D6C beq.b $50d86 */
-        /* 0x050D86 (no capture reaches it yet, not counted) */
-        r->d[0] = set_word(r->d[0], 0u);
+        r->d[0] = set_word(r->d[0], 0u);                  /* 0x050D86 clr.w d0 (clears C) */
         r->d[1] = set_word(r->d[1], 0u);
         r->sr &= (uint16_t)~0x0001u;
-        r->a[7] += 4u;
+        r->a[7] += 4u;                                    /* 0x050D88 rts */
         return 0;
     }
 

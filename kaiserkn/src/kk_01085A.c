@@ -29,6 +29,8 @@ int Kk_01085A(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x010888 movem.l (a7)+,d0 */
     r->a[7] += 4u;
 
+    /* DATA 0x010896-0x0108A1: two unused command strings 0A 02 06 04 08 FF / 06 02 0A 08 04 FF: same format as
+     * 0x010B10 (read by 0x0077E4), after a jmp, nothing points to them, and 08FF is not a valid opcode */
     wr16(m, a2 + 0x5Au, 0x002Du);                                  /* 0x01088C move.w #$2d,$5a(a2) */
     return Kk_005B7A(m, r);                                        /* 0x010892 jmp $5b7a.w */
 }

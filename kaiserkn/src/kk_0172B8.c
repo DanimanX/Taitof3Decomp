@@ -5,7 +5,7 @@ int Kk_0172B8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    push_long(m, r, 0x000172BCu);                                  /* 0x0172B8 jsr $6a32.w */
+    push_long(m, r, 0x000172BCu);                                      /* 0x0172B8..0x0172BB jsr $6a32.w (the span of 0x0172B6 starts inside the previous instruction) */
     if (Kk_006A32(m, r) < 0) {
         return -1;
     }

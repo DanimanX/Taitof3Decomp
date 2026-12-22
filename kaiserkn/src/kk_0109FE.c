@@ -42,15 +42,29 @@ int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((int16_t)(uint16_t)r->d[0] <= 0x48) {                      /* 0x010A1E..0x010A22 cmpi.w #$48, d0 ; bgt.b $10a5c */
-        /* 0x010A24 (no capture reaches it yet, not counted) */
-        uint32_t opp = rd32(m, a2 + 0x6Cu);
-        uint16_t dy = (uint16_t)(rd16(m, opp + 8u) - rd16(m, a2 + 8u));
+        uint32_t opp = rd32(m, a2 + 0x6Cu);                            /* 0x010A24 move.w ([$6c, a2], $8), d0 */
+        uint16_t dy = (uint16_t)(rd16(m, opp + 8u) - rd16(m, a2 + 8u)); /* 0x010A2C sub.w $8(a2), d0 */
         r->d[0] = set_word(r->d[0], dy);
         if ((int16_t)dy >= -0x10 && (int16_t)dy <= 0x30) {         /* 0x010A30..0x010A3A cmpi.w #$fff0,d0 ; blt ; cmpi.w #$30,d0 ; bgt */
             r->a[0] = 0x00010B1Cu;                                 /* 0x010A3C lea.l $10b1c(pc), a0 */
             r->a[1] = 0x00010B20u;                                 /* 0x010A40 lea.l $10b20(pc), a1 */
-            /* 0x010A44 jsr $77e4.w (not in kk_auto.h, no capture reaches it yet) */
-            return -1;
+            /* DATA 0x010B1C-0x010B23: two command strings (joystick directions, 0xFF ends) read by 0x0077E4 */
+            push_long(m, r, 0x00010A48u);                          /* 0x010A44 jsr $77e4.w */
+            if (Kk_0077E4(m, r) < 0) {
+                return -1;
+            }
+            if ((int16_t)(uint16_t)r->d[0] >= 0) {                 /* 0x010A48..0x010A4A tst.w d0 ; bmi.b $10a5c */
+                r->d[0] = set_word(r->d[0], 0x001Du);              /* 0x010A4C move.w #$1d, d0 */
+                r->d[1] = 2u;                                      /* 0x010A50 moveq #$2, d1 */
+                push_long(m, r, 0x00010A56u);                      /* 0x010A52 jsr $7b0c.w */
+                if (Kk_007B0C(m, r) < 0) {
+                    return -1;
+                }
+                if ((int16_t)(uint16_t)r->d[0] >= 0) {             /* 0x010A56..0x010A58 tst.w d0 ; bpl.w $121a6 */
+                    r->pc = 0x000121A6u;
+                    return 0;
+                }
+            }
         }
     }
 
@@ -64,10 +78,9 @@ int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 
     if (rd32(m, a2 + 0x34u) == 0u) {                               /* 0x010A6E..0x010A72 tst.l $34(a2) ; bne.b $10a7e */
-        wr16(m, a2 + 0x5Au, 0x0036u);                              /* 0x010A74 move.w #$36, $5a(a2) */
+        wr16(m, a2 + 0x5Au, 0x0036u);                                  /* 0x010A74..0x010A7A move.w #$36, $5a(a2) ; jmp $5cc0.w */
     } else {
-        /* 0x010A7E (no capture reaches it yet, not counted) */
-        wr16(m, a2 + 0x5Au, 0x0040u);                              /* 0x010A7E move.w #$40, $5a(a2) */
+        wr16(m, a2 + 0x5Au, 0x0040u);                                  /* 0x010A7E..0x010A84 move.w #$40, $5a(a2) ; jmp $5cc0.w */
     }
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x005CC0..0x005CC6 btst.b #$7, $0(a2) ; beq.w $5b76 */

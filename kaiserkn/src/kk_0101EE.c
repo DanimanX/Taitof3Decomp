@@ -378,8 +378,9 @@ int Kk_0101EE(const f3mem_t *m, f3regs_t *r)
 
     if ((uint16_t)r->d[7] == 0u) {                                 /* 0x0101F6..0x0101F8 tst.w d7 ; bne.w $1029a */
         if (rd8(m, r->a[4] + 6u) == 1u) {                          /* 0x0101FC..0x010202 cmpi.b #$1,$6(a4) ; bne.b $10262 */
-            /* 0x010204..0x01025E (no capture reaches it yet, not counted) */
-            return -1;
+            if (Kk_010204(m, r) < 0) {                             /* script event 1 (own file, own captures) */
+                return -1;
+            }
         }
         d0w = rd16(m, r->a[4]);                                    /* 0x010262 move.w (a4),d0 */
         r->d[0] = set_word(r->d[0], d0w);
@@ -405,7 +406,7 @@ int Kk_0101EE(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    if (rd16(m, a2 + 0x62u) == 0x0011u) {                          /* 0x01029A..0x0102A0 (no capture reaches it yet, not counted) */
+    if (rd16(m, a2 + 0x62u) == 0x0011u) {                              /* 0x01029A..0x0102A0 cmpi.w #$11,$62(a2) ; bne.b $102b4 */
         push_long(m, r, r->d[0]);                                  /* 0x0102A2 movem.l d0,-(a7) */
         r->d[0] = set_word(r->d[0], 0x0080u);                      /* 0x0102A6 move.w #$80,d0 */
         push_long(m, r, 0x000102B0u);                              /* 0x0102AA jsr $7c16.l */
@@ -425,7 +426,7 @@ int Kk_0101EE(const f3mem_t *m, f3regs_t *r)
                 return -1;
             }
             r->a[7] += 6u;                                         /* 0x0102CA addq.l #$6,a7 */
-            r->d[6] = 0xFFFFFFFFu;                                 /* 0x0102CC moveq #$ff,d6 */
+            r->d[6] = 0xFFFFFFFFu;                                     /* 0x0102CC..0x0102CE moveq #$ff,d6 ; bra.b $102fe */
         }
     } else if ((uint8_t)r->d[6] != 0xFEu) {                        /* 0x0102D0..0x0102D4 cmpi.b #$fe,d6 ; beq.b $102fe */
         if (rd8(m, r->a[4] + 6u) == 2u) {                          /* 0x0102D6..0x0102DC cmpi.b #$2,$6(a4) ; bne.b $102fe */

@@ -17,7 +17,7 @@ int Kk_05551C(const f3mem_t *m, f3regs_t *r)
     r->d[6] = set_word(r->d[6], d6w);
     if ((int16_t)d6w >= 0x0038) {                                  /* 0x055530..0x055538 cmpi.w #$38,d6 ; bge.w $5553a ; bra.b $5554a */
         wr32(m, a5 - 0x7EE4u, rd32(m, a5 - 0x7EE4u) + 0x00200000u); /* 0x05553A addi.l #$200000,-$7ee4(a5) */
-        r->d[1] = set_word(r->d[1], 8u);                           /* 0x055542 move.w #$8,d1 */
+        r->d[1] = set_word(r->d[1], 8u);                           /* 0x055542 move.w #$8,d1 ; 0x055546 bra.w $55556 */
     } else {
         wr32(m, a5 - 0x7EE4u, rd32(m, a5 - 0x7EE4u) + 0x00200000u); /* 0x05554A addi.l #$200000,-$7ee4(a5) */
         r->d[1] = set_word(r->d[1], 8u);                           /* 0x055552 move.w #$8,d1 */

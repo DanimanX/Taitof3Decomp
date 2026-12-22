@@ -54,6 +54,7 @@ static int sKk_0028AA_z(const f3mem_t *m, f3regs_t *r)
     return found;
 }
 
+/* DATA 0x0854B8-0x0854D7: table of 8 code pointers for the indirect jump (cases below) */
 int Kk_08544E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];

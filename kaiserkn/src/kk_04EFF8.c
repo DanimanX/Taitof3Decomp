@@ -99,6 +99,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
     return draw_04F0A0(m, r);                                      /* bra.w $4f0a0 */
 }
 
+/* DATA 0x04F016-0x04F025: table of 8 words read by 0x04EF9E move.w $4f016(pc,d0.w*2),d0, d0 = 0..7 */
 int Kk_04EFF8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];

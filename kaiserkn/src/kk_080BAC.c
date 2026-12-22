@@ -5,7 +5,7 @@ int Kk_080BAC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint16_t d0w = rd16(m, a5 + 0x45ACu);                          /* 0x080BAC move.w $45ac(a5),d0 */
-    uint32_t a0 = 0x00080BE4u + (uint32_t)((int32_t)(int16_t)d0w * 2); /* 0x080BB0 lea.l $80be4(pc,d0.w*2),a0 */
+    uint32_t a0 = 0x00080BE4u + (uint32_t)((int32_t)(int16_t)d0w * 2); /* 0x080BB0 lea.l $80be4(pc,d0.w*2),a0 ; 0x080BB4 nop ; 0x080BB6 nop */
     uint32_t d0l;
     uint16_t div;
 

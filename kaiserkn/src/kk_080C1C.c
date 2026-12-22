@@ -425,5 +425,5 @@ L_080C7C:
             break;
         }
     }
-    goto L_080C74;
+    goto L_080C74;                                                 /* 0x080CA4 bra.b $80c74 */
 }

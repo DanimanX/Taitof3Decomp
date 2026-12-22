@@ -72,6 +72,7 @@ int Kk_010FA0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    /* DATA 0x010FE0-0x010FED: seven words 3, 1, AD, D, AD, 19, 35: table whose address goes to +0xB8 */
     wr32(m, a2 + 0xB8u, 0x00010FE0u);                              /* 0x010FA0 move.l #$10fe0, $b8(a2) */
     wr16(m, a2 + 0x5Au, 0x0010u);                                  /* 0x010FA8 move.w #$10, $5a(a2) */
     wr16(m, a2 + 0x10u, 0x000Cu);                                  /* 0x010FAE move.w #$c, $10(a2) */

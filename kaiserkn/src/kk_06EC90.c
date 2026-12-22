@@ -14,7 +14,7 @@ int Kk_06EC90(const f3mem_t *m, f3regs_t *r)
         }
         r->a[0] = 0x0006D582u;                                     /* 0x06ECB0 lea.l $6d582.l,a0 */
         r->d[0] = 0x15A0001Fu;                                     /* 0x06ECB6 move.l #$15a0001f,d0 */
-        push_long(m, r, 0x0006ECC2u);                              /* 0x06ECBC jsr $27fa.l */
+        push_long(m, r, 0x0006ECC2u);                              /* 0x06ECBC jsr $27fa.l ; 0x06ECC2 bra.b $6ec9c */
         if (Kk_0027FA(m, r) < 0) {
             return -1;
         }
@@ -27,7 +27,7 @@ int Kk_06EC90(const f3mem_t *m, f3regs_t *r)
         }
         r->a[0] = 0x0006D582u;                                     /* 0x06ECD6 lea.l $6d582.l,a0 */
         r->d[0] = 0x15A0001Fu;                                     /* 0x06ECDC move.l #$15a0001f,d0 */
-        push_long(m, r, 0x0006ECE8u);                              /* 0x06ECE2 jsr $27fa.l */
+        push_long(m, r, 0x0006ECE8u);                              /* 0x06ECE2 jsr $27fa.l ; 0x06ECE8 bra.b $6ec9c */
         if (Kk_0027FA(m, r) < 0) {
             return -1;
         }

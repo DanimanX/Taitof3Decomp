@@ -318,14 +318,14 @@ int Kk_01708C(const f3mem_t *m, f3regs_t *r)
             return -1;     /* 0x016D7A bra $16b3e (no capture reaches it yet) */
     }
     push_long(m, r, r->d[0]);                                    /* 0x017092 / 0x016D84 */
-    r->d[0] = set_word(r->d[0], 0x00ABu);                        /* 0x017096 / 0x016D88 */
-    push_long(m, r, airborne ? 0x0170A0u : 0x016D92u);
+    r->d[0] = set_word(r->d[0], 0x00ABu);                              /* 0x017096 / 0x016D88 move.w #$ab, d0 */
+    push_long(m, r, airborne ? 0x0170A0u : 0x016D92u);                 /* 0x01709A / 0x016D8C jsr $7c16.l */
     if (Kk_007C16(m, r) < 0) return -1;
     r->d[0] = rd32(m, r->a[7]);                                  /* 0x0170A0 / 0x016D92 */
     r->a[7] += 4u;
 
     if (airborne) {
-        wr16(m, a2 + 0x5Au, rd32(m, a2 + 0x34u) ? 0x003Du : 0x0033u); /* 0x0170A4..0x0170B4 */
+        wr16(m, a2 + 0x5Au, rd32(m, a2 + 0x34u) ? 0x003Du : 0x0033u);  /* 0x0170A4..0x0170AA, 0x0170B0, 0x0170B4..0x0170BA */
         /* 0x005C9A btst #7 is set here, so bra $5cd6 */
         push_long(m, r, 0x005CDAu);                              /* 0x005CD6 */
         if (Kk_0066D0(m, r) < 0) return -1;

@@ -95,7 +95,7 @@ int Kk_068D92(const f3mem_t *m, f3regs_t *r)
         return -1;
 
     r->d[7] = 0x00010076u;                                         /* 0x068D92 move.l #$10076, d7 */
-    r->d[6] = 0x000B0080u;                                         /* 0x068D98 move.l #$b0080, d6 */
+    r->d[6] = 0x000B0080u;                                         /* 0x068D98 move.l #$b0080, d6 ; 0x068D9E bra.b $68dba */
     push_long(m, r, r->d[7]);                                      /* 0x068DBA movem.l d7, -(a7) */
     push_long(m, r, r->d[6]);                                      /* 0x068DBE movem.l d6, -(a7) */
     do {

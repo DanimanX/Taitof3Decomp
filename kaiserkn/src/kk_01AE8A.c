@@ -364,7 +364,7 @@ int Kk_01AE8A(const f3mem_t *m, f3regs_t *r)
     if (call(m, r, 0x0001AF2Au, Kk_0066D0) < 0) {                  /* 0x01AF26 jsr $66d0.w */
         return -1;
     }
-    push_long(m, r, r->d[0]);                                      /* 0x01AF2A movem.l d0, -(a7) */
+    push_long(m, r, r->d[0]);                                          /* 0x01AF2A..0x01AF2D movem.l d0, -(a7) (after the table the linear listing is out of step) */
     r->d[0] = set_word(r->d[0], rd16(m, a3 + 0x14u));              /* 0x01AF2E move.w $14(a3), d0 */
     if (call(m, r, 0x0001AF38u, Kk_007C2E) < 0) {                  /* 0x01AF32 jsr $7c2e.l */
         return -1;

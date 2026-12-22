@@ -16,7 +16,7 @@ int Kk_04D906(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, a5 + 0x615Eu);                                   /* 0x04D918 move.w $615e(a5),d0 */
     wr16(m, a2, d0w);                                              /* 0x04D91C move.w d0,(a2) */
 
-    d0b = ((int16_t)d0w >= (int16_t)rd16(m, a6 + 6u)) ? 0xFFu : 0x00u; /* 0x04D91E..0x04D922 cmp.w $6(a6),d0 ; sge.b d0 */
+    d0b = ((int16_t)d0w >= (int16_t)rd16(m, a6 + 6u)) ? 0xFFu : 0x00u; /* 0x04D91E..0x04D922 cmp.w $6(a6),d0 ; sge.b d0 ; 0x04D924 bra.b $4d942 */
     d0w = (uint16_t)(int16_t)(int8_t)d0b;                          /* 0x04D942 ext.w d0 */
     d2b = rd8(m, a6 + 9u + (uint32_t)(int32_t)(int16_t)d0w);       /* 0x04D944 move.b $9(a6,d0.w),d2 */
     d1w = rd16(m, a6 + 4u);                                        /* 0x04D948 move.w $4(a6),d1 */

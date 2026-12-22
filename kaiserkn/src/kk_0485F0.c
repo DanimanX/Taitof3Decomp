@@ -34,7 +34,7 @@ int Kk_0485F0(const f3mem_t *m, f3regs_t *r)
         }
         r->a[7] += 2u;                                             /* 0x04860A addq.l #$2,a7 */
         wr8(m, a2, 0u);                                            /* 0x04860C sf.b (a2) */
-        wr16(m, a2 + 4u, 0x0006u);                                 /* 0x04860E move.w #$6,$4(a2) */
+        wr16(m, a2 + 4u, 0x0006u);                                 /* 0x04860E move.w #$6,$4(a2) ; 0x048614 bra.b $48626 */
     } else {
         uint16_t d0w = rd16(m, a2 + 4u);                           /* 0x048616 move.w $4(a2),d0 */
         r->d[0] = set_word(r->d[0], d0w);

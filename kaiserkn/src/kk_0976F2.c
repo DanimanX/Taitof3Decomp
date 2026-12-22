@@ -70,7 +70,7 @@ int Kk_0976F2(const f3mem_t *m, f3regs_t *r)
         idx = 0u;                                                  /* 0x09771E moveq #$0,d0 */
     }
     wr16(m, a5 + 0x30B2u, idx);                                    /* 0x097720 move.w d0,$30b2(a5) */
-    r->d[0] = 1u;                                                  /* 0x097724 moveq #$1,d0 */
+    r->d[0] = 1u;                                                  /* 0x097724 moveq #$1,d0 ; 0x097726 bra.b $9772a */
     r->a[7] += 4u;                                                 /* 0x09772A rts */
     return 0;
 }

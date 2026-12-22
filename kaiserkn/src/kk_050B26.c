@@ -49,7 +49,7 @@ L_050B3E: {
             d2 = (uint32_t)(d2 + d0);                              /* 0x050B5E add.l d0, d2 */
             d0 = ((uint32_t)rd16(m, a5 + 0x6158u)) << 16;          /* 0x050B60..0x050B66 move.w $6158(a5), d0 ; swap d0 ; clr.w d0 */
             if ((int32_t)d2 > (int32_t)d0) {                       /* 0x050B68..0x050B6A cmp.l d0, d2 ; ble.b $50b8e */
-                d2 = d0;                                           /* 0x050B6C move.l d0, d2 */
+                d2 = d0;                                           /* 0x050B6C move.l d0, d2 ; 0x050B6E bra.b $50b8e */
             }
         }
     } else {
@@ -93,7 +93,7 @@ L_050B3E: {
         }
         d0w = (uint16_t)((int16_t)d0w >> 3);                       /* 0x050BC0 asr.w #$3, d0 */
         if ((d0w & 0x8000u) != 0u) {                               /* 0x050BC2 bpl.b $50bc8 */
-            d0 = 0u;                                               /* 0x050BC4 moveq #$0, d0 */
+            d0 = 0u;                                               /* 0x050BC4 moveq #$0, d0 ; 0x050BC6 bra.b $50bd0 */
         } else if ((int16_t)d0w > 0x000B) {                        /* 0x050BC8..0x050BCC cmpi.w #$b, d0 ; ble.b $50bd0 */
             d0 = 0x0000000Bu;                                      /* 0x050BCE moveq #$b, d0 */
         } else {
@@ -127,7 +127,7 @@ L_050B3E: {
         }
         d1w = (uint16_t)(0u - d1w);                                /* 0x050C14 neg.w d1 */
         r->d[1] = set_word(r->d[1], d1w);
-        wr16(m, a5 + 0x6166u, d1w);                                /* 0x050C16 move.w d1, $6166(a5) */
+        wr16(m, a5 + 0x6166u, d1w);                                /* 0x050C16 move.w d1, $6166(a5) ; 0x050C1A bra.w $50b34 */
     }
 
     push_word(m, r, 0x0001u);                                      /* 0x050B34 move.w #$1, -(a7) */

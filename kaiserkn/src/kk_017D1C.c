@@ -48,6 +48,7 @@ static int sKk_017D9C(const f3mem_t *m, f3regs_t *r)
     if (rd8(m, r->a[4] + 6u) == 0u) {                              /* 0x017DF6..0x017DFA tst.b $6(a4) ; bne.b $17e0a */
         push_long(m, r, r->d[6]);                                  /* 0x017DFC movem.l d5-d6,-(a7) */
         push_long(m, r, r->d[5]);
+        r->pc = 0x00017E00u;
         return 0;                                                  /* 0x017E00 jsr $66de.w (exit before frame-wait coroutine) */
     }
 
@@ -58,6 +59,34 @@ static int sKk_017D9C(const f3mem_t *m, f3regs_t *r)
 int Kk_017D1C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
+
+    switch (r->pc) {                                               /* five strengths, one entry each */
+    case 0x017D36u:
+        r->d[5] = 0x00040000u;                                     /* 0x017D36 move.l #$40000,d5 */
+        r->d[6] = 0xFFFFA000u;                                     /* 0x017D3C move.l #$ffffa000,d6 */
+        r->d[7] = 0x00060000u;                                     /* 0x017D42 move.l #$60000,d7 */
+        wr16(m, a2 + 0x5Au, 0x0057u);                              /* 0x017D48..0x017D4E move.w #$57,$5a(a2) ; bra.b $17d9c */
+        return sKk_017D9C(m, r);
+    case 0x017D50u:
+        r->d[5] = 0x00050000u;                                     /* 0x017D50 move.l #$50000,d5 */
+        r->d[6] = 0xFFFFA000u;                                     /* 0x017D56 move.l #$ffffa000,d6 */
+        r->d[7] = 0x00080000u;                                     /* 0x017D5C move.l #$80000,d7 */
+        wr16(m, a2 + 0x5Au, 0x0058u);                              /* 0x017D62..0x017D68 move.w #$58,$5a(a2) ; bra.b $17d9c */
+        return sKk_017D9C(m, r);
+    case 0x017D6Au:
+        r->d[5] = 0x00040000u;                                     /* 0x017D6A move.l #$40000,d5 */
+        r->d[6] = 0xFFFFE000u;                                     /* 0x017D70 move.l #$ffffe000,d6 */
+        r->d[7] = 0x00060000u;                                     /* 0x017D76 move.l #$60000,d7 */
+        wr16(m, a2 + 0x5Au, 0x0059u);                              /* 0x017D7C..0x017D82 move.w #$59,$5a(a2) ; bra.b $17d9c */
+        return sKk_017D9C(m, r);
+    case 0x017D84u:
+        r->d[5] = 0x00050000u;                                     /* 0x017D84 move.l #$50000,d5 */
+        r->d[6] = 0xFFFFE000u;                                     /* 0x017D8A move.l #$ffffe000,d6 */
+        r->d[7] = 0x00080000u;                                     /* 0x017D90 move.l #$80000,d7 */
+        wr16(m, a2 + 0x5Au, 0x005Au);                              /* 0x017D96 move.w #$5a,$5a(a2) */
+        return sKk_017D9C(m, r);
+    default: break;
+    }
 
     r->d[5] = 0x00030000u;                                         /* 0x017D1C move.l #$30000,d5 */
     r->d[6] = 0xFFFFA000u;                                         /* 0x017D22 move.l #$ffffa000,d6 */

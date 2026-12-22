@@ -208,19 +208,8 @@ static int sKk_0028A2(const f3mem_t *m, f3regs_t *r)
     if (rd16(m, r->a[5] - 0x48Eu) != 0u) {                         /* 0x0028A2..0x0028A6 tst.w -$48e(a5) ; bne.b $2898 */
         return yield_0558E8(m, r, 0x0001u, 0x000028A0u);           /* 0x002898..0x00289C */
     }
-    /* 0x0028A8 (no capture reaches it yet, not counted) */
-    r->a[7] += 4u;
+    r->a[7] += 4u;                                                 /* 0x0028A8 rts */
     return 0;
-}
-
-/* ROM 0x05C6D8: dispatch to Kk_056CE4 when ROM word 0x1FFFFE != 1. */
-static int sKk_05C6D8(const f3mem_t *m, f3regs_t *r)
-{
-    if (rd16(m, 0x001FFFFEu) != 1u) {                              /* 0x05C6D8..0x05C6E0 cmpi.w #$1,$1ffffe.l ; bne.w $56ce4 */
-        return Kk_056CE4(m, r);
-    }
-    /* 0x05C6E4 (no capture reaches it yet, not counted) */
-    return -1;
 }
 
 int Kk_0558E8(const f3mem_t *m, f3regs_t *r)
@@ -238,6 +227,12 @@ int Kk_0558E8(const f3mem_t *m, f3regs_t *r)
     case 0x05599Au: goto L_05599A;
     case 0x0559BAu: goto L_0559BA;
     case 0x0559DEu: goto L_0559DE;
+    case 0x0558F4u: goto L_0558F4;
+    case 0x05590Cu: goto L_05590C;
+    case 0x055928u: goto L_055928;
+    case 0x055938u: goto L_055938;
+    case 0x0559ACu: goto L_0559AC;
+    case 0x0559ECu: goto L_0559EC;
     default: return -1;
     }
 
@@ -246,7 +241,13 @@ L_0558E8:
     r->a[0] = r->a[2];                                             /* 0x0558EA movea.l a2,a0 */
     r->d[0] = r->d[0] & 0xFFFFFF00u;                               /* 0x0558EC move.b #$0,d0 */
     push_long(m, r, 0x000558F4u);                                  /* 0x0558F0 jsr $557da(pc) */
-    return sKk_0557DA(m, r);
+    if (sKk_0557DA(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+L_0558F4:
+    push_long(m, r, 0x000558F8u);                                  /* 0x0558F4 jsr $5581c(pc) */
+    if (Kk_05581C(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+    return yield_0558E8(m, r, 0x0001u, 0x00055900u);               /* 0x0558F8..0x0558FC move.w #$1,-(a7) ; jsr $a86.w */
 
 L_055900:
     r->a[7] += 2u;                                                 /* 0x055900 addq.l #$2,a7 */
@@ -257,7 +258,10 @@ L_055900:
     wr32(m, r->a[7] + 12u, r->d[3]);
     wr32(m, r->a[7] + 16u, r->d[4]);
     push_long(m, r, 0x0005590Cu);                                  /* 0x055906 jsr $553f6.l */
-    return sKk_0553F6(m, r);
+    if (sKk_0553F6(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+L_05590C:
+    return yield_0558E8(m, r, 0x0001u, 0x00055914u);               /* 0x05590C..0x055910 move.w #$1,-(a7) ; jsr $a86.w */
 
 L_055914:
     r->a[7] += 2u;                                                 /* 0x055914 addq.l #$2,a7 */
@@ -266,12 +270,18 @@ L_055914:
     if (sKk_05EDCE(m, r) < 0)
         return -1;
     push_long(m, r, 0x00055928u);                                  /* 0x055922 jsr $553b6.l */
-    return sKk_0553B6(m, r);
+    if (sKk_0553B6(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+L_055928:
+    return yield_0558E8(m, r, 0x0001u, 0x00055930u);               /* 0x055928..0x05592C move.w #$1,-(a7) ; jsr $a86.w */
 
 L_055930:
     r->a[7] += 2u;                                                 /* 0x055930 addq.l #$2,a7 */
     push_long(m, r, 0x00055938u);                                  /* 0x055932 jsr $5540e.l */
-    return sKk_05540E(m, r);
+    if (sKk_05540E(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+L_055938:
+    return yield_0558E8(m, r, 0x0002u, 0x00055940u);               /* 0x055938..0x05593C move.w #$2,-(a7) ; jsr $a86.w */
 
 L_055940:
     r->a[7] += 2u;                                                 /* 0x055940 addq.l #$2,a7 */
@@ -318,7 +328,11 @@ L_05599A:
     if ((rd8(m, a5 + 0x6334u) & 1u) == 0u)                         /* 0x05599C..0x0559A2 btst.b #$0,$6334(a5) ; beq.w $55992 */
         goto L_055992;
     push_long(m, r, 0x000559ACu);                                  /* 0x0559A6 jsr $28a2.l */
-    return sKk_0028A2(m, r);
+    if (sKk_0028A2(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+L_0559AC:
+    wr8(m, a5 + 0x6316u, (uint8_t)(rd8(m, a5 + 0x6316u) & ~0x04u));/* 0x0559AC bclr.b #$2,$6316(a5) */
+    return yield_0558E8(m, r, 0x0004u, 0x000559BAu);               /* 0x0559B2..0x0559B6 move.w #$4,-(a7) ; jsr $a86.w */
 
 L_0559BA:
     r->a[7] += 2u;                                                 /* 0x0559BA addq.l #$2,a7 */
@@ -329,19 +343,23 @@ L_0559BA:
 L_0559C6:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[0] + 3u));            /* 0x0559C6 move.w $3(a0),d0 */
     push_long(m, r, 0x000559D0u);                                  /* 0x0559CA jsr $5c6d8.l */
-    if (sKk_05C6D8(m, r) < 0)
+    if (Kk_05C6D8(m, r) < 0)
         return -1;
-    if ((r->d[0] & 0x8000u) != 0u) {                               /* 0x0559D0..0x0559D2 tst.w d0 ; bmi.w $559ec */
-        /* 0x0559EC (no capture reaches it yet, not counted) */
-        return -1;
-    }
+    if ((r->d[0] & 0x8000u) != 0u)                               /* 0x0559D0..0x0559D2 tst.w d0 ; bmi.w $559ec */
+        goto L_0559EC;
     return yield_0558E8(m, r, 0x0001u, 0x000559DEu);               /* 0x0559D6..0x0559DA */
 
 L_0559DE:
     r->a[7] += 2u;                                                 /* 0x0559DE addq.l #$2,a7 */
-    if ((rd8(m, a5 + 0x631Au) & 0x10u) != 0u) {                    /* 0x0559E0..0x0559E6 btst.b #$4,$631a(a5) ; bne.b $559ec */
-        /* 0x0559EC (no capture reaches it yet, not counted) */
-        return -1;
-    }
+    if ((rd8(m, a5 + 0x631Au) & 0x10u) != 0u)                    /* 0x0559E0..0x0559E6 btst.b #$4,$631a(a5) ; bne.b $559ec */
+        goto L_0559EC;
     goto L_0559C6;                                                 /* 0x0559E8 bra.w $559c6 */
+
+L_0559EC:
+    push_long(m, r, 0x000559F0u);                                  /* 0x0559EC jsr $55bde(pc) */
+    if (Kk_055BDE(m, r) < 0) return -1;
+    wr8(m, a5 + 0x6317u, (uint8_t)(rd8(m, a5 + 0x6317u) | 0x01u)); /* 0x0559F0 bset.b #$0,$6317(a5) */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x0559F6 rts */
+    r->a[7] += 4u;
+    return 0;
 }

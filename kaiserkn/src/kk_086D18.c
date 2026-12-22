@@ -280,7 +280,7 @@ L_086D18:
             }
             d1w = (uint16_t)(d1w - 1u);                            /* 0x086D26 subq.w #$1, d1 */
             if ((int16_t)d1w < 0) {                                /* 0x086D28 bpl.b $86d22 */
-                d1w = 0x000Bu;                                     /* 0x086D2A moveq #$b, d1 */
+                d1w = 0x000Bu;                                     /* 0x086D2A moveq #$b, d1 ; 0x086D2C bra.b $86d22 */
             }
         }
         r->d[0] = set_word(r->d[0], d0w);

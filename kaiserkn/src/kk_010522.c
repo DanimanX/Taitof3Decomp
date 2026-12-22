@@ -407,8 +407,7 @@ int Kk_010522(const f3mem_t *m, f3regs_t *r)
     uint8_t b;
 
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x010522..0x010528 btst.b #$7, $0(a2) ; bne.b $1052e */
-        /* 0x01052A (no capture reaches it yet, not counted) */
-        push_long(m, r, 0x0001052Eu);
+        push_long(m, r, 0x0001052Eu);                              /* 0x01052A jsr $10490(pc) */
         if (Kk_010490(m, r) < 0) {
             return -1;
         }
@@ -423,24 +422,26 @@ int Kk_010522(const f3mem_t *m, f3regs_t *r)
             uint8_t p67 = rd8(m, a2 + 0x67u);
             if ((rd8(m, a2 + 0x0Cu) & 0x01u) != 0u) {              /* 0x010572..0x010578 */
                 if ((p67 & 0x04u) == 0u) {                         /* 0x01057A..0x010580 */
-                    wr16(m, a2 + 0x58u, 0x0035u);                  /* 0x0105AC */
+                    wr16(m, a2 + 0x58u, 0x0035u);                  /* 0x0105AC..0x0105B2 move.w #$35 ; bra.b $105bc */
                     return sKk_005946_common(m, r, 2);             /* 0x0105BC jmp $597a.w */
                 }
                 if ((p67 & 0x08u) == 0u) {                         /* 0x010582..0x010588 */
-                    wr16(m, a2 + 0x58u, 0x0034u);                  /* 0x0105A4 */
+                    wr16(m, a2 + 0x58u, 0x0034u);                  /* 0x0105A4..0x0105AA move.w #$34 ; bra.b $105b8 */
                     return sKk_005946_common(m, r, 1);             /* 0x0105B8 jmp $5960.w */
                 }
+                goto L_01059C;                                     /* 0x01058A bra.b $1059c */
             } else {
                 if ((p67 & 0x04u) == 0u) {                         /* 0x01058C..0x010592 */
-                    wr16(m, a2 + 0x58u, 0x0034u);                  /* 0x0105A4 */
+                    wr16(m, a2 + 0x58u, 0x0034u);                  /* 0x0105A4..0x0105AA move.w #$34 ; bra.b $105b8 */
                     return sKk_005946_common(m, r, 1);             /* 0x0105B8 jmp $5960.w */
                 }
                 if ((p67 & 0x08u) == 0u) {                         /* 0x010594..0x01059A */
-                    wr16(m, a2 + 0x58u, 0x0035u);                  /* 0x0105AC */
+                    wr16(m, a2 + 0x58u, 0x0035u);                  /* 0x0105AC..0x0105B2 move.w #$35 ; bra.b $105bc */
                     return sKk_005946_common(m, r, 2);             /* 0x0105BC jmp $597a.w */
                 }
             }
-            wr16(m, a2 + 0x58u, 0x0033u);                          /* 0x01059C */
+L_01059C:
+            wr16(m, a2 + 0x58u, 0x0033u);                              /* 0x01059C..0x0105A2 move.w #$33, $58(a2) ; bra.b $105b4 */
             return sKk_005946_common(m, r, 0);                     /* 0x0105B4 jmp $5946.w */
         }
     }

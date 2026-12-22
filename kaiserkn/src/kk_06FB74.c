@@ -14,7 +14,7 @@ int Kk_06FB74(const f3mem_t *m, f3regs_t *r)
     units = (uint16_t)(d2 % 10u);
     if (tens == 0u) {                                              /* 0x06FB84..0x06FB86 tst.w d2 ; bne.b $6fb8c */
         r->a[0] -= 4u;                                             /* 0x06FB88 clr.l -(a0) */
-        wr32(m, r->a[0], 0u);
+        wr32(m, r->a[0], 0u);                                      /* 0x06FB8A bra.b $6fb98 */
     } else {
         r->d[0] = set_word(r->d[0], (uint16_t)(tens + 0x0030u));   /* 0x06FB8C..0x06FB8E move.w d2,d0 ; addi.w #$30,d0 */
         push_long(m, r, 0x0006FB98u);                              /* 0x06FB92 jsr $4811c.l */

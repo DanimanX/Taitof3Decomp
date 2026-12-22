@@ -1,36 +1,21 @@
-/* ROM 0x06FD68: negate D0 byte, subtract D1 byte, return 0/-1/1 based on result */
+/* ROM 0x06FD68: compare two directions (0-7): D0.b = -D0.b - X - D1.b ; return 0 if equal, 0xFFFF if the low 3 bits are < 4, else 1 */
 #include "kk_auto.h"
 
 int Kk_06FD68(const f3mem_t *m, f3regs_t *r)
 {
+    uint8_t v = (uint8_t)(0u - (uint8_t)r->d[0] - ((r->sr >> 4) & 1u)); /* 0x06FD68 negx.b d0 */
+
     (void)m;
-    /* 0x06FD68  negx.b d0 — negate low byte of D0 (two's complement) */
-    uint32_t d0 = r->d[0];
-    uint32_t d1 = r->d[1];
-    uint8_t neg = (uint8_t)(-(int8_t)(d0 & 0xFF));
-
-    /* 0x06FD6A  sub.b d1, d0 — subtract low byte of D1 from negated D0 */
-    uint8_t result = (uint8_t)(neg - (uint8_t)(d1 & 0xFF));
-
-    /* 0x06FD6C  bne.b $6fd72 — branch if result != 0 */
-    if (result != 0) {
-        /* 0x06FD72  andi.b #$7, d0 — mask low 3 bits */
-        uint8_t masked = result & 0x07;
-
-        /* 0x06FD76  cmpi.b #$4, d0 — compare masked with 4 (unsigned) */
-        if (masked < 4) {
-            /* 0x06FD7C  move.w #$ffff, d0 */
-            r->d[0] = 0x0000FFFFu;
-        } else {
-            /* 0x06FD82  moveq #$1, d0 */
-            r->d[0] = 1u;
-        }
-    } else {
-        /* 0x06FD6E  moveq #$0, d0 */
-        r->d[0] = 0u;
-    }
-
-    /* rts */
+    v = (uint8_t)(v - (uint8_t)r->d[1]);                           /* 0x06FD6A sub.b d1, d0 */
     r->a[7] += 4u;
-    return 0;
+    if (v == 0u) {                                                 /* 0x06FD6C bne.b $6fd72 */
+        r->d[0] = 0u;                                              /* 0x06FD6E moveq #$0, d0 */
+        return 0;                                                  /* 0x06FD70 rts */
+    }
+    if ((v & 7u) < 4u) {                                           /* 0x06FD72 andi.b #$7, d0 ; 0x06FD76 cmpi.b #$4, d0 ; 0x06FD7A bcc.b $6fd82 */
+        r->d[0] = set_word(r->d[0], 0xFFFFu);                      /* 0x06FD7C move.w #$ffff, d0 */
+        return 0;                                                  /* 0x06FD80 rts */
+    }
+    r->d[0] = 1u;                                                  /* 0x06FD82 moveq #$1, d0 */
+    return 0;                                                      /* 0x06FD84 rts */
 }

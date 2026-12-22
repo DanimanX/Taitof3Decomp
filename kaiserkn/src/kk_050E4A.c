@@ -52,6 +52,7 @@ static int s_print_label_pair(const f3mem_t *m, f3regs_t *r, uint32_t a0_dst,
     return s_print_hex16(m, r, rd16(m, addr2), ret2);
 }
 
+/* DATA 0x050E7A-0x050E7F: inline string "XPOS=\0" printed by 0x050E76 jsr $22b2 (returns after it) */
 int Kk_050E4A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];

@@ -159,6 +159,14 @@ int Kk_00A59A(const f3mem_t *m, f3regs_t *r)
 {
     uint8_t d0b;
 
+    switch (r->pc) {
+    case 0x00A5D0u: goto L_A5D0;
+    case 0x00A5DEu: goto L_A5DE;
+    case 0x00A608u: goto L_A608;
+    case 0x00A610u: goto L_A610;
+    default: break;                                                /* (old captures carry no PC) */
+    }
+
     push_word(m, r, 0x0047u);                                      /* 0x00A59A move.w #$47, -(a7) */
     push_long(m, r, 0x0000A5A2u);                                  /* 0x00A59E jsr $cd2.w */
     if (Kk_000CD2(m, r) < 0) {
@@ -224,4 +232,57 @@ int Kk_00A59A(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00025E88u);                                  /* 0x025E84 jsr $a86.w (frame yield) */
     r->pc = 0x00000A86u;
     return 0;
+
+L_A5D0:                                                            /* 0x025E6A returned */
+    push_long(m, r, 0x0000A5D6u);                                  /* 0x00A5D0 jsr $55d4.l */
+    if (Kk_0055D4(m, r) < 0) {
+        return -1;
+    }
+    push_word(m, r, 0x0001u);                                      /* 0x00A5D6 move.w #$1, -(a7) */
+    push_long(m, r, 0x0000A5DEu);                                  /* 0x00A5DA jsr $a86.w */
+    r->pc = 0x00000A86u;
+    return 0;
+
+L_A5DE:
+    r->a[7] += 2u;                                                 /* 0x00A5DE addq.l #2, a7 */
+    push_long(m, r, 0x0000A650u);                                  /* 0x00A5E0 move.l #$a650, -(a7): INSERT COIN overlay */
+    push_word(m, r, 0x0003u);                                      /* 0x00A5E6 move.w #$3, -(a7) */
+    push_long(m, r, 0x0000A5EEu);                                  /* 0x00A5EA jsr $cdc.w */
+    if (Kk_000CDC(m, r) < 0) {
+        return -1;
+    }
+    r->a[7] += 6u;                                                 /* 0x00A5EE addq.l #6, a7 */
+    push_long(m, r, 0x0000A82Cu);                                  /* 0x00A5F0 move.l #$a82c, -(a7) */
+    push_word(m, r, 0x0003u);                                      /* 0x00A5F6 move.w #$3, -(a7) */
+    push_long(m, r, 0x0000A5FEu);                                  /* 0x00A5FA jsr $cdc.w */
+    if (Kk_000CDC(m, r) < 0) {
+        return -1;
+    }
+    r->a[7] += 6u;                                                 /* 0x00A5FE addq.l #6, a7 */
+    push_word(m, r, 0x0001u);                                      /* 0x00A600 move.w #$1, -(a7) */
+    push_long(m, r, 0x0000A608u);                                  /* 0x00A604 jsr $a86.w */
+    r->pc = 0x00000A86u;
+    return 0;
+
+L_A608:
+    r->a[7] += 2u;                                                 /* 0x00A608 addq.l #2, a7 */
+    push_long(m, r, 0x0000A610u);                                  /* 0x00A60A jsr $25b08.l: the demo fight, yields inside */
+    r->pc = 0x00025B08u;
+    return Kk_025B08(m, r);
+
+L_A610:
+    r->d[0] = 0x1080001Fu;                                         /* 0x00A610 move.l #$1080001f, d0 */
+    push_long(m, r, 0x0000A61Au);                                  /* 0x00A616 jsr $27b4.w */
+    if (Kk_0027B4(m, r) < 0) {
+        return -1;
+    }
+    d0b = (uint8_t)(rd8(m, r->a[5] + 0x30C0u) & 0x03u);            /* 0x00A61A..0x00A61E */
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
+    if (d0b != 0u) {                                               /* 0x00A622 bne.w $a634 */
+        r->pc = 0x0000A634u;                                       /* (see 0x00A62C) */
+        return 0;
+    }
+    push_long(m, r, 0x0000A62Cu);                                  /* 0x00A626 jsr $6f826.l: attract screen, yields inside */
+    r->pc = 0x0006F826u;
+    return Kk_06F826(m, r);
 }

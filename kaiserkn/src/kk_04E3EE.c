@@ -148,7 +148,7 @@ int Kk_04E3EE(const f3mem_t *m, f3regs_t *r)
             return rc;
         }
         if (nonzero == 0) {                                        /* 0x04E408 bne.w $4e2d0 */
-            uint16_t d0w = rd16(m, rd32(m, a2 + 0x0Eu) + 8u);      /* 0x04E2BC move.w ([$e,a2],$8),d0 */
+            uint16_t d0w = rd16(m, rd32(m, a2 + 0x0Eu) + 8u);      /* 0x04E40C bra.w $4e2bc ; 0x04E2BC move.w ([$e,a2],$8),d0 */
             uint16_t d1w = (uint16_t)(d0w + 0x013Fu);              /* 0x04E2C4..0x04E2C6 move.w d0,d1 ; addi.w #$13f,d1 */
             d0w = (uint16_t)((int16_t)d0w >> 5);                   /* 0x04E2CA asr.w #5,d0 */
             d1w = (uint16_t)((int16_t)d1w >> 5);                   /* 0x04E2CC asr.w #5,d1 */

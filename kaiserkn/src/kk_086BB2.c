@@ -254,6 +254,7 @@ static int yield_086bb2(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t
     return 0;
 }
 
+/* DATA 0x086C88-0x086C93: inline string "PLAYER NO.\0" + pad printed by 0x086C84 jsr $22b2 (returns after it) */
 int Kk_086BB2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];

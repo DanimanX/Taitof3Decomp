@@ -7,7 +7,7 @@ int Kk_053D94(const f3mem_t *m, f3regs_t *r)
     uint8_t val;
 
     if (r->a[2] == 0x0041138Au) {                                  /* 0x053D98..0x053DA0 cmpa.l #$41138a,a2 ; beq.b $53da2 ; bra.b $53da8 */
-        val = rd8(m, a5 + 0x139Fu);                                /* 0x053DA2 move.b $139f(a5),d7 */
+        val = rd8(m, a5 + 0x139Fu);                                /* 0x053DA2 move.b $139f(a5),d7 ; 0x053DA6 bra.b $53dac */
     } else {
         val = rd8(m, a5 + 0x13A1u);                                /* 0x053DA8 move.b $13a1(a5),d7 */
     }

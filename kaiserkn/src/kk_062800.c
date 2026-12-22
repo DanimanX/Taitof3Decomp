@@ -378,7 +378,7 @@ int Kk_062800(const f3mem_t *m, f3regs_t *r)
     d2_s = (int16_t)((uint16_t)(r->d[2] & 0xFFFFu) + 1u);
     r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)d2_s;
 
-    /* 0x06280E: cmpi.w #$200, d2 */
+    /* 0x06280E: cmpi.w #$200, d2 ; 0x062812 beq.w $6283a ; 0x062816 bgt.w $62856 */
     if (d2_s == 0x0200) {
         /* 0x06283A: move.w d1, $677e(a5) */
         wr16(m, r->a[5] + 0x677Eu, (uint16_t)(r->d[1] & 0xFFFFu));

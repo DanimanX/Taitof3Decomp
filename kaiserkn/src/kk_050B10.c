@@ -7,8 +7,7 @@ int Kk_050B10(const f3mem_t *m, f3regs_t *r)
 
     d0 = (uint32_t)((int32_t)d0 >> 1) - 0x00A00000u;               /* 0x050B18..0x050B1A asr.l #$1, d0 ; subi.l #$a00000, d0 */
     if ((int32_t)d0 < 0) {                                         /* 0x050B20 bpl.b $50b24 */
-        /* 0x050B22 (no capture reaches it yet, not counted) */
-        d0 = 0u;
+        d0 = 0u;                                                   /* 0x050B22 moveq #$0, d0 */
     }
     r->d[0] = d0;
     r->a[7] += 4u;                                                 /* 0x050B24 rts */

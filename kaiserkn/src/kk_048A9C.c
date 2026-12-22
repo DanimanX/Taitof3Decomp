@@ -27,6 +27,7 @@ int Kk_048A9C(const f3mem_t *m, f3regs_t *r)
             r->a[7] += 4u;
             return 0;
         }
+        goto L_048AD6;                                             /* 0x048AB8 bra.b $48ad6 */
     } else {
         if ((rd8(m, a2 + 1u) & 0x02u) == 0u) {                     /* 0x048ABA..0x048AC0 btst #1,$1(a2) ; beq */
             r->d[0] = 0u;
@@ -49,6 +50,7 @@ int Kk_048A9C(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+L_048AD6:
     r->a[0] = rd32(m, a5 + 0x6178u + (uint32_t)((int32_t)(int16_t)d0w * 4)); /* 0x048AD6 movea.l $6178(a5,d0.w*4),a0 */
     wr8(m, r->a[0] + 1u, (uint8_t)(rd8(m, r->a[0] + 1u) - 1u));    /* 0x048ADC subq.b #$1,$1(a0) */
     wr8(m, r->a[0], 0xFFu);                                        /* 0x048AE0 st.b (a0) */

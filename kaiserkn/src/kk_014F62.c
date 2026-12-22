@@ -51,7 +51,7 @@ int Kk_014F62(const f3mem_t *m, f3regs_t *r)
     if (Kk_0076F0(m, r) < 0) return -1;
 
     if ((rd8(m, a2 + 0x0Cu) & 0x01u) != 0u) {                      /* 0x014FB2..0x014FB8 btst.b #$0, $c(a2) ; beq.b $14fea */
-        wr32(m, a2 + 0x34u, (uint32_t)(-(int32_t)rd32(m, a2 + 0x34u))); /* 0x014FBA neg.l $34(a2) */
+        wr32(m, a2 + 0x34u, (uint32_t)(-(int32_t)rd32(m, a2 + 0x34u))); /* 0x014FBA..0x014FBE neg.l $34(a2) ; bra.b $14fea */
     }
 
     sp = r->a[7];

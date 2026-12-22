@@ -112,7 +112,7 @@ int Kk_04FB94(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], rd16(m, a5 - 0x7EF8u));            /* 0x04FBA4 */
     r->a[2] += (uint32_t)(int32_t)(int16_t)r->d[0];                /* 0x04FBA8 */
     r->a[3] += (uint32_t)(int32_t)(int16_t)r->d[0];                /* 0x04FBAA */
-    if (rd16(m, a5 + 0x5EA4u) != 0u)                               /* 0x04FBAC ; bne.w $4fc5e */
+    if (rd16(m, a5 + 0x5EA4u) != 0u)                               /* 0x04FBAC ; bne.w $4fc5e ; 0x04FBB0 bne.w $4fc5e */
         goto L_4FC5E;
     r->d[0] = set_word(r->d[0], 0x003Fu);                          /* 0x04FBB4 */
     r->d[1] = 0x0000005Fu;                                         /* 0x04FBB8 */
@@ -144,8 +144,8 @@ L_4FBE6:
     r->d[5] = set_word(r->d[5], (uint16_t)r->d[4]);                /* 0x04FBE8 */
     r->d[4] = set_word(r->d[4], rd16(m, a5 - 0x7EECu));            /* 0x04FBEA */
     r->d[4] = (r->d[4] << 16) | (r->d[4] >> 16);                   /* 0x04FBEE */
-    if ((int16_t)r->d[4] >= 0x100) {                               /* 0x04FBF0 ; blt.b $4fc16 */
-        if ((int16_t)r->d[5] < 0x100) {                            /* 0x04FBF6 ; bge.b $4fbde */
+    if ((int16_t)r->d[4] >= 0x100) {                               /* 0x04FBF0 ; blt.b $4fc16 ; 0x04FBF4 blt.b $4fc16 */
+        if ((int16_t)r->d[5] < 0x100) {                            /* 0x04FBF6 ; bge.b $4fbde ; 0x04FBFA bge.b $4fbde */
             r->a[1] = r->a[2];                                     /* 0x04FBFC */
             r->d[1] = set_word(r->d[1], 0x0080u);                  /* 0x04FBFE */
             r->d[0] = 0x5Fu;                                       /* 0x04FC02 */
@@ -179,7 +179,7 @@ L_4FBE6:
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] ^ 0x3Fu));      /* 0x04FC30 */
     wr16(m, r->a[0], (uint16_t)r->d[0]);                           /* 0x04FC34 */
     r->a[0] += 2u;
-    if ((int16_t)r->d[5] >= 0x100) {                               /* 0x04FC36 ; blt.b $4fc48 */
+    if ((int16_t)r->d[5] >= 0x100) {                               /* 0x04FC36 ; blt.b $4fc48 ; 0x04FC3A blt.b $4fc48 */
         r->a[1] = r->a[2];                                         /* 0x04FC3C */
         r->d[1] = set_word(r->d[1], rd16(m, a5 + 0x5EA6u));        /* 0x04FC3E */
         r->d[0] = 0x5Fu;                                           /* 0x04FC42 */
@@ -210,8 +210,8 @@ L_4FC66:
     r->d[5] = set_word(r->d[5], (uint16_t)r->d[4]);                /* 0x04FC68 */
     r->d[4] = set_word(r->d[4], rd16(m, a5 - 0x7EECu));            /* 0x04FC6A */
     r->d[4] = (r->d[4] << 16) | (r->d[4] >> 16);                   /* 0x04FC6E */
-    if ((int16_t)r->d[4] >= 0x100) {                               /* 0x04FC70 ; blt.b $4fc8a */
-        if ((int16_t)r->d[5] >= 0x100)                             /* 0x04FC76 ; bge.b $4fc5e */
+    if ((int16_t)r->d[4] >= 0x100) {                               /* 0x04FC70 ; blt.b $4fc8a ; 0x04FC74 blt.b $4fc8a */
+        if ((int16_t)r->d[5] >= 0x100)                             /* 0x04FC76 ; bge.b $4fc5e ; 0x04FC7A bge.b $4fc5e */
             goto L_4FC5E;
         r->a[1] = r->a[2];                                         /* 0x04FC7C */
         r->d[1] = set_word(r->d[1], 0x0080u);                      /* 0x04FC7E */
@@ -220,7 +220,7 @@ L_4FC66:
         sKk_002CCE(m, r);
         goto L_4FC5E;                                              /* 0x04FC88 */
     }
-    if ((int16_t)r->d[5] >= 0x100) {                               /* 0x04FC8A ; blt.b $4fc5e */
+    if ((int16_t)r->d[5] >= 0x100) {                               /* 0x04FC8A ; blt.b $4fc5e ; 0x04FC8E blt.b $4fc5e */
         r->a[1] = r->a[2];                                         /* 0x04FC90 */
         r->d[1] = set_word(r->d[1], rd16(m, a5 + 0x5EA6u));        /* 0x04FC92 */
         r->d[0] = 0x5Fu;                                           /* 0x04FC96 */

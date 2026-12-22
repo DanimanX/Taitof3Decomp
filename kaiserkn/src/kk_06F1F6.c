@@ -8,7 +8,7 @@ int Kk_06F1F6(const f3mem_t *m, f3regs_t *r)
     (void)m;
 
     if ((d0 & 0x01u) == 0u) {                                      /* 0x06F1F6..0x06F1FA btst.b #$0,d0 ; beq.b $6f20e */
-        res = 0u;                                                  /* 0x06F20E move.b #$0,d0 */
+        res = 0u;                                                  /* 0x06F20E move.b #$0,d0 ; 0x06F212 bra.b $6f218 */
     } else if ((d0 & 0x02u) == 0u) {                               /* 0x06F1FC..0x06F200 btst.b #$1,d0 ; beq.b $6f214 */
         res = 1u;                                                  /* 0x06F214 move.b #$1,d0 */
     } else if ((d0 & 0x04u) == 0u) {                               /* 0x06F202..0x06F206 btst.b #$2,d0 ; beq.b $6f20e */

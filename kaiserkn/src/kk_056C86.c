@@ -18,7 +18,7 @@ int Kk_056C86(const f3mem_t *m, f3regs_t *r)
         if ((int16_t)(uint16_t)d1 < 0) {                           /* 0x056C94..0x056C96 tst.w d1 ; bmi.w $56ca4 */
             break;
         }
-        d1 += 0x00010000u;                                         /* 0x056C9A addi.l #$10000, d1 */
+        d1 += 0x00010000u;                                         /* 0x056C9A addi.l #$10000, d1 ; 0x056CA0 bra.w $56c90 */
     }
     d1 = (d1 & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 + 0x0064u);  /* 0x056CA4 addi.w #$64, d1 */
     d1 = (d1 << 16) | (d1 >> 16);                                  /* 0x056CA8 swap d1 */
@@ -32,7 +32,7 @@ int Kk_056C86(const f3mem_t *m, f3regs_t *r)
         if ((int16_t)(uint16_t)d1 < 0) {                           /* 0x056CB6..0x056CB8 tst.w d1 ; bmi.w $56cc6 */
             break;
         }
-        d1 += 0x00010000u;                                         /* 0x056CBC addi.l #$10000, d1 */
+        d1 += 0x00010000u;                                         /* 0x056CBC addi.l #$10000, d1 ; 0x056CC2 bra.w $56cb2 */
     }
     d1 = (d1 & 0xFFFF0000u) | (uint16_t)((uint16_t)d1 + 0x000Au);  /* 0x056CC6 addi.w #$a, d1 */
     d1 = (d1 << 16) | (d1 >> 16);                                  /* 0x056CCA swap d1 */

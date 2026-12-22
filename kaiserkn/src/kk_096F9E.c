@@ -101,7 +101,7 @@ L_096FF2:
         idxw = (uint16_t)((idxw & 0xFF00u) | ((idxw + (d3 & 0xFFu)) & 0xFFu)); /* 0x096FFC add.b d3,d0 */
         d0 = (d0 & 0xFFFF0000u) | idxw;
         a3 = a5 + 0x7C0Eu + (uint32_t)((int32_t)(int16_t)idxw * 2); /* 0x096FFE lea $7c0e(a5,d0.w*2),a3 */
-        if (rd16(m, a3) != 0u) {                        /* 0x097004 tst.w (a3); beq.b 0x97028 */
+        if (rd16(m, a3) != 0u) {                        /* 0x097004 tst.w (a3); beq.b 0x97028 ; 0x097006 beq.b $97028 */
             a2 = a5 + 0x7BFFu + (uint32_t)(int32_t)(int16_t)idxw; /* 0x097008 lea $7bff(a5,d0.w),a2 */
             {
                 uint8_t b = rd8(m, a2);                 /* 0x09700E move.b (a2),d0 */
@@ -123,7 +123,7 @@ L_096FF2:
             }
         }
         d3 = (d3 & 0xFFFF0000u) | (uint16_t)((d3 & 0xFFFFu) + 1u); /* 0x097028 addq.w #1,d3 */
-        if ((uint16_t)(d3 & 0xFFFFu) > 8u)              /* 0x09702A cmpi.w #8,d3; bls.b 0x96ff4 */
+        if ((uint16_t)(d3 & 0xFFFFu) > 8u)              /* 0x09702A cmpi.w #8,d3; bls.b 0x96ff4 ; 0x09702E bls.b $96ff4 */
             break;
     }
     d2 = (d2 & 0xFFFF0000u) | (uint16_t)((d2 & 0xFFFFu) + 1u); /* 0x097030 addq.w #1,d2 */

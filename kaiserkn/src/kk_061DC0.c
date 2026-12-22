@@ -7,7 +7,7 @@ int Kk_061DC0(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
     uint32_t d2 = r->d[2];
 
-    /* 0x061DC0  btst.b #$0, d2 */
+    /* 0x061DC0  btst.b #$0, d2 ; 0x061DC4 beq.w $61dca */
     if (d2 & 1u) {
         /* 0x061DC8  rts */
         r->a[7] = sp + 4u;

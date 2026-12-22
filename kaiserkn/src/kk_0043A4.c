@@ -325,17 +325,30 @@ static int sKk_0507C2(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* 0x000CBA: remove the tasks with id arg0 (Kk_000B56), then fall through to Kk_000CC4 to start it again. */
+static int restart_task(const f3mem_t *m, f3regs_t *r)
+{
+    push_word(m, r, rd16(m, r->a[7] + 4u));
+    push_long(m, r, 0x000CC2u);
+    if (Kk_000B56(m, r) < 0) return -1;
+    r->a[7] += 2u;
+    return Kk_000CC4(m, r);
+}
+
 int Kk_0043A4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
     case 0x0043A4u: goto L_0043A4;
+    case 0x0043E4u: goto L_0043E4;                                 /* next round: from 0x004C48 */
     case 0x004476u: goto L_004476;
+    case 0x0044D2u: goto L_0044D2;                                 /* 0x0507C2 returned */
     case 0x0044DAu: goto L_0044DA;
     case 0x004534u: goto L_004534;
     case 0x004592u: goto L_004592;
     case 0x0045B2u: goto L_0045B2;
+    case 0x0045D2u: goto L_0045D2;                                 /* the fade 0x00A8FE returned */
     case 0x004606u: goto L_004606;
     default: return -1;
     }
@@ -361,6 +374,7 @@ L_0043A4:
     }
     r->a[7] += 8u;                                                 /* 0x0043E2 addq.l #$8,a7 */
 
+L_0043E4:
     wr16(m, a5 + 0x13A4u, (uint16_t)(rd16(m, a5 + 0x13A4u) + 1u)); /* 0x0043E4 addq.w #$1,$13a4(a5) */
     wr8(m, a5 + 0x13A2u, 0u);                                      /* 0x0043E8 sf.b $13a2(a5) */
     wr8(m, a5 - 0x7EA0u, 0u);                                      /* 0x0043EC sf.b -$7ea0(a5) */
@@ -374,8 +388,42 @@ L_0043A4:
     if (rd16(m, a5 + 0x13A4u) == 1u) {                             /* 0x004410..0x004416 */
         goto L_004536;
     }
-    /* 0x00441A (no capture reaches it yet, not counted) */
-    return -1;
+    /* second and later rounds: rebuild the playfield */
+    r->a[0] = 0x610000u;                                           /* 0x00441A lea.l $610000.l,a0 */
+    r->d[0] = set_word(r->d[0], 0x01FFu);                          /* 0x004420 move.w #$1ff,d0 */
+    do {
+        wr32(m, r->a[0], 0u);                                      /* 0x004424 clr.l (a0)+ */
+        r->a[0] += 4u;
+        r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 1u));
+    } while ((uint16_t)r->d[0] != 0xFFFFu);                        /* 0x004426 dbra d0,$4424 */
+    push_long(m, r, 0x00442Eu);                                    /* 0x00442A jsr $268e.w: scroll registers */
+    if (Kk_00268E(m, r) < 0) return -1;
+    push_long(m, r, 0x004432u);                                    /* 0x00442E jsr $26ba.w */
+    if (Kk_0026BA(m, r) < 0) return -1;
+    push_long(m, r, 0x0003D5E0u);                                  /* 0x004432 move.l #$3d5e0,-(a7) */
+    push_word(m, r, 3u);                                           /* 0x004438 move.w #$3,-(a7) */
+    push_long(m, r, 0x004440u);                                    /* 0x00443C jsr $cdc.w */
+    if (Kk_000CDC(m, r) < 0) return -1;
+    r->a[7] += 6u;                                                 /* 0x004440 addq.l #$6,a7 */
+    push_long(m, r, 0x0003D45Eu);                                  /* 0x004442 move.l #$3d45e,-(a7) */
+    push_word(m, r, 3u);                                           /* 0x004448 move.w #$3,-(a7) */
+    push_long(m, r, 0x004450u);                                    /* 0x00444C jsr $cc4.w */
+    if (Kk_000CC4(m, r) < 0) return -1;
+    r->a[7] += 6u;                                                 /* 0x004450 addq.l #$6,a7 */
+    push_word(m, r, 0x0Bu);                                        /* 0x004452 move.w #$b,-(a7) */
+    push_long(m, r, 0x00445Au);                                    /* 0x004456 jsr $cba.w */
+    if (restart_task(m, r) < 0) return -1;
+    r->a[7] += 2u;                                                 /* 0x00445A addq.l #$2,a7 */
+    if ((rd8(m, a5 + 0x3161u) & 0x04u) != 0u) {                    /* 0x00445C btst.b #$2,$3161(a5) ; 0x004462 beq.b $446e */
+        push_word(m, r, 0x65u);                                    /* 0x004464 move.w #$65,-(a7) */
+        push_long(m, r, 0x00446Cu);                                /* 0x004468 jsr $cba.w */
+        if (restart_task(m, r) < 0) return -1;
+        r->a[7] += 2u;                                             /* 0x00446C addq.l #$2,a7 */
+    }
+    push_word(m, r, 1u);                                           /* 0x00446E move.w #$1,-(a7) */
+    push_long(m, r, 0x004476u);                                    /* 0x004472 jsr $a86.w */
+    r->pc = 0x000A86u;
+    return 0;
 
 L_004476:
     r->a[7] += 2u;                                                 /* 0x004476 addq.l #$2,a7 */
@@ -415,6 +463,12 @@ L_004476:
     }
     push_long(m, r, 0x000044D2u);                                  /* 0x0044CC jsr $507c2.l */
     return sKk_0507C2(m, r);
+
+L_0044D2:
+    push_word(m, r, 1u);                                           /* 0x0044D2 move.w #$1,-(a7) */
+    push_long(m, r, 0x0044DAu);                                    /* 0x0044D6 jsr $a86.w */
+    r->pc = 0x000A86u;
+    return 0;
 
 L_0044DA:
     r->a[7] += 2u;                                                 /* 0x0044DA addq.l #$2,a7 */
@@ -535,6 +589,13 @@ L_0045B2:
     wr16(m, a5 - 0x1E90u, (uint16_t)r->d[0]);                      /* 0x0045BC move.w d0,-$1e90(a5) */
     r->d[0] = (r->d[0] >> 16) | (r->d[0] << 16);                   /* 0x0045C0 swap d0 */
     wr16(m, a5 - 0x1E96u, (uint16_t)r->d[0]);                      /* 0x0045C2 move.w d0,-$1e96(a5) */
+    goto L_0045D6;                                                 /* 0x0045C6 bra.b $45d6 */
+
+L_0045D2:
+    r->a[0] = rd32(m, r->a[7]);                                    /* 0x0045D2 movem.l (a7)+,a0-a1 */
+    r->a[1] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+L_0045D6:
     wr16(m, r->a[0] + 0x58u, 0u);                                  /* 0x0045D6 clr.w $58(a0) */
     wr16(m, r->a[1] + 0x58u, 0u);                                  /* 0x0045DA clr.w $58(a1) */
     wr16(m, r->a[0] + 0x60u, 0x64u);                               /* 0x0045DE move.w #$64,$60(a0) */

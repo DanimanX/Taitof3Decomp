@@ -22,8 +22,7 @@ int Kk_0108A2(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((int8_t)rd8(m, a2) >= 0) {                                 /* 0x0108A2..0x0108A4 tst.b (a2) ; bpl.w $105c0 */
-        /* 0x0105C0 (no capture reaches it yet, not counted) */
-        return -1;
+        return Kk_0105C0(m, r);                                    /* grounded version (own file, own captures) */
     }
 
     push_long(m, r, 0x000108ACu);                                  /* 0x0108A8 jsr $74ee.w */
@@ -46,10 +45,9 @@ int Kk_0108A2(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 
     if (rd32(m, a2 + 0x34u) == 0u) {                               /* 0x0108D0..0x0108D4 tst.l $34(a2) ; bne.b $108e0 */
-        wr16(m, a2 + 0x5Au, 0x0033u);                              /* 0x0108D6 move.w #$33, $5a(a2) */
+        wr16(m, a2 + 0x5Au, 0x0033u);                                  /* 0x0108D6..0x0108DC move.w #$33, $5a(a2) ; jmp $5c9a.w */
     } else {
-        /* 0x0108E0 (no capture reaches it yet, not counted) */
-        wr16(m, a2 + 0x5Au, 0x003Du);                              /* 0x0108E0 move.w #$3d, $5a(a2) */
+        wr16(m, a2 + 0x5Au, 0x003Du);                                  /* 0x0108E0..0x0108E6 move.w #$3d, $5a(a2) ; jmp $5c9a.w */
     }
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x005C9A..0x005CA0 btst.b #$7, $0(a2) ; beq.w $5b6a */

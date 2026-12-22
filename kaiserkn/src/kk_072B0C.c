@@ -22,7 +22,7 @@ int Kk_072B0C(const f3mem_t *m, f3regs_t *r)
 
     /* 0x072B10: move.w d1,d7 ; lsl.w #4,d7 ; addi.w #f,d7 */
     i = (int16_t)r->d[1];
-    i = (i << 4) + 0xF;
+    i = (i << 4) + 0xF;                                            /* 0x072B12 lsl.w #$4, d7 ; 0x072B14 addi.w #$f, d7 */
 
     /* 0x072B18: movem.l $6DD0(a5),d4-d6 */
     d4 = rd32(m, a5 + 0x6DD0u);

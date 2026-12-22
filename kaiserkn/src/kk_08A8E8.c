@@ -39,7 +39,7 @@ L_08A906:
                 break;
             }
             a0 -= 2u;                                              /* 0x08A916 move.w d1,-(a0) */
-            wr16(m, a0, (uint16_t)d1);
+            wr16(m, a0, (uint16_t)d1);                             /* 0x08A918 bra.b $8a912 */
         }
 
         a0 = rd32(m, r->a[7]);                                     /* 0x08A91A movem.l (a7)+,a0 */
@@ -54,7 +54,7 @@ L_08A906:
         if (b != 0xFFu) {                                          /* 0x08A926..0x08A92A cmpi.b #$ff,d0 ; bne.b $8a902 */
             goto L_08A902;
         }
-        a4 += 1u;                                                  /* 0x08A92C addq.l #1,a4 */
+        a4 += 1u;                                                  /* 0x08A92C addq.l #1,a4 ; 0x08A92E bra.b $8a8e8 */
     }
 
     r->d[0] = d0;

@@ -131,7 +131,7 @@ L_061E54:
     r->d[0] = d0;
     if ((rd8(m, a5 + 0x67C2u) & 0x08u) == 0u) {                    /* 0x061E58..0x061E5E btst.b #$3,$67c2(a5) ; bne.b $61e70 */
         if ((d0 & 0xFFFFu) != 0x00D0u) {                           /* 0x061E60..0x061E64 cmpi.w #$d0,d0 ; beq.w $61e7e */
-            d1 += 0x0001A000u;                                     /* 0x061E68 addi.l #$1a000,d1 */
+            d1 += 0x0001A000u;                                     /* 0x061E68 addi.l #$1a000,d1 ; 0x061E6E bra.b $61e7e */
         }
     } else {
         if ((d0 & 0xFFFFu) == 0x0170u) {                           /* 0x061E70..0x061E74 cmpi.w #$170,d0 ; beq.w $61eae */

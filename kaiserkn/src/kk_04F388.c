@@ -7,8 +7,7 @@ int Kk_04F388(const f3mem_t *m, f3regs_t *r)
     uint8_t cnt = rd8(m, a5 + 0x5E9Eu);
 
     if (cnt == 0u) {                                                /* 0x04F388..0x04F38C tst.b $5e9e(a5) ; bne.b $4f392 */
-        /* 0x04F38E (no capture reaches it yet, not counted) */
-        wr8(m, a5 + 0x5F08u, 0xFFu);
+        wr8(m, a5 + 0x5F08u, 0xFFu);                                /* 0x04F38E st.b $5f08(a5) */
     }
     if (cnt >= 2u) {                                                /* 0x04F392..0x04F398 cmpi.b #$2,$5e9e(a5) ; bcs.b $4f3aa */
         push_long(m, r, 0x00050556u);                               /* 0x04F39A move.l #$50556,-(a7) */

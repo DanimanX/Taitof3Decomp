@@ -22,6 +22,6 @@ int Kk_05C950(const f3mem_t *m, f3regs_t *r)
     r->d[2] = rd32(m, r->a[7] + 0u);                               /* 0x05C984 movem.l (a7)+, d2/a1-a2 */
     r->a[1] = rd32(m, r->a[7] + 4u);
     r->a[2] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 16u;                                                /* pop d2/a1-a2 (12) + rts (4) */
+    r->a[7] += 16u;                                                /* pop d2/a1-a2 (12) + rts (4) ; 0x05C988 rts */
     return 0;
 }

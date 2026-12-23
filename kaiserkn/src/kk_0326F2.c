@@ -37,6 +37,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_0326F2(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x03272Cu: goto L_03272C;   /* entry: handler in the weight table 0x0322E8 */
     case 0x03271Eu: goto L_03271E;
     case 0x032728u: goto L_032728;
     case 0x032752u: goto L_032752;

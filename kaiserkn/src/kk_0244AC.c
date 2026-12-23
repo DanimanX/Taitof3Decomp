@@ -87,6 +87,7 @@ int Kk_0244AC(const f3mem_t *m, f3regs_t *r)
     uint16_t count;
 
     switch (r->pc) {
+    case 0x0244D6u: goto L_0244D6;
     case 0x0244ACu: break;
     case 0x024748u: goto L_024748;
     case 0x02476Eu: goto L_02476E;
@@ -111,7 +112,8 @@ L_0244D6:
     if ((uint16_t)r->d[7] != 0xFFFFu) goto L_0244D2;
     wr16(m, a2 + 0x0Cu, rd16(m, a2 + 0x0Cu) ^ 0x100u);                /* 0x0244DA */
 L_0244E0:
-    r->pc = 0x0244E0u;                                                /* 0x0244E0 rts */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x0244E0 rts */
+    r->a[7] += 4u;
     return 0;
 
 /* Resumes 024748 / 02476E and what follows (gap_0244AC_back). */

@@ -26,6 +26,7 @@ int Kk_007EE4(const f3mem_t *m, f3regs_t *r)
         return rc;
     }
 
-    r->pc = 0x00007EB4u;                              /* 0x007EB4 rts (exit PC in capture, SP = entry SP + 2) */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x007EB4 rts */
+    r->a[7] += 4u;
     return 0;
 }

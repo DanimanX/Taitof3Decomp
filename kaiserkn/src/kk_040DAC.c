@@ -43,6 +43,7 @@ L_040DD6:
     if (d7w != 0xFFFFu) {
         goto L_040DAE;
     }
-    r->pc = 0x00040DDCu;                                           /* 0x040DDC rts */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x040DDC rts */
+    r->a[7] += 4u;
     return 0;
 }

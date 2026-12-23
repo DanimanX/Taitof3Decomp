@@ -42,6 +42,7 @@ int Kk_00508C(const f3mem_t *m, f3regs_t *r)
     }
     push_long(m, r, 0x005224u);                                       /* 0x00521E */
     if (Kk_00276A(m, r) != 0) return -1;
-    r->pc = 0x005224u;                                                /* 0x005224 */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x005224 rts */
+    r->a[7] += 4u;
     return 0;
 }

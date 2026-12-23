@@ -2,7 +2,7 @@
 #include "kk_auto.h"
 
 /* 0x005CC0..0x005CEE (shared airborne-attack init, reached by jmp $5cc0.w): bit 7 of A2+0 is set on this path,
- * so 0x005CD6 inits the state via Kk_0066D0 and stops at 0x005D06 (F3_EXIT, before looping Kk_0066DE). */
+ * so 0x005CD6 inits the state via Kk_0066D0 and waits in Kk_0066DE. */
 static int sKk_005CC0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -18,14 +18,21 @@ static int sKk_005CC0(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x005CE0 clr.w $62(a2) */
     wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005CE4 move.w #$b,$10(a2) */
     wr16(m, a2 + 0x54u, 0u);                                       /* 0x005CEA clr.w $54(a2) */
-    r->pc = 0x00005D06u;                                           /* 0x005CEE bra.b $5d06 (F3_EXIT, stack untouched) */
-    return 0;
+    push_long(m, r, 0x005D0Au);                                    /* 0x005CEE bra.b $5d06 ; 0x005D06 jsr $66de(pc) */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x005D0A */
+    return Kk_01558E(m, r);                                        /* the script is finished: the loop goes on at 0x005D0A, in 01558E */
 }
 
 int Kk_01869C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    switch (r->pc) {
+    case 0x0189B0u:                                                /* state 0x14 of the table 0x0183E2: it tests bit 7 too and goes to 0x01869C when clear */
+    default: break;
+    }
     if ((rd8(m, a2 + 0u) & 0x80u) != 0u) {                         /* 0x01869C..0x0186A2 btst.b #$7,$0(a2) ; bne.w $189b0 */
         /* 0x0189B0 tst.b (a2) ; 0x0189B2 bpl.w $1869c (not taken: bit 7 is set) */
         push_long(m, r, r->d[0]);                                  /* 0x0189B6 movem.l d0,-(a7) */

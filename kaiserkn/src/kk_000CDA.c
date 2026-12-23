@@ -1,4 +1,4 @@
-/* ROM 0x000CDA: resume after `jsr $b56` in 0x000CD2: drop the id argument and allocate a task slot from the back (join of 0x000CDC, without the final rts). */
+/* ROM 0x000CDA: resume after `jsr $b56` in 0x000CD2: drop the id argument and allocate a task slot from the back (join of 0x000CDC). */
 #include "kk_auto.h"
 
 int Kk_000CDA(const f3mem_t *m, f3regs_t *r)
@@ -19,7 +19,8 @@ int Kk_000CDA(const f3mem_t *m, f3regs_t *r)
             r->d[1] = rd32(m, r->a[7]);                            /* 0x000CF8 move.l (a7)+,d1 */
             r->a[6] = rd32(m, r->a[7] + 4u);                       /* 0x000CFA movea.l (a7)+,a6 */
             r->a[7] = sp;
-            r->pc = 0x000CFCu;                                     /* 0x000CFC rts */
+            r->pc = rd32(m, r->a[7]);                              /* 0x000CFC rts */
+            r->a[7] += 4u;
             return 0;
         }
     }
@@ -53,6 +54,7 @@ int Kk_000CDA(const f3mem_t *m, f3regs_t *r)
     r->d[1] = rd32(m, r->a[7] + 6u);                               /* 0x000CB4 move.l (a7)+,d1 */
     r->a[6] = rd32(m, r->a[7] + 10u);                              /* 0x000CB6 movea.l (a7)+,a6 */
     r->a[7] = sp;
-    r->pc = 0x000CB8u;                                             /* 0x000CB8 rts */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x000CB8 rts */
+    r->a[7] += 4u;
     return 0;
 }

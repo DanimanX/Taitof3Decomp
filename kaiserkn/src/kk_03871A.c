@@ -47,21 +47,17 @@ int Kk_03871A(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, a0 + 0x20u);                                      /* 0x038748 movea.l $20(a0),a0 */
     r->a[0] = a0;
 
-    switch (a0) {                                                  /* 0x03874C jmp (a0) */
-    case 0x0003874Eu:                                              /* 0x03874E tst.l d6 ; bpl.w $37b98 */
-    case 0x00038766u:                                              /* 0x038766 tst.l d6 ; bpl.w $37b98 */
-    case 0x00038812u:                                              /* 0x038812 tst.l d6 ; bpl.w $37b98 */
-    case 0x0003888Au:                                              /* 0x03888A tst.l d6 ; bpl.w $37b98 */
-        if ((int32_t)r->d[6] >= 0) {
-            return 0;                                              /* exits to 0x037B98 (stack untouched) */
+    /* the handlers go on in one another; anything else (the yield 0x000A86, the main loop of the fighter) ends here */
+    r->pc = a0;                                                    /* 0x03874C jmp (a0) */
+    for (;;) {
+        switch (r->pc) {
+        case 0x03874Eu: if (Kk_03874E(m, r) < 0) return -1; break;
+        case 0x038766u: if (Kk_038766(m, r) < 0) return -1; break;
+        case 0x03877Eu:
+        case 0x038812u: if (Kk_03877E(m, r) < 0) return -1; break;
+        case 0x03888Au:
+        case 0x038902u: if (Kk_03888A(m, r) < 0) return -1; break;
+        default: return 0;
         }
-        return -1;                                                 /* 0x038754/0x03876C/0x038818/0x038890 (no capture reaches it yet, not counted) */
-    case 0x00038902u:                                              /* 0x038902 tst.l d6 ; bpl.w $38934 */
-        if ((int32_t)r->d[6] >= 0 && (uint16_t)r->d[2] > 0x003Eu) { /* 0x038934..0x038938 cmpi.w #$3e,d2 ; bhi.w $37b98 */
-            return 0;                                              /* exits to 0x037B98 (stack untouched) */
-        }
-        return -1;                                                 /* 0x038908/0x03893C (no capture reaches it yet, not counted) */
-    default:                                                       /* 0x03877E (no capture reaches it yet, not counted) -> 0x02AA50 -> 0x000A86 */
-        return -1;
     }
 }

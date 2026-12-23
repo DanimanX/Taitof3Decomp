@@ -75,6 +75,20 @@ static int helper_00A974(const f3mem_t *m, f3regs_t *r)
 
 int Kk_053588(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x053958u) {
+        /* The second fade caller resumes here after the display reset. */
+        push_long(m, r, 0x05395Eu);                                /* 0x053958 jsr $a974.l */
+        r->pc = 0x00A974u;
+        return 0;
+    }
+
+    if (r->pc == 0x053598u) {
+        push_word(m, r, 0x3Bu);                                    /* 0x053598 */
+        push_long(m, r, 0x0535A0u);                                /* 0x05359C */
+        r->pc = 0x000B56u;
+        return 0;
+    }
+
     push_long(m, r, 0x0005358Cu);                                  /* 0x053588 jsr $56c4c(pc) */
     if (Kk_056C4C(m, r) < 0)
         return -1;
@@ -84,5 +98,5 @@ int Kk_053588(const f3mem_t *m, f3regs_t *r)
         return -1;
 
     push_long(m, r, 0x00053598u);                                  /* 0x053592 jsr $a974.l */
-    return helper_00A974(m, r);                                    /* yields at 0x000A86; 0x053598..0x0535A0 unreached */
+    return helper_00A974(m, r);                                    /* yields at 0x000A86 */
 }

@@ -29,8 +29,9 @@ static int sKk_072BDC(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d6w;
 
-    wr8(m, r->a[1], 0u);                                           /* 0x072BDC clr.b (a1)+ */
-    r->a[1] += 1u;
+    if (r->a[2] == 0x00072BDCu) {
+        wr8(m, r->a[1]++, 0u);                                     /* 0x072BDC clr.b (a1)+ */
+    }
 
     d6w = rd16(m, r->a[0]);                                        /* 0x072BDE move.w (a0)+,d6 */
     r->a[0] += 2u;
@@ -50,12 +51,19 @@ int Kk_072BBC(const f3mem_t *m, f3regs_t *r)
     uint32_t d6 = r->d[6], d7 = r->d[7], a2 = r->a[2];
     uint16_t cnt;
 
-    push_long(m, r, a2);                                           /* 0x072BBC movem.l d6-d7/a2,-(a7) */
-    push_long(m, r, d7);
-    push_long(m, r, d6);
-
-    r->a[2] = 0x00072BDCu;                                         /* 0x072BC0 lea.l $72bdc(pc),a2 */
-    cnt = (uint16_t)(r->d[1] & 0xFFFFu);                           /* 0x072BC4..0x072BCE bra.b $72bce; move.w d1,d7 */
+    /* The alternate entry writes packed RGB without the leading zero. */
+    if (r->pc == 0x072BC6u) {
+        push_long(m, r, a2);                                       /* 0x072BC6 */
+        push_long(m, r, d7);
+        push_long(m, r, d6);
+        r->a[2] = 0x00072BDEu;                                     /* 0x072BCA */
+    } else {
+        push_long(m, r, a2);                                       /* 0x072BBC */
+        push_long(m, r, d7);
+        push_long(m, r, d6);
+        r->a[2] = 0x00072BDCu;                                     /* 0x072BC0, 0x072BC4 */
+    }
+    cnt = (uint16_t)(r->d[1] & 0xFFFFu);                           /* 0x072BCE move.w d1,d7 */
     r->d[7] = set_word(r->d[7], cnt);
 
     for (;;) {
@@ -71,6 +79,6 @@ int Kk_072BBC(const f3mem_t *m, f3regs_t *r)
     r->d[7] = rd32(m, r->a[7] + 4u);
     r->a[2] = rd32(m, r->a[7] + 8u);
     r->a[7] += 12u;
-    r->a[7] += 4u;                                                 /* 0x072BDA rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                       /* 0x072BDA rts */
     return 0;
 }

@@ -230,6 +230,7 @@ def check(func, src, quiet=False, fix=False):
 
 
 def accept(func, src, fix=False):
+    tested = {p for p, _ in captures(func)}          # a capture made while the check runs is not tested yet: do not register it
     if check(func, src, quiet=True, fix=fix) is None: print("REFUSED"); return 1
     dst = f"kaiserkn/src/kk_{func}.c"; isnew = not os.path.exists(dst)
     if isnew:
@@ -250,7 +251,7 @@ def accept(func, src, fix=False):
         if not isnew and os.path.getmtime(dst) != t0: print("REFUSED: the src file changed meanwhile, rebase your draft"); return 1
         inc = open(INC).read(); h = open(HDR).read()
         for p, mode in captures(func):
-            if f'"{p}"' not in inc:
+            if p in tested and f'"{p}"' not in inc:
                 inc += f'    {{ "Kk 0x{func} {os.path.basename(p)[len("gap_" + func) + 1:]} gap", "{p}", Kk_{func}, {"SEGREGS" if mode == "seg" else "FULLREGS"} }},\n'
         proto = f"int Kk_{func}(const f3mem_t *m, f3regs_t *r); /* ROM 0x{func} */\n"
         if f"int Kk_{func}(" not in h: put(HDR, h.replace("/* END generated */", proto + "/* END generated */"))

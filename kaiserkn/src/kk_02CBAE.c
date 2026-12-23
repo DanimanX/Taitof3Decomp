@@ -18,7 +18,6 @@ static void helper_001FFA(const f3mem_t *m, f3regs_t *r)
 int Kk_02CBAE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    uint32_t a3 = r->a[3];
     uint32_t a0 = 0x0002CAD6u;                                     /* 0x02CBB6 lea.l $2cad6(pc),a0 */
     uint16_t d0w, d1w, d4w;
 
@@ -47,65 +46,20 @@ int Kk_02CBAE(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, a0 + 0x20u);                                      /* 0x02CBDC movea.l $20(a0),a0 */
     r->a[0] = a0;
 
-    switch (a0) {                                                  /* 0x02CBE0 jmp (a0) */
-    case 0x0002CBE2u:                                              /* ROM 0x02CBE2 */
-    case 0x0002CBFAu:                                              /* ROM 0x02CBFA */
-    case 0x0002CCA6u:                                              /* ROM 0x02CCA6 */
-    case 0x0002CD68u:                                              /* ROM 0x02CD68 */
-        if ((int32_t)r->d[6] >= 0) {                               /* 0x02CBE2/0x02CBFA/0x02CCA6/0x02CD68 tst.l d6 ; bpl.w $2c068 */
-            { r->pc = 0x02C068u; return 0; }                                              /* exits to 0x02C068 (stack untouched) */
+    /* the handlers go on in one another; anything else (the yield 0x000A86, the main loop of the fighter) ends here */
+    r->pc = a0;                                                    /* 0x02CBE0 jmp (a0) */
+    for (;;) {
+        switch (r->pc) {
+        case 0x02CBE2u: if (Kk_02CBE2(m, r) < 0) return -1; break;
+        case 0x02CBFAu: if (Kk_02CBFA(m, r) < 0) return -1; break;
+        case 0x02CC12u:
+        case 0x02CCA6u:
+        case 0x02CCB6u: if (Kk_02CC12(m, r) < 0) return -1; break;
+        case 0x02CD68u: if (Kk_02CD68(m, r) < 0) return -1; break;
+        case 0x02CE2Cu:
+        case 0x02CE8Cu:
+        case 0x02CEBCu: if (Kk_02CE2C(m, r) < 0) return -1; break;
+        default: return 0;
         }
-        /* 0x02CBE8/0x02CC00/0x02CCAC/0x02CD6E (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
-        return -1;
-
-    case 0x0002CC12u:                                              /* ROM 0x02CC12 */
-        r->d[0] = 4u;                                              /* 0x02CC12 moveq #$4,d0 */
-        if ((uint16_t)r->d[2] <= 0x0085u) {                        /* 0x02CC14..0x02CC18 cmpi.w #$85,d2 ; bls.b $2cc1e */
-            /* 0x02CC1E (no capture reaches it yet, not counted) */
-            if ((uint16_t)r->d[2] <= 0x0070u) {                    /* 0x02CC1E..0x02CC22 cmpi.w #$70,d2 ; bhi.b $2cc74 */
-                r->d[0] = 6u;                                      /* 0x02CC24 moveq #$6,d0 */
-            }
-            return -1;                                             /* 0x02CC74 -> 0x02AA50 -> 0x000A86 */
-        }
-        r->d[0] = 5u;                                              /* 0x02CC1A moveq #$5,d0 */
-        if ((int16_t)(uint16_t)r->d[3] > 0x0048) {                 /* 0x02CC28..0x02CC2C cmpi.w #$48,d3 ; bgt.b $2cc74 */
-            /* 0x02CC74 (no capture reaches it yet, not counted) -> 0x02AA50 -> 0x000A86 */
-            return -1;
-        }
-        if ((int32_t)rd32(m, a3 + 0x3Cu) >= 0) {                   /* 0x02CC2E..0x02CC32 tst.l $3c(a3) ; bpl.b $2cc74 */
-            /* 0x02CC74 (no capture reaches it yet, not counted) -> 0x02AA50 -> 0x000A86 */
-            return -1;
-        }
-        if ((int32_t)r->d[6] >= 0) {                               /* 0x02CC34..0x02CC36 tst.l d6 ; bpl.w $2c068 */
-            { r->pc = 0x02C068u; return 0; }                                              /* exits to 0x02C068 (stack untouched) */
-        }
-        /* 0x02CC3A (no capture reaches it yet, not counted) */
-        return -1;
-
-    case 0x0002CE2Cu:                                              /* ROM 0x02CE2C */
-        if (rd16(m, a3 + 0x34u) == 0u) {                           /* 0x02CE2C..0x02CE30 tst.w $34(a3) ; beq.b $2ce96 */
-            int16_t d3s = (int16_t)(uint16_t)r->d[3];
-            if (d3s >= 0x0035 && d3s <= 0x0050) {                  /* 0x02CE96..0x02CEA0 cmpi.w #$35,d3 ; blt ; cmpi.w #$50,d3 ; bgt */
-                /* 0x02CEA2 (no capture reaches it yet, not counted) -> 0x02A96A -> 0x000A86 */
-                return -1;
-            }
-            if ((int32_t)r->d[6] >= 0) {                           /* 0x02CEB0..0x02CEB2 tst.l d6 ; bpl.w $2c068 */
-                { r->pc = 0x02C068u; return 0; }                                          /* exits to 0x02C068 (stack untouched) */
-            }
-            /* 0x02CEB6 (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
-            return -1;
-        }
-        if ((int32_t)r->d[6] >= 0) {                               /* 0x02CE32..0x02CE34 tst.l d6 ; bpl.w $2ce64 */
-            if ((uint16_t)r->d[2] > 0x0044u) {                     /* 0x02CE64..0x02CE68 cmpi.w #$44,d2 ; bhi.w $2c068 */
-                { r->pc = 0x02C068u; return 0; }                                          /* exits to 0x02C068 (stack untouched) */
-            }
-            /* 0x02CE6C (no capture reaches it yet, not counted) -> 0x02A902 -> 0x000A86 */
-            return -1;
-        }
-        /* 0x02CE38 (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
-        return -1;
-
-    default:
-        return -1;
     }
 }

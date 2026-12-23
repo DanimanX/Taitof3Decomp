@@ -63,19 +63,16 @@ int Kk_0341F4(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, a0 + 0x20u);                                      /* 0x034226 movea.l $20(a0),a0 */
     r->a[0] = a0;
 
-    switch (a0) {                                                  /* 0x03422A jmp (a0) */
-    case 0x00033ADCu:                                              /* 0x033ADC cmpi.w #$58,d2 ; bhi.w $337c8 */
-        if ((uint16_t)r->d[2] > 0x0058u) {
-            return 0;                                              /* exits to 0x0337C8 (stack untouched) */
+    /* the handlers go on in one another; anything else (the yield 0x000A86, the main loop of the fighter) ends here */
+    r->pc = a0;                                                    /* 0x03422A jmp (a0) */
+    for (;;) {
+        switch (r->pc) {
+        case 0x033ADCu: if (Kk_033ADC(m, r) < 0) return -1; break;
+        case 0x033AE4u:
+        case 0x033B22u:
+        case 0x033B68u:
+        case 0x033BAEu: if (Kk_033AE4(m, r) < 0) return -1; break;
+        default: return 0;
         }
-        return -1;                                                 /* 0x033AE4 (no capture reaches it yet, not counted) */
-    case 0x00033B22u:                                              /* 0x033B22 cmpi.w #$64,d2 ; bhi.w $337c8 */
-    case 0x00033B68u:                                              /* 0x033B68 cmpi.w #$64,d2 ; bhi.w $337c8 */
-        if ((uint16_t)r->d[2] > 0x0064u) {
-            return 0;                                              /* exits to 0x0337C8 (stack untouched) */
-        }
-        return -1;                                                 /* 0x033B2A/0x033B70 (no capture reaches it yet, not counted) */
-    default:                                                       /* (no capture reaches it yet, not counted) */
-        return -1;
     }
 }

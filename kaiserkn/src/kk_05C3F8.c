@@ -8,6 +8,8 @@ int Kk_05C3F8(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x0005C360u: goto L_05C360;
     case 0x0005C3F8u: goto L_05C3F8;
+    /* Inject after the region check. This ROM has region 3. */
+    case 0x0005C404u: goto L_05C404;
     case 0x0005C42Cu: goto L_05C42C;
     default: goto L_05C3F8;
     }
@@ -68,6 +70,7 @@ L_05C3DA:
     goto L_05C36E;                                                     /* 0x05C3E4 bra.w $5c36e */
 L_05C3F8:
     if (rd16(m, 0x001FFFFEu) != 0x0001u) goto L_05C360;                /* 0x05C3F8..0x05C400 cmpi.w #$1, $1ffffe.l ; bne.w $5c360 */
+L_05C404:
     push_long(m, r, r->a[3]);                                          /* 0x05C404 movem.l d1-d2/a0-a3, -(a7) */
     push_long(m, r, r->a[2]);
     push_long(m, r, r->a[1]);

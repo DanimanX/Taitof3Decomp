@@ -79,6 +79,6 @@ int Kk_00FB36(const f3mem_t *m, f3regs_t *r)
         }
         push_long(m, r, 0x00FC06u);                     /* 0x00FC02 */
         if (Kk_0078C0(m, r) < 0) return -1;
-        if (r->d[0] & 0x8000u) return -1;               /* 0x00FC08 jmp $ee56: not translated */
+        if (r->d[0] & 0x8000u) { r->pc = 0x0000EE56u; return 0; } /* 0x00FC06..0x00FC08 tst.w d0 ; bmi.w $ee56 */
     }
 }

@@ -12,6 +12,10 @@ int Kk_02A620(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02A6E4u: goto L_02A6E4;
+    case 0x02A6EAu:                                                  /* 0x02A6EA rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
     default: break;
     }
     push_long(m, r, r->a[1]);                                        /* 0x02A620 movem.l d0-d1/a0-a1, -(a7) */

@@ -6,7 +6,7 @@ int Kk_01A3DA(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2 + 0u) & 0x80u) != 0u) {                         /* 0x01A3DA..0x01A3E0 btst.b #$7, $0(a2) ; bne.w $1a64e */
-        return 0;                                                  /* exits to 0x01A64E (stack untouched) */
+        { r->pc = 0x01A64Eu; return 0; }                                                  /* exits to 0x01A64E (stack untouched) */
     }
 
     push_long(m, r, 0x0001A3E8u);                                  /* 0x01A3E4 jsr $6a32.w */
@@ -16,7 +16,7 @@ int Kk_01A3DA(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x01A3E8..0x01A3EE btst.b #$5, $1(a2) ; beq.b $1a3fa */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x01A3F0 bclr.b #$5, $1(a2) */
-        return 0;                                                  /* 0x01A3F6 bra.w $1a0ea (exits to dispatcher) */
+        { r->pc = 0x01A0EAu; return 0; }                                                  /* 0x01A3F6 bra.w $1a0ea (exits to dispatcher) */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x01A3FA movem.l d0, -(a7) */

@@ -41,9 +41,9 @@ int Kk_0208A2(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, (uint32_t)((int32_t)a3 + (int32_t)(int16_t)d0w));/* 0x0208C6 move.w (a3, d0.w), d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if ((d0w & 0x8000u) != 0u) {                                   /* 0x0208CA bmi.b $208f4 */
-        /* 0x0208F4 jsr $cfe.w -> 0x000CFE..0x000D08: clear -(a6), bra.w $a92 (no capture reaches it yet) */
-        push_long(m, r, 0x000208F8u);
-        return -1;
+        push_long(m, r, 0x000208F8u);                              /* 0x0208F4 jsr $cfe.w (the task ends) */
+        r->pc = 0x000CFEu;
+        return 0;
     }
     if (d0w != 0u) {                                               /* 0x0208CC beq.b $208de */
         d0w = (uint16_t)(d0w + 0x12B0u);                           /* 0x0208CE addi.w #$12b0, d0 */

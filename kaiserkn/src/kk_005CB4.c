@@ -32,7 +32,7 @@ int Kk_005CB4(const f3mem_t *m, f3regs_t *r)
         }
         if ((int32_t)rd32(m, a2 + 8u) <= 0) {                      /* 0x005CF8..0x005CFC tst.l $8(a2) ; bgt.b $5d06 */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x005CFE clr.w $5c(a2) */
-            return 0;                                              /* 0x005D02 bra.w $5a70 */
+            { r->pc = 0x005A70u; return 0; }                                              /* 0x005D02 bra.w $5a70 */
         }
     }
 }

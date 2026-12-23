@@ -91,7 +91,7 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int16_t)rd16(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {     /* 0x02B6F2/0x02B724 tst.w ([$30,a3],$1) ; bpl.w $2ae64 */
-            return 0;                                              /* exits to 0x02AE64 (stack untouched) */
+            { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
         /* 0x02B6FE/0x02B730 (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
         return -1;
@@ -108,7 +108,7 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int8_t)rd8(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {       /* 0x02B766..0x02B76E tst.b ([$30,a3],$1) ; bpl.w $2ae64 */
-            return 0;                                              /* exits to 0x02AE64 (stack untouched) */
+            { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
         /* 0x02B772 (no capture reaches it yet, not counted) */
         return -1;
@@ -125,7 +125,7 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int8_t)rd8(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {       /* 0x02B7D0..0x02B7D8 tst.b ([$30,a3],$1) ; bpl.w $2ae64 */
-            return 0;                                              /* exits to 0x02AE64 (stack untouched) */
+            { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
         /* 0x02B7DC (no capture reaches it yet, not counted) */
         return -1;
@@ -136,7 +136,7 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int8_t)rd8(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {       /* 0x02B828..0x02B830 tst.b ([$30,a3],$1) ; bpl.w $2ae64 */
-            return 0;                                              /* exits to 0x02AE64 (stack untouched) */
+            { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
         /* 0x02B834 (no capture reaches it yet, not counted) */
         return -1;

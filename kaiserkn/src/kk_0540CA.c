@@ -58,7 +58,11 @@ L_0028A2:
         r->pc = 0x000A86u;
         return 0;
     }
-    r->a[7] += 4u;                                                /* 0x0028A8 rts */
+    {
+        const uint32_t ra = rd32(m, r->a[7]);                         /* 0x0028A8 rts */
+        r->a[7] += 4u;
+        if (ra != 0x0540E8u) { r->pc = ra; return 0; }                 /* called from another place */
+    }
     goto L_0540E8;
 
 L_0028A0:

@@ -6,6 +6,18 @@ int Kk_02EC32(const f3mem_t *m, f3regs_t *r)
     uint32_t ptr;
     uint16_t d0w;
 
+    switch (r->pc) {                                               /* back from 0x02A96A, a frame later */
+    case 0x02EC58u:
+        r->pc = r->a[4];                                           /* 0x02EC58 jmp (a4) */
+        return 0;
+    case 0x02EC62u:
+        r->d[0] = 0u;                                              /* 0x02EC62 moveq #$0, d0 */
+        r->pc = r->a[4];                                           /* 0x02EC64 jmp (a4) */
+        return 0;
+    default:
+        break;
+    }
+
     r->a[4] = rd32(m, r->a[7]);                                    /* 0x02EC32 movem.l (a7)+, a4 */
     r->a[7] += 4u;
 
@@ -15,7 +27,7 @@ int Kk_02EC32(const f3mem_t *m, f3regs_t *r)
         r->d[0] = 7u;                                              /* 0x02EC5A moveq #$7, d0 */
         push_long(m, r, 0x0002EC62u);                              /* 0x02EC5C jsr $2a96a.l */
         r->pc = 0x0002A96Au;
-        return Kk_02A96A(m, r);                                    /* yields at 0x000A86; 0x02EC62..0x02EC64 unreached */
+        return Kk_02A96A(m, r);                                    /* yields at 0x000A86 */
     }
 
     do {
@@ -30,5 +42,5 @@ int Kk_02EC32(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0w);
     push_long(m, r, 0x0002EC58u);                                  /* 0x02EC52 jsr $2a96a.l */
     r->pc = 0x0002A96Au;
-    return Kk_02A96A(m, r);                                        /* yields at 0x000A86; 0x02EC58 unreached */
+    return Kk_02A96A(m, r);                                        /* yields at 0x000A86 */
 }

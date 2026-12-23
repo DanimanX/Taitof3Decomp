@@ -43,7 +43,7 @@ int Kk_0552A4(const f3mem_t *m, f3regs_t *r)
     case 0x000552ACu:
         goto L_0552AC;
     case 0x000552DEu:
-        goto L_0552DE;
+        return Kk_0552D6(m, r);                                    /* the wait at 0x0552DA is in that task */
     case 0x00055326u:
         goto L_055326;
     default:
@@ -86,10 +86,6 @@ L_0552D2:
     push_long(m, r, 0x000552D6u);                                      /* 0x0552D2 jsr $cfe.w */
     r->pc = 0x00000CFEu;
     return 0;
-
-L_0552DE:
-    /* 0x0552DE (no capture reaches it yet): addq.l #$2, a7 */
-    return -1;
 
 L_055310:
     /* 0x055310  movea.l (a0, d0.w), a1 */

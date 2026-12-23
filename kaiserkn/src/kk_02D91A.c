@@ -15,6 +15,7 @@ int Kk_02D91A(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02D974u: goto L_02D974;
     case 0x02D97Cu: goto L_02D97C;
+    case 0x02D984u: goto L_02D984;
     case 0x02D9A2u: goto L_02D9A2;
     case 0x02D9AEu: goto L_02D9AE;
     case 0x02D9C4u: goto L_02D9C4;
@@ -47,6 +48,7 @@ L_02D97C:
     r->pc = 0x02D4D8u; return 0;                                     /* 0x02D97C bra.w $2d4d8 */
 L_02D980:
     CALL(Kk_02D8D0, 0x02D8D0u, 0x02D984u);                           /* 0x02D980 jsr $2d8d0(pc) */
+L_02D984:
     r->pc = 0x02D4D8u; return 0;                                     /* 0x02D984 bra.w $2d4d8 */
 L_02D988:
     CALL(Kk_001FFA, 0x001FFAu, 0x02D98Cu);                           /* 0x02D988 jsr $1ffa.w */

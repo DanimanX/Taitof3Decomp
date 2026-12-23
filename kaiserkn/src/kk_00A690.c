@@ -56,7 +56,8 @@ int Kk_00A690(const f3mem_t *m, f3regs_t *r)
         if (d7w != 0xFFFFu) {
             goto L_00A6A6;
         }
-        return -1;                                                 /* 0x00A6DC bra.b $a66e (outside routine) */
+        r->d[7] = set_word(r->d[7], 0x001Du);                      /* 0x00A6DC bra.b $a66e ; 0x00A66E move.w #$1d, d7 */
+        goto L_00A672;
     default:
         return -1;
     }
@@ -77,7 +78,7 @@ L_00A69C:
     d7w = (uint16_t)((uint16_t)r->d[7] - 1u);                      /* 0x00A69E dbra d7, $a672 */
     r->d[7] = set_word(r->d[7], d7w);
     if (d7w != 0xFFFFu) {
-        /* 0x00A672..0x00A698 */
+L_00A672:
         r->d[6] = set_word(r->d[6], 0x8300u);                      /* 0x00A672 move.w #$8300, d6 */
         r->a[0] = 0x0061C538u;                                     /* 0x00A676 lea.l $61c538.l, a0 */
         push_long(m, r, 0x0000A680u);                              /* 0x00A67C jsr $22b2.w */

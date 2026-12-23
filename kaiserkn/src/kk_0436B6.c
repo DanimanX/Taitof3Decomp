@@ -91,6 +91,7 @@ int Kk_0436B6(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
     uint8_t d0b;
+    uint32_t ra;
 
     switch (r->pc) {
     case 0x0436B6u: goto L_0436B6;
@@ -98,12 +99,8 @@ int Kk_0436B6(const f3mem_t *m, f3regs_t *r)
     case 0x043714u: goto L_043714;
     case 0x043724u: goto L_043724;
     case 0x00A964u:
-        if (rd32(m, r->a[7] + 2u) != 0x0004371Cu)                  /* fade called from elsewhere */
-            return -1;
         goto L_00A964;
     case 0x00A9E2u:
-        if (rd32(m, r->a[7] + 2u) != 0x00043736u)                  /* fade called from elsewhere */
-            return -1;
         goto L_00A9E2;
     default: return -1;
     }
@@ -151,8 +148,10 @@ L_043714:
     return fade(m, r, 0, 0);
 
 L_00A964:
+    ra = rd32(m, r->a[7] + 2u);
     if (fade(m, r, 0, 1) == 0)
         return 0;
+    if (ra != 0x0004371Cu) { r->pc = ra; return 0; }               /* fade called from elsewhere */
 wait_input:
     return wait_frame(m, r, 0x00043724u);                          /* 0x04371C..0x043720 jsr $a86.w */
 
@@ -166,14 +165,16 @@ L_043724:
     return fade(m, r, 1, 0);
 
 L_00A9E2:
+    ra = rd32(m, r->a[7] + 2u);
     if (fade(m, r, 1, 1) == 0)
         return 0;
+    if (ra != 0x00043736u) { r->pc = ra; return 0; }               /* fade called from elsewhere */
     push_word(m, r, 3u);                                           /* 0x043736 move.w #$3,-(a7) */
     push_long(m, r, 0x0004373Eu);                                  /* 0x04373A jsr $b56.w */
     if (Kk_000B56(m, r) < 0)
         return -1;
     r->a[7] += 2u;                                                 /* 0x04373E addq.l #$2,a7 */
-    r->a[7] += 4u;                                                 /* 0x043740 rts */
-    r->pc = 0x0003F9BEu;                                           /* returns into task 0x03F906 */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x043740 rts, into task 0x03F906 (0x03F9BE) */
+    r->a[7] += 4u;
     return 0;
 }

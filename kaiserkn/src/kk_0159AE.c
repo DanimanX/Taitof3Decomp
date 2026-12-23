@@ -6,7 +6,7 @@ int Kk_0159AE(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((int8_t)rd8(m, a2) >= 0) {                                 /* 0x0159AE..0x0159B0 tst.b (a2) ; bpl.w $156cc */
-        return 0;                                                  /* exits to 0x0156CC (stack untouched) */
+        { r->pc = 0x0156CCu; return 0; }                                                  /* exits to 0x0156CC (stack untouched) */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x0159B4 movem.l d0,-(a7) */
@@ -32,5 +32,5 @@ int Kk_0159AE(const f3mem_t *m, f3regs_t *r)
     } else {
         wr16(m, a2 + 0x5Au, 0x0041u);                              /* 0x0159E8 move.w #$41,$5a(a2) */
     }
-    return 0;                                                      /* 0x0159E4/0x0159EE jmp $5ccc.w (stack untouched) */
+    { r->pc = 0x005CCCu; return 0; }                                                      /* 0x0159E4/0x0159EE jmp $5ccc.w (stack untouched) */
 }

@@ -1,15 +1,22 @@
 /* ROM 0x041520: task: title sprite 0x1217 grows with the zoom table 0x041518, then stays with a cycling palette until A5+0x4562 reaches 3 */
 #include "kk_auto.h"
 
-/* ROM 0x040E46: queue a palette upload via Kk_0027FA (the ROM yields and retries while all 16 DMA slots are used). */
+/* ROM 0x040E46: queue a palette upload (0x0027FA). While all 16 DMA slots are used the task waits one frame and tries again: it
+ * leaves with r->pc = 0x000A86 and goes on at 0x040E54. Otherwise r->pc = the return address. */
 static int queue_040E46(const f3mem_t *m, f3regs_t *r)
 {
     int free_slot = 0;
     for (uint32_t i = 0; i < 16u; i++)
         free_slot |= rd32(m, r->a[5] - 0x028Cu + i * 0x12u) == 0u;
-    push_long(m, r, 0x00040E4Au);
-    if (Kk_0027FA(m, r) < 0 || !free_slot)
-        return -1; /* 0x040E4C (no capture reaches it yet, not counted) */
+    push_long(m, r, 0x00040E4Au);                                       /* 0x040E46 jsr $27fa.w */
+    if (Kk_0027FA(m, r) < 0) return -1;
+    if (!free_slot) {                                                   /* 0x040E4A beq.b $40e58 */
+        push_word(m, r, 1u);                                            /* 0x040E4C move.w #$1, -(a7) */
+        push_long(m, r, 0x00040E54u);                                   /* 0x040E50 jsr $a86.w */
+        r->pc = 0x000A86u;
+        return 0;
+    }
+    r->pc = rd32(m, r->a[7]);                                           /* 0x040E58 rts */
     r->a[7] += 4u;
     return 0;
 }
@@ -33,11 +40,16 @@ L_0415D0:
 int Kk_041520(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
+        r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
+        if (queue_040E46(m, r) < 0) return -1;
+        return r->pc == 0x000A86u ? 0 : Kk_041520(m, r);
     case 0x00041520u: goto L_041520;
     case 0x0004153Au: goto L_04153A;
     case 0x0004156Au: goto L_04156A;
     case 0x00041586u: goto L_041586;
     case 0x000415AEu: goto L_0415AE;
+    case 0x00041532u: goto L_041532;
     default: return -1;
     }
 L_041520:
@@ -45,6 +57,8 @@ L_041520:
     r->d[0] = 0x1800001Fu;                                              /* 0x041524 move.l #$1800001f,d0 */
     r->a[0] = 0x0003F16Cu;                                              /* 0x04152A lea $3f16c(pc),a0 */
     push_long(m, r, 0x00041532u); if (queue_040E46(m, r) < 0) return -1; /* 0x04152E jsr $40e46(pc) */
+    if (r->pc == 0x000A86u) return 0;
+L_041532:
     push_word(m, r, 0x0001u);                                           /* 0x041532 move.w #$1,-(a7) */
     push_long(m, r, 0x0004153Au); r->pc = 0x00000A86u; return 0;        /* 0x041536 jsr $a86.w */
 L_04153A:

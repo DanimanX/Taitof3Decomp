@@ -39,7 +39,11 @@ L_0028A2:
         r->pc = 0x00000A86u;
         return 0;
     }
-    r->a[7] += 4u;                                                 /* 0x0028A8 rts */
+    {
+        const uint32_t ra = rd32(m, r->a[7]);                         /* 0x0028A8 rts */
+        r->a[7] += 4u;
+        if (ra != 0x000641B4u) { r->pc = ra; return 0; }                 /* called from another place */
+    }
 
     wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x20u)); /* 0x0641B4 bclr.b #$5, $67c2(a5) */
     push_long(m, r, 0x000641BEu);                                  /* 0x0641BA jsr $cfe.w */

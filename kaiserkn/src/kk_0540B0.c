@@ -84,6 +84,8 @@ L_A9E2:
 
 int Kk_0540B0(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t ra;
+
     switch (r->pc) {
     case 0x000540B0u: goto L_0540B0;
     case 0x0000A9E2u: goto L_A9E2;
@@ -101,8 +103,10 @@ L_0540B0:
     goto L_0540BE;
 
 L_A9E2:
+    ra = rd32(m, r->a[7] + 2u);
     if (Kk_00A974(m, r, 1))
         return 0;
+    if (ra != 0x000540BEu) { r->pc = ra; return 0; }                /* 0x00A974 called from another place */
 L_0540BE:
     wr16(m, r->a[5] + 0x6362u, 0u);                                 /* 0x0540BE clr.w $6362(a5) */
     wr8(m, r->a[5] + 0x13CFu, 0u);                                  /* 0x0540C2 sf.b $13cf(a5) */

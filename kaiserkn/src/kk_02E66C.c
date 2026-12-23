@@ -3,6 +3,10 @@
 
 int Kk_02E66C(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x02E67Cu) {                                      /* back from 0x02A8A2, a frame later */
+        r->pc = 0x02D4D8u;                                         /* 0x02E67C bra.w $2d4d8 */
+        return 0;
+    }
     wr16(m, r->a[2] + 0x58u, 0u);                                  /* 0x02E66C clr.w $58(a2) */
 
     push_long(m, r, 0x0002E676u);                                  /* 0x02E670 jsr $2a770.l */
@@ -14,5 +18,5 @@ int Kk_02E66C(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
     push_long(m, r, 0x0002A8AAu);                                  /* 0x02A8A6 jsr $a86.w */
     r->pc = 0x00000A86u;
-    return 0;                                                      /* after the resume: 0x02E67C bra.w $2d4d8 */
+    return 0;                                                      /* goes on behind the jsr */
 }

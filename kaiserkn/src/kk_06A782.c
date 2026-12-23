@@ -74,7 +74,11 @@ L_0028A2:
 L_0028A0:
     r->a[7] += 2u; goto L_0028A2;                                   /* 0x0028A0 addq.l #$2, a7 */
 L_0028A8:
-    r->a[7] += 4u;                                                  /* 0x0028A8 rts */
+    {
+        const uint32_t ra = rd32(m, r->a[7]);                         /* 0x0028A8 rts */
+        r->a[7] += 4u;
+        if (ra != 0x0006A7C8u) { r->pc = ra; return 0; }                 /* called from another place */
+    }
     wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x20u)); /* 0x06A7C8 bclr.b #$5, $67c2(a5) */
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0;              /* 0x06A7CE rts */
 }

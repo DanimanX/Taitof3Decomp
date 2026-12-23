@@ -7,6 +7,9 @@ int Kk_02D8D0(const f3mem_t *m, f3regs_t *r)
 
     switch (r->pc) {
     case 0x02D8D0u: break;
+    /* back from 0x02A96A, a frame later: return through the address kept in A4 */
+    case 0x02D8FEu: r->pc = r->a[4]; return 0;              /* 0x02D8FE jmp (a4) */
+    case 0x02D918u: r->pc = r->a[4]; return 0;              /* 0x02D918 jmp (a4) */
     default: return -1;
     }
 
@@ -35,7 +38,7 @@ int Kk_02D8D0(const f3mem_t *m, f3regs_t *r)
         break;
     }
 
-    /* Both calls yield before the jmp (a4) at 0x02D8FE or 0x02D918. */
+    /* Both calls yield before the jmp (a4) behind them. */
     r->pc = 0x02A96Au;
     return Kk_02A96A(m, r);
 }

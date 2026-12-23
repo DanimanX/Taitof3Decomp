@@ -28,6 +28,7 @@ int Kk_00E48A(const f3mem_t *m, f3regs_t *r)
     if (r->pc == 0x00690Au) {           /* resumed inside 0x0066DE: finish it, then go on after its jsr */
         if (Kk_0066DE(m, r) < 0) return -1;
         if (r->pc == 0x000A86u) return 0;
+        if (r->pc != 0x00E508u && r->pc != 0x00E59Cu) return 0;   /* rts to another caller of 0x0066DE */
     }
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x00E508u: goto L_00E508;

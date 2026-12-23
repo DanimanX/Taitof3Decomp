@@ -11,18 +11,23 @@ static int yield_041664(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t
     return 0;
 }
 
-/* ROM 0x040E46: queue palette upload via Kk_0027FA (yields via 0x000A86 if all 16 DMA slots are full). */
-static int sKk_040E46(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
+/* ROM 0x040E46: queue a palette upload (0x0027FA). While all 16 DMA slots are used the task waits one frame and tries again: it
+ * leaves with r->pc = 0x000A86 and goes on at 0x040E54. Otherwise r->pc = the return address. */
+static int queue_040E46(const f3mem_t *m, f3regs_t *r)
 {
-    push_long(m, r, ret_pc);
-    push_long(m, r, 0x00040E4Au);                                  /* 0x040E46 jsr $27fa.w */
-    if (Kk_0027FA(m, r) != 0)
-        return -1;
-    if ((uint16_t)r->d[1] == 0xFFFFu) {                            /* 0x040E4A beq.b $40e58 */
-        /* 0x040E4C (no capture reaches it yet, not counted) */
-        return -1;
+    int free_slot = 0;
+    for (uint32_t i = 0; i < 16u; i++)
+        free_slot |= rd32(m, r->a[5] - 0x028Cu + i * 0x12u) == 0u;
+    push_long(m, r, 0x00040E4Au);                                       /* 0x040E46 jsr $27fa.w */
+    if (Kk_0027FA(m, r) < 0) return -1;
+    if (!free_slot) {                                                   /* 0x040E4A beq.b $40e58 */
+        push_word(m, r, 1u);                                            /* 0x040E4C move.w #$1, -(a7) */
+        push_long(m, r, 0x00040E54u);                                   /* 0x040E50 jsr $a86.w */
+        r->pc = 0x000A86u;
+        return 0;
     }
-    r->a[7] += 4u;                                                 /* 0x040E58 rts */
+    r->pc = rd32(m, r->a[7]);                                           /* 0x040E58 rts */
+    r->a[7] += 4u;
     return 0;
 }
 
@@ -57,7 +62,12 @@ int Kk_041664(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
+        r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
+        if (queue_040E46(m, r) < 0) return -1;
+        return r->pc == 0x000A86u ? 0 : Kk_041664(m, r);
     case 0x041664u: goto L_041664;
+    case 0x0416DAu: goto L_0416DA;
     case 0x041714u: goto L_041714;
     case 0x04172Au: goto L_04172A;
     case 0x041834u: goto L_041834;
@@ -121,9 +131,10 @@ L_041664:
     wr8(m, a5 + 0x40E8u, 0x50u);                                   /* 0x0416C6 move.b #$50,$40e8(a5) */
     r->d[0] = 0x0C00001Fu;                                         /* 0x0416CC move.l #$c00001f,d0 */
     r->a[0] = 0x0003F02Cu;                                         /* 0x0416D2 lea.l $3f02c(pc),a0 */
-    if (sKk_040E46(m, r, 0x000416DAu) < 0)                         /* 0x0416D6 jsr $40e46(pc) */
-        return -1;
-
+    push_long(m, r, 0x000416DAu);                                  /* 0x0416D6 jsr $40e46(pc) */
+    if (queue_040E46(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+L_0416DA:
     {
         uint16_t d6w = rd16(m, r->a[6] - 0x3Au);                   /* 0x0416DA move.w -$3a(a6),d6 */
         uint16_t d7w = 0x000Au;                                    /* 0x0416DE moveq #$a,d7 */

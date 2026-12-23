@@ -24,7 +24,9 @@ int Kk_000B56(const f3mem_t *m, f3regs_t *r)
         r->a[6] = rd32(m, r->a[7] + 4u);
         r->a[7] = sp;
         wr16(m, r->a[7] + 4u, 1u);                 /* 0x000B8E move.w #1,$4(a7) */
-        return -1;                                 /* 0x000B94 bra.w $a86 (task yield, undecompiled) */
+        if (r->pc != 0x000B56u) return -1;         /* old callers that do not look at r->pc after the call: stop there */
+        r->pc = 0x000A86u;                         /* 0x000B94 bra.w $a86: the task removed itself, it never comes back */
+        return 0;
     }
 
     r->d[0] = rd32(m, r->a[7] + 0u);               /* 0x000B86 movem.l (a7)+ */

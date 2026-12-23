@@ -8,14 +8,14 @@ static int entry_03740C(const f3mem_t *m, f3regs_t *r)
     uint16_t state;
 
     if ((int32_t)r->d[6] >= 0) {                                   /* 0x03740C..0x03740E tst.l d6 ; bpl.w $367d6 */
-        return 0;                                                  /* exits to 0x0367D6 (stack untouched) */
+        { r->pc = 0x0367D6u; return 0; }                                                  /* exits to 0x0367D6 (stack untouched) */
     }
     state = rd16(m, a3 + 0x5Cu);
     if (state == 0x0006u) {                                        /* 0x037412..0x037418 cmpi.w #$6,$5c(a3) ; beq.w $3756a */
-        return 0;                                                  /* exits to 0x03756A (stack untouched) */
+        { r->pc = 0x03756Au; return 0; }                                                  /* exits to 0x03756A (stack untouched) */
     }
     if (state == 0x000Bu) {                                        /* 0x03741C..0x037422 cmpi.w #$b,$5c(a3) ; beq.w $3798c */
-        return 0;                                                  /* exits to 0x03798C (stack untouched) */
+        { r->pc = 0x03798Cu; return 0; }                                                  /* exits to 0x03798C (stack untouched) */
     }
     if ((int32_t)rd32(m, a3 + 0x3Cu) >= 0) {                       /* 0x037426..0x03742A tst.l $3c(a3) ; bmi.b $3743e */
         push_long(m, r, 0x00037432u);                              /* 0x03742C jsr $2a770.l */

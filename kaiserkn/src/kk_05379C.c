@@ -1,22 +1,16 @@
 /* ROM 0x05379C: game-over / continue / result wait task (yields via jsr $A86 at 0x0537A0, 0x0537D0, and 0x053812). */
 #include "kk_auto.h"
 
-/* 0x096D0A (no capture reaches it yet, not counted): fast-exit check when A5+0x1398 >= 0 and A5+0x3156 bit 6 is clear, or A5+0x13C6 != 0. */
-static int helper_096D0A(const f3mem_t *m, f3regs_t *r)
+/* 0x096D0A: play sound: nothing while the sound is off (gate), else 0x096D1A */
+static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) >= 0 &&                       /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-        (rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                    /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-        r->a[7] += 4u;                                             /* 0x096D18 rts */
-        return 0;
+    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0 ||                   /* 0x096D0A tst.b $1398(a5) ; 0x096D0E bmi.b $96d1a */
+        (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) {               /* 0x096D10 btst.b #$6, $3156(a5) ; 0x096D16 bne.b $96d1a */
+        r->pc = 0x096D1Au;
+        return Kk_096D1A(m, r);
     }
-    if (rd8(m, a5 + 0x13C6u) != 0u) {                              /* 0x096D1A..0x096D1E tst.b $13c6(a5) ; beq.b $96d22 */
-        r->a[7] += 4u;                                             /* 0x096D20 rts */
-        return 0;
-    }
-    /* 0x096D22 (no capture reaches it yet, not counted) */
-    return -1;
+    r->a[7] += 4u;                                                 /* 0x096D18 rts */
+    return 0;
 }
 
 /* 0x054220 (no capture reaches it yet, not counted): set A5-0x1E96 to 0x0101 if (~A1[1] & 7) != 0 or (~A0[1] & 0xF0) != 0. */
@@ -83,7 +77,7 @@ L_0537A4:
     wr16(m, a5 + 0x6364u, 0x0202u);                                /* 0x0537A6 move.w #$202, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                        /* 0x0537AC move.w $6364(a5), -(a7) */
     push_long(m, r, 0x000537B6u);                                  /* 0x0537B0 jsr $96d0a.l */
-    if (helper_096D0A(m, r) < 0) {
+    if (sub_096D0A(m, r) < 0) {
         return -1;
     }
     r->a[7] += 2u;                                                 /* 0x0537B6 addq.l #$2, a7 */

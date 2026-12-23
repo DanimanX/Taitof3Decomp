@@ -45,16 +45,16 @@ int Kk_012338(const f3mem_t *m, f3regs_t *r)
 
     /* 0x01238E jmp $12392(pc,d0.w) */
     if ((uint32_t)(0x00012392 + (int32_t)(int16_t)d0w) != 0x0001242Cu) {
-        /* 0x012430..0x012CA0 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = (uint32_t)(0x00012392 + (int32_t)(int16_t)d0w);    /* the other actions are own routines */
+        return 0;
     }
 
     /* 0x01242C jmp $5606.w */
     if ((rd8(m, a2) & 0x18u) != 0u ||                              /* 0x005606..0x005616 btst #4/$3,0(a2) */
         rd16(m, a2 + 0xA4u) != 0u ||                               /* 0x00561A..0x00561E tst.w $a4(a2) */
         rd16(m, a2 + 0x9Au) != 0u) {                               /* 0x005622..0x005626 tst.w $9a(a2) */
-        /* 0x006008 / 0x005A0E / 0x005854 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0001242Cu;
+        return Kk_01242C(m, r);
     }
 
     wr16(m, a2 + 0x5Au, 0u);                                       /* 0x00562A clr.w $5a(a2) */

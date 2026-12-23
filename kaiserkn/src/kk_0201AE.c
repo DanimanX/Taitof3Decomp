@@ -68,5 +68,5 @@ int Kk_0201AE(const f3mem_t *m, f3regs_t *r)
     wr8(m, self + 2u, rd8(m, self + 2u) & ~8u);                   /* 0x0202E4 */
     wr16(m, self + 0x5Cu, 0u);                                    /* 0x0202EA */
     wr16(m, self + 0x5Eu, 0u);                                    /* 0x0202EE */
-    return 0;                                                     /* 0x0202F2 bra.w $1f228 */
+    { r->pc = 0x01F228u; return 0; }                                                     /* 0x0202F2 bra.w $1f228 */
 }

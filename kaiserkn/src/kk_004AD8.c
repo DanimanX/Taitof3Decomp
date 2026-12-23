@@ -390,8 +390,11 @@ L_00AFAE:
     r->a[7] += 2u;                                                    /* 0x00AFAE */
     if (rd8(m, a5 + 0x3146u)) return poll_result_display(m, r);       /* 0x00AFB0, 0x00AFB4 */
     wr16(m, a5 - 0x1E96u, 0u);                                        /* 0x00AFB6 */
-    if (rd32(m, r->a[7]) != 0x004BBEu) return -1;                     /* 0x00AFBA */
-    r->a[7] += 4u;
+    {
+        const uint32_t ra = rd32(m, r->a[7]);                         /* 0x00AFBA rts */
+        r->a[7] += 4u;
+        if (ra != 0x004BBEu) { r->pc = ra; return 0; }                 /* called from another place */
+    }
     r->d[6] = rd32(m, r->a[7]);                                       /* 0x004BBE */
     r->a[7] += 4u;
     if (rd16(m, a5 + 0x45ACu) != 0xBu ||                              /* 0x004BC2, 0x004BC8 */
@@ -430,7 +433,6 @@ L_004C24:
 L_00A9E2:
     /* 0x00A974 is shared: the stacked return address tells which task is fading */
     if (rd32(m, r->a[7] + 2u) == 0x06F958u) return Kk_06F826(m, r);
-    if (rd32(m, r->a[7] + 2u) != 0x004C38u) return -1;
     r->a[7] += 2u;                                                    /* 0x00A9E2 */
     if ((uint16_t)r->d[4]) {                                          /* 0x00A9E4, 0x00A9E6 */
         r->d[3] = set_word(r->d[3], (uint16_t)(r->d[3] + 1u));        /* 0x00A9E8 */
@@ -438,7 +440,11 @@ L_00A9E2:
     }
     r->d[5] = set_word(r->d[5], (uint16_t)(r->d[5] - 1u));            /* 0x00A9EC */
     if ((uint16_t)r->d[5] != 0xFFFFu) return fade_frame(m, r);
-    r->a[7] += 4u;                                                    /* 0x00A9F0 rts to 0x004C38 */
+    {
+        const uint32_t ra = rd32(m, r->a[7]);                         /* 0x00A9F0 rts */
+        r->a[7] += 4u;
+        if (ra != 0x004C38u) { r->pc = ra; return 0; }                 /* called from another place */
+    }
     if (call(m, r, 0x004C3Cu, stop_display_tasks) != 0) return -1;    /* 0x004C38 */
     wr8(m, a5 + 0x139Au, 0u);                                         /* 0x004C3C */
     uint8_t players = (uint8_t)(rd8(m, a5 + 0x139Fu) +                /* 0x004C40, 0x004C44 */

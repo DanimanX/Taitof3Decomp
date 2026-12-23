@@ -18,7 +18,6 @@ static void helper_001FFA(const f3mem_t *m, f3regs_t *r)
 int Kk_02F670(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    uint32_t a3 = r->a[3];
     uint32_t a0 = 0x0002F550u;                                     /* 0x02F678 lea.l $2f550(pc),a0 */
     uint16_t d0w, d1w, d4w;
 
@@ -47,52 +46,20 @@ int Kk_02F670(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, a0 + 0x20u);                                      /* 0x02F69E movea.l $20(a0),a0 */
     r->a[0] = a0;
 
-    switch (a0) {                                                  /* 0x02F6A2 jmp (a0) */
-    case 0x0002F6A4u:                                              /* ROM 0x02F6A4 */
-    case 0x0002F6BCu:                                              /* ROM 0x02F6BC */
-    case 0x0002F782u:                                              /* ROM 0x02F782 */
-        if ((int32_t)r->d[6] >= 0) {                               /* 0x02F6A4/0x02F6BC/0x02F782 tst.l d6 ; bpl.w $2e88c */
-            return 0;                                              /* exits to 0x02E88C (stack untouched) */
+    /* the handlers go on in one another; anything else (the yield 0x000A86, the main loop of the fighter) ends here */
+    r->pc = a0;                                                    /* 0x02F6A2 jmp (a0) */
+    for (;;) {
+        switch (r->pc) {
+        case 0x02F6A4u:
+        case 0x02F6BCu:
+        case 0x02F6D4u:
+        case 0x02F782u: if (Kk_02F6A4(m, r) < 0) return -1; break;
+        case 0x02F844u:
+        case 0x02F918u:
+        case 0x02F948u: if (Kk_02F844(m, r) < 0) return -1; break;
+        case 0x02F952u: if (Kk_02F952(m, r) < 0) return -1; break;
+        case 0x02F95Au: if (Kk_02F95A(m, r) < 0) return -1; break;
+        default: return 0;
         }
-        return -1;
-
-    case 0x0002F6D4u:                                              /* ROM 0x02F6D4 */
-        r->d[0] = 4u;                                              /* 0x02F6D4 moveq #$4,d0 */
-        if ((uint16_t)r->d[2] <= 0x0090u) {                        /* 0x02F6D6..0x02F6DA cmpi.w #$90,d2 ; bls.b $2f6e0 */
-            /* 0x02F6E0 (no capture reaches it yet, not counted) */
-            return -1;
-        }
-        r->d[0] = 5u;                                              /* 0x02F6DC moveq #$5,d0 */
-        if ((int16_t)(uint16_t)r->d[3] > 0x0050) {                 /* 0x02F6EC..0x02F6F0 cmpi.w #$50,d3 ; bgt.b $2f738 */
-            return -1;
-        }
-        if ((int32_t)rd32(m, a3 + 0x3Cu) >= 0) {                   /* 0x02F6F2..0x02F6F6 tst.l $3c(a3) ; bpl.b $2f738 */
-            return -1;
-        }
-        if ((int32_t)r->d[6] >= 0) {                               /* 0x02F6F8..0x02F6FA tst.l d6 ; bpl.w $2e88c */
-            return 0;                                              /* exits to 0x02E88C (stack untouched) */
-        }
-        return -1;
-
-    case 0x0002F95Au:                                              /* ROM 0x02F95A */
-        r->d[0] = 4u;                                              /* 0x02F95A moveq #$4,d0 */
-        if ((uint16_t)r->d[2] <= 0x0090u) {                        /* 0x02F95C..0x02F960 cmpi.w #$90,d2 ; bls.b $2f966 */
-            /* 0x02F966 (no capture reaches it yet, not counted) */
-            return -1;
-        }
-        r->d[0] = 5u;                                              /* 0x02F962 moveq #$5,d0 */
-        if ((int16_t)(uint16_t)r->d[3] > 0x0050) {                 /* 0x02F970..0x02F974 cmpi.w #$50,d3 ; bgt.b $2f97e */
-            return -1;
-        }
-        if ((int32_t)rd32(m, a3 + 0x3Cu) < 0) {                    /* 0x02F976..0x02F97A tst.l $3c(a3) ; bmi.w $2f782 */
-            if ((int32_t)r->d[6] >= 0) {                           /* 0x02F782..0x02F784 tst.l d6 ; bpl.w $2e88c */
-                return 0;                                          /* exits to 0x02E88C (stack untouched) */
-            }
-        }
-        return -1;
-
-    default:
-        /* 0x02F844 / 0x02F918 / 0x02F952 (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
-        return -1;
     }
 }

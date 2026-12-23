@@ -133,7 +133,8 @@ L_022142:                                                              /* resume
     if (Kk_0220B6(m, r) < 0) return -1;
     if (r->pc == 0x00000A86u) return 0;
     if (r->pc == 0x00000CFEu) return sKk_000CFE(m, r);
-    if (rd32(m, r->a[7]) != 0x000219EEu) return -1;
-    r->a[7] += 4u;                                                     /* 0x02214C rts */
+    r->pc = rd32(m, r->a[7]);                                          /* 0x02214C rts */
+    r->a[7] += 4u;
+    if (r->pc != 0x000219EEu) return 0;                                /* called from another place */
     goto L_0219EE;
 }

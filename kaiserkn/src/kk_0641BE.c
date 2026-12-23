@@ -10,7 +10,8 @@ static int sKk_0028A2(const f3mem_t *m, f3regs_t *r)
         r->pc = 0x00000A86u;
         return 1;
     }
-    r->a[7] += 4u;                                                 /* 0x0028A8 rts */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x0028A8 rts */
+    r->a[7] += 4u;
     return 0;
 }
 
@@ -43,6 +44,9 @@ int Kk_0641BE(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000641E6u);                                  /* 0x0641E0 jsr $28a2.l */
 L_0028A2:
     if (sKk_0028A2(m, r) != 0) {
+        return 0;
+    }
+    if (r->pc != 0x000641E6u) {                                    /* 0x0028A2 called from another place */
         return 0;
     }
 

@@ -1,320 +1,171 @@
-/* ROM 0x030FBC: CPU fighter AI main loop (task body): reset SP to the saved
- * task stack $122(A2), wait while the fighter is busy (D7 bits 26/31/29 ->
- * clr $58(A2), yield one frame via 0x02A8A2), then pick a branch from D6
- * (bit 12 -> 0x03305E, bit 26 with $1A(A3) != 0 -> 0x0312BC), else choose the
- * action with 0x03107A and dispatch through the 19-entry table at 0x03100A
- * indexed by $138(A2). Handlers either yield (0x000A86) or branch back here.
- *
- * The segment runs from 0x030FBC through the chosen handler (weighted
- * random picker 0x031B64 and its action rows) to the first yield at 0x000A86;
- * handlers branch back to 0x030FBC / 0x030FF6, which the loop below follows.
- * Captures: seg_030FBC (seg.py cap 030FBC all), 18 segments. */
+/* ROM 0x030FBC, 0x030FF6, 0x031B64, 0x0330DE: CPU fighter AI main loop (task body): reset SP to the saved task stack $122(A2), wait
+ * while the fighter is busy (D7 bits 26/31/29 -> clr $58(A2), yield one frame via 0x02A8A2), then pick a branch from D6 (bit 12 ->
+ * 0x03305E, bit 26 with $1A(A3) != 0 -> 0x0312BC), else choose the action with 0x03107A and jump through the 19 entries at 0x03100A.
+ * 0x031B64 rolls one row of the action table A0 (rows of 16 weights and a handler). The handlers go on in one another and come back
+ * here until one of them waits (0x000A86): Kk_030FBC follows them. */
 #include "kk_auto.h"
 
-/* ROM 0x02A8A2: yield one frame (push #1, jsr $A86). */
-static int yield_2a8a2(const f3mem_t *m, f3regs_t *r)
+/* jsr: push the return address and run the callee; when it (or a helper below it) yields
+ * at 0x000A86, stop here: the task goes on later at one of the resume PCs of the switch. */
+#define CALL(fn, target, ret) do { \
+        push_long(m, r, ret); r->pc = (target); \
+        if (fn(m, r) < 0) return -1; \
+        if (r->pc == 0x000A86u) return 0; } while (0)
+
+/* ROM 0x001FF4: two PRNG steps: D0 = first word in the high half, second word in the low half. */
+static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 {
-    push_word(m, r, 0x0001u);                                    /* 0x02A8A2 move.w #$1,-(a7) */
-    push_long(m, r, 0x0002A8AAu);                                /* 0x02A8A6 jsr $a86.w */
-    r->pc = 0x000A86u;
+    push_long(m, r, 0x001FF8u);                                    /* 0x001FF4 jsr $1ffa(pc) */
+    if (Kk_001FFA(m, r) < 0) return -1;
+    r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                   /* 0x001FF8 swap d0 */
+    return Kk_001FFA(m, r);                                        /* falls into 0x001FFA */
+}
+
+/* a handler called a subroutine that does not set r->pc: run it and go back to the handler */
+static int sub(const f3mem_t *m, f3regs_t *r, int (*fn)(const f3mem_t *, f3regs_t *))
+{
+    uint32_t pc = r->pc, ret = rd32(m, r->a[7]);
+
+    if (fn(m, r) < 0) return -1;
+    if (r->pc == pc) r->pc = ret;
     return 0;
 }
 
-/* ROM 0x001FF4: two PRNG steps, D0 = step1:step2 (jsr 0x1FFA ; swap ; fall into 0x1FFA). */
-static int rng_1ff4(const f3mem_t *m, f3regs_t *r)
+static int own_part(const f3mem_t *m, f3regs_t *r)
 {
-    push_long(m, r, 0x00001FF8u);                                /* 0x001FF4 jsr $1ffa(pc) */
-    if (Kk_001FFA(m, r) != 0) return -1;
-    r->d[0] = (r->d[0] >> 16) | (r->d[0] << 16);                 /* 0x001FF8 swap d0 */
-    return Kk_001FFA(m, r);                                      /* 0x001FFA .. rts */
-}
-
-/* ROM 0x02AA3C: jsr 0x02AA22 (store D0.w to $58(A2), D1 = 7, yield). */
-static int act_2aa3c(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, 0x0002AA40u);                                /* 0x02AA3C jsr $2aa22(pc) */
-    wr16(m, r->a[2] + 0x58u, (uint16_t)r->d[0]);                 /* 0x02AA22 move.w d0,$58(a2) */
-    r->d[1] = 7u;                                                /* 0x02AA26 moveq #8,d1 ; 0x02AA28 subq.w #1,d1 */
-    push_long(m, r, 0x0002AA32u);                                /* 0x02AA2E jsr $2a8a2(pc) */
-    return yield_2a8a2(m, r);
-}
-
-static int choose_30ff6(const f3mem_t *m, f3regs_t *r);
-
-static int loop_top(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2], a3 = r->a[3];
-
-    r->a[7] = rd32(m, a2 + 0x122u);                              /* 0x030FBC movea.l $122(a2),a7 */
-                                                                 /* 0x030FC0 bra.w $30fce */
-    if ((r->d[7] & (1u << 26)) || (r->d[7] & (1u << 31)) ||      /* 0x030FCE..0x030FDE btst #$1a/#$1f/#$1d,d7 */
-        (r->d[7] & (1u << 29))) {
-        wr16(m, a2 + 0x58u, 0u);                                 /* 0x030FC4 clr.w $58(a2) */
-        push_long(m, r, 0x00030FCEu);                            /* 0x030FC8 jsr $2a8a2.l */
-        return yield_2a8a2(m, r);
+    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x030FCEu: goto L_030FCE;
+    case 0x030FF6u: goto L_030FF6;          /* entered by a branch from another fragment */
+    case 0x031B64u: goto L_031B64;          /* entered by a branch from another fragment */
+    case 0x0330DEu: goto L_0330DE;          /* entered by a branch from another fragment */
+    default: break;
     }
-    if (r->d[6] & (1u << 12)) {                                  /* 0x030FE0 btst #$c,d6 ; bne.w $3305e */
-        r->pc = 0x03305Eu;
-        return 0;
-    }
-    if ((r->d[6] & (1u << 26)) &&                                /* 0x030FE8 btst #$1a,d6 ; beq.b */
-        rd16(m, a3 + 0x1Au) != 0u) {                             /* 0x030FEE tst.w $1a(a3) ; bne.w $312bc */
-        r->pc = 0x0312BCu;
-        return 0;
-    }
-    return choose_30ff6(m, r);
-}
-
-/* 0x030FF6: choose the action (0x03107A) and jump through the table at 0x03100A. */
-static int choose_30ff6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint16_t d0w;
-
-    push_long(m, r, 0x00030FFCu);                                /* 0x030FF6 jsr $3107a.l */
-    if (Kk_03107A(m, r) < 0) return -1;
-    d0w = rd16(m, a2 + 0x138u);                                  /* 0x030FFC move.w $138(a2),d0 */
-    d0w = (uint16_t)(d0w + d0w);                                 /* 0x031000 add.w d0,d0 */
-    d0w = (uint16_t)(d0w + d0w);                                 /* 0x031002 add.w d0,d0 */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
-    r->a[0] = rd32(m, 0x03100Au + (uint32_t)(int32_t)(int16_t)d0w); /* 0x031004 movea.l $3100a(pc,d0.w),a0 */
-    r->pc = r->a[0];                                             /* 0x031008 jmp (a0) */
+    r->a[7] = rd32(m, r->a[2] + 0x122u);                             /* 0x030FBC movea.l $122(a2), a7 */
+    goto L_030FCE;                                                   /* 0x030FC0 bra.w $30fce */
+L_030FC4:
+    wr16(m, r->a[2] + 0x58u, 0u);                                    /* 0x030FC4 clr.w $58(a2) */
+    CALL(Kk_02A8A2, 0x02A8A2u, 0x030FCEu);                           /* 0x030FC8 jsr $2a8a2.l */
+L_030FCE:
+    if ((r->d[7] & 0x4000000u) != 0u) goto L_030FC4;                 /* 0x030FCE btst.b #$1a, d7 ; 0x030FD2 bne.b $30fc4 */
+    if ((r->d[7] & 0x80000000u) != 0u) goto L_030FC4;                /* 0x030FD4 btst.b #$1f, d7 ; 0x030FD8 bne.b $30fc4 */
+    if ((r->d[7] & 0x20000000u) != 0u) goto L_030FC4;                /* 0x030FDA btst.b #$1d, d7 ; 0x030FDE bne.b $30fc4 */
+    if ((r->d[6] & 0x1000u) != 0u) { r->pc = 0x03305Eu; return 0; }  /* 0x030FE0 btst.b #$c, d6 ; 0x030FE4 bne.w $3305e */
+    if ((r->d[6] & 0x4000000u) == 0u) goto L_030FF6;                 /* 0x030FE8 btst.b #$1a, d6 ; 0x030FEC beq.b $30ff6 */
+    if (rd16(m, r->a[3] + 0x1Au) != 0u) { r->pc = 0x0312BCu; return 0; } /* 0x030FEE tst.w $1a(a3) ; 0x030FF2 bne.w $312bc */
+L_030FF6:
+    CALL(Kk_03107A, 0x03107Au, 0x030FFCu);                           /* 0x030FF6 jsr $3107a.l */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x138u));          /* 0x030FFC move.w $138(a2), d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + r->d[0]));      /* 0x031000 add.w d0, d0 */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + r->d[0]));      /* 0x031002 add.w d0, d0 */
+    r->a[0] = rd32(m, 0x03100Au + (uint32_t)(int32_t)(int16_t)r->d[0]); /* 0x031004 movea.l $3100a(pc, d0.w), a0 */
+    r->pc = r->a[0];                                                 /* 0x031008 jmp (a0) */
     return 0;
-}
-
-/* ROM 0x031B64: weighted random action: A0 = table of 0x24-byte rows
- * (16 weights + handler), column ((A5+0x13BE >> 3) & 3) + 4 * A5+0x13BC. */
-static int pick_31b64(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2], a5 = r->a[5];
-    uint16_t d0w, d1w, d4w, w;
-
-    wr32(m, a2 + 0x134u, r->a[0]);                               /* 0x031B64 move.l a0,$134(a2) */
-    push_long(m, r, 0x00031B6Cu);                                /* 0x031B68 jsr $1ff4.w */
-    if (rng_1ff4(m, r) < 0) return -1;
-    d0w = (uint16_t)(r->d[0] & 0xFFu);                           /* 0x031B6C andi.w #$ff,d0 */
-    r->a[0] = rd32(m, a2 + 0x134u);                              /* 0x031B70 movea.l $134(a2),a0 */
-    d1w = rd16(m, a5 + 0x13BEu);                                 /* 0x031B74 move.w $13be(a5),d1 */
-    d1w = (uint16_t)((int16_t)d1w >> 3);                         /* 0x031B78 asr.w #3,d1 */
-    d1w &= 3u;                                                   /* 0x031B7A andi.w #3,d1 */
-    d4w = rd16(m, a5 + 0x13BCu);                                 /* 0x031B7E move.w $13bc(a5),d4 */
-    d4w = (uint16_t)(d4w + d4w);                                 /* 0x031B82 add.w d4,d4 */
-    d4w = (uint16_t)(d4w + d4w);                                 /* 0x031B84 add.w d4,d4 */
-    d1w = (uint16_t)(d1w + d4w);                                 /* 0x031B86 add.w d4,d1 */
-    d1w = (uint16_t)(d1w + d1w);                                 /* 0x031B88 add.w d1,d1 */
-    for (;;) {
-        w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)d1w);  /* 0x031B8A sub.w (a0,d1.w),d0 */
-        if (d0w < w) { d0w = (uint16_t)(d0w - w); break; }       /* 0x031B8E bcs.b $31b96 */
-        d0w = (uint16_t)(d0w - w);
-        r->a[0] += 0x24u;                                        /* 0x031B90 lea $24(a0),a0 ; 0x031B94 bra.b $31b8a */
-    }
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | d1w;
-    r->d[4] = (r->d[4] & 0xFFFF0000u) | d4w;
-    r->a[0] = rd32(m, r->a[0] + 0x20u);                          /* 0x031B96 movea.l $20(a0),a0 */
-    r->pc = r->a[0];                                             /* 0x031B9A jmp (a0) */
+L_031B64:
+    wr32(m, r->a[2] + 0x134u, r->a[0]);                              /* 0x031B64 move.l a0, $134(a2) */
+    CALL(s_001FF4, 0x001FF4u, 0x031B6Cu);                           /* 0x031B68 jsr $1ff4.w */
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0xFFu));        /* 0x031B6C andi.w #$ff, d0 */
+    r->a[0] = rd32(m, r->a[2] + 0x134u);                             /* 0x031B70 movea.l $134(a2), a0 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[5] + 0x13BEu));         /* 0x031B74 move.w $13be(a5), d1 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((int16_t)r->d[1] >> 3));  /* 0x031B78 asr.w #$3, d1 */
+    r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] & 3u));           /* 0x031B7A andi.w #$3, d1 */
+    r->d[4] = set_word(r->d[4], rd16(m, r->a[5] + 0x13BCu));         /* 0x031B7E move.w $13bc(a5), d4 */
+    r->d[4] = set_word(r->d[4], (uint16_t)(r->d[4] + r->d[4]));      /* 0x031B82 add.w d4, d4 */
+    r->d[4] = set_word(r->d[4], (uint16_t)(r->d[4] + r->d[4]));      /* 0x031B84 add.w d4, d4 */
+    r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] + r->d[4]));      /* 0x031B86 add.w d4, d1 */
+    r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] + r->d[1]));      /* 0x031B88 add.w d1, d1 */
+L_031B8A:
+    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)r->d[1]))); /* 0x031B8A sub.w (a0, d1.w), d0 */
+    if ((uint16_t)r->d[0] > 0xFFFFu - rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)r->d[1])) goto L_031B96; /* 0x031B8E bcs.b $31b96 */
+    r->a[0] = r->a[0] + 0x24u;                                       /* 0x031B90 lea.l $24(a0), a0 */
+    goto L_031B8A;                                                   /* 0x031B94 bra.b $31b8a */
+L_031B96:
+    r->a[0] = rd32(m, r->a[0] + 0x20u);                              /* 0x031B96 movea.l $20(a0), a0 */
+    r->pc = r->a[0];                                                 /* 0x031B9A jmp (a0) */
     return 0;
-}
-
-/* table entry 0: ROM 0x0330DE */
-static int act_330de(const f3mem_t *m, f3regs_t *r)
-{
-    wr8(m, r->a[2] + 0x67u, 0xFFu);                              /* 0x0330DE move.b #$ff,$67(a2) */
-    push_long(m, r, 0x000330EAu);                                /* 0x0330E4 jsr $2ae04.l */
-    if (Kk_02AE04(m, r) < 0) return -1;
-    if ((uint16_t)r->d[0] != 0u) {                               /* 0x0330EA beq.b $330f2 */
-        push_long(m, r, 0x000330F2u);                            /* 0x0330EC jsr $2a770.l */
-        if (Kk_02A770(m, r) < 0) return -1;
-    }
-    r->a[0] = 0x000330FAu;                                       /* 0x0330F2 lea $330fa(pc),a0 */
-    return pick_31b64(m, r);                                     /* 0x0330F6 bra.w $31b64 */
-}
-
-/* table entry 7: ROM 0x032E1A */
-static int act_32e1a(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint16_t d0w;
-
-    push_long(m, r, 0x00032E1Eu);                                /* 0x032E1A jsr $1ff4.w */
-    if (rng_1ff4(m, r) < 0) return -1;
-    if ((r->d[0] & 1u) == 0u) {                                  /* 0x032E1E btst #0,d0 ; beq.w $32e2a */
-        if (!(r->d[7] & (1u << 16)) && !(r->d[7] & (1u << 17)) && /* 0x032E2A..0x032E36 btst #$10/#$11,d7 */
-            (uint16_t)r->d[2] <= 0x80u) {                        /* 0x032E3A cmpi.w #$80,d2 ; bhi.w $32e4c */
-            r->d[0] = (r->d[0] & 0xFFFF0000u) | 6u;              /* 0x032E42 move.w #$6,d0 */
-            push_long(m, r, 0x00032E4Cu);                        /* 0x032E46 jsr $2aa3c.l */
-            return act_2aa3c(m, r);
-        }
-        if (!(r->d[6] & (1u << 29))) {                           /* 0x032E4C btst #$1d,d6 ; beq.w $30fbc */
-            r->pc = 0x030FBCu;
-            return 0;
-        }
-        r->a[1] = rd32(m, a2 + 0x2Cu);                           /* 0x032E54 movea.l $2c(a2),a1 */
-        if (!(rd8(m, r->a[1] + 1u) & 0x80u)) {                   /* 0x032E58 tst.b 1(a1) ; bmi.w $32e72 */
-            push_long(m, r, 0x00032E64u);                        /* 0x032E60 jsr $1ff4.w */
-            if (rng_1ff4(m, r) < 0) return -1;
-            d0w = (uint16_t)(r->d[0] & 5u);                      /* 0x032E64 andi.w #$5,d0 */
-            d0w = (uint16_t)(d0w + d0w);                         /* 0x032E68 add.w d0,d0 */
-            d0w = rd16(m, 0x032EAAu + d0w);                      /* 0x032E6A move.w $32eaa(pc,d0.w),d0 */
-            r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
-            /* 0x032E6E bra.w $3375c */
-            r->a[1] = rd32(m, a2 + 0x2Cu);                       /* 0x03375C movea.l $2c(a2),a1 */
-            if (rd8(m, r->a[1] + 1u) & 0x80u) {                  /* 0x033760 tst.b 1(a1) ; bmi.w $30fbc */
-                r->pc = 0x030FBCu;
-                return 0;
-            }
-            push_long(m, r, 0x0003376Eu);                        /* 0x033768 jsr $2a96a.l */
-            r->pc = 0x02A96Au;
-            return Kk_02A96A(m, r);
-        }
-    }
-    /* 0x032E72 */
-    if (!(r->d[6] & (1u << 29))) {                               /* 0x032E72 btst #$1d,d6 ; beq.w $30fbc */
-        r->pc = 0x030FBCu;
-        return 0;
-    }
-    if ((uint16_t)r->d[2] >= 0xA0u) {                            /* 0x032E7A cmpi.w #$a0,d2 ; bcs.w $32e92 */
-        wr16(m, a2 + 0x58u, 1u);                                 /* 0x032E82 move.w #$1,$58(a2) */
-        push_long(m, r, 0x00032E8Eu);                            /* 0x032E88 jsr $2a8a2.l */
-        return yield_2a8a2(m, r);
-    }
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x1Fu;                   /* 0x032E92 move.w #$1f,d0 */
-    push_long(m, r, 0x00032E9Cu);                                /* 0x032E96 jsr $2a96a.l */
-    r->pc = 0x02A96Au;
-    return Kk_02A96A(m, r);
-}
-
-/* jsr 0x02A96A with D0.w = code: store it in $58(A2), D1 = 7, yield. */
-static int call_2a96a(const f3mem_t *m, f3regs_t *r, uint16_t code, uint32_t ret)
-{
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | code;
-    push_long(m, r, ret);
-    r->pc = 0x02A96Au;
-    return Kk_02A96A(m, r);
-}
-
-/* ROM 0x0334D6: wait while the opponent object $2C(A2) is flagged (yield),
- * else D0.w = 0xFFFF and return (Z clear). */
-static int sub_334d6(const f3mem_t *m, f3regs_t *r, uint32_t ret)
-{
-    push_long(m, r, ret);
-    r->a[1] = rd32(m, r->a[2] + 0x2Cu);                          /* 0x0334D6 movea.l $2c(a2),a1 */
-    if (rd8(m, r->a[1] + 1u) & 0x80u) {                          /* 0x0334DA tst.b 1(a1) ; bpl.w $334f8 */
-        wr16(m, r->a[2] + 0x58u, 0u);                            /* 0x0334E2 clr.w $58(a2) */
-        push_long(m, r, 0x000334ECu);                            /* 0x0334E6 jsr $2a8a2.l */
-        return yield_2a8a2(m, r);
-    }
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | 0xFFFFu;                 /* 0x0334F8 move.w #$ffff,d0 */
-    r->a[7] += 4u;                                               /* 0x0334FC rts */
-    return 0;
-}
-
-/* action row handler: ROM 0x033376 */
-static int act_33376(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, 0x0003337Cu);                                /* 0x033376 jsr $2ae04.l */
-    if (Kk_02AE04(m, r) < 0) return -1;
-    if ((uint16_t)r->d[0] != 0u) {                               /* 0x03337C beq.b $333a8 */
-        if (sub_334d6(m, r, 0x00033384u) < 0) return -1;         /* 0x03337E jsr $334d6.l */
-        if (r->pc == 0x000A86u) return 0;
-        return call_2a96a(m, r, 0x002Eu, 0x00033392u);           /* 0x033384 beq (not taken) ; 0x033388..0x03338C */
-    }
-    if ((uint16_t)r->d[2] > 0x90u) {                             /* 0x0333A8 cmpi.w #$90,d2 ; bhi.w $30fbc */
-        r->pc = 0x030FBCu;
-        return 0;
-    }
-    push_long(m, r, 0x000333B6u);                                /* 0x0333B0 jsr $2a770.l */
-    if (Kk_02A770(m, r) < 0) return -1;
-    return call_2a96a(m, r, 0x0034u, 0x000333C0u);               /* 0x0333B6 move.w #$34,d0 ; jsr $2a96a.l */
-}
-
-/* action row handler: ROM 0x03342C */
-static int act_3342c(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d2w = (uint16_t)r->d[2];
-
-    if (d2w > 0xB0u || d2w < 0x80u) {                            /* 0x03342C..0x033438 bhi/bcs.w $30fbc */
-        r->pc = 0x030FBCu;
-        return 0;
-    }
-    if (sub_334d6(m, r, 0x00033442u) < 0) return -1;             /* 0x03343C jsr $334d6.l */
-    if (r->pc == 0x000A86u) return 0;
-    return call_2a96a(m, r, 0x002Eu, 0x00033450u);               /* 0x033442 beq (not taken) ; 0x033446..0x03344A */
-}
-
-/* action row handler: ROM 0x0335F2 */
-static int act_335f2(const f3mem_t *m, f3regs_t *r)
-{
-    if ((uint16_t)r->d[2] > 0x90u) {                             /* 0x0335F2 cmpi.w #$90,d2 ; bhi.w $30fbc */
-        r->pc = 0x030FBCu;
-        return 0;
-    }
-    return call_2a96a(m, r, 0x001Fu, 0x00033604u);               /* 0x0335FA move.w #$1f,d0 ; jsr $2a96a.l */
-}
-
-/* ROM 0x031476: pick from the action table 0x03148E (when $3C(A3) < 0) or 0x031542. */
-static int act_31476(const f3mem_t *m, f3regs_t *r)
-{
-    if (rd32(m, r->a[3] + 0x3Cu) & 0x80000000u)                  /* 0x031476 tst.l $3c(a3) ; bmi.b $3147e */
-        r->a[0] = 0x0003148Eu;                                   /* 0x03147E lea $3148e(pc),a0 */
-    else
-        r->a[0] = 0x00031542u;                                   /* 0x031486 lea $31542(pc),a0 */
-    return pick_31b64(m, r);                                     /* bra.w $31b64 */
-}
-
-/* action row handler: ROM 0x031BCE */
-static int act_31bce(const f3mem_t *m, f3regs_t *r)
-{
-    wr16(m, r->a[2] + 0x58u, 0u);                                /* 0x031BCE clr.w $58(a2) */
-    if (!(r->d[6] & 0x80000000u)) {                              /* 0x031BD2 tst.l d6 ; bpl.w $30fbc */
-        r->pc = 0x030FBCu;
-        return 0;
-    }
-    wr8(m, r->a[2] + 0x67u, 0xFFu);                              /* 0x031BD8 move.b #$ff,$67(a2) */
-    push_long(m, r, 0x00031BE4u);                                /* 0x031BDE jsr $2a8a2.l */
-    return yield_2a8a2(m, r);
+L_0330DE:
+    wr8(m, r->a[2] + 0x67u, 0xFFu);                                  /* 0x0330DE move.b #$ff, $67(a2) */
+    CALL(Kk_02AE04, 0x02AE04u, 0x0330EAu);                           /* 0x0330E4 jsr $2ae04.l */
+    if ((uint16_t)r->d[0] == 0u) goto L_0330F2;                      /* 0x0330EA beq.b $330f2 */
+    CALL(Kk_02A770, 0x02A770u, 0x0330F2u);                           /* 0x0330EC jsr $2a770.l */
+L_0330F2:
+    r->a[0] = 0x0330FAu;                                             /* 0x0330F2 lea.l $330fa(pc), a0 */
+    goto L_031B64;                                                   /* 0x0330F6 bra.w $31b64 */
 }
 
 int Kk_030FBC(const f3mem_t *m, f3regs_t *r)
 {
-    int rc;
-
-    int guard = 0;
-    if (r->pc != 0x030FBCu) return -1;
-    while (r->pc != 0x000A86u) {
-        if (++guard > 100000) return -1;   /* safety net: the ROM loop always yields eventually */
+    if (own_part(m, r) < 0) return -1;
+    for (;;) {
         switch (r->pc) {
-        case 0x030FBCu: rc = loop_top(m, r); break;
-        case 0x030FF6u: rc = choose_30ff6(m, r); break;
-        case 0x03305Eu: rc = Kk_03305E(m, r); break;
-        case 0x0312BCu: rc = Kk_0312BC(m, r); break;
-        case 0x03133Au: rc = Kk_03133A(m, r); break;
-        case 0x032EB6u: rc = Kk_032EB6(m, r); break;
-        case 0x0330DEu: rc = act_330de(m, r); break;
-        case 0x032E1Au: rc = act_32e1a(m, r); break;
-        case 0x03321Au: rc = Kk_03321A(m, r); break;
-        case 0x033574u: rc = Kk_033574(m, r); break;
-        case 0x033504u: {
-            /* Kk_033504 leaves r->pc alone when it branches back into this loop:
-             * D7 bit 16/17 path -> bra 0x030FBC, else beq.w 0x030FF6. */
-            uint32_t d7 = r->d[7];
-            rc = Kk_033504(m, r);
-            if (rc == 0 && r->pc == 0x033504u)
-                r->pc = (d7 & 0x00030000u) ? 0x030FBCu : 0x030FF6u;
-            break;
+        case 0x030FBCu: case 0x030FF6u: case 0x031B64u: case 0x0330DEu: if (own_part(m, r) < 0) return -1; break;
+        case 0x031276u: if (sub(m, r, Kk_031276) < 0) return -1; break;
+        case 0x031FACu: if (sub(m, r, Kk_031FAC) < 0) return -1; break;
+        case 0x031FF4u: if (sub(m, r, Kk_031FF4) < 0) return -1; break;
+        case 0x03268Cu: if (sub(m, r, Kk_03268C) < 0) return -1; break;
+        case 0x0328D6u: if (sub(m, r, Kk_0328D6) < 0) return -1; break;
+        case 0x0334D6u: if (sub(m, r, Kk_0334D6) < 0) return -1; break;
+        case 0x02A7ACu: case 0x02A7B4u: case 0x02A7BCu: case 0x02A7C4u: case 0x02A7D6u: case 0x02A7DEu: case 0x02A7E6u: case 0x02A7EEu: if (Kk_02A7AC(m, r) < 0) return -1; break;
+        case 0x02A804u: if (Kk_02A804(m, r) < 0) return -1; break;
+        case 0x02A82Cu: case 0x02A834u: case 0x02A83Cu: case 0x02A85Cu: case 0x02A866u: case 0x02A86Cu: if (Kk_02A82C(m, r) < 0) return -1; break;
+        case 0x02A8A2u: if (Kk_02A8A2(m, r) < 0) return -1; break;
+        case 0x02A96Au: if (Kk_02A96A(m, r) < 0) return -1; break;
+        case 0x02A9E0u: if (Kk_02A9E0(m, r) < 0) return -1; break;
+        case 0x02AA22u: if (Kk_02AA22(m, r) < 0) return -1; break;
+        case 0x02AA3Cu: if (Kk_02AA3C(m, r) < 0) return -1; break;
+        case 0x02AB66u: if (Kk_02AB66(m, r) < 0) return -1; break;
+        case 0x02AB9Au: if (Kk_02AB9A(m, r) < 0) return -1; break;
+        case 0x02AC20u: if (Kk_02AC20(m, r) < 0) return -1; break;
+        case 0x03128Cu: case 0x031338u: if (Kk_031276(m, r) < 0) return -1; break;
+        case 0x0312BCu: case 0x0312D6u: case 0x0312E8u: case 0x03130Au: case 0x03130Eu: case 0x031320u: if (Kk_0312BC(m, r) < 0) return -1; break;
+        case 0x03133Au: if (Kk_03133A(m, r) < 0) return -1; break;
+        case 0x031476u: case 0x03161Au: case 0x03179Cu: case 0x03199Au: if (Kk_031476(m, r) < 0) return -1; break;
+        case 0x031B9Cu: case 0x031BA6u: case 0x031BB0u: case 0x031BCAu: if (Kk_031B9C(m, r) < 0) return -1; break;
+        case 0x031BCEu: case 0x031BE4u: case 0x031BE6u: case 0x031BF6u: if (Kk_031BCE(m, r) < 0) return -1; break;
+        case 0x031C14u: if (Kk_031C14(m, r) < 0) return -1; break;
+        case 0x031C26u: case 0x031C32u: case 0x031C40u: case 0x031C4Cu: case 0x031C5Cu: if (Kk_031C26(m, r) < 0) return -1; break;
+        case 0x031C64u: case 0x031C70u: case 0x031CA6u: case 0x031CBCu: case 0x031CCAu: if (Kk_031C64(m, r) < 0) return -1; break;
+        case 0x031CCEu: case 0x031CDAu: case 0x031CE8u: case 0x031CF4u: case 0x031D12u: case 0x031D2Au: case 0x031D32u: if (Kk_031CCE(m, r) < 0) return -1; break;
+        case 0x031D36u: case 0x031D42u: if (Kk_031D36(m, r) < 0) return -1; break;
+        case 0x031D50u: case 0x031D74u: if (Kk_031D50(m, r) < 0) return -1; break;
+        case 0x031DACu: case 0x031DD0u: case 0x031DE8u: if (Kk_031DAC(m, r) < 0) return -1; break;
+        case 0x032062u: if (Kk_032062(m, r) < 0) return -1; break;
+        case 0x032230u: if (Kk_032230(m, r) < 0) return -1; break;
+        case 0x032600u: case 0x03264Au: case 0x03287Eu: if (Kk_032600(m, r) < 0) return -1; break;
+        case 0x032652u: case 0x032674u: case 0x032676u: if (Kk_032652(m, r) < 0) return -1; break;
+        case 0x0326F2u: case 0x03271Eu: case 0x032728u: case 0x032752u: case 0x03275Cu: case 0x032776u: if (Kk_0326F2(m, r) < 0) return -1; break;
+        case 0x0327A4u: if (Kk_0327A4(m, r) < 0) return -1; break;
+        case 0x0327EAu: case 0x032808u: case 0x03282Eu: if (Kk_0327EA(m, r) < 0) return -1; break;
+        case 0x03280Cu: case 0x03284Au: case 0x032854u: if (Kk_03280C(m, r) < 0) return -1; break;
+        case 0x032880u: case 0x032890u: case 0x0328AEu: case 0x0328C4u: case 0x0328CEu: if (Kk_032880(m, r) < 0) return -1; break;
+        case 0x0328E6u: case 0x032930u: case 0x032958u: if (Kk_0328E6(m, r) < 0) return -1; break;
+        case 0x032AACu: case 0x032ABCu: case 0x032AE8u: case 0x032AECu: case 0x032AF8u: case 0x032B02u: case 0x032B2Au: case 0x032B46u: case 0x032B4Eu: if (Kk_032AAC(m, r) < 0) return -1; break;
+        case 0x032C1Au: if (Kk_032C1A(m, r) < 0) return -1; break;
+        case 0x032C3Au: case 0x032C5Au: case 0x032C80u: case 0x032C98u: case 0x032CBEu: if (Kk_032C3A(m, r) < 0) return -1; break;
+        case 0x032CC2u: case 0x032CDEu: case 0x032D0Eu: case 0x032D36u: case 0x032D76u: case 0x032D94u: case 0x032DB2u: case 0x032DD2u: case 0x032E08u: case 0x032E16u: if (Kk_032CC2(m, r) < 0) return -1; break;
+        case 0x032E1Au: case 0x032E4Cu: case 0x032E8Eu: case 0x032E9Cu: case 0x032EA6u: if (Kk_032E1A(m, r) < 0) return -1; break;
+        case 0x032EB6u: case 0x032ECAu: if (Kk_032EB6(m, r) < 0) return -1; break;
+        case 0x032EE2u: if (Kk_032EE2(m, r) < 0) return -1; break;
+        case 0x03305Eu: case 0x03306Eu: case 0x033092u: case 0x0330A0u: case 0x0330C0u: case 0x0330CAu: case 0x0330D4u: if (Kk_03305E(m, r) < 0) return -1; break;
+        case 0x03321Au: case 0x033252u: case 0x033268u: case 0x03327Eu: if (Kk_03321A(m, r) < 0) return -1; break;
+        case 0x0332BCu: if (Kk_0332BC(m, r) < 0) return -1; break;
+        case 0x033376u: case 0x033384u: case 0x033392u: case 0x0333A2u: case 0x0333C0u: case 0x0333ECu: if (Kk_033376(m, r) < 0) return -1; break;
+        case 0x03342Cu: case 0x033442u: case 0x033450u: case 0x033472u: if (Kk_03342C(m, r) < 0) return -1; break;
+        case 0x033486u: case 0x0334B2u: if (Kk_033486(m, r) < 0) return -1; break;
+        case 0x0334B6u: case 0x0334CEu: if (Kk_0334B6(m, r) < 0) return -1; break;
+        case 0x033504u: case 0x033520u: case 0x03352Au: case 0x033538u: case 0x03354Cu: case 0x033556u: case 0x033570u: if (Kk_033504(m, r) < 0) return -1; break;
+        case 0x033574u: case 0x03358Au: if (Kk_033574(m, r) < 0) return -1; break;
+        case 0x0335DEu: case 0x0335EAu: if (Kk_0335DE(m, r) < 0) return -1; break;
+        case 0x0335F2u:
+            if ((uint16_t)r->d[2] > 0x90u) { r->pc = 0x030FBCu; break; } /* 0x0335F2 cmpi.w #$90, d2 ; 0x0335F6 bhi.w $30fbc */
+            /* fall through */
+        case 0x033604u: case 0x033626u: case 0x03364Cu: case 0x03365Au: if (Kk_0335F2(m, r) < 0) return -1; break;
+        case 0x033662u: case 0x033686u: case 0x033692u: if (Kk_033662(m, r) < 0) return -1; break;
+        case 0x0336B6u: case 0x033722u: case 0x033736u: case 0x033754u: if (Kk_033722(m, r) < 0) return -1; break;
+        case 0x0336D0u: if (Kk_0336D0(m, r) < 0) return -1; break;
+        case 0x0336E4u: case 0x0336EEu: case 0x0336F8u: case 0x03370Cu: case 0x033716u: if (Kk_0336E4(m, r) < 0) return -1; break;
+        case 0x03375Cu: case 0x03376Eu: if (Kk_03375C(m, r) < 0) return -1; break;
+        case 0x033776u: if (Kk_033776(m, r) < 0) return -1; break;
+        default: return 0;                                           /* the yield, or a jump out of these handlers */
         }
-        case 0x033486u:
-            rc = Kk_033486(m, r);
-            if (rc == 0 && r->pc == 0x033486u) r->pc = 0x030FBCu;   /* 0x033498 bhi.w $30fbc */
-            break;
-        case 0x033376u: rc = act_33376(m, r); break;
-        case 0x03342Cu: rc = act_3342c(m, r); break;
-        case 0x0335F2u: rc = act_335f2(m, r); break;
-        case 0x031476u: rc = act_31476(m, r); break;
-        case 0x031BCEu: rc = act_31bce(m, r); break;
-        default: return -1;                /* handler not translated (no capture reaches it yet) */
-        }
-        if (rc < 0) return -1;
     }
-    return 0;
 }

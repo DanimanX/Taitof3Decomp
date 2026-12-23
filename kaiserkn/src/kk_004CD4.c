@@ -357,6 +357,10 @@ resume_indexed_palettes:
     r->a[7] += 2u; /* 0x064EEA */
     ret = rd32(m, r->a[7]); /* 0x064EEC rts */
     r->a[7] += 4u;
+    if (ret != 0x064EAEu && ret != 0x064EC2u && ret != 0x064ED6u) { /* called from another place */
+        r->pc = ret;
+        return 0;
+    }
     goto step_indexed_loop;
 
 next_indexed_wait:
@@ -392,7 +396,12 @@ step_indexed_loop:
         break;
     default: return -1;
     }
-    r->a[7] += 4u; /* 0x064EDA rts */
+    ret = rd32(m, r->a[7]); /* 0x064EDA rts */
+    r->a[7] += 4u;
+    if (ret != 0x053566u) { /* called from another place */
+        r->pc = ret;
+        return 0;
+    }
     push_long(m, r, 0x05356Au); /* 0x053566 */
 
     /* ROM 0x056990: queue player and scene palettes, with waits between batches. */
@@ -443,8 +452,10 @@ resume_brightening:
     r->d[5] = set_word(r->d[5], (uint16_t)(r->d[5] - 1u)); /* 0x00A9EC */
     if ((uint16_t)r->d[5] != 0xFFFFu)
         goto brighten_frame;
-    r->a[7] += 4u; /* 0x00A9F0 */
-    r->pc = 0x004EE0u; /* 0x004CF2 */
+    r->pc = rd32(m, r->a[7]); /* 0x00A9F0 rts */
+    r->a[7] += 4u;
+    if (r->pc == 0x004CF2u)
+        r->pc = 0x004EE0u; /* 0x004CF2 */
     return 0;
 
 resume_round:

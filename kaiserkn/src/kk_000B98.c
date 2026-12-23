@@ -26,11 +26,15 @@ int Kk_000B98(const f3mem_t *m, f3regs_t *r)
     } while (a6 < 0x0040E162u);                                    /* 0x000BB6 cmpa.l #$40e162,a6 ; 0x000BBC bcs.b $ba6 */
 
     cur = rd32(m, 0x0040E162u);                                    /* 0x000BBE bra.b $b7c ; 0x000B7C movea.l $40e162.l,a6 */
-    if ((rd16(m, cur - 2u) & 0x8000u) == 0u)                       /* 0x000B82 tst.w -$2(a6) ; 0x000B8A bpl.b $b8e */
-        return -1;                                                 /* 0x000B8E (no capture reaches it yet, not counted) */
-
     r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x000B86 movem.l (a7)+,d0/a6 */
     r->a[6] = rd32(m, r->a[7] + 4u);
+    if ((rd16(m, cur - 2u) & 0x8000u) == 0u) {                     /* 0x000B82 tst.w -$2(a6) ; 0x000B8A bpl.b $b8e */
+        r->a[7] = sp;
+        wr16(m, sp + 4u, 1u);                                      /* 0x000B8E move.w #$1,$4(a7) */
+        if (r->pc != 0x000B98u) return -1;                         /* old callers that do not look at r->pc after the call: stop there */
+        r->pc = 0x000A86u;                                         /* 0x000B94 bra.w $a86: the slot of this task is free, it never comes back */
+        return 0;
+    }
     r->a[7] = sp + 4u;                                             /* 0x000B8C rts */
     return 0;
 }

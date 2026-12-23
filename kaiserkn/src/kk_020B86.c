@@ -10,6 +10,10 @@ int Kk_020B86(const f3mem_t *m, f3regs_t *r)
     case 0x00020B86u: goto L_020B86;
     case 0x00020BDEu: goto L_020BDE;
     case 0x00020C18u: goto L_020C18;
+    case 0x00020BECu:
+        push_long(m, r, 0x00020BF0u);                                  /* 0x020BEC jsr $cfe.w: end the task (does not come back) */
+        r->pc = 0x00000CFEu;
+        return 0;
     default: return -1;
     }
 
@@ -60,7 +64,7 @@ L_020BDE:
     r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + (uint16_t)r->d[7])); /* 0x020BE8 add.w d7, d2 */
     goto L_020BBA;                                                     /* 0x020BEA bra.b $20bba */
 L_020BEC:
-    r->pc = 0x00020BECu;                                               /* 0x020BEC jsr $cfe.w: end of the task (capture exit) */
+    r->pc = 0x00020BECu;                                               /* end of the task: exit before the jsr */
     return 0;
 L_020BF0:
     r->d[5] = set_word(r->d[5], 0x030Eu);                              /* 0x020BF0 move.w #$30e, d5 */

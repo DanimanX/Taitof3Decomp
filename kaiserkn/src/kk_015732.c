@@ -82,7 +82,7 @@ int Kk_015732(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x015736..0x01573C btst.b #$5,$1(a2) ; beq.b $15748 */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x01573E bclr.b #$5,$1(a2) */
-        return 0;                                                  /* 0x015744 bra.w $153a4 (dispatcher, stack untouched) */
+        { r->pc = 0x0153A4u; return 0; }                                                  /* 0x015744 bra.w $153a4 (dispatcher, stack untouched) */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x015748 movem.l d0,-(a7) */

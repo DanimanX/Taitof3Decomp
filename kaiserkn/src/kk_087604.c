@@ -51,7 +51,7 @@ int Kk_087604(const f3mem_t *m, f3regs_t *r)
     case 0x087700u: goto L_087700;
     case 0x0874A0u:                                                 /* back in 0x087492, which returns to 0x087628 */
         if (Kk_087492(m, r) < 0) return -1;
-        if (r->pc == 0x00000A86u) return 0;
+        if (r->pc != 0x00087628u) return 0;                         /* yielded, or 0x087492 called from another place */
         goto L_087628;
     default: return -1;
     }

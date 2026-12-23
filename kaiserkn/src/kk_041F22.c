@@ -68,7 +68,9 @@ L_041F72:
             goto L_041F4E;
         }
     }
-    return -1;                                                     /* 0x041F92 jsr $cfe.w (no capture reaches it yet, not counted) */
+    push_long(m, r, 0x00041F96u);                                  /* 0x041F92 jsr $cfe.w (the task ends) */
+    r->pc = 0x00000CFEu;
+    return 0;
 
 L_041F96:
     d1 = 0u;                                                       /* 0x041F96 moveq #$0, d1 */

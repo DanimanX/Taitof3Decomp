@@ -24,6 +24,11 @@ int Kk_02ECB8(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w;
 
+    if (r->pc == 0x02ECCEu) {                                      /* back from 0x02A9E0, a frame later */
+        r->pc = r->a[4];                                           /* 0x02ECCE jmp (a4) */
+        return 0;
+    }
+
     r->a[4] = rd32(m, r->a[7]);                                    /* 0x02ECB8 movem.l (a7)+, a4 */
     r->a[7] += 4u;
 
@@ -34,5 +39,5 @@ int Kk_02ECB8(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0w);
 
     push_long(m, r, 0x0002ECCEu);                                  /* 0x02ECC8 jsr $2a9e0.l */
-    return helper_02A9E0(m, r);                                    /* yields at 0x000A86; 0x02ECCE jmp (a4) unreached */
+    return helper_02A9E0(m, r);                                    /* yields at 0x000A86 */
 }

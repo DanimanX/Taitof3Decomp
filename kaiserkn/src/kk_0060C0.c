@@ -356,6 +356,7 @@ int Kk_0060C0(const f3mem_t *m, f3regs_t *r)
     if (r->pc == 0x0000690Au) {                                    /* resumed inside 0x0066DE: finish it, then loop */
         if (Kk_0066DE(m, r) < 0) return -1;
         if (r->pc == 0x000A86u) return 0;
+        if (r->pc != 0x0000614Cu) return 0;                        /* rts to another caller of 0x0066DE */
         goto L_614C;                                               /* 0x00614C bra.w $60cc */
     }
     wr16(m, a2 + 0x1Cu, rd16(m, a2 + 0xBCu));                      /* 0x0060C0 move.w $bc(a2), $1c(a2) */

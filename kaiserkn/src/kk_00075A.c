@@ -1,6 +1,6 @@
 /* ROM 0x00075A: per-frame main step: bump the frame counter, poll inputs
  * (0x0008C0), credits (0x0005E4), run the task scheduler (0x000A46), flip the
- * sprite bank (0x60002A / 0x40815C), check the service switch (0x0009D2),
+ * sprite bank (0x60002A / 0x40815C), check the tilt switch (0x0009D2),
  * feed the serial queue (0x0976F2) and tick A5+0x13A8.
  *
  * Verified by segments (the scheduler runs every task in between):
@@ -13,8 +13,8 @@
  * 0x0007B6 (not executed). */
 #include "kk_auto.h"
 
-/* ROM 0x0009D2: service/test switch: with bit 0 of 0x4A0002 clear (pressed)
- * and the cabinet flag 0x411398 set, enter test mode (never returns). */
+/* ROM 0x0009D2: tilt switch: with bit 0 of 0x4A0002 clear (pressed)
+ * and the cabinet flag 0x411398 set, show TILT (never returns). */
 static int sub_0009D2(const f3mem_t *m, f3regs_t *r)
 {
     if (rd8(m, 0x4A0002u) & 0x01u) {              /* 0x0009D2 btst #0,$4a0002 ; bne $9d0 */
@@ -25,9 +25,8 @@ static int sub_0009D2(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                             /* 0x0009D0 rts */
         return 0;
     }
-    /* 0x0009E4 trap #$a ... test-mode reset, never returns
-       (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x0009DCu;
+    return Kk_0009D2(m, r);                        /* tilt: stops the game, never returns (r->pc = 0x000A34) */
 }
 
 int Kk_00075A(const f3mem_t *m, f3regs_t *r)
@@ -63,6 +62,7 @@ L_76A:
     }
     push_long(m, r, 0x00079Eu);                                     /* 0x00079A jsr $9d2 */
     if (sub_0009D2(m, r) < 0) return -1;
+    if (r->pc == 0x000A34u) return 0;
     push_long(m, r, 0x0007A4u);                                     /* 0x00079E jsr $976f2 */
     if (Kk_0976F2(m, r) < 0) return -1;
     a5 = r->a[5];

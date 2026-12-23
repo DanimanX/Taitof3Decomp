@@ -109,6 +109,7 @@ int Kk_02404C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
     uint32_t a3 = r->a[3];
+    uint32_t caller;
     uint16_t count;
     uint16_t x;
     switch (r->pc) {
@@ -233,7 +234,9 @@ L_0244D6:
     if ((uint16_t)r->d[7] != 0xFFFFu) goto L_0244D2;
     wr16(m, a2 + 0x0Cu, rd16(m, a2 + 0x0Cu) ^ 0x100u);                /* 0x0244DA */
 L_0244E0:
-    r->a[7] += 4u;                                                    /* 0x0244E0 */
+    caller = rd32(m, r->a[7]);                                        /* 0x0244E0 rts */
+    r->a[7] += 4u;
+    if (caller != 0x0241BEu) { r->pc = caller; return 0; }            /* called from 0x024282 or 0x024388 (Kk_0241DC) */
 L_0241BE:
     r->a[4] = 0x024A4Eu;                                              /* 0x0241BE */
     wr32(m, a2 + 0x34u, 0);                                           /* 0x0241C2 */
@@ -263,7 +266,7 @@ L_02476E:
     if (count) return draw_held_frame(m, r);                          /* 0x024774 */
 L_024776:
     if (rd8(m, r->a[5] + 0x13A9u) & 1u) return draw_frame(m, r);      /* 0x024776, 0x02477C */
-    uint32_t caller = rd32(m, r->a[7]);                               /* 0x02477E */
+    caller = rd32(m, r->a[7]);                                        /* 0x02477E */
     r->a[7] += 4u;
     switch (caller) {
     case 0x024100u: goto L_024100;
@@ -271,6 +274,6 @@ L_024776:
     case 0x02415Eu: goto L_02415E;
     case 0x024186u: goto L_024178;                                    /* 0x024186 */
     case 0x0244D6u: goto L_0244D6;
-    default: return -1;
+    default: r->pc = caller; return 0;                                /* back to another task loop, such as Kk_0241DC */
     }
 }

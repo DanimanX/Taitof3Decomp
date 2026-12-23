@@ -34,7 +34,7 @@ static int sKk_006008(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x006054 movea.l $78(a2), a0 */
-    return 0;                                                      /* 0x006058 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x006058 jmp (a0) (stack untouched) */
 }
 
 /* ROM 0x00569C: check guard/block conditions against opponent and projectiles (tail-jumping to Kk_005FA4 or 0x006008), else run back-walk (anim 0x02, velocity -3/4*A2+0x44) and exit via jmp ($78(A2)). */
@@ -123,7 +123,7 @@ static int sKk_00569C(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x98u, rd16(m, a2 + 0x62u));                      /* 0x00575C move.w $62(a2), $98(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005762 movea.l $78(a2), a0 */
-    return 0;                                                      /* 0x005766 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005766 jmp (a0) (stack untouched) */
 }
 
 int Kk_01A18E(const f3mem_t *m, f3regs_t *r)

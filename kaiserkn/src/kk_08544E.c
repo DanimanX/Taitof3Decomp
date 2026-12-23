@@ -1,6 +1,13 @@
 /* ROM 0x08544E: draw rotating/cycling background sprite frame from table 0x085694 via 0x003E3C and trigger periodic palette fades via 0x0028AA. */
 #include "kk_auto.h"
 
+/* The callee refused: the ROM writes an error code and hangs at 0x003E26 (D0 not a sprite code) or 0x003E30 (list full) */
+static int sprite_error(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = (uint16_t)r->d[0] >= 0x1527u ? 0x003E1Eu : 0x003E28u;
+    return Kk_003E1E(m, r);
+}
+
 /* ROM 0x0028AA: allocate palette fade task slot (returns 1 if Z=1 / allocated, 0 if full). */
 static int sKk_0028AA_z(const f3mem_t *m, f3regs_t *r)
 {
@@ -91,8 +98,9 @@ int Kk_08544E(const f3mem_t *m, f3regs_t *r)
             d4 = (d4 >> 16) | (d4 << 16);                          /* 0x085488 swap d4 */
             d4 = set_word(d4, d6w);                                /* 0x08548A move.w d6,d4 */
             r->d[4] = d4;
+            r->d[7] = set_word(r->d[7], d7w);
             push_long(m, r, 0x00085492u);                          /* 0x08548C jsr $3e3c.l */
-            Kk_003E3C(m, r);
+            if (Kk_003E3C(m, r) < 0) return sprite_error(m, r);
         }
         d7w = (uint16_t)(d7w - 1u);                                /* 0x085492 dbra d7,$85470 */
     } while (d7w != 0xFFFFu);

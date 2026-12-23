@@ -53,7 +53,7 @@ int Kk_02CBAE(const f3mem_t *m, f3regs_t *r)
     case 0x0002CCA6u:                                              /* ROM 0x02CCA6 */
     case 0x0002CD68u:                                              /* ROM 0x02CD68 */
         if ((int32_t)r->d[6] >= 0) {                               /* 0x02CBE2/0x02CBFA/0x02CCA6/0x02CD68 tst.l d6 ; bpl.w $2c068 */
-            return 0;                                              /* exits to 0x02C068 (stack untouched) */
+            { r->pc = 0x02C068u; return 0; }                                              /* exits to 0x02C068 (stack untouched) */
         }
         /* 0x02CBE8/0x02CC00/0x02CCAC/0x02CD6E (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
         return -1;
@@ -77,7 +77,7 @@ int Kk_02CBAE(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int32_t)r->d[6] >= 0) {                               /* 0x02CC34..0x02CC36 tst.l d6 ; bpl.w $2c068 */
-            return 0;                                              /* exits to 0x02C068 (stack untouched) */
+            { r->pc = 0x02C068u; return 0; }                                              /* exits to 0x02C068 (stack untouched) */
         }
         /* 0x02CC3A (no capture reaches it yet, not counted) */
         return -1;
@@ -90,14 +90,14 @@ int Kk_02CBAE(const f3mem_t *m, f3regs_t *r)
                 return -1;
             }
             if ((int32_t)r->d[6] >= 0) {                           /* 0x02CEB0..0x02CEB2 tst.l d6 ; bpl.w $2c068 */
-                return 0;                                          /* exits to 0x02C068 (stack untouched) */
+                { r->pc = 0x02C068u; return 0; }                                          /* exits to 0x02C068 (stack untouched) */
             }
             /* 0x02CEB6 (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
             return -1;
         }
         if ((int32_t)r->d[6] >= 0) {                               /* 0x02CE32..0x02CE34 tst.l d6 ; bpl.w $2ce64 */
             if ((uint16_t)r->d[2] > 0x0044u) {                     /* 0x02CE64..0x02CE68 cmpi.w #$44,d2 ; bhi.w $2c068 */
-                return 0;                                          /* exits to 0x02C068 (stack untouched) */
+                { r->pc = 0x02C068u; return 0; }                                          /* exits to 0x02C068 (stack untouched) */
             }
             /* 0x02CE6C (no capture reaches it yet, not counted) -> 0x02A902 -> 0x000A86 */
             return -1;

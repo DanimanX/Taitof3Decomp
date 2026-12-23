@@ -17,5 +17,5 @@ int Kk_00C718(const f3mem_t *m, f3regs_t *r)
     } else {
         wr16(m, a2 + 0x58u, 5u);                                   /* 0x00C72E move.w #$5, $58(a2) */
     }
-    return 0;                                                      /* 0x00C72A/0x00C734 bra.w $c4de (stack untouched) */
+    { r->pc = 0x00C4DEu; return 0; }                                                      /* 0x00C72A/0x00C734 bra.w $c4de (stack untouched) */
 }

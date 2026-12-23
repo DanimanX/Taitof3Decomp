@@ -17,7 +17,7 @@ int Kk_0106F2(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x010700..0x010706 btst.b #$5,$1(a2) ; beq.b $10712 */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x010708 bclr.b #$5,$1(a2) */
-        return 0;                                                  /* 0x01070E bra.w $103d4 (dispatcher, stack untouched) */
+        { r->pc = 0x0103D4u; return 0; }                                                  /* 0x01070E bra.w $103d4 (dispatcher, stack untouched) */
     }
 
     return Kk_010712(m, r);                                        /* falls through into 0x010712 */

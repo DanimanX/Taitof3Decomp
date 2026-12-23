@@ -114,7 +114,7 @@ L_0244E0:
     r->pc = 0x0244E0u;                                                /* 0x0244E0 rts */
     return 0;
 
-/* Resumes 024748 / 02476E and what follows: no capture reaches them yet (not counted). */
+/* Resumes 024748 / 02476E and what follows (gap_0244AC_back). */
 L_024748:
     r->a[7] += 2u;                                                    /* 0x024748 */
     count = rd16(m, a2 + 0x64u);                                      /* 0x02474A */
@@ -133,7 +133,8 @@ L_02476E:
     if (count) return draw_held_frame(m, r);                          /* 0x024774 */
 L_024776:
     if (rd8(m, r->a[5] + 0x13A9u) & 1u) return draw_frame(m, r);      /* 0x024776, 0x02477C */
-    if (rd32(m, r->a[7]) != 0x0244D6u) return -1;                     /* 0x02477E: another caller */
+    r->pc = rd32(m, r->a[7]);                                         /* 0x02477E rts */
     r->a[7] += 4u;
-    goto L_0244D6;
+    if (r->pc == 0x0244D6u) goto L_0244D6;
+    return 0;                                                         /* another caller of 0x024688 */
 }

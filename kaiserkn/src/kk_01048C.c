@@ -99,7 +99,7 @@ L_57FC:
         return -1;
     }
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x00584E movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005852 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005852 jmp (a0) (stack untouched) */
 }
 
 int Kk_01048C(const f3mem_t *m, f3regs_t *r)

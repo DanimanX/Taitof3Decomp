@@ -179,15 +179,17 @@ def run_all(func, src, cov=True):
 
 
 def executed_claims(text, ex):
-    """addresses claimed on executed lines (a comment-only line belongs to the next code line; the
-    lines before the first '{' of code, i.e. file header comments, never count)"""
-    lines = text.split("\n"); good = set(); pend = set()
-    for n, l in enumerate(lines, 1):
+    """addresses claimed on executed lines INSIDE a function body. A comment-only line belongs to the next code line of the same
+    body; file headers and comments above a function never count (they describe, they do not translate)."""
+    good = set(); pend = set(); body = False
+    for n, l in enumerate(text.split("\n"), 1):
+        one = not body and l[:1] not in (" ", "\t", "/", "#", "}", "") and "{" in l and l.rstrip().endswith("}") and "=" not in l.split("{")[0]
+        if not body and not one:
+            if l.startswith("{") or (l[:1] not in (" ", "\t", "/", "#", "}", "*", "") and re.sub(r"/\*.*?\*/", "", l).rstrip().endswith("{") and "=" not in l): body = True
+            pend = set(); continue
+        if body and l.startswith("}"): body = False; pend = set(); continue
         st = ex.get(n, "-"); c = line_claims(l)
-        if st in ("-", ""):
-            pend |= c
-            if l.startswith("}"): pend = set()
-            continue
+        if st in ("-", ""): pend |= c; continue
         if not st.startswith(("#", "=")): good |= c | pend
         pend = set()
     return good

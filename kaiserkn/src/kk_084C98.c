@@ -1,6 +1,13 @@
 /* ROM 0x084C98: update boss/stage-object effect step (calls 0x05C6D8/0x056CE4, draws layered sprites via 0x003E3C, and triggers sound via 0x096D0A). */
 #include "kk_auto.h"
 
+/* The callee refused: the ROM writes an error code and hangs at 0x003E26 (D0 not a sprite code) or 0x003E30 (list full) */
+static int sprite_error(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = (uint16_t)r->d[0] >= 0x1527u ? 0x003E1Eu : 0x003E28u;
+    return Kk_003E1E(m, r);
+}
+
 /* ROM 0x096C5C: copy a length-prefixed packet from A5+0x76A2 into DPRAM ring A1+D1.w. */
 static void sKk_096C5C(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
                        uint32_t a1, uint16_t *d1_w)
@@ -302,7 +309,7 @@ L_084D3E:;
     r->d[4] = 0x0000FFFAu;                                         /* 0x084D5A move.l #$fffa,d4 */
     r->d[5] = set_word(r->d[5], 0x03F8u);                          /* 0x084D60 move.w #$3f8,d5 */
     push_long(m, r, 0x00084D6Au);                                  /* 0x084D64 jsr $3e3c.l */
-    Kk_003E3C(m, r);
+    if (Kk_003E3C(m, r) < 0) return sprite_error(m, r);
 
     r->d[0] = set_word(r->d[0], 0x1078u);                          /* 0x084D6A move.w #$1078,d0 */
     int16_t d6w = (int16_t)(rd16(m, a2 + 0x0Cu) & 0x3Fu);          /* 0x084D6E moveq #$3f,d6 / 0x084D70 and.w $c(a2),d6 */
@@ -314,7 +321,7 @@ L_084D3E:;
     do {
         r->d[3] = set_word(r->d[3], (uint16_t)(d7w + (uint16_t)d6w)); /* 0x084D82 move.w d7,d3 / 0x084D84 add.w d6,d3 */
         push_long(m, r, 0x00084D8Cu);                              /* 0x084D86 jsr $3e3c.l */
-        Kk_003E3C(m, r);
+        if (Kk_003E3C(m, r) < 0) return sprite_error(m, r);
         d6w = (int16_t)(d6w + 0x0020);                             /* 0x084D8C addi.w #$20,d6 */
     } while ((uint16_t)d6w < 0x0050u);                             /* 0x084D90 cmpi.w #$50,d6 / 0x084D94 bcs.b $84d82 */
     r->d[6] = (uint32_t)(uint16_t)d6w;                             /* d6 upper word cleared by moveq #$3f,d6 */

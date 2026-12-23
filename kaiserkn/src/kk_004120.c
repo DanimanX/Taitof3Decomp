@@ -26,7 +26,8 @@ static int sub_a43e(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                            /* 0x00A43C rts */
         return 0;
     }
-    return -1;   /* 0x00A462.. (no capture reaches it yet): button held -> sound 0x9764A, screen setup */
+    r->pc = 0x00A44Eu;                                            /* held: alarm, wait (0x000A86) and restart, never back here */
+    return Kk_00A43E(m, r);
 }
 
 /* ROM 0x0022B2: print the NUL-terminated string that follows the jsr, as words
@@ -65,6 +66,7 @@ int Kk_004120(const f3mem_t *m, f3regs_t *r)
     if (Kk_001372(m, r) < 0) return -1;
     push_long(m, r, 0x00004132u);                                 /* 0x00412C jsr $a43e.l */
     if (sub_a43e(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                             /* yielded with the switch held */
 
     wr8(m, a5 + 0x13C9u, 0xFFu);                                  /* 0x004132 st.b $13c9(a5) */
     wr8(m, a5 + 0x13CAu, 0xFFu);                                  /* 0x004136 st.b $13ca(a5) */

@@ -1,8 +1,15 @@
 /* ROM 0x06184C: advance and draw animation slot 0 descriptor 0x3D (limit 0xFF, d4=2) via 0x05FB8A. */
 #include "kk_auto.h"
 
+/* The callee refused: the ROM writes an error code and hangs at 0x003E26 (D0 not a sprite code) or 0x003E30 (list full) */
+static int sprite_error(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = (uint16_t)r->d[0] >= 0x1527u ? 0x003E1Eu : 0x003E28u;
+    return Kk_003E1E(m, r);
+}
+
 /* ROM 0x05FB8A: advance and draw a sequence animation slot indexed by D0 high byte. */
-static void kk_05fb8a(const f3mem_t *m, f3regs_t *r)
+static int kk_05fb8a(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     uint32_t d0 = r->d[0];
@@ -13,7 +20,7 @@ static void kk_05fb8a(const f3mem_t *m, f3regs_t *r)
 
     if (rd8(m, a5 + 0x67C2u) == 0x44u) {                        /* 0x05FB8A..0x05FB90 cmpi.b/beq */
         r->a[7] += 4u;                                          /* 0x05FC46 rts */
-        return;
+        return 0;
     }
 
     r->a[7] -= 52u;                                             /* 0x05FB94 movem.l d0-d7/a0-a4,-(a7) */
@@ -33,7 +40,7 @@ static void kk_05fb8a(const f3mem_t *m, f3regs_t *r)
     wr32(m, saved_sp + 48u, r->a[4]);
 
     d2w = (uint16_t)(((d0 >> 16) & 0x00FFu) << 2);              /* 0x05FB98..0x05FBA2 */
-    r->d[2] = set_word(d0, d2w);
+    r->d[2] = set_word(d0 << 16, d2w);                          /* the swap left D0.w in the high word */
     a0 = rd32(m, 0x05F884u + (uint32_t)(int16_t)d2w);           /* 0x05FBA4..0x05FBAA */
     r->a[0] = a0;
 
@@ -83,7 +90,7 @@ static void kk_05fb8a(const f3mem_t *m, f3regs_t *r)
         r->d[5] = set_word(r->d[5], rd16(m, a1 + 6u));          /* 0x05FC2C move.w $6(a1),d5 */
         push_long(m, r, a0);                                    /* 0x05FC30 movem.l a0,-(a7) */
         push_long(m, r, 0x05FC3Au);                             /* 0x05FC34 jsr $3e3c.l */
-        Kk_003E3C(m, r);
+        if (Kk_003E3C(m, r) < 0) { sprite_error(m, r); return 1; }
         a0 = rd32(m, r->a[7]);                                  /* 0x05FC3A movem.l (a7)+,a0 */
         r->a[7] += 4u;
         r->a[0] = a0;
@@ -105,6 +112,7 @@ static void kk_05fb8a(const f3mem_t *m, f3regs_t *r)
     r->a[3] = rd32(m, saved_sp + 44u);
     r->a[4] = rd32(m, saved_sp + 48u);
     r->a[7] = saved_sp + 56u;                                   /* pop movem + rts */
+    return 0;
 }
 
 int Kk_06184C(const f3mem_t *m, f3regs_t *r)
@@ -113,7 +121,7 @@ int Kk_06184C(const f3mem_t *m, f3regs_t *r)
     r->d[4] = 0x00000002u;                                      /* 0x06184E moveq #$2,d4 */
     r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0xFFu;                  /* 0x061850 move.b #$ff,d1 */
     push_long(m, r, 0x06185Au);                                 /* 0x061854 jsr $5fb8a.l */
-    kk_05fb8a(m, r);
+    if (kk_05fb8a(m, r)) return 0;                              /* hung in the sprite routine */
     r->a[7] += 4u;                                              /* 0x06185A rts */
     return 0;
 }

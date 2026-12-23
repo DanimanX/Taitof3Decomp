@@ -1,6 +1,13 @@
 /* ROM 0x0209B4: task segment; scroll D3 using 0x001FFA RNG, draw sprite frames from (A3) table via 0x003E34, and yield each frame via jsr $A86. */
 #include "kk_auto.h"
 
+/* The callee refused: the ROM writes an error code and hangs at 0x003E26 (D0 not a sprite code) or 0x003E30 (list full) */
+static int sprite_error(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = (uint16_t)r->d[0] >= 0x1527u ? 0x003E1Eu : 0x003E28u;
+    return Kk_003E1E(m, r);
+}
+
 int Kk_0209B4(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w;
@@ -86,7 +93,7 @@ L_0209E2:
         push_long(m, r, r->d[i]);
     /* 0x0209FA  jsr $3e34.w */
     push_long(m, r, 0x000209FEu);
-    Kk_003E34(m, r);
+    if (Kk_003E34(m, r) < 0) return sprite_error(m, r);
     /* 0x0209FE  movem.l (a7)+, d1-d7 */
     for (i = 1; i <= 7; i++) {
         tmp = rd32(m, r->a[7]);

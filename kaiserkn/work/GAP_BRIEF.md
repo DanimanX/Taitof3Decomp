@@ -134,3 +134,19 @@ Found by two independent methods: kaiserkn/work/tools/islands.py (classifies eve
 - 070000: small map readers `add.w d1,d1 ... rts` are entries of the jump tables at 06FF50, 0700E6 and 070280: capture them through the dispatcher.
 - If a row turns out to be data, do not translate it: report it with the instruction that reads it.
 - tools: left.py -l (open rows), overlap.py (instructions that overlap = a false start), outside.py, islands.py.
+
+## Fifth batch (23-12 04:10): addresses that only a header comment claimed
+exec_cov.py no longer credits comments outside a function body. Each row of night/lists/H*.tsv is one of these:
+- a) the body does the work but its lines carry no address: add the 0xADDR comments on the lines that really do each instruction (one line per
+  branch target: never a range 0xA..0xB that covers code on another path);
+- b) the body gives up (`return -1`) or skips it: translate it, capture it in MAME, accept.
+Never add an address to a line that does not do that instruction. For a) the captures must run that line, as gap.py accept checks.
+
+## Sixth batch (23-12 04:30): claimed by a comment, but the ROM never runs it in any registered capture
+`python3 kaiserkn/work/tools/rom_cov.py` (2.5 min; output in build/rom_cov) runs the ROM itself in an emulator from each capture's start state. The rows of
+night/lists/R0.tsv and R3.tsv are instructions that the C claims on an executed line, while no capture makes the ROM run them. Causes: a range
+`0xA..0xB` in one comment that covers code on another path, a comment on the wrong line, or a C that takes another way than the ROM.
+For each run: read the ROM and the C; make a MAME capture that really goes there (inject if the game cannot get there, with a comment); if the C is
+wrong or missing, fix it (`gap.py fix`, or accept). A new capture whose C is already right adds no bytes: `gap.py accept` refuses it, so in
+that case split the comment so that each branch has its own line and address, and use `gap.py fix` only when the old C fails. If neither
+installs, leave the capture, and list it as "capture only: FUNC TAG" in the report; the orchestrator registers those.

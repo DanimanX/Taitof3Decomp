@@ -96,7 +96,7 @@ static int sKk_005768(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x00584E movea.l $78(a2), a0 */
-    return 0;                                                      /* 0x005852 jmp (a0) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005852 jmp (a0) */
 }
 
 int Kk_01544A(const f3mem_t *m, f3regs_t *r)

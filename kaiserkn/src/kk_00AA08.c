@@ -1,6 +1,13 @@
 /* ROM 0x00AA08: task body; countdown timer and draw 0x003E3C/0x00AB0C graphics, yielding each frame via jsr $A86. */
 #include "kk_auto.h"
 
+/* The callee refused: the ROM writes an error code and hangs at 0x003E26 (D0 not a sprite code) or 0x003E30 (list full) */
+static int sprite_error(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = (uint16_t)r->d[0] >= 0x1527u ? 0x003E1Eu : 0x003E28u;
+    return Kk_003E1E(m, r);
+}
+
 /* ROM 0x00AEA2: return immediately when 1(A2) == 0 (non-zero path not reached by captures). */
 static int helper_00AEA2(const f3mem_t *m, f3regs_t *r)
 {
@@ -132,7 +139,7 @@ L_00AA6E:
     r->d[5] = (r->d[5] & 0xFFFF0000u) | 0x0340u;
     /* 0x00AA9A  jsr $3e3c.w */
     push_long(m, r, 0x0000AA9Eu);
-    Kk_003E3C(m, r);
+    if (Kk_003E3C(m, r) < 0) return sprite_error(m, r);
     /* 0x00AA9E  movem.l d2, -(a7) */
     push_long(m, r, r->d[2]);
     /* 0x00AAA2  move.w #$133b, d0 ; 0x00AAA6  add.w d6, d0 */
@@ -147,7 +154,7 @@ L_00AA6E:
     r->d[5] = (r->d[5] & 0xFFFF0000u) | 0x0340u;
     /* 0x00AAB4  jsr $3e3c.w */
     push_long(m, r, 0x0000AAB8u);
-    Kk_003E3C(m, r);
+    if (Kk_003E3C(m, r) < 0) return sprite_error(m, r);
     /* 0x00AAB8  movem.l (a7)+, d2 */
     r->d[2] = rd32(m, r->a[7]);
     r->a[7] += 4u;

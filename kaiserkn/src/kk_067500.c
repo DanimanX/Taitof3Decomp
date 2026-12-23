@@ -172,6 +172,9 @@ int Kk_067500(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x067D52u: goto L_067D52;
+    case 0x067D60u: goto L_067D60;
+    case 0x067F1Eu: goto L_067F1E;
     case 0x0028A0u: goto L_0028A0;
     case 0x067500u: goto L_067500;
     case 0x067530u: goto L_067530;

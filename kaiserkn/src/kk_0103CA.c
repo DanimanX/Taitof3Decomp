@@ -13,5 +13,9 @@ int Kk_0103CA(const f3mem_t *m, f3regs_t *r)
     w = rd16(m, 0x0103E2u + (uint32_t)(int32_t)(int16_t)w);        /* 0x0103DA move.w $103e2(pc, d0.w), d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | w;
     r->pc = 0x0103E2u + (uint32_t)(int32_t)(int16_t)w;             /* 0x0103DE jmp $103e2(pc, d0.w) */
+    /* three states of the table are only a jump to a shared move */
+    if (r->pc == 0x0105B4u) r->pc = 0x005946u;                     /* 0x0105B4 jmp $5946.w */
+    else if (r->pc == 0x0105B8u) r->pc = 0x005960u;                /* 0x0105B8 jmp $5960.w */
+    else if (r->pc == 0x0105BCu) r->pc = 0x00597Au;                /* 0x0105BC jmp $597a.w */
     return 0;
 }

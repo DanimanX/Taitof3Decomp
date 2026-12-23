@@ -1,32 +1,10 @@
 /* ROM 0x011372: start fighter action 0x56 and advance its animation to the first frame wait. */
 #include "kk_auto.h"
 
-/* The local 0x03C558 in Kk_0066DE uses a 16-bit D0. Recover the high
- * word retained by move.w, or set by swap for each reflected hitbox. */
-static void hitbox_high_words(const f3mem_t *m, f3regs_t *r, uint32_t d0)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t boxes = rd32(m, r->a[4] + 8u);             /* 0x03C568 */
-    if ((rd8(m, a2) & 4u) || !boxes) return;            /* 0x0068DE..0x0068E4, 0x03C56C */
-
-    if (!(rd8(m, a2 + 0x0Cu) & 1u)) {                  /* 0x03C58E..0x03C594 */
-        uint32_t count = (uint32_t)rd16(m, boxes) + 1u; /* 0x03C58A, 0x03C5BC */
-        uint32_t out = rd32(m, r->a[5] + 0x40F8u) - 8u * count; /* 0x03C5C0 */
-        uint16_t x = rd16(m, a2 + 4u);                  /* 0x03C572 */
-        for (uint32_t i = 0; i < count; ++i) {
-            uint32_t box = boxes + 2u + i * 8u;
-            uint16_t left = (uint16_t)(x - rd16(m, box) - rd16(m, box + 2u)); /* 0x03C5A8..0x03C5AE */
-            d0 = (uint32_t)left << 16;                  /* 0x03C5B0 swap d0 */
-            wr16(m, out + i * 8u, left);                /* 0x03C5B2..0x03C5B4 */
-        }
-    }
-    r->d[0] = set_word(d0, (uint16_t)r->d[0]);          /* 0x03C5DE..0x03C5F2 */
-}
-
 int Kk_011372(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
-    uint32_t vx, sp, d0;
+    uint32_t vx;
 
     wr16(m, a2 + 0x5Au, 0x56u);                        /* 0x011372 move.w #$56,$5a(a2) */
     r->d[0] = 0xFFFA0000u;                             /* 0x011378 move.l #$fffa0000,d0 */
@@ -79,15 +57,8 @@ int Kk_011372(const f3mem_t *m, f3regs_t *r)
     }
 
     push_long(m, r, 0x011472u);                        /* 0x01146E jsr $66de.w */
-    sp = r->a[7];
-    d0 = r->d[0];
-    /* Kk_0066DE stops at the frame wait with its return address still on top.
-     * Nested failures leave another call on the stack. */
-    if (Kk_0066DE(m, r) >= 0 || r->a[7] != sp)
-        return -1;                                     /* 0x011472 (no capture reaches it yet) */
-    hitbox_high_words(m, r, d0);                       /* 0x0068E8 jsr $3c558.l */
-    push_word(m, r, 1u);                               /* 0x006902 move.w #1,-(a7) */
-    push_long(m, r, 0x00690Au);                        /* 0x006906 jsr $a86.w */
-    r->pc = 0x000A86u;
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc != 0x000A86u) return -1;                 /* 0x011472 (no capture reaches it yet) */
     return 0;
 }

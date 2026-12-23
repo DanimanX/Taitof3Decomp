@@ -78,6 +78,9 @@ int Kk_01F294(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01F378u: goto L_01F378;
+    case 0x01F394u: goto L_01F394;
+    case 0x01F3B0u: goto L_01F3B0;
     case 0x01F2E2u: goto L_01F2E2;
     case 0x01F2E6u: goto L_01F2E6;
     case 0x01F2EAu: goto L_01F2EA;

@@ -67,6 +67,9 @@ int Kk_086EEC(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x086F16u: goto L_086F16;
+    case 0x086F08u: goto L_086F08;
+    case 0x086EFAu: goto L_086EFA;
     case 0x086EECu: goto L_086EEC;
     case 0x086F1Eu: goto L_086F1E;
     case 0x086F7Au: goto L_086F7A;
@@ -90,14 +93,17 @@ L_086EEC:
     r->a[0] = 0x00086A0Eu;                                          /* 0x086EF2 lea.l $86a0e(pc), a0 */
     if (call(m, r, 0x00086EFAu, Kk_087492) < 0) return -1;          /* 0x086EF6 jsr $87492(pc) */
     if (r->pc == 0x00000A86u) return 0;                             /* queue full: yielded inside the callee */
+L_086EFA:
     r->d[0] = 0x0E40001Fu;                                          /* 0x086EFA move.l #$e40001f, d0 */
     r->a[0] = 0x00086A0Eu;                                          /* 0x086F00 lea.l $86a0e(pc), a0 */
     if (call(m, r, 0x00086F08u, Kk_087492) < 0) return -1;          /* 0x086F04 jsr $87492(pc) */
     if (r->pc == 0x00000A86u) return 0;                             /* queue full: yielded inside the callee */
+L_086F08:
     r->d[0] = 0x0E20001Fu;                                          /* 0x086F08 move.l #$e20001f, d0 */
     r->a[0] = 0x00086A0Eu;                                          /* 0x086F0E lea.l $86a0e(pc), a0 */
     if (call(m, r, 0x00086F16u, Kk_087492) < 0) return -1;          /* 0x086F12 jsr $87492(pc) */
     if (r->pc == 0x00000A86u) return 0;                             /* queue full: yielded inside the callee */
+L_086F16:
     return yield(m, r, 0x0001u, 0x00086F1Eu);                       /* 0x086F16..0x086F1A move.w #$1, -(a7) ; jsr $a86.w */
 L_086F1E:
     r->a[7] += 2u;                                                  /* 0x086F1E addq.l #$2, a7 */

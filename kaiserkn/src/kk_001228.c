@@ -5,6 +5,7 @@ int Kk_001228(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2, a4, d0, d5;
 
+    r->pc = r->a[1];                                               /* every way out ends in 0x001236 jmp (a1) */
     if ((r->sr & 4u) == 0u) {                                      /* 0x001228 bne.w $1236 */
         return 0;                                                  /* 0x001236 jmp (a1) (stack untouched) */
     }

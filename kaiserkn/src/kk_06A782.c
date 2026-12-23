@@ -36,6 +36,7 @@ int Kk_06A782(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x06A7C8u: goto L_06A7C8;
     case 0x0028A0u: goto L_0028A0;
     case 0x06A7B6u: goto L_06A7B6;
     default: goto L_06A782;
@@ -79,6 +80,7 @@ L_0028A8:
         r->a[7] += 4u;
         if (ra != 0x0006A7C8u) { r->pc = ra; return 0; }                 /* called from another place */
     }
+L_06A7C8:
     wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x20u)); /* 0x06A7C8 bclr.b #$5, $67c2(a5) */
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0;              /* 0x06A7CE rts */
 }

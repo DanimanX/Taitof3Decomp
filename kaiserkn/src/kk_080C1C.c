@@ -1,14 +1,14 @@
 /* ROM 0x080C1C: task segment; builds the stage background/scroll handler list at A5+0x6DE6 from table 0x080BE4[A5+0x45AC], initializes each entry, then runs all entries once per frame. */
 #include "kk_auto.h"
 
+/* divu.w: remainder in the high word, quotient in the low one; unchanged on overflow. The caller
+ * refuses a divisor 0 (divide trap); the stage tables never give one: 0x047B3C only gets the data of 0x080F0C (first word 0x40)
+ * and 0x0814FC (0xD0), so D4 starts at 0x40 / 0x50 and the word divisor stays >= 0x1019. */
 static uint32_t kk_080C1C_divu_w(uint32_t num, uint16_t den)
 {
     uint32_t d = (uint32_t)den;
     uint32_t q, rem;
 
-    if (d == 0u) {
-        return num;
-    }
     q = num / d;
     if (q > 0xFFFFu) {
         return num;
@@ -138,10 +138,12 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         d7 = (d7 & 0xFFFF0000u) | (uint16_t)(d7 + d5w);            /* 0x047BF4 add.w d5, d7 */
         d5w = (uint16_t)(d5w - 1u);                                /* 0x047BF6 subq.w #$1, d5 */
-        d3 = (d4 == 0u) ? d2 : (d2 / d4);                          /* 0x047BF8..0x047BFA move.l d2, d3 ; divu.l d4, d3 */
+        if (d4 == 0u) return -1;                                   /* divide trap; no list of the ROM starts with 0x80 */
+        d3 = d2 / d4;                                              /* 0x047BF8..0x047BFA move.l d2, d3 ; divu.l d4, d3 */
         d2 += (d3 >> 1);                                           /* 0x047BFE..0x047C02 move.l d3,d0 ; lsr.l #1,d0 ; add.l d0,d2 */
         for (;;) {
             uint32_t sw = (d2 >> 16) | (d2 << 16);                 /* 0x047C0A swap d2 */
+            if ((uint16_t)sw == 0u) return -1;                     /* divide trap */
             d0 = kk_080C1C_divu_w(0x10000000u, (uint16_t)sw);      /* 0x047C04..0x047C0C */
             d0w = (uint16_t)(0u - (uint16_t)d0);                   /* 0x047C10 neg.w d0 */
             d0 = (d0 & 0xFFFFFF00u) | 0x80u;                       /* 0x047C12 move.b #$80, d0 */
@@ -177,6 +179,7 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
         d5w = (uint16_t)(d5w - 1u);                                /* 0x047C3C subq.w #$1, d5 */
         {
             uint32_t sw = (d2 >> 16) | (d2 << 16);                 /* 0x047C44 swap d2 */
+            if ((uint16_t)sw == 0u) return -1;                     /* divide trap */
             d0 = kk_080C1C_divu_w(0x10000000u, (uint16_t)sw);      /* 0x047C3E..0x047C46 */
             d0w = (uint16_t)(0u - (uint16_t)d0);                   /* 0x047C4A neg.w d0 */
             d0 = (d0 & 0xFFFF0000u) | (uint16_t)((d0w & 0xFF00u) | 0x0080u); /* 0x047C4C move.b #$80, d0 */
@@ -293,8 +296,166 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-static int kk_080C1C_dispatch(const f3mem_t *m, f3regs_t *r, uint32_t target)
+/* ROM 0x04837E: add the barrier A2 to the list A5+0x6178 and bring the stage limits A5+0x6156 / 0x6158 near to it */
+static int sKk_04837E(const f3mem_t *m, f3regs_t *r)
 {
+    const uint32_t a5 = r->a[5];
+
+    wr16(m, a5 + 0x6188u, (uint16_t)(rd16(m, a5 + 0x6188u) + 0x0001u)); /* 0x04837E addq.w #$1, $6188(a5) */
+    r->d[2] = set_word(r->d[2], rd16(m, a5 + 0x6188u));                /* 0x048382 move.w $6188(a5), d2 */
+    wr32(m, a5 + 0x6178u + (uint32_t)(int32_t)(int16_t)r->d[2] * 4u, r->a[2]); /* 0x048386 move.l a2, $6178(a5, d2.w * 4) */
+    r->a[4] = rd32(m, r->a[2] - 0x8u);                                 /* 0x04838C movea.l -$8(a2), a4 */
+    r->d[0] = set_word(r->d[0], rd16(m, r->a[4]));                     /* 0x048390 move.w (a4), d0 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[4] + 0x2u));              /* 0x048392 move.w $2(a4), d1 */
+    if ((uint16_t)r->d[0] > rd16(m, a5 + 0x615Eu)) goto L_0483AC;      /* 0x048396..0x04839A cmp.w $615e(a5), d0 ; bhi.b $483ac */
+    wr16(m, a5 + 0x618Au, (uint16_t)r->d[2]);                          /* 0x04839C move.w d2, $618a(a5) */
+    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x0001u)); /* 0x0483A0 addq.w #$1, d2 */
+    wr16(m, a5 + 0x618Cu, (uint16_t)r->d[2]);                          /* 0x0483A2 move.w d2, $618c(a5) */
+    wr16(m, a5 + 0x6156u, (uint16_t)r->d[0]);                          /* 0x0483A6 move.w d0, $6156(a5) */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x0483AA rts  */
+    return 0;
+L_0483AC:
+    if ((uint16_t)r->d[1] > rd16(m, a5 + 0x6158u)) goto L_0483B6;      /* 0x0483AC..0x0483B0 cmp.w $6158(a5), d1 ; bhi.b $483b6 */
+    wr16(m, a5 + 0x6158u, (uint16_t)r->d[1]);                          /* 0x0483B2 move.w d1, $6158(a5) */
+L_0483B6:
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x0483B6 rts  */
+    return 0;
+}
+
+/* ROM 0x002CC2: allocate a free 18-byte DMA/task slot in A5-0x28C..+0x12*15 and queue callback 0x002DB2 with (D0, A0, A1). */
+static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint32_t a0 = a5 - 0x028Cu;                                    /* 0x002C9A lea.l -$28c(a5),a0 */
+    uint16_t d1w = 15u;                                            /* 0x002C9E moveq #$f,d1 */
+    uint32_t saved_a0 = r->a[0];
+    uint32_t saved_a1 = r->a[1];
+    uint8_t found = 0u;
+
+    /* 0x002CC2 bsr.b $2c92 ; 0x002C92..0x002C98 save a0-a1 on stack */
+    push_long(m, r, saved_a1);
+    push_long(m, r, saved_a0);
+    /* Write transient return address 0x0002C80 below stack if slot is found, or 0x0002CC4 during 002C92. */
+    wr32(m, r->a[7] - 4u, 0x0002CC4u);
+
+    for (;;) {
+        if (rd32(m, a0) == 0u) {                                   /* 0x002CA0..0x002CA2 tst.l (a0) ; beq.b $2cac */
+            found = 1u;
+            break;
+        }
+        a0 += 0x12u;                                               /* 0x002CA4 lea.l $12(a0),a0 */
+        d1w = (uint16_t)(d1w - 1u);                                /* 0x002CA8 dbra d1,$2ca0 */
+        if (d1w == 0xFFFFu) {
+            break;
+        }
+    }
+
+    if (found == 0u) {
+        /* 0x002C8C..0x002C90 (no capture reaches it yet, not counted) */
+        r->a[0] = rd32(m, r->a[7] + 0u);
+        r->a[1] = rd32(m, r->a[7] + 4u);
+        r->a[7] += 8u;
+        r->d[1] = set_word(r->d[1], d1w);
+        r->a[7] += 4u;
+        return 0;
+    }
+
+    wr32(m, a0 + 6u, r->d[0]);                                     /* 0x002C70 move.l d0,$6(a0) */
+    wr32(m, a0 + 0x0Au, rd32(m, r->a[7] + 0u));                    /* 0x002C74 move.l (a7),$a(a0) */
+    wr32(m, a0 + 0x0Eu, rd32(m, r->a[7] + 4u));                    /* 0x002C78 move.l $4(a7),$e(a0) */
+
+    /* 0x002C7E bsr.b $2cae */
+    wr32(m, r->a[7] - 4u, 0x0002C80u);
+    a0 += 4u;                                                      /* 0x002CAE addq.l #$4,a0 */
+    d1w = (uint16_t)(rd16(m, a5 - 0x016Cu) + 1u);                  /* 0x002CB0..0x002CB4 move.w -$16c(a5),d1 ; addq.w #1,d1 */
+    if (d1w == 0u) {                                               /* 0x002CB6 bne.b $2cba */
+        /* 0x002CB8 (no capture reaches it yet, not counted) */
+        d1w = 1u;
+    }
+    wr16(m, a5 - 0x016Cu, d1w);                                    /* 0x002CBA move.w d1,-$16c(a5) */
+    wr16(m, a0, d1w);                                              /* 0x002CBE move.w d1,(a0) */
+
+    wr32(m, a0 - 4u, 0x0002DB2u);                                  /* 0x002C80 move.l a1,-$4(a0) */
+    r->d[1] = 0u;                                                  /* 0x002C84 moveq #$0,d1 */
+    r->a[0] = a0;
+    r->a[7] += 4u;                                                 /* 0x002C86 addq.w #$4,a7 */
+    r->a[1] = rd32(m, r->a[7]);                                    /* 0x002C88 movea.l (a7)+,a1 */
+    r->a[7] += 4u;
+    r->a[7] += 4u;                                                 /* 0x002C8A rts */
+    return 0;
+}
+
+/* ROM 0x04F0A0: draw object A2 sprite using frame table at 0x04ECB6 and tail-call Kk_003E3C. */
+static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a2 = r->a[2];
+    uint32_t a5 = r->a[5];
+    uint32_t a3 = rd32(m, a2 - 8u);                                /* 0x04F0A0 movea.l -$8(a2),a3 */
+    uint16_t d2w = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, a5 - 0x7EC4u)); /* 0x04F0A4..0x04F0A8 */
+    uint16_t d0w = (uint16_t)(d2w + 0x0030u);                      /* 0x04F0AC..0x04F0AE */
+    uint16_t d3w, d5w;
+
+    r->a[3] = a3;
+    r->d[2] = set_word(r->d[2], d2w);
+    r->d[0] = set_word(r->d[0], d0w);
+    if (d0w > 0x01A0u) {                                           /* 0x04F0B2..0x04F0B6 cmpi.w #$1a0,d0 ; bhi.b $4f0f6 */
+        r->a[7] += 4u;                                             /* 0x04F0F6 rts */
+        return 0;
+    }
+
+    d3w = rd16(m, a2 + 8u);                                        /* 0x04F0B8 move.w $8(a2),d3 */
+    if ((int16_t)d3w < 0x0060) {                                   /* 0x04F0BC..0x04F0C2 cmpi.w #$60,d3 ; bge.b $4f0c6 ; move.w #$60,d3 */
+        d3w = 0x0060u;
+    }
+    d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));                 /* 0x04F0C6 sub.w -$7ecc(a5),d3 */
+    r->d[3] = set_word(r->d[3], d3w);
+    r->d[4] = (uint32_t)rd16(m, a3 + 2u);                          /* 0x04F0CA..0x04F0CC moveq #$0,d4 ; move.w $2(a3),d4 */
+    d5w = rd16(m, a3 + 4u);                                        /* 0x04F0D0 move.w $4(a3),d5 */
+    r->d[5] = set_word(r->d[5], d5w);
+    if (rd8(m, a2 + 0x1Du) != 0u) {                                /* 0x04F0D4..0x04F0D8 tst.b $1d(a2) ; beq.b $4f0de */
+        r->d[5] ^= 0x0100u;                                        /* 0x04F0DA bchg #$8,d5 */
+    }
+    d0w = (uint16_t)((rd16(m, a2 + 2u) >> 8) & 3u);                /* 0x04F0DE..0x04F0E4 */
+    d0w = (uint16_t)(rd16(m, 0x0004ECB6u + (uint32_t)d0w * 2u) + rd16(m, a3)); /* 0x04F0E8..0x04F0EE */
+    r->d[0] = set_word(r->d[0], d0w);
+    return Kk_003E3C(m, r);                                        /* 0x04F0F0 jmp $3e3c.l */
+}
+
+/* ROM 0x04ED46: frame handler of the bird after 0x04ED3E */
+static int sKk_04ED46(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t a2 = r->a[2];
+
+    if (rd8(m, r->a[5] + 0x5EA2u) != 0u) {                         /* 0x04ED46..0x04ED4A tst.b $5ea2(a5) ; bne.w $4ee4a */
+        wr16(m, a2, 0u);                                           /* 0x04EE4A clr.w (a2) */
+        wr16(m, a2 + 2u, 3u);                                      /* 0x04EE4C move.w #$3, $2(a2) */
+        wr32(m, a2 + 8u, 0x00660000u);                             /* 0x04EE52 move.l #$660000, $8(a2) */
+        wr32(m, a2 - 0x0Cu, 0x0004EE62u);                          /* 0x04EE5A move.l #$4ee62, -$c(a2) */
+        r->pc = 0x04EE62u;
+        return Kk_04EE62(m, r);
+    }
+    if ((rd8(m, r->a[5] + 0x13A9u) & 1u) != 0u) return sKk_04F0A0(m, r); /* 0x04ED4E..0x04ED54 btst.b #$0, $13a9(a5) ; bne.w $4f0a0 */
+    wr16(m, a2, (uint16_t)(rd16(m, a2) - 1u));                     /* 0x04ED58 subq.w #$1, (a2) */
+    if ((int16_t)rd16(m, a2) < 0) { r->pc = 0x04ED9Au; return Kk_04ED9A(m, r); } /* 0x04ED5A bmi.w $4ed9a */
+    r->d[0] = (uint32_t)((int32_t)(rd32(m, a2 + 0xCu) - rd32(m, a2 + 4u)) >> 5); /* 0x04ED5E..0x04ED66 */
+    r->d[1] = rd32(m, a2 + 0x10u);                                 /* 0x04ED68 move.l $10(a2), d1 */
+    r->d[0] = (uint32_t)((int32_t)(r->d[0] - r->d[1]) >> 4);       /* 0x04ED6C..0x04ED6E sub.l d1, d0 ; asr.l #$4, d0 */
+    r->d[1] += r->d[0];                                            /* 0x04ED70 add.l d0, d1 */
+    wr32(m, a2 + 0x10u, r->d[1]);                                  /* 0x04ED72 move.l d1, $10(a2) */
+    wr32(m, a2 + 4u, rd32(m, a2 + 4u) + r->d[1]);                  /* 0x04ED76 add.l d1, $4(a2) */
+    r->d[0] = (uint32_t)((int32_t)(rd32(m, a2 + 0x14u) - rd32(m, a2 + 8u)) >> 4); /* 0x04ED7A..0x04ED82 */
+    r->d[1] = rd32(m, a2 + 0x18u);                                 /* 0x04ED84 move.l $18(a2), d1 */
+    r->d[0] = (uint32_t)((int32_t)(r->d[0] - r->d[1]) >> 4);       /* 0x04ED88..0x04ED8A sub.l d1, d0 ; asr.l #$4, d0 */
+    r->d[1] += r->d[0];                                            /* 0x04ED8C add.l d0, d1 */
+    wr32(m, a2 + 0x18u, r->d[1]);                                  /* 0x04ED8E move.l d1, $18(a2) */
+    wr32(m, a2 + 8u, rd32(m, a2 + 8u) + r->d[1]);                  /* 0x04ED92 add.l d1, $8(a2) */
+    return sKk_04F0A0(m, r);                                       /* 0x04ED96 bra.w $4f0a0 */
+}
+
+/* The handler of a list entry, -$c(A2): the first one comes from the stage table, later ones from the handler itself (move.l #x, -$c(a2)). */
+static int handler(const f3mem_t *m, f3regs_t *r, uint32_t target)
+{
+    r->pc = target;
     switch (target) {
     case 0x047AE0u: r->a[7] += 4u; return 0;                       /* ROM 0x047AE0: rts */
     case 0x047B3Cu: return sKk_047B3C(m, r);
@@ -316,9 +477,205 @@ static int kk_080C1C_dispatch(const f3mem_t *m, f3regs_t *r, uint32_t target)
     case 0x04EA4Eu: return Kk_04EA4E(m, r);
     case 0x04EAA2u: return Kk_04EAA2(m, r);
     case 0x04EAE6u: return Kk_04EAE6(m, r);
+    /* handlers with a file of their own */
+    case 0x047AE2u: return Kk_047AE2(m, r);
+    case 0x047B66u: return Kk_047B66(m, r);
+    case 0x047E66u: return Kk_047E66(m, r);
+    case 0x0486D8u: return Kk_0486D8(m, r);
+    case 0x04870Au: return Kk_04870A(m, r);
+    case 0x048728u: return Kk_048728(m, r);
+    case 0x0487B6u: return Kk_0487B6(m, r);
+    case 0x04880Au: return Kk_04880A(m, r);
+    case 0x04882Cu: return Kk_04882C(m, r);
+    case 0x04D8C4u: return Kk_04D8C4(m, r);
+    case 0x04D8ECu: return Kk_04D8EC(m, r);
+    case 0x04D906u: return Kk_04D906(m, r);
+    case 0x04D966u: return Kk_04D966(m, r);
+    case 0x04DA0Cu: return Kk_04DA0C(m, r);
+    case 0x04DA2Cu: return Kk_04DA2C(m, r);
+    case 0x04DA76u: return Kk_04DA76(m, r);
+    case 0x04DCE2u: return Kk_04DCE2(m, r);
+    case 0x04DCFEu: return Kk_04DCFE(m, r);
+    case 0x04DD16u: return Kk_04DD16(m, r);
+    case 0x04DD3Au: return Kk_04DD3A(m, r);
+    case 0x04DD8Au: return Kk_04DD8A(m, r);
+    case 0x04DDE0u: return Kk_04DDE0(m, r);
+    case 0x04DE96u: return Kk_04DE96(m, r);
+    case 0x04DF16u: return Kk_04DF16(m, r);
+    case 0x04E33Eu: return Kk_04E33E(m, r);
+    case 0x04E34Au: return Kk_04E34A(m, r);
+    case 0x04E3AAu: return Kk_04E3AA(m, r);
+    case 0x04E44Au: return Kk_04E44A(m, r);
+    case 0x04E456u: return Kk_04E456(m, r);
+    case 0x04E476u: return Kk_04E476(m, r);
+    case 0x04E4A0u: return Kk_04E4A0(m, r);
+    case 0x04E4D2u: return Kk_04E4D2(m, r);
+    case 0x04E612u: return Kk_04E612(m, r);
+    case 0x04E6E8u: return Kk_04E6E8(m, r);
+    case 0x04E6FEu: return Kk_04E6FE(m, r);
+    case 0x04E80Eu: return Kk_04E80E(m, r);
+    case 0x04E8EEu: return Kk_04E8EE(m, r);
+    case 0x04EB26u: return Kk_04EB26(m, r);
+    case 0x04EB4Cu: return Kk_04EB4C(m, r);
+    case 0x04EB6Eu: return Kk_04EB6E(m, r);
+    case 0x04EB98u: return Kk_04EB98(m, r);
+    case 0x04EBD0u: return Kk_04EBD0(m, r);
+    case 0x04ECBEu: return Kk_04ECBE(m, r);
+    case 0x04EDCEu: return Kk_04EDCE(m, r);
+    case 0x04EE2Eu: return Kk_04EE2E(m, r);
+    case 0x04EE62u: return Kk_04EE62(m, r);
+    case 0x04EEDAu: return Kk_04EEDA(m, r);
+    case 0x04EF4Cu: return Kk_04EF4C(m, r);
+    case 0x04EFC2u: return Kk_04EFC2(m, r);
+    case 0x04F040u: return Kk_04F040(m, r);
+    case 0x04F13Eu: return Kk_04F13E(m, r);
+    case 0x04F162u: return Kk_04F162(m, r);
+    case 0x04F262u: return Kk_04F262(m, r);
+    case 0x04F2A4u: return Kk_04F2A4(m, r);
+    case 0x04F2D4u: return Kk_04F2D4(m, r);
+    case 0x084704u: return Kk_084704(m, r);
+    case 0x084912u: return Kk_084912(m, r);
+    case 0x085BBCu: return Kk_085BBC(m, r);
+    case 0x085F4Cu: return Kk_085F4C(m, r);
+    case 0x086180u: return Kk_086180(m, r);
+    case 0x086460u: return Kk_086460(m, r);
+    /* second and later handlers: other entries of the same files */
+    case 0x0488A2u: return Kk_04882C(m, r);
+    case 0x0488C4u: return Kk_04882C(m, r);
+    case 0x048A32u: return Kk_04882C(m, r);
+    case 0x04D926u: return Kk_04D906(m, r);
+    case 0x04D9A0u: return Kk_04D966(m, r);
+    case 0x04DFA6u: return Kk_04DF6A(m, r);
+    case 0x04E026u: return Kk_04DF6A(m, r);
+    case 0x04E07Eu: return Kk_04DF6A(m, r);
+    case 0x04E118u: return Kk_04E0C8(m, r);
+    case 0x04E180u: return Kk_04E0C8(m, r);
+    case 0x04E27Cu: return Kk_04E0C8(m, r);
+    case 0x04E428u: return Kk_04E3EE(m, r);
+    case 0x085014u: return Kk_084704(m, r);
+    case 0x085030u: return Kk_084704(m, r);
+    case 0x085168u: return Kk_084704(m, r);
+    case 0x08518Au: return Kk_084704(m, r);
+    case 0x0851FAu: return Kk_084704(m, r);
+    case 0x085216u: return Kk_084704(m, r);
+    case 0x0852B4u: return Kk_08521E(m, r);
+    case 0x08530Cu: return Kk_08521E(m, r);
+    case 0x08534Eu: return Kk_084704(m, r);
+    case 0x085380u: return Kk_084704(m, r);
+    case 0x0853A2u: return Kk_084704(m, r);
+    case 0x085A7Eu: return Kk_084704(m, r);
+    case 0x085AD8u: return Kk_085AA4(m, r);
+    case 0x085F9Au: return Kk_085F4C(m, r);
+    case 0x0861E4u: return Kk_086180(m, r);
+    case 0x0862C8u: return Kk_086180(m, r);
+    case 0x086342u: return Kk_086180(m, r);
+    case 0x08639Au: return Kk_086180(m, r);
+    case 0x0863F0u: return Kk_086180(m, r);
+    case 0x08640Au: return Kk_086180(m, r);
+    case 0x086436u: return Kk_086180(m, r);
+    case 0x0864ACu: return Kk_086460(m, r);
+    case 0x0864E4u: return Kk_086460(m, r);
+    case 0x086524u: return Kk_086460(m, r);
+    case 0x0865D2u: return Kk_086460(m, r);
+    case 0x0865F6u: return Kk_086460(m, r);
+    case 0x047ECEu: return Kk_047E42(m, r);
+    case 0x04ED46u: return sKk_04ED46(m, r);
+    case 0x085BE0u: return Kk_085BCA(m, r);
+    case 0x084794u: return Kk_084732(m, r);
+    case 0x0847FEu: return Kk_084732(m, r);
+    case 0x084868u: return Kk_084732(m, r);
+    case 0x08489Cu: return Kk_084732(m, r);
+    case 0x08490Eu: return Kk_084732(m, r);
     default:
-        return -1;
+        return -1;                  /* no C entry yet: 0x085246, 0x085B3A, 0x08661E */
     }
+}
+
+/* Where a handler that is split into segments goes on (a branch, or a jsr whose return address is already pushed). */
+static int segment(const f3mem_t *m, f3regs_t *r)
+{
+    switch (r->pc) {
+    case 0x000B98u: return Kk_000B98(m, r);
+    case 0x000BEAu: return Kk_000BEA(m, r);
+    case 0x000CD2u: return Kk_000CD2(m, r);
+    case 0x002CC2u: return sKk_002CC2(m, r);
+    case 0x003E3Cu: return Kk_003E3C(m, r);
+    case 0x02A060u: return Kk_02A060(m, r);
+    case 0x02A182u: return Kk_02A182(m, r);
+    case 0x047D46u: return Kk_047D46(m, r);
+    case 0x04837Eu: return sKk_04837E(m, r);
+    case 0x04DAB2u: return Kk_04DAB2(m, r);
+    case 0x04E042u: return Kk_04DF6A(m, r);
+    case 0x04E0DCu: return Kk_04E0C8(m, r);
+    case 0x04E25Eu: return Kk_04E0C8(m, r);
+    case 0x04F268u: return Kk_04F268(m, r);
+    case 0x084728u: return Kk_084704(m, r);
+    case 0x084732u: return Kk_084732(m, r);
+    case 0x08473Au: return Kk_084732(m, r);
+    case 0x0847E2u: return Kk_084732(m, r);
+    case 0x0847ECu: return Kk_084732(m, r);
+    case 0x084802u: return Kk_084732(m, r);
+    case 0x084846u: return Kk_084732(m, r);
+    case 0x084854u: return Kk_084732(m, r);
+    case 0x08488Cu: return Kk_084732(m, r);
+    case 0x0848ACu: return Kk_084732(m, r);
+    case 0x0848BCu: return Kk_084732(m, r);
+    case 0x0848ECu: return Kk_084732(m, r);
+    case 0x084912u: return Kk_084912(m, r);
+    case 0x084920u: return Kk_084920(m, r);
+    case 0x084948u: return Kk_084920(m, r);
+    case 0x08494Au: return Kk_084920(m, r);
+    case 0x08496Au: return Kk_084920(m, r);
+    case 0x084992u: return Kk_084920(m, r);
+    case 0x0849ACu: return Kk_084920(m, r);
+    case 0x0849C6u: return Kk_084920(m, r);
+    case 0x0849E0u: return Kk_084920(m, r);
+    case 0x0849FAu: return Kk_084920(m, r);
+    case 0x084A00u: return Kk_084704(m, r);
+    case 0x084BA4u: return Kk_084BA4(m, r);
+    case 0x08505Eu: return Kk_08505E(m, r);
+    case 0x08506Eu: return Kk_08505E(m, r);
+    case 0x085092u: return Kk_08505E(m, r);
+    case 0x0850CCu: return Kk_08505E(m, r);
+    case 0x0851E8u: return Kk_0851E8(m, r);
+    case 0x08521Eu: return Kk_08521E(m, r);
+    case 0x085386u: return Kk_084704(m, r);
+    case 0x0853FAu: return Kk_0853FA(m, r);
+    case 0x08541Au: return Kk_084704(m, r);
+    case 0x08542Au: return Kk_084704(m, r);
+    case 0x085470u: return Kk_08544E(m, r);
+    case 0x085AA6u: return Kk_085AA4(m, r);
+    case 0x085ABCu: return Kk_085AA4(m, r);
+    case 0x085AD6u: return Kk_085AA4(m, r);
+    case 0x085AF2u: return Kk_085AA4(m, r);
+    case 0x085B14u: return Kk_085AA4(m, r);
+    case 0x085B2Eu: return Kk_085AA4(m, r);
+    case 0x085BE6u: return Kk_085BE6(m, r);
+    case 0x085C22u: return Kk_085BE6(m, r);
+    case 0x0861B8u: return Kk_0861B8(m, r);
+    case 0x0861CAu: return Kk_0861B8(m, r);
+    case 0x086326u: return Kk_086180(m, r);
+    case 0x086356u: return Kk_086354(m, r);
+    case 0x086364u: return Kk_086354(m, r);
+    case 0x086748u: return Kk_086180(m, r);
+    default: return -1;             /* no C entry; not reached in the captures of the 28 stage tables */
+    }
+}
+
+/* jsr ([$fff4, a2]): its return address is already pushed. Runs the handler up to its rts, across segments. */
+static int kk_080C1C_dispatch(const f3mem_t *m, f3regs_t *r, uint32_t target)
+{
+    const uint32_t end = r->a[7] + 4u;
+    uint32_t sp = r->a[7], top = rd32(m, sp);
+
+    if (handler(m, r, target) < 0) return -1;
+    while (r->a[7] != end) {
+        if (r->a[7] == sp + 4u) r->pc = top;   /* an rts of a routine that does not set the pc itself */
+        sp = r->a[7];
+        top = rd32(m, sp);
+        if (segment(m, r) < 0) return -1;
+    }
+    return 0;
 }
 
 int Kk_080C1C(const f3mem_t *m, f3regs_t *r)

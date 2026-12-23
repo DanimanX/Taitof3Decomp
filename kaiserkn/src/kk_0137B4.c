@@ -13,31 +13,13 @@ static int play_sound(const f3mem_t *m, f3regs_t *r, uint16_t sound, uint32_t re
     return 0;
 }
 
-/* jsr $66de.w: per-frame wait of the fighters; the usual path leaves through jsr $a86 (yield) and the task
- * goes on at the return address in a later frame. Kk_0066DE returns -1 just before that yield and keeps only the
- * low word of D0 from 0x03C558: redo the high halves here. 1 = yielded, 0 = it came back, -1 = not covered. */
+/* jsr $66de.w (the return address is already pushed): per-frame wait of the fighters. It leaves through jsr $a86 (yield)
+ * and the task goes on at the return address in a later frame. 1 = yielded, 0 = it came back, -1 = not covered. */
 static int frame(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp = r->a[7], hi = r->d[0] & 0xFFFF0000u, a2 = r->a[2], hb, e, n, i;
-
-    if (Kk_0066DE(m, r) >= 0) return 0;
-    if (r->a[7] != sp) return -1;
-    if ((rd8(m, a2) & 0x04u) == 0u && (hb = rd32(m, r->a[4] + 8u)) != 0u) {
-        if ((rd8(m, a2 + 0x0Cu) & 0x01u) == 0u) {
-            n = (uint32_t)rd16(m, hb) + 1u;
-            e = rd32(m, r->a[5] + 0x40F8u) - n * 8u;
-            for (i = 0; i < n; i++) {
-                uint16_t x = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, hb + 2u + i * 8u) - rd16(m, hb + 4u + i * 8u));
-                wr16(m, e + i * 8u, x);
-                hi = (uint32_t)x << 16;
-            }
-        }
-        r->d[0] = hi | (r->d[0] & 0xFFFFu);
-    }
-    push_word(m, r, 1u);
-    push_long(m, r, 0x0000690Au);
-    r->pc = 0x000A86u;
-    return 1;
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;
 }
 
 int Kk_0137B4(const f3mem_t *m, f3regs_t *r)

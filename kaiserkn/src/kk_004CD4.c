@@ -225,6 +225,12 @@ int Kk_004CD4(const f3mem_t *m, f3regs_t *r)
     uint16_t count, progress, offset;
 
     switch (r->pc) {
+    case 0x004CF2u: r->pc = 0x004EE0u; return 0; /* 0x004CF2 */
+    case 0x064EAEu:
+    case 0x064EC2u:
+    case 0x064ED6u: ret = r->pc; goto step_indexed_loop;
+    case 0x053566u: goto L_053566;
+    case 0x05356Au: goto L_05356A;
     case 0x004CD4u: break;
     case 0x004DE4u: goto resume_round;
     case 0x004E26u: goto resume_scene_reset;
@@ -335,8 +341,8 @@ update_players:
     wr8(m, a5 + 0x631Bu, (uint8_t)r->d[1]); /* 0x05353E */
     mode = (uint8_t)r->d[1];
     if (rd16(m, a5 + 0x45ACu) == 11u && (mode == 2u || mode == 3u)) { /* 0x053542-0x053558 */
-        /* 0x053AD2 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x053AD2u; /* the no-contest ends go on in the end of match task, Kk_053964 */
+        return 0;
     }
     push_long(m, r, r->a[1]); /* 0x05355C movem.l */
     push_long(m, r, r->d[1]);
@@ -402,6 +408,7 @@ step_indexed_loop:
         r->pc = ret;
         return 0;
     }
+L_053566:
     push_long(m, r, 0x05356Au); /* 0x053566 */
 
     /* ROM 0x056990: queue player and scene palettes, with waits between batches. */
@@ -431,6 +438,7 @@ resume_last_palette:
     if (queue_palette(m, r, 0x05247Au, 0x1C20001Fu, 0x056A50u) != 0) /* 0x056A40-0x056A4A */
         return -1;
     r->a[7] += 4u; /* 0x056A50 rts */
+L_05356A:
     if (call(m, r, 0x05356Eu, Kk_055450) != 0) /* 0x05356A */
         return -1;
     r->d[0] = rd32(m, r->a[7]); /* 0x05356E movem.l */

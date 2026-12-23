@@ -24,6 +24,7 @@ int Kk_0641BE(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 2u;                                             /* 0x0028A0 addq.l #$2, a7 */
         goto L_0028A2;
     }
+    if (r->pc == 0x0641E6u) goto L_0641E6;                         /* back from the wait */
     if (r->pc != 0x0641BEu) {
         return -1;
     }
@@ -50,6 +51,7 @@ L_0028A2:
         return 0;
     }
 
+L_0641E6:
     b = rd8(m, a5 + 0x67C2u);                                      /* 0x0641E6 bclr.b #$5, $67c2(a5) */
     wr8(m, a5 + 0x67C2u, (uint8_t)(b & ~0x20u));
 

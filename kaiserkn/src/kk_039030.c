@@ -5,6 +5,7 @@ int Kk_039030(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d2w;
 
+    if (r->pc == 0x039040u) goto L_039040;                           /* back from the call, which yielded */
     r->d[0] = 0x003C00E0u;                                         /* 0x039030..0x039036 move.w #$3c, d0 ; swap d0 ; move.w #$e0, d0 */
     push_long(m, r, 0x00039040u);                                  /* 0x03903A jsr $2ac20.l */
 
@@ -16,6 +17,7 @@ int Kk_039030(const f3mem_t *m, f3regs_t *r)
     if (d2w >= 0x00E0u) {                                          /* 0x02AC26..0x02AC28 cmp.w d0, d2 ; bcc.w $2a516 */
         r->d[0] = 0xFFFFFFFFu;                                     /* 0x02A516 moveq #$ff, d0 */
         r->a[7] += 4u;                                             /* 0x02A518 rts */
+L_039040:
         r->pc = 0x00038EBAu;                                       /* 0x039040 bra.w $38eba */
         return 0;
     }

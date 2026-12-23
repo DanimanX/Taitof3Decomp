@@ -160,6 +160,7 @@ int Kk_00A59A(const f3mem_t *m, f3regs_t *r)
     uint8_t d0b;
 
     switch (r->pc) {
+    case 0x00A5C4u: goto L_00A5C4;
     case 0x00A5D0u: goto L_A5D0;
     case 0x00A5DEu: goto L_A5DE;
     case 0x00A608u: goto L_A608;
@@ -199,6 +200,7 @@ int Kk_00A59A(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+L_00A5C4:
     push_long(m, r, 0x0000A5CAu);                                  /* 0x00A5C4 jsr $29cb6.l */
     if (rd16(m, 0x001FFFFEu) != 0x0002u) {                         /* 0x029CB6..0x029CBE cmpi.w #2,$1ffffe.l ; bne.w $29da6 */
         r->a[7] += 4u;                                             /* 0x029DA6 rts */

@@ -142,6 +142,10 @@ int Kk_068E4E(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x06926Eu: goto L_06926E;
+    case 0x06929Cu: goto L_06929C;
+    case 0x06917Au: goto L_06917A;
+    case 0x06914Cu: goto L_06914C;
     case 0x068E4Eu: goto L_068E4E;
     case 0x068E64u: goto L_068E64;
     case 0x068E8Cu: goto L_068E8C;
@@ -342,7 +346,10 @@ L_0690C4:
     if (spawn(m, r, 0x00069196u, 0x002Bu, 0x00069140u) < 0) return -1; /* 0x069132..0x069140 move.l #$69196, -(a7) ; move.w #$2b, -(a7) ; jsr $c56.w ; addq.l #$6, a7 */
 L_069142:
     r->d[0] = set_word(r->d[0], 0x0000u);                           /* 0x069142 move.w #$0, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x0006914Cu, Kk_05C6D8) < 0) return -1;          /* 0x069146 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x06914C */
+L_06914C:
     return yield(m, r, 0x0001u, 0x00069154u);                       /* 0x06914C..0x069150 move.w #$1, -(a7) ; jsr $a86.w */
 L_069154:
     r->a[7] += 2u;                                                  /* 0x069154 addq.l #$2, a7 */
@@ -354,7 +361,10 @@ L_06916A:
     r->a[7] += 2u;                                                  /* 0x06916A addq.l #$2, a7 */
     push_long(m, r, r->d[0]);                                       /* 0x06916C movem.l d0, -(a7) */
     r->d[0] = set_word(r->d[0], 0x0000u);                           /* 0x069170 move.w #$0, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x0006917Au, Kk_05C6D8) < 0) return -1;          /* 0x069174 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x06917A */
+L_06917A:
     pop_long(m, r, &r->d[0]);                                       /* 0x06917A movem.l (a7)+, d0 */
     if (dbra(&r->d[0])) goto L_069162;                              /* 0x06917E dbra d0, $69162 */
     wr8(m, a5 + 0x6A62u, (uint8_t)(rd8(m, a5 + 0x6A62u) | 0x01u));  /* 0x069182 bset.b #$0, $6a62(a5) */

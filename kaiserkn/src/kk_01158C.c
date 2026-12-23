@@ -6,6 +6,7 @@ int Kk_01158C(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a0;
 
+    if (r->pc == 0x01159Au) goto L_01159A;                           /* back from the call, which yielded */
     wr8(m, a2 + 0x67u, 0xFFu);                                     /* 0x01158C move.b #$ff,$67(a2) */
     push_long(m, r, r->d[6]);                                      /* 0x011592 movem.l d6,-(a7) */
     push_long(m, r, 0x0001159Au);                                  /* 0x011596 jsr $66de.w */
@@ -15,6 +16,7 @@ int Kk_01158C(const f3mem_t *m, f3regs_t *r)
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x01159A */
 
+L_01159A:
     r->d[6] = rd32(m, r->a[7]);                                    /* 0x01159A movem.l (a7)+,d6 */
     r->a[7] += 4u;
 
@@ -40,6 +42,6 @@ int Kk_01158C(const f3mem_t *m, f3regs_t *r)
         { r->pc = 0x0103D4u; return 0; }                                                  /* 0x0115EC bra.w $103d4 (dispatcher, stack untouched) */
     }
 
-    /* 0x0114FC (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = (uint16_t)r->d[7] == 0u ? 0x011500u : 0x011516u;       /* 0x0114FC..0x0114FE tst.w d7 ; bne.b $11516 */
+    return Kk_011500(m, r);                                        /* next frame of the rush: it comes back to 0x01158C */
 }

@@ -220,8 +220,7 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
 
     if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x005AE4..0x005AE8 tst.w $5e(a2) ; beq.b $5b06 */
         if ((int16_t)rd16(m, a2 + 0x58u) > 3) {                    /* 0x005AEA..0x005AF0 cmpi.w #$3,$58(a2) ; ble.b $5af6 */
-            /* 0x005AF2 (no capture reaches it yet, not counted) */
-            return -1;
+            return -1;                                             /* 0x005AF2: not possible here, 0x005AC6 has just cleared $58(a2) */
         }
         wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x80u));                /* 0x005AF6 bclr.b #$7,$0(a2) */
         wr16(m, a2 + 0x5Eu, 0u);                                   /* 0x005AFC clr.w $5e(a2) */
@@ -229,20 +228,27 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
         { r->pc = r->a[0]; return 0; }                                                  /* 0x005B04 jmp (a0) (stack untouched) */
     }
 
-    /* 0x005B06 (no capture reaches it yet, not counted) */
-    return -1;
+    wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));     /* 0x005B06 ori.b #$f, $67(a2) */
+    push_long(m, r, 0x00005B10u);                                  /* 0x005B0C jsr $66de(pc) */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                              /* yielded: the task resumes at 0x005B10 */
+    r->pc = 0x005B10u;
+    return Kk_005A74(m, r);                                        /* its entry 0x005B10 */
 }
 
 int Kk_013BB0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x013BBCu) goto L_013BBC;                           /* back from the call, which yielded */
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x013BB0..0x013BB6 btst.b #$7,$0(a2) ; bne.b $13bc2 */
         push_long(m, r, 0x00013BBCu);                              /* 0x013BB8 jsr $13b44(pc) */
         if (Kk_013B44(m, r) < 0) {
             return -1;
         }
         if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
+L_013BBC:
         wr16(m, a2 + 0x58u, 0x0004u);                              /* 0x013BBC move.w #$4,$58(a2) */
     }
 

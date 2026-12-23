@@ -57,6 +57,6 @@ L_00605A:
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
-    r->pc = 0x0000609Au;                                           /* jmp (a0) is left to the caller */
+    r->pc = r->a[0];                                                   /* 0x00609A jmp (a0) */
     return 0;
 }

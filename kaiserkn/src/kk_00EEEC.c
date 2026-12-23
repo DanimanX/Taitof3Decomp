@@ -7,6 +7,7 @@ int Kk_00EEEC(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint8_t d0b;
 
+    if (r->pc == 0x005844u) goto L_005844;                           /* back from the call, which yielded */
     if ((rd8(m, a2 + 0u) & 0x08u) != 0u) {                         /* 0x00EEEC jmp $5768.w ; 0x005768..0x00576E btst.b #$3,$0(a2) ; bne.w $5a1a */
         return Kk_005A1A(m, r);
     }
@@ -98,6 +99,7 @@ L_57FC:
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005844 */
 
+L_005844:
     wr16(m, a2 + 0x9Au, rd16(m, a2 + 0x62u));                      /* 0x005844 move.w $62(a2),$9a(a2) */
     push_long(m, r, 0x0000584Eu);                                  /* 0x00584A jsr $765c(pc) */
     if (Kk_00765C(m, r) < 0) {

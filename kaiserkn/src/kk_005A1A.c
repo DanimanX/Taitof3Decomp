@@ -6,6 +6,7 @@ int Kk_005A1A(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint16_t d0w;
 
+    if (r->pc == 0x005A46u) goto L_005A46;                           /* back from the call, which yielded */
     wr16(m, a2 + 0x5Au, 0x000Au);                                  /* 0x005A1A move.w #$a, $5a(a2) */
     push_long(m, r, 0x00005A24u);                                  /* 0x005A20 jsr $66d0(pc) */
     if (Kk_0066D0(m, r) < 0) {
@@ -27,6 +28,7 @@ int Kk_005A1A(const f3mem_t *m, f3regs_t *r)
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005A46 */
 
+L_005A46:
     wr16(m, a2 + 0xA0u, rd16(m, a2 + 0x62u));                      /* 0x005A46 move.w $62(a2), $a0(a2) */
     if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x005A4C..0x005A50 tst.w $5e(a2) ; beq.b $5a6a */
         wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x08u));                /* 0x005A52 bclr.b #$3, $0(a2) */

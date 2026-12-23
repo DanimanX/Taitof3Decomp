@@ -86,8 +86,8 @@ L_03A052:
         return sKk_02A8A2_yield(m, r);
     }
     if ((r->d[6] & (1u << 12)) != 0u) {                            /* 0x03A06E..0x03A072 btst.l #$c,d6 ; bne.w $3a728 */
-        /* 0x03A728 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x03A728u;                                         /* goes on in its own file */
+        return Kk_03A728(m, r);
     }
     push_long(m, r, 0x0003A07Au);                                  /* 0x03A076 jsr $3a7f6(pc) */
     return sKk_03A7F6_cont(m, r);

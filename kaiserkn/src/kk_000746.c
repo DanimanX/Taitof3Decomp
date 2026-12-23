@@ -116,6 +116,11 @@ static int helper_0013F8(const f3mem_t *m, f3regs_t *r)
     if (r->a[0] == 0x00001472u) {                                  /* 0x00144E jmp (a0) */
         return Kk_001472(m, r);
     }
+    /* the coin mode $1399(a5) comes from the DIP switches (0x000306..0x000318); DATA 0x001462-0x001471: its 4 routines */
+    if (r->a[0] == 0x000014C2u || r->a[0] == 0x0000154Cu || r->a[0] == 0x000015EAu) {
+        r->pc = r->a[0];
+        return Kk_0014C2(m, r);
+    }
     return -1;
 }
 

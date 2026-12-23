@@ -96,6 +96,9 @@ int Kk_0436B6(const f3mem_t *m, f3regs_t *r)
     uint32_t ra;
 
     switch (r->pc) {
+    case 0x043736u: goto L_043736;
+    case 0x04371Cu: goto wait_input;
+    case 0x0436CEu: goto L_0436CE;
     case 0x0436B6u: goto L_0436B6;
     case 0x0436EAu: goto L_0436EA;
     case 0x043714u: goto L_043714;
@@ -126,6 +129,7 @@ L_040E46:
     default: return -1;
     }
     if (ra != 0x000436CEu) { r->pc = ra; return 0; }               /* called from elsewhere */
+L_0436CE:
     push_long(m, r, 0x000436D2u);                                  /* 0x0436CE jsr $4395e(pc) */
     if (Kk_04395E(m, r) < 0)
         return -1;
@@ -180,6 +184,7 @@ L_00A9E2:
     if (fade(m, r, 1, 1) == 0)
         return 0;
     if (ra != 0x00043736u) { r->pc = ra; return 0; }               /* fade called from elsewhere */
+L_043736:
     push_word(m, r, 3u);                                           /* 0x043736 move.w #$3,-(a7) */
     push_long(m, r, 0x0004373Eu);                                  /* 0x04373A jsr $b56.w */
     if (Kk_000B56(m, r) < 0)

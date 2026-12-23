@@ -127,6 +127,15 @@ int Kk_06292C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x062D18u: goto L_062D18;
+    case 0x062CFEu: goto L_062CFE;
+    case 0x062C90u: goto L_062C90;
+    case 0x062C06u: goto L_062C06;
+    case 0x062BEEu: goto L_062BEE;
+    case 0x062ACAu: goto L_062ACA;
+    case 0x062A4Eu: goto L_062A4E;
+    case 0x0629E4u: goto L_0629E4;
+    case 0x062992u: goto L_062992;
     case 0x06292Cu: goto L_06292C;
     case 0x062962u: goto L_062962;
     case 0x0629ACu: goto L_0629AC;
@@ -177,7 +186,10 @@ L_062962:
     if (call(m, r, 0x00062988u, Kk_05C6D8) < 0) return -1;          /* 0x062982 jsr $5c6d8.l */
 L_062988:
     r->d[0] = set_word(r->d[0], 0x001Bu);                           /* 0x062988 move.w #$1b, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062992u, Kk_05C6D8) < 0) return -1;          /* 0x06298C jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062992 */
+L_062992:
     if ((int16_t)(uint16_t)r->d[0] < 0) goto L_0629B2;              /* 0x062992..0x062994 tst.w d0 ; bmi.w $629b2 */
     r->d[0] = 0x00008001u;                                          /* 0x062998 move.l #$8001, d0 */
     if (call(m, r, 0x000629A4u, Kk_05DBD6) < 0) return -1;          /* 0x06299E jsr $5dbd6.l */
@@ -200,7 +212,10 @@ L_0629C8:
     r->d[5] = set_word(r->d[5], 0x0080u);                           /* 0x0629D6 move.w #$80, d5 */
 L_0629DA:
     r->d[0] = set_word(r->d[0], 0x001Cu);                           /* 0x0629DA move.w #$1c, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x000629E4u, Kk_05C6D8) < 0) return -1;          /* 0x0629DE jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x0629E4 */
+L_0629E4:
     r->d[4] = 0x00010000u;                                          /* 0x0629E4 move.l #$10000, d4 */
     r->d[5] = set_byte(r->d[5], (uint8_t)((uint8_t)r->d[5] + 0xFEu)); /* 0x0629EA addi.b #$fe, d5 */
     r->d[5] = set_word(r->d[5], (uint16_t)((uint16_t)r->d[5] + 0x0400u)); /* 0x0629EE addi.w #$400, d5 */
@@ -225,7 +240,10 @@ L_062A38:
     if ((uint8_t)r->d[5] != 0x40u) goto L_0629DA;                   /* 0x062A3A..0x062A42 cmpi.b #$40, d5 ; beq.w $62a44 ; bra.b $629da */
 L_062A44:
     r->d[0] = set_word(r->d[0], 0x001Cu);                           /* 0x062A44 move.w #$1c, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062A4Eu, Kk_05C6D8) < 0) return -1;          /* 0x062A48 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062A4E */
+L_062A4E:
     if ((int16_t)(uint16_t)r->d[0] < 0) goto L_062A62;              /* 0x062A4E..0x062A50 tst.w d0 ; bmi.w $62a62 */
     return yield(m, r, 0x0001u, 0x00062A5Cu);                       /* 0x062A54..0x062A58 move.w #$1, -(a7) ; jsr $a86.w */
 L_062A5C:
@@ -256,7 +274,10 @@ L_062A98:
     r->d[1] = 0x00000000u;                                          /* 0x062ABE moveq #$0, d1 */
 L_062AC0:
     r->d[0] = set_word(r->d[0], 0x001Du);                           /* 0x062AC0 move.w #$1d, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062ACAu, Kk_05C6D8) < 0) return -1;          /* 0x062AC4 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062ACA */
+L_062ACA:
     if ((int16_t)(uint16_t)r->d[0] < 0) goto L_062ADE;              /* 0x062ACA..0x062ACC tst.w d0 ; bmi.w $62ade */
     return yield(m, r, 0x0001u, 0x00062AD8u);                       /* 0x062AD0..0x062AD4 move.w #$1, -(a7) ; jsr $a86.w */
 L_062AD8:
@@ -310,14 +331,20 @@ L_062BC8:
     r->d[1] = set_word(r->d[1], 0x0046u);                           /* 0x062BE0 move.w #$46, d1 */
 L_062BE4:
     r->d[0] = set_word(r->d[0], 0x001Eu);                           /* 0x062BE4 move.w #$1e, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062BEEu, Kk_05C6D8) < 0) return -1;          /* 0x062BE8 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062BEE */
+L_062BEE:
     return yield(m, r, 0x0001u, 0x00062BF6u);                       /* 0x062BEE..0x062BF2 move.w #$1, -(a7) ; jsr $a86.w */
 L_062BF6:
     r->a[7] += 2u;                                                  /* 0x062BF6 addq.l #$2, a7 */
     if (dbra(&r->d[1])) goto L_062BE4;                              /* 0x062BF8 dbra d1, $62be4 */
 L_062BFC:
     r->d[0] = set_word(r->d[0], 0x001Eu);                           /* 0x062BFC move.w #$1e, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062C06u, Kk_05C6D8) < 0) return -1;          /* 0x062C00 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062C06 */
+L_062C06:
     if ((int16_t)(uint16_t)r->d[0] < 0) goto L_062C26;              /* 0x062C06..0x062C08 tst.w d0 ; bmi.w $62c26 */
     r->d[0] = 0x00018003u;                                          /* 0x062C0C move.l #$18003, d0 */
     if (call(m, r, 0x00062C18u, Kk_05DBD6) < 0) return -1;          /* 0x062C12 jsr $5dbd6.l */
@@ -349,7 +376,10 @@ L_062C68:
     r->d[6] = 0x00000000u;                                          /* 0x062C84 moveq #$0, d6 */
 L_062C86:
     r->d[0] = set_word(r->d[0], 0x001Fu);                           /* 0x062C86 move.w #$1f, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062C90u, Kk_05C6D8) < 0) return -1;          /* 0x062C8A jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062C90 */
+L_062C90:
     r->d[4] = 0x00010000u;                                          /* 0x062C90 move.l #$10000, d4 */
     r->d[5] = set_byte(r->d[5], (uint8_t)((uint8_t)r->d[5] + 0xFEu)); /* 0x062C96 addi.b #$fe, d5 */
     r->d[5] = set_word(r->d[5], (uint16_t)((uint16_t)r->d[5] + 0x0400u)); /* 0x062C9A addi.w #$400, d5 */
@@ -375,7 +405,10 @@ L_062CE4:
     r->d[1] = set_word(r->d[1], 0x0046u);                           /* 0x062CF0 move.w #$46, d1 */
 L_062CF4:
     r->d[0] = set_word(r->d[0], 0x001Fu);                           /* 0x062CF4 move.w #$1f, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062CFEu, Kk_05C6D8) < 0) return -1;          /* 0x062CF8 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062CFE */
+L_062CFE:
     return yield(m, r, 0x0001u, 0x00062D06u);                       /* 0x062CFE..0x062D02 move.w #$1, -(a7) ; jsr $a86.w */
 L_062D06:
     r->a[7] += 2u;                                                  /* 0x062D06 addq.l #$2, a7 */
@@ -383,7 +416,10 @@ L_062D06:
     r->d[3] = 0x00000000u;                                          /* 0x062D0C moveq #$0, d3 */
 L_062D0E:
     r->d[0] = set_word(r->d[0], 0x001Fu);                           /* 0x062D0E move.w #$1f, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00062D18u, Kk_05C6D8) < 0) return -1;          /* 0x062D12 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x062D18 */
+L_062D18:
     if ((int16_t)(uint16_t)r->d[0] < 0) goto L_062D40;              /* 0x062D18..0x062D1A tst.w d0 ; bmi.w $62d40 */
     return yield(m, r, 0x0001u, 0x00062D26u);                       /* 0x062D1E..0x062D22 move.w #$1, -(a7) ; jsr $a86.w */
 L_062D26:

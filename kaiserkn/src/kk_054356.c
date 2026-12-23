@@ -249,6 +249,9 @@ int Kk_054356(const f3mem_t *m, f3regs_t *r)
     int negative;
 
     switch (r->pc) {
+    case 0x0544E6u: goto L_0544E6;
+    case 0x0544C4u: goto L_0544C4;
+    case 0x054408u: goto L_054408;
     case 0x00054356u: goto L_054356;
     case 0x0005435Au: goto L_05435A;
     case 0x00054362u: goto L_054362;
@@ -343,6 +346,7 @@ L_0543FA:
     r->pc = 0x0005C6D8u;
     if (Kk_05C6D8(m, r) < 0) return -1;
     if (r->pc == 0x00000A86u) return 0;
+L_054408:
     if ((int16_t)r->d[0] < 0) goto L_05441E;                           /* 0x054408..0x05440A tst.w d0 ; bmi.w $5441e */
     r->d[4] = 0u;                                                      /* 0x05440E moveq #$0, d4 */
     push_word(m, r, 0x0001u);                                          /* 0x054410 move.w #$1, -(a7) */
@@ -421,6 +425,7 @@ L_0544BA:
     r->pc = 0x0005C6D8u;
     if (Kk_05C6D8(m, r) < 0) return -1;
     if (r->pc == 0x00000A86u) return 0;
+L_0544C4:
     push_word(m, r, 0x0001u);                                          /* 0x0544C4 move.w #$1, -(a7) */
     push_long(m, r, 0x000544CCu);                                      /* 0x0544C8 jsr $a86.w */
     r->pc = 0x00000A86u;
@@ -435,6 +440,7 @@ L_0544DC:
     r->pc = 0x0005C6D8u;
     if (Kk_05C6D8(m, r) < 0) return -1;
     if (r->pc == 0x00000A86u) return 0;
+L_0544E6:
     push_word(m, r, 0x0001u);                                          /* 0x0544E6 move.w #$1, -(a7) */
     push_long(m, r, 0x000544EEu);                                      /* 0x0544EA jsr $a86.w */
     r->pc = 0x00000A86u;

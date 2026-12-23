@@ -4,31 +4,8 @@
 /* ROM 0x007A58: check throw/grab eligibility on opponent A3 = *(A2+0x6C); returns -1 on fail. */
 static int sKk_007A58(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a2 = r->a[2];
-    uint32_t a3 = rd32(m, a2 + 0x6Cu);                            /* 0x007A58 movea.l $6c(a2),a3 */
-    r->a[3] = a3;
-    if ((rd8(m, a3) & 0x80u) != 0u) {                              /* 0x007A5C..0x007A62 btst.b #$7,$0(a3) ; bne.b $7a54 */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x007A54 moveq #$ff,d0 */
-        r->a[7] += 4u;                                             /* 0x007A56 rts */
-        return 0;
-    }
-    if ((rd8(m, a3) & 0x10u) != 0u && rd16(m, a3 + 0x1Au) != 0u) { /* 0x007A64..0x007A70 (no capture reaches it yet, not counted) */
-        r->d[0] = 0xFFFFFFFFu;
-        r->a[7] += 4u;
-        return 0;
-    }
-    if ((uint16_t)r->d[1] != 3u && (rd8(m, a3 + 1u) & 0x04u) != 0u) { /* 0x007A72..0x007A7E (no capture reaches it yet, not counted) */
-        r->d[0] = 0xFFFFFFFFu;
-        r->a[7] += 4u;
-        return 0;
-    }
-    if ((rd8(m, a3) & 0x04u) != 0u || rd16(m, a3 + 0xA6u) != 0u) { /* 0x007A80..0x007A8C (no capture reaches it yet, not counted) */
-        r->d[0] = 0xFFFFFFFFu;
-        r->a[7] += 4u;
-        return 0;
-    }
-    /* 0x007A8E..0x007B4A (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x007A58u;                                             /* 0x007A58 has its own file */
+    return Kk_007A58(m, r);
 }
 
 /* ROM 0x005B7C: initialize fighter attack/move state A2 with D7.w AI-check limit and loop until cancelled/done, exiting via jmp ($78(A2)). */
@@ -117,8 +94,8 @@ int Kk_014176(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x01419E..0x0141A0 tst.w d0 ; bpl.w $14996 */
-            /* 0x014996 (no capture reaches it yet, not counted) */
-            return -1;
+            r->pc = 0x014996u;                                     /* goes on in its own file (stack untouched) */
+            return 0;
         }
     }
 

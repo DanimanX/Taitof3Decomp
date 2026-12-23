@@ -4,6 +4,7 @@
 int Kk_00FB46(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
+    if (r->pc == 0x00FBE0u) goto L_00FBE0;                           /* back from the call, which yielded */
     wr16(m, a2 + 0x5Au, 0x0050u);                              /* 0x00FB46 move.w #$50, $5a(a2) */
     /* 0x00FB4C bra.b $fb5c */
 
@@ -50,6 +51,7 @@ int Kk_00FB46(const f3mem_t *m, f3regs_t *r)
             if (Kk_0066DE(m, r) < 0)
                 return -1;
             if (r->pc == 0x000A86u) return 0;                  /* yielded: the task resumes at 0x00FBE0 */
+L_00FBE0: ;
         }
 
         wr16(m, a2 + 0x5Cu, 0u);                               /* 0x00FBE2 clr.w $5c(a2) */

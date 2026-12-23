@@ -129,6 +129,12 @@ int Kk_01E226(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01E280u: goto L_01E280;
+    case 0x01E294u: goto L_01E294;
+    case 0x01E2A8u: goto L_01E2A8;
+    case 0x01E370u: goto L_01E370;
+    case 0x01E378u: goto L_01E378;
+    case 0x01E39Au: goto L_01E39A;
     case 0x01E270u: goto L_01E270;
     case 0x01E284u: goto L_01E284;
     case 0x01E298u: goto L_01E298;

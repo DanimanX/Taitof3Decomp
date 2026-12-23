@@ -51,6 +51,15 @@ int Kk_040314(const f3mem_t *m, f3regs_t *r)
     int status;
 
     switch (r->pc) {
+    case 0x04036Au:
+    case 0x040378u:
+    case 0x040386u:
+    case 0x04039Eu:
+    case 0x0403ACu:
+    case 0x040E18u:
+    case 0x040E28u:
+    case 0x04045Cu: ret = r->pc; goto upload_done;
+    case 0x0403B0u: goto L_0403B0;
     case 0x040314u: goto start;
     case 0x04033Au: goto first_uploads;
     case 0x04038Eu: goto second_uploads;
@@ -132,6 +141,7 @@ resume_palette_loop:
         goto palette_loop;
     r->a[7] += 4u; /* 0x040E44 rts */
 
+L_0403B0:
     if (start_select_task(m, r, 0x042018u, 0x0403BEu, 0) != 0) /* 0x0403B0-0x0403BE */
         return -1;
     if (start_select_task(m, r, 0x042066u, 0x0403CEu, 0) != 0) /* 0x0403C0-0x0403CE */
@@ -196,6 +206,7 @@ run_upload:
     status = queue_palette(m, r);
     if (status != 0)
         return status < 0 ? -1 : 0;
+upload_done:
     switch (ret) {
     case 0x04036Au: goto second_initial_upload;
     case 0x040378u: goto third_initial_upload;
@@ -205,6 +216,6 @@ run_upload:
     case 0x040E18u: goto second_character_upload;
     case 0x040E28u: goto character_uploads_done;
     case 0x04045Cu: goto special_palette_done;
-    default: return -1;
+    default: r->pc = ret; return 0; /* called from another place */
     }
 }

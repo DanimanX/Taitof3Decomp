@@ -150,8 +150,8 @@ int Kk_015BF4(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00015BFCu);                                  /* 0x015BF8 jsr $7864.w */
     sKk_007864(m, r);
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015BFC..0x015BFE tst.w d0 ; bpl.w $16956 */
-        /* 0x016956 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x016956u;                                     /* goes on in its own file (stack untouched) */
+        return 0;
     }
 
     r->d[0] = set_word(r->d[0], 0x0050u);                          /* 0x015C02 move.w #$50,d0 */
@@ -160,8 +160,8 @@ int Kk_015BF4(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015C0A..0x015C0C tst.w d0 ; bpl.w $167b2 */
-        /* 0x0167B2 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0167B2u;                                     /* goes on in its own file (stack untouched) */
+        return 0;
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x015C10 movem.l d0,-(a7) */

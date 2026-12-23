@@ -89,9 +89,11 @@ static int sKk_017520(const f3mem_t *m, f3regs_t *r)
     L_0175BE:
         push_long(m, r, 0x000175C2u);                              /* 0x0175BE jsr $66de.w */
         if (resume) { r->pc = 0x0066DEu; return 0; }
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x0175C2 */
     }
 }
 

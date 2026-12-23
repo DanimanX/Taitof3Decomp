@@ -5,6 +5,8 @@ int Kk_017ED4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x017F3Au) goto L_017F3A;                         /* from 0x017F32 and 0x017FB4 */
+
     wr16(m, a2 + 0x5Au, 0x0060u);                                  /* 0x017ED4 move.w #$60,$5a(a2) */
     push_long(m, r, 0x00017EDEu);                                  /* 0x017EDA jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
@@ -54,6 +56,7 @@ int Kk_017ED4(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x017F38 */
     }
 
+L_017F3A:
     wr16(m, a2 + 0x5Au, (uint16_t)r->d[7]);                        /* 0x017F3A move.w d7,$5a(a2) */
     push_long(m, r, 0x00017F42u);                                  /* 0x017F3E jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
@@ -85,9 +88,9 @@ int Kk_017ED4(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;
     }
 
-    r->pc = 0x00017F7Eu;
-    /* 0x017F7E jsr $66de.w yields inside 0066DE; capture exits here via F3_EXIT=017F7E.
-     * 0x017F84..0x017FB4 (no capture reaches it yet, not counted) checks input tables at
-     * 0x017FB6/0x017FBB via Kk_0078C0 after 0x0066DE returns with A2+0x5E != 0. */
-    return 0;
+    push_long(m, r, 0x017F82u);                                    /* 0x017F7E jsr $66de.w */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x017F82 */
+    return Kk_017F82(m, r);                                        /* the script is finished: the loop goes on at 0x017F82 */
 }

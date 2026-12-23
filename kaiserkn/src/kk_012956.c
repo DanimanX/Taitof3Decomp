@@ -137,7 +137,7 @@ L_005BC4:
     wr16(m, a2 + 0x9Au, 0x0032u);                                      /* 0x005BDE move.w #$32, $9a(a2) */
 L_005BE4:
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005BE4 movea.l $78(a2), a0 */
-    r->pc = 0x005BE8u; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005BE8 jmp (a0) */
 L_005BEA:
     push_long(m, r, 0x005BEEu);                                        /* 0x005BEA jsr $66de(pc) */
     r->pc = 0x0066DEu;
@@ -172,7 +172,7 @@ L_005D0C:
     wr8(m, a2 + 0x01u, (uint8_t)(rd8(m, a2 + 0x01u) & 0xDFu));         /* 0x005D0C bclr.b #$5, $1(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x005D12 clr.w $5e(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005D16 movea.l $78(a2), a0 */
-    r->pc = 0x005D1Au; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005D1A jmp (a0) */
 L_012956:
     wr16(m, a2 + 0x5Au, 0x0034u);                                      /* 0x012956..0x01295C move.w #$34, $5a(a2) ; jmp $5ca8.w */
     goto L_005CA8;

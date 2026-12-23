@@ -1,32 +1,13 @@
 /* ROM 0x013B38: thunk to the walk state at 0x005690 (speed $44(a2)); leaves through jmp ($78(A2)). */
 #include "kk_auto.h"
 
-/* 0x03C558 keeps D0 as a long (swap ; move.l d0,(a1)+). Kk_0066DE's static copy truncates it to
- * a word, so redo the high halves of the hitbox entries and of D0. hi = D0's high word before. */
-static void s_fix_03c558(const f3mem_t *m, f3regs_t *r, uint32_t hi)
-{
-    uint32_t a2 = r->a[2], hb, e, n, i;
-    if (rd8(m, a2) & 0x04u) return;                     /* 0x0068DE: not called */
-    hb = rd32(m, r->a[4] + 8u);
-    if (hb == 0u) return;                               /* 0x03C56C */
-    if (!(rd8(m, a2 + 0x0Cu) & 0x01u)) {                /* 0x03C5A8..0x03C5BC */
-        n = (uint32_t)rd16(m, hb) + 1u;
-        e = rd32(m, r->a[5] + 0x40F8u) - n * 8u;
-        for (i = 0; i < n; i++) {
-            uint16_t x = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, hb + 2u + i * 8u) - rd16(m, hb + 4u + i * 8u));
-            wr16(m, e + i * 8u, x);
-            hi = (uint32_t)x << 16;
-        }
-    }
-    r->d[0] = hi | (r->d[0] & 0xFFFFu);
-}
-
-/* jsr $66de yields at 0x006906 (move.w #1,-(a7) ; jsr $a86), ending the segment there;
- * SP still at the callee level tells the yield apart from a failing sub-call. */
-#define CALL(fn, ret) do { uint32_t sp_ = r->a[7], hi_ = r->d[0] & 0xFFFF0000u; push_long(m, r, (ret)); \
-    if (fn(m, r) < 0) { if (fn != Kk_0066DE || r->a[7] != sp_ - 4u) return -1; \
-        s_fix_03c558(m, r, hi_); \
-        push_word(m, r, 1u); push_long(m, r, 0x0000690Au); r->pc = 0x000A86u; return 0; } } while (0)
+/* jsr to a routine that may wait for the next frame (jsr $a86 inside): the task then resumes at `ret`, so leave at once. */
+#define CALLPC_Kk_0076F0 0x0076F0u
+#define CALLPC_Kk_0066D0 0x0066D0u
+#define CALLPC_Kk_0066DE 0x0066DEu
+#define CALL(fn, ret) do { push_long(m, r, (ret)); r->pc = CALLPC_##fn; \
+    if (fn(m, r) < 0) return -1; \
+    if (r->pc == 0x000A86u) return 0; } while (0)
 
 int Kk_013B38(const f3mem_t *m, f3regs_t *r)
 {

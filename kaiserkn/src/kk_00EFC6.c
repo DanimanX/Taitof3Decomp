@@ -6,28 +6,8 @@
 /* ROM 0x007A58: test throw eligibility and directional input. */
 static int check_throw(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t self = r->a[2];
-    uint32_t opponent = rd32(m, self + 0x6Cu);                     /* 0x007A58 */
-    uint8_t flags = rd8(m, opponent);
-
-    r->a[3] = opponent;
-    if (!(flags & 0x80u) &&                                       /* 0x007A5C..0x007A62 */
-        (!(flags & 0x10u) || rd16(m, opponent + 0x1Au) == 0u) &&  /* 0x007A64..0x007A70 */
-        ((uint16_t)r->d[1] == 3u || !(rd8(m, opponent + 1u) & 4u)) && /* 0x007A72..0x007A7E */
-        !(flags & 4u) && rd16(m, opponent + 0xA6u) == 0u) {       /* 0x007A80..0x007A8C */
-        int16_t mode = (int16_t)r->d[1];
-        if (mode < 2) {
-            uint8_t direction = (uint8_t)(~rd8(m, self + 0x67u) & 0xFu);
-            r->d[1] = (r->d[1] & 0xFFFFFF00u) | direction;         /* 0x007A92..0x007A98 / 0x007ACE..0x007AD4 */
-            if (direction == 4u || direction == 8u)
-                return -1;                                       /* 0x007AA8 / 0x007AB8 / 0x007AE6 (no capture reaches it yet, not counted) */
-        } else {
-            return -1;                                           /* 0x007AE6 (no capture reaches it yet, not counted) */
-        }
-    }
-    r->d[0] = UINT32_MAX;                                         /* 0x007A54 */
-    r->a[7] += 4u;                                                /* 0x007A56 */
-    return 0;
+    r->pc = 0x007A58u;                                             /* 0x007A58 has its own file */
+    return Kk_007A58(m, r);
 }
 
 /* ROM 0x005B6E: prepare the ground attack and run until its continuation. */
@@ -145,8 +125,12 @@ int Kk_00EFC6(const f3mem_t *m, f3regs_t *r)
         r->d[0] = 1u;                                           /* 0x00EFF0 */
         r->d[1] = 0u;                                           /* 0x00EFF2 */
         push_long(m, r, 0x00EFF8u);                             /* 0x00EFF4 */
-        if (check_throw(m, r) < 0 || (int16_t)r->d[0] >= 0)     /* 0x00EFF8..0x00EFFA */
-            return -1;                                           /* 0x00F7E8 (no capture reaches it yet, not counted) */
+        if (check_throw(m, r) < 0)
+            return -1;
+        if ((int16_t)r->d[0] >= 0) {                             /* 0x00EFF8..0x00EFFA */
+            r->pc = 0x00F7E8u;                                 /* goes on in its own file (stack untouched) */
+            return 0;
+        }
     }
 
     push_long(m, r, 0x00F002u);                                  /* 0x00EFFE */
@@ -156,8 +140,12 @@ int Kk_00EFC6(const f3mem_t *m, f3regs_t *r)
         r->d[0] = 5u;                                           /* 0x00F008 */
         r->d[1] = 1u;                                           /* 0x00F00A */
         push_long(m, r, 0x00F010u);                             /* 0x00F00C */
-        if (check_throw(m, r) < 0 || (int16_t)r->d[0] >= 0)     /* 0x00F010..0x00F012 */
-            return -1;                                           /* 0x00F892 (no capture reaches it yet, not counted) */
+        if (check_throw(m, r) < 0)
+            return -1;
+        if ((int16_t)r->d[0] >= 0) {                             /* 0x00F010..0x00F012 */
+            r->pc = 0x00F892u;                                 /* goes on in its own file (stack untouched) */
+            return 0;
+        }
     }
 
     push_long(m, r, r->d[0]);                                    /* 0x00F016 */

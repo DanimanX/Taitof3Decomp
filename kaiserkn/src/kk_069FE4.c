@@ -145,6 +145,8 @@ int Kk_069FE4(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x06A01Eu: goto L_06A01E;
+    case 0x06A032u: goto L_06A032;
     case 0x069FE4u: goto L_069FE4;
     case 0x06A008u: goto L_06A008;
     case 0x06A00Cu: goto L_06A00C;

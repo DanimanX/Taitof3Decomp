@@ -77,6 +77,7 @@ int Kk_01BA14(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01BA20u: goto L_01BA20;
     case 0x01BA30u: goto L_01BA30;
     case 0x01BA84u: goto L_01BA84;
     default: goto L_01BA14;
@@ -86,6 +87,7 @@ L_01BA14:
     push_long(m, r, 0x01BA20u);                                        /* 0x01BA1C jsr $1b962(pc) */
     if (Kk_01B962(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_01BA20:
     if ((int16_t)(uint16_t)r->d[0] >= 0) { r->pc = 0x01B8B8u; return 0; } /* 0x01BA20..0x01BA22 tst.w d0 ; bpl.w $1b8b8 */
     wr16(m, a2 + 0x58u, 0x0006u);                                      /* 0x01BA26 move.w #$6, $58(a2) */
 L_01BA2C:

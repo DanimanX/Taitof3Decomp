@@ -5,6 +5,8 @@
 static int sKk_005708(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
+
+    if (r->pc == 0x00575Cu) goto L_00575C;                           /* back from 0x0066DE, which yielded */
     uint32_t d0;
 
     push_long(m, r, r->d[0]);                                      /* 0x005708 movem.l d0,-(a7) */
@@ -45,6 +47,7 @@ static int sKk_005708(const f3mem_t *m, f3regs_t *r)
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x00575C */
 
+L_00575C:
     wr16(m, a2 + 0x98u, rd16(m, a2 + 0x62u));                      /* 0x00575C move.w $62(a2),$98(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005762 movea.l $78(a2),a0 */
     { r->pc = r->a[0]; return 0; }                              /* 0x005766 jmp (a0) (stack untouched) */
@@ -53,6 +56,8 @@ static int sKk_005708(const f3mem_t *m, f3regs_t *r)
 int Kk_00EEE4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
+
+    if (r->pc == 0x00575Cu) return sKk_005708(m, r);
 
     wr16(m, a2 + 0x5Au, 0x0001u);                                  /* 0x00EEE4 jmp $5690.w ; 0x005690 move.w #$1,$5a(a2) */
     r->d[0] = rd32(m, a2 + 0x44u);                                 /* 0x005696 move.l $44(a2),d0 */

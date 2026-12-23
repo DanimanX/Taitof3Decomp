@@ -119,8 +119,8 @@ L_0310D2:
     r->a[3] = rd32(m, r->a[7]); r->a[7] += 4u;
     /* 0x0310E6: move.w #$ffff, d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0xFFFFu;
-    /* 0x0310EA: rts */
-    r->pc = 0x0310EAu;
+    r->pc = rd32(m, r->a[7]);                                      /* 0x0310EA rts */
+    r->a[7] += 4u;
     return 0;
 
 L_0310EC:
@@ -140,7 +140,7 @@ L_0310EC:
     r->a[3] = rd32(m, r->a[7]); r->a[7] += 4u;
     /* 0x0310F4: clr.w d0 */
     r->d[0] = r->d[0] & 0xFFFF0000u;
-    /* 0x0310F6: rts */
-    r->pc = 0x0310F6u;
+    r->pc = rd32(m, r->a[7]);                                      /* 0x0310F6 rts */
+    r->a[7] += 4u;
     return 0;
 }

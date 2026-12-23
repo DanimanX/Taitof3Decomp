@@ -55,6 +55,7 @@ int Kk_00120C(const f3mem_t *m, f3regs_t *r)
         if (!sKk_001200(m, r)) return 0;
         r->sr |= 4u;                                               /* 0x001256 clr.b d5: Z set for the bne.w at 0x00120C */
     }
+    r->pc = r->a[1];                                               /* every way out ends in 0x001236 jmp (a1) */
     if ((r->sr & 4u) == 0u) {                                      /* 0x00120C bne.w $1236 */
         return 0;                                                  /* 0x001236 jmp (a1) (stack untouched) */
     }

@@ -11,6 +11,7 @@ int Kk_035FE2(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x035FFEu: goto L_035FFE; /* from the table at 0x035F22 */
     case 0x035FE2u: goto L_035FE2;
     case 0x035FEEu: goto L_035FEE;
     case 0x036008u: goto L_036008;
@@ -33,6 +34,7 @@ L_035FEE:                                                          /* resumes he
     }
     if ((uint16_t)r->d[2] > 0x009Au)                               /* 0x035FF6 cmpi.w #$9a,d2 ; 0x035FFA bhi.w $35fe2 */
         goto L_035FE2;
+L_035FFE:
     r->d[0] = set_word(r->d[0], 0x001Fu);                          /* 0x035FFE move.w #$1f,d0 */
     push_long(m, r, 0x00036008u);                                  /* 0x036002 jsr $2a96a.l */
     r->pc = 0x02A96Au;

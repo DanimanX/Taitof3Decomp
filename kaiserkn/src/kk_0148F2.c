@@ -27,6 +27,7 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
     uint32_t a3 = r->a[3];
     uint16_t d0w;
 
+    if (r->pc == 0x01497Eu) goto L_01497E;                           /* back from the call, which yielded */
     wr16(m, a3 + 8u, (uint16_t)r->d[0]);                           /* 0x0148F2 move.w d0, $8(a3) */
     r->d[0] = set_word(r->d[0], 0x0032u);                          /* 0x0148F6 move.w #$32, d0 */
     push_long(m, r, 0x000148FEu);                                  /* 0x0148FA jsr $7c68.w */
@@ -93,6 +94,7 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x01497E */
+L_01497E:
     r->d[6] = rd32(m, r->a[7]);                                    /* 0x01497E movem.l (a7)+, d6/a1/a3 */
     r->a[1] = rd32(m, r->a[7] + 4u);
     r->a[3] = rd32(m, r->a[7] + 8u);
@@ -115,6 +117,6 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
         { r->pc = r->a[0]; return 0; }                                                  /* 0x01484E jmp (a0) (stack untouched) */
     }
 
-    /* 0x014850 (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x014850u;                                             /* the rest of the loop is in Kk_0147B8 */
+    return Kk_0147B8(m, r);
 }

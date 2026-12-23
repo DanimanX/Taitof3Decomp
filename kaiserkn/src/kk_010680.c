@@ -173,5 +173,6 @@ L_010990:
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a2 + 0x67u);            /* 0x010990 move.b $67(a2), d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | (uint8_t)~(uint8_t)r->d[0];    /* 0x010994 not.b d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | (uint8_t)((uint8_t)r->d[0] & 0x0Fu); /* 0x010996 andi.b #$f, d0 */
+    r->sr = (uint16_t)((r->sr & ~4u) | ((uint8_t)r->d[0] == 0u ? 4u : 0u)); /* the beq.b at 0x01099A tests this Z */
     return tail(m, r, Kk_01099A, 0x01099Au);
 }

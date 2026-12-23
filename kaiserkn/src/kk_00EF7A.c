@@ -5,6 +5,7 @@ int Kk_00EF7A(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x00EF86u) goto L_00EF86;                           /* back from the call, which yielded */
     if ((rd8(m, a2) & 0x80u) != 0u) goto L_00EF86;                     /* 0x00EF7A..0x00EF80 btst.b #$7, $0(a2) ; bne.b $ef86 */
     push_long(m, r, 0x00EF86u);                                        /* 0x00EF82 jsr $eef0(pc) */
     if (Kk_00EEF0(m, r) < 0) return -1;

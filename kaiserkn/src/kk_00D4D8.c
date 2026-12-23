@@ -17,6 +17,7 @@ int Kk_00D4D8(const f3mem_t *m, f3regs_t *r)
         if (r->pc != 0x00D54Au) return 0;   /* rts to another caller of 0x0066DE */
     }
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x00D51Eu: goto L_00D51E;
     case 0x00D54Au: goto L_00D54A;
     default: break;
     }

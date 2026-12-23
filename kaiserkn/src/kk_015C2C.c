@@ -150,8 +150,8 @@ int Kk_015C2C(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015C42..0x015C44 tst.w d0 ; bpl.w $167c6 */
-        /* 0x0167C6 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0167C6u;                                     /* goes on in its own file (stack untouched) */
+        return 0;
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x015C48 movem.l d0,-(a7) */

@@ -41,6 +41,7 @@ int Kk_03A39E(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w;
 
+    if (r->pc == 0x03A3B6u) goto L_03A3B6;                           /* back from the call, which yielded */
     r->d[0] = set_word(r->d[0], 0x0080u);                          /* 0x03A39E move.w #$80, d0 */
     r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                   /* 0x03A3A2 swap d0 */
     push_long(m, r, 0x0003A3A8u);                                  /* 0x03A3A4 jsr $1ffa.w */
@@ -58,6 +59,7 @@ int Kk_03A39E(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
+L_03A3B6:
     push_long(m, r, 0x0003A3BAu);                                  /* 0x03A3B6 jsr $1ffa.w */
     if (Kk_001FFA(m, r) < 0) {
         return -1;

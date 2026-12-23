@@ -26,6 +26,7 @@ int Kk_004224(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a1;
 
     switch (r->pc) {
+    case 0x004244u: goto L_004244;
     case 0x004224u:
         goto L_004224;
     case 0x00426Au:
@@ -55,6 +56,7 @@ L_004224:
         if (rc < 0) return -1;
         if (rc != 0) return 0;                                     /* it yielded: DMA queue full */
     }
+L_004244:
     if (rd16(m, a5 - 0x1E8Cu) != 0u)                               /* 0x004244 tst.w -$1e8c(a5) */
         goto L_00428C;                                             /* 0x004248 bne.b $428c */
     if (call_word(m, r, 2u, 0x004252u, Kk_000C4C) < 0) return -1;  /* 0x00424A, 0x00424E, 0x004252 */

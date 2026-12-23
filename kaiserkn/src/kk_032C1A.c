@@ -16,6 +16,7 @@ int Kk_032C1A(const f3mem_t *m, f3regs_t *r)
     uint16_t s5a;
 
     switch (r->pc) {
+    case 0x032C36u: goto L_032C36;
     case 0x032C1Au: break;
     default: return -1;
     }
@@ -38,6 +39,7 @@ int Kk_032C1A(const f3mem_t *m, f3regs_t *r)
         return sKk_02A8A2_yield(m, r);
     }
 
+L_032C36:
     /* 0x032C36 bra.w $32b90 */
     s5a = rd16(m, a3 + 0x5Au);                                       /* 0x032B90..0x032BB4 */
     if (s5a == 0x002Fu || s5a == 0x0030u || s5a == 0x0031u || s5a == 0x0032u) {

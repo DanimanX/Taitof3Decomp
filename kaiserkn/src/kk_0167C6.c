@@ -4,7 +4,6 @@
 int Kk_0167C6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
-    const int task = r->pc == 0x0167C6u;                           /* entered by its address: the wait is a real yield */
 
     /* 0x0167C6 move.l #$60000, d6 */
     r->d[6] = 0x00060000u;
@@ -50,15 +49,13 @@ int Kk_0167C6(const f3mem_t *m, f3regs_t *r)
 
     /* 0x01684C tst.b $6(a4) ; 0x016850 bne.b $16860 */
     while (rd8(m, r->a[4] + 6u) == 0u) {
-        uint32_t sp;
         /* 0x016852 movem.l d6, -(a7) */
         push_long(m, r, r->d[6]);
         /* 0x016856 jsr $66de.w */
-        sp = r->a[7];
         push_long(m, r, 0x0001685Au);
-        r->pc = task ? 0x0066DEu : 0u;
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
-            return !task && r->a[7] == sp - 4u ? 0 : -1;           /* any other caller: it stops at 0x006902, before the yield */
+            return -1;
         if (r->pc == 0x000A86u)
             return 0;                                              /* waits one frame; 0x01685A goes on in Kk_0167DA */
         /* 0x01685A movem.l (a7)+, d6 */

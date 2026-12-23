@@ -66,6 +66,8 @@ int Kk_01F1FA(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a5 = r->a[5];
 
+    if (r->pc == 0x01F21Eu) goto L_01F21E;                         /* the moves come back here through $78(a2) */
+
     wr32(m, a2 + 0x78u, 0x0001F21Eu);                              /* 0x01F1FA move.l #$1f21e,$78(a2) */
     if (rd16(m, a5 + 0x45ACu) == 0x000Bu &&                        /* 0x01F202..0x01F208 cmpi.w #$b,$45ac(a5) ; bne.b $1f21e */
         rd16(m, a5 + 0x13A4u) == 0x0001u &&                        /* 0x01F20A..0x01F210 cmpi.w #$1,$13a4(a5) ; bne.b $1f21e */
@@ -73,6 +75,7 @@ int Kk_01F1FA(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x58u, 0x002Eu);                              /* 0x01F218 move.w #$2e,$58(a2) */
     }
 
+L_01F21E:
     wr16(m, a2 + 0x1Au, 0u);                                       /* 0x01F21E clr.w $1a(a2) */
     wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x04u));          /* 0x01F222 bclr.b #$2,$1(a2) */
 

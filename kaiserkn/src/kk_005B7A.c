@@ -58,7 +58,7 @@ L_005B7C:
                 wr16(m, a2 + 0x9Au, 0x0032u);                      /* 0x005BDE move.w #$32,$9a(a2) */
             }
             r->a[0] = rd32(m, a2 + 0x78u);                         /* 0x005BE4 movea.l $78(a2),a0 */
-            r->pc = 0x005BE8u;                                     /* stop before the indirect jump */
+            r->pc = r->a[0];                                           /* 0x005BE8 jmp (a0) */
             return 0;
         }
 

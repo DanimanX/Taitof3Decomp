@@ -30,6 +30,7 @@ int Kk_0201AE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t self = r->a[2];
 
+    if (r->pc == 0x0202DCu) goto L_0202DC;                           /* back from the call, which yielded */
     while (rd16(m, self + 0x5Eu) == 0u) {                         /* 0x0201AE..0x0201B2 */
         if (!(rd8(m, self + 2u) & 8u) &&                          /* 0x0201B6..0x0201BC */
             rd8(m, r->a[4] + 6u) == 1u) {                        /* 0x0201C0..0x0201C6 */
@@ -63,6 +64,7 @@ int Kk_0201AE(const f3mem_t *m, f3regs_t *r)
         if (Kk_0066DE(m, r) < 0)
             return -1;
         if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x0202DC */
+L_0202DC:
         r->d[6] = rd32(m, r->a[7]);                              /* 0x0202DC */
         r->a[7] += 4u;                                            /* 0x0202E0 */
     }

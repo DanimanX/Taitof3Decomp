@@ -41,6 +41,7 @@ int Kk_01A240(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01A24Cu: goto L_01A24C;
     case 0x00593Au: goto L_00593A;
     case 0x005B10u: goto L_005B10;
     default: goto L_01A240;
@@ -121,7 +122,7 @@ L_005AF6:
     wr8(m, a2, (uint8_t)(rd8(m, a2) & 0x7Fu));                         /* 0x005AF6 bclr.b #$7, $0(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x005AFC clr.w $5e(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005B00 movea.l $78(a2), a0 */
-    r->pc = 0x005B04u; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005B04 jmp (a0) */
 L_005B06:
     wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));         /* 0x005B06 ori.b #$f, $67(a2) */
     push_long(m, r, 0x005B10u);                                        /* 0x005B0C jsr $66de(pc) */
@@ -140,6 +141,7 @@ L_01A240:
     push_long(m, r, 0x01A24Cu);                                        /* 0x01A248 jsr $1a196(pc) */
     if (Kk_01A196(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_01A24C:
     if ((int16_t)(uint16_t)r->d[0] >= 0) { r->pc = 0x01A0EAu; return 0; } /* 0x01A24C..0x01A24E tst.w d0 ; bpl.w $1a0ea */
     wr16(m, a2 + 0x58u, 0x0005u);                                      /* 0x01A252 move.w #$5, $58(a2) */
 L_01A258:

@@ -11,6 +11,7 @@
 int Kk_02EB04(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x02EB5Cu: goto L_02EB5C;   /* entry: handler in the weight table 0x02E8E8 */
     case 0x02EB1Cu: goto L_02EB1C;
     case 0x02EB44u: goto L_02EB44;
     case 0x02EB58u: goto L_02EB58;

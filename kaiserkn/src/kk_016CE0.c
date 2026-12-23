@@ -55,6 +55,7 @@ int Kk_016CE0(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x005A02u: goto L_005A02;
     case 0x005B10u: goto L_005B10;
+    case 0x016CE6u: goto L_016CE6;                                     /* state 0x42 of the table 0x016B4C */
     case 0x016D1Cu: goto L_016D1C;
     default: goto L_016CE0;
     }
@@ -95,7 +96,7 @@ L_0059F8:
 L_005A02:
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                          /* 0x005A02 move.w $62(a2), $a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005A08 movea.l $78(a2), a0 */
-    r->pc = 0x005A0Cu; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005A0C jmp (a0) */
 L_005A70:
     r->d[7] = 0x0u;                                                    /* 0x005A70..0x005A72 moveq #$0, d7 ; bra.b $5a76 */
     goto L_005A76;
@@ -136,7 +137,7 @@ L_005AF6:
     wr8(m, a2, (uint8_t)(rd8(m, a2) & 0x7Fu));                         /* 0x005AF6 bclr.b #$7, $0(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x005AFC clr.w $5e(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005B00 movea.l $78(a2), a0 */
-    r->pc = 0x005B04u; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005B04 jmp (a0) */
 L_005B06:
     wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));         /* 0x005B06 ori.b #$f, $67(a2) */
     push_long(m, r, 0x005B10u);                                        /* 0x005B0C jsr $66de(pc) */
@@ -152,6 +153,7 @@ L_005B10:
     goto L_005AE4;                                                     /* 0x005B28 bra.b $5ae4 */
 L_016CE0:
     wr16(m, a2 + 0x0Cu, (uint16_t)(rd16(m, a2 + 0x0Cu) ^ 0x0100u));    /* 0x016CE0 eori.w #$100, $c(a2) */
+L_016CE6:
     if ((rd8(m, a2 + 0x03u) & 0x02u) != 0u) goto L_016D60;             /* 0x016CE6..0x016CEC btst.b #$1, $3(a2) ; bne.b $16d60 */
     wr16(m, a2 + 0x58u, 0x0042u);                                      /* 0x016CEE move.w #$42, $58(a2) */
     wr16(m, a2 + 0x5Au, 0x0062u);                                      /* 0x016CF4 move.w #$62, $5a(a2) */

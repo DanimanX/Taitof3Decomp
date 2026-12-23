@@ -132,6 +132,7 @@ int Kk_055C24(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x055E30u: goto L_055E30;
     case 0x00055C24u: goto L_055C24;
     case 0x00055C80u: goto L_055C80;
     case 0x00055C90u: goto L_055C90;

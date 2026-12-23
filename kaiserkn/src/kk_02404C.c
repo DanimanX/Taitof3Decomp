@@ -113,6 +113,12 @@ int Kk_02404C(const f3mem_t *m, f3regs_t *r)
     uint16_t count;
     uint16_t x;
     switch (r->pc) {
+    case 0x024100u:
+    case 0x024130u:
+    case 0x02415Eu:
+    case 0x024186u:
+    case 0x0244D6u: caller = r->pc; goto returned;
+    case 0x0241BEu: goto L_0241BE;
     case 0x02404Cu: break;
     case 0x0240B4u: goto L_0240B4;
     case 0x024748u: goto L_024748;
@@ -268,6 +274,7 @@ L_024776:
     if (rd8(m, r->a[5] + 0x13A9u) & 1u) return draw_frame(m, r);      /* 0x024776, 0x02477C */
     caller = rd32(m, r->a[7]);                                        /* 0x02477E */
     r->a[7] += 4u;
+returned:
     switch (caller) {
     case 0x024100u: goto L_024100;
     case 0x024130u: goto L_024124;                                    /* 0x024130 */

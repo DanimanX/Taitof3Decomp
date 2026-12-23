@@ -69,6 +69,11 @@ int Kk_042FB8(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     switch (r->pc) {
+    case 0x04317Eu: goto L_04317E;
+    case 0x043140u: goto L_043140;
+    case 0x04312Cu: goto L_04312C;
+    case 0x04306Eu: goto L_04306E;
+    case 0x043056u: goto L_043056;
     case 0x042FB8u: goto L_042FB8;
     case 0x040E68u: goto L_040E68;                                 /* retry of a queued upload */
     case 0x042FC0u: goto L_042FC0;
@@ -155,6 +160,7 @@ L_043056:
     if (rc != 0) {
         return rc > 0 ? 0 : -1;
     }
+L_04306E:
     wr32(m, r->a[6] - 0x10u, 0x00C00000u);                         /* 0x04306E move.l #$c00000,-$10(a6) */
     d0w = rd16(m, r->a[6] - 0x20u);                                /* 0x043076 move.w -$20(a6),d0 */
     r->d[0] = set_word(r->d[0], d0w);
@@ -244,6 +250,7 @@ L_0430AC:
         if (rc != 0) {
             return rc > 0 ? 0 : -1;
         }
+L_04312C:
         r->d[0] = rd32(m, r->a[7]); r->a[7] += 4u;                 /* 0x04312C movem.l (a7)+,d0/d3 */
         r->d[3] = rd32(m, r->a[7]); r->a[7] += 4u;
         d3w = (uint16_t)r->d[3];
@@ -280,6 +287,7 @@ L_04315A:
     if (rc != 0) {
         return rc > 0 ? 0 : -1;
     }
+L_04317E:
     r->d[0] = rd32(m, r->a[7]); r->a[7] += 4u;                     /* 0x04317E movem.l (a7)+,d0 */
     push_word(m, r, 1u);                                           /* 0x043182 move.w #$1,-(a7) */
     push_long(m, r, 0x0004318Au);                                  /* 0x043186 jsr $a86.w */

@@ -7,6 +7,7 @@ int Kk_064050(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     switch (r->pc) {
+    case 0x064064u: goto L_064064;
     case 0x00064050u:
         goto L_064050;
     case 0x0006405Eu:
@@ -35,6 +36,7 @@ L_06405E:
     }
     r->a[7] += 4u;                                                 /* 0x064102 rts */
 
+L_064064:
     wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x20u));/* 0x064064 bclr.b #$5, $67c2(a5) */
     wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x40u));/* 0x06406A bclr.b #$6, $67c2(a5) */
     push_long(m, r, 0x00064074u);                                  /* 0x064070 jsr $cfe.w */

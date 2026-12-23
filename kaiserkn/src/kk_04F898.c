@@ -51,6 +51,11 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
     const uint32_t base = r->a[5];
 
     switch (r->pc) {
+    case 0x04F570u: goto L_04F570;
+    case 0x04F994u:
+    case 0x04F9E0u: goto fade_in;
+    case 0x04F9BAu: goto fade_out;
+    case 0x04FA00u: goto clear_background;
     case 0x04F898u: {
         /* 0x04F898, 0x04F89C, 0x04F89E, 0x04F8A0 */
         r->a[0] = base + 0x5EA8u;
@@ -227,8 +232,9 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
             goto fade_out;
         case 0x04FA00u:
             goto clear_background;
-        default:
-            return -1;
+        default: /* called from another place */
+            r->pc = ret;
+            return 0;
         }
     }
 
@@ -251,6 +257,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
     }
 
 inactive:
+L_04F570:
     return yield_frames(m, r, 1u, 0x04F578u);                          /* 0x04F570 move.w #1,-(a7); 0x04F574 jsr $a86.w */
 
 start_second_task:

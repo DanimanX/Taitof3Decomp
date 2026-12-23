@@ -6,6 +6,7 @@ int Kk_064188(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0641B4u: goto L_0641B4;
     case 0x00064188u:
         push_word(m, r, 0x0001u);                                  /* 0x064188 move.w #$1, -(a7) */
         push_long(m, r, 0x00064190u);                              /* 0x06418C jsr $a86.w */
@@ -45,6 +46,7 @@ L_0028A2:
         if (ra != 0x000641B4u) { r->pc = ra; return 0; }                 /* called from another place */
     }
 
+L_0641B4:
     wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x20u)); /* 0x0641B4 bclr.b #$5, $67c2(a5) */
     push_long(m, r, 0x000641BEu);                                  /* 0x0641BA jsr $cfe.w */
     r->a[6] = rd32(m, 0x0040E162u);                                /* 0x000CFE movea.l $40e162.l, a6 */

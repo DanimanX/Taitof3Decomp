@@ -5,6 +5,7 @@ int Kk_00EF5A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x00EF66u) goto L_00EF66;                           /* back from the call, which yielded */
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x00EF5A..0x00EF60 btst.b #$7,$0(a2) ; bne.b $ef66 */
         push_long(m, r, 0x0000EF66u);                              /* 0x00EF62 jsr $eef0(pc) */
         if (Kk_00EEF0(m, r) < 0) {
@@ -13,6 +14,7 @@ int Kk_00EF5A(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
     }
 
+L_00EF66:
     /* 0x00EF66 jmp $58a2.w */
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x0058A2..0x0058A8 btst.b #$7,$0(a2) ; bne.w $5922 */
         if ((int32_t)rd32(m, a2 + 8u) <= 0) {                      /* 0x005922..0x005926 tst.l $8(a2) ; bgt.b $5930 */

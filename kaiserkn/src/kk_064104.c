@@ -76,6 +76,7 @@ int Kk_064104(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x064114u: goto L_064114;
     case 0x00064104u:
         goto L_064104;
     case 0x0006411Cu:
@@ -93,6 +94,7 @@ L_064104:
     if (sKk_05C3F8(m, r) < 0) {
         return -1;
     }
+L_064114:
     push_word(m, r, 1u);                                           /* 0x064114 move.w #$1,-(a7) */
     push_long(m, r, 0x0006411Cu);                                  /* 0x064118 jsr $a86.w */
     r->pc = 0x000A86u;

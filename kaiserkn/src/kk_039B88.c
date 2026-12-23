@@ -19,6 +19,7 @@ static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
 int Kk_039B88(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x039BA4u: goto L_039BA4;
     case 0x039BC8u: goto L_039BC8;   /* other entry of this span */
     case 0x039BAEu: goto L_039BAE;
     case 0x039BC6u: goto L_039BC6;
@@ -39,6 +40,7 @@ L_039B88:
     if (Kk_001FFA(m, r) < 0) return -1;
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 3u));             /* 0x039B9E andi.w #$3, d0 */
     if ((uint16_t)r->d[0] != 0u) goto L_039BB2;                        /* 0x039BA2 bne.b $39bb2 */
+L_039BA4:
     r->d[0] = set_word(r->d[0], 0x2Eu);                                /* 0x039BA4 move.w #$2e, d0 */
     push_long(m, r, 0x039BAEu);                                        /* 0x039BA8 jsr $2a96a.l */
     r->pc = 0x02A96Au;

@@ -48,8 +48,11 @@ static int sKk_017D9C(const f3mem_t *m, f3regs_t *r)
     if (rd8(m, r->a[4] + 6u) == 0u) {                              /* 0x017DF6..0x017DFA tst.b $6(a4) ; bne.b $17e0a */
         push_long(m, r, r->d[6]);                                  /* 0x017DFC movem.l d5-d6,-(a7) */
         push_long(m, r, r->d[5]);
-        r->pc = 0x00017E00u;
-        return 0;                                                  /* 0x017E00 jsr $66de.w (exit before frame-wait coroutine) */
+        push_long(m, r, 0x017E04u);                                /* 0x017E00 jsr $66de.w */
+        r->pc = 0x0066DEu;
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x017E04 */
+        return Kk_017DF4(m, r);                                    /* the script is finished: the loop goes on at 0x017E04 */
     }
 
     r->pc = 0x017E0Au;

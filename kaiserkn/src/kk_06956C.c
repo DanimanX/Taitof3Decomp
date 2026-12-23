@@ -134,6 +134,7 @@ int Kk_06956C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x069638u: goto L_069638;
     case 0x06956Cu: goto L_06956C;
     case 0x069570u: goto L_069570;
     case 0x0695F2u: goto L_0695F2;
@@ -207,7 +208,10 @@ L_069624:
 L_06962C:
     r->a[7] += 2u;                                                  /* 0x06962C addq.l #$2, a7 */
     r->d[0] = set_word(r->d[0], 0x0065u);                           /* 0x06962E move.w #$65, d0 */
+    r->pc = 0x05C6D8u;
     if (call(m, r, 0x00069638u, Kk_05C6D8) < 0) return -1;          /* 0x069632 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x069638 */
+L_069638:
     if ((rd8(m, a5 + 0x67C2u) & 0x20u) != 0u) goto L_069624;        /* 0x069638..0x06963E btst.b #$5, $67c2(a5) ; bne.b $69624 */
     if (enter(m, r, 0x00069644u, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069640 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;

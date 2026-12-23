@@ -29,6 +29,7 @@ int Kk_00D1CE(const f3mem_t *m, f3regs_t *r)
         if (r->pc != 0x00D216u && r->pc != 0x00D2BEu) return 0;   /* rts to another caller of 0x0066DE */
     }
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x00D202u: goto L_00D202;
     case 0x00D216u: goto L_00D216;
     case 0x00D2BEu: goto L_00D2BE;
     default: break;

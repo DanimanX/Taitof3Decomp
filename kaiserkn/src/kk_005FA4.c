@@ -7,6 +7,7 @@ int Kk_005FA4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x005FFCu) goto L_005FFC;                           /* back from the call, which yielded */
     push_long(m, r, 0x00005FA8u);                                  /* 0x005FA4 jsr $66d0(pc) */
     if (Kk_0066D0(m, r) < 0) {
         return -1;
@@ -48,6 +49,7 @@ int Kk_005FA4(const f3mem_t *m, f3regs_t *r)
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005FFC */
 
+L_005FFC:
     wr16(m, a2 + 0x9Cu, rd16(m, a2 + 0x62u));                      /* 0x005FFC move.w $62(a2), $9c(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x006002 movea.l $78(a2), a0 */
     { r->pc = r->a[0]; return 0; }                              /* 0x006006 jmp (a0) (stack untouched) */

@@ -121,6 +121,7 @@ int Kk_087274(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x087328u: goto L_087328;
     case 0x087274u: goto L_087274;
     case 0x0872CAu: goto L_0872CA;
     case 0x0872E8u: goto L_0872E8;
@@ -176,6 +177,7 @@ L_08730C:
     r->d[0] = 0x0E00000Fu;                                          /* 0x08731E move.l #$e00000f, d0 */
     if (call(m, r, 0x00087328u, Kk_0874A6) < 0) return -1;          /* 0x087324 jsr $874a6(pc) */
     if (r->pc == 0x00000A86u) return 0;                             /* queue full: yielded inside the callee */
+L_087328:
     return yield(m, r, 0x0001u, 0x00087330u);                       /* 0x087328..0x08732C move.w #$1, -(a7) ; jsr $a86.w */
 L_087330:
     r->a[7] += 2u;                                                  /* 0x087330 addq.l #$2, a7 */

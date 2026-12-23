@@ -127,6 +127,9 @@ L_00D72C:
         r->a[7] += 6u;                                             /* 0x00D87C addq.l #$6,a7 */
     }
 
-    r->pc = 0x0000D87Eu;                                           /* 0x00D87E exit captured before jsr $66de.w */
-    return 0;
+    push_long(m, r, 0x00D882u);                                    /* 0x00D87E jsr $66de.w */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x00D882 */
+    return Kk_00D7BC(m, r);                                        /* the script is finished: it goes on at 0x00D882 */
 }

@@ -39,6 +39,8 @@ int Kk_06A59C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x06A5B0u: goto L_06A5B0;
+    case 0x06A5D6u: goto L_06A5D6;
     case 0x06A59Cu: goto L_06A59C;
     case 0x06A5AAu: goto L_06A5AA;
     case 0x06A5C6u: goto L_06A5C6;

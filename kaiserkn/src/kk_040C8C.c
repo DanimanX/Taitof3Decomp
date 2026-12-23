@@ -41,6 +41,9 @@ int Kk_040C8C(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x040C88u: goto L_040C88;
+    case 0x040D68u: goto L_040D68;
+    case 0x040CC4u: goto L_040CC4;
     case 0x040C82u: goto L_040C82;
     case 0x040C8Cu: goto L_040C8C;
     case 0x040C94u: goto L_040C94;
@@ -84,6 +87,7 @@ L_040CBC:
     push_long(m, r, 0x00040CC4u);                                  /* 0x040CC0 jsr $40dac(pc) */
 L_fade:
     if (fade_040DAC(m, r) == 0) return 0;
+L_040CC4:
     r->a[0] = 0x00611000u;                                              /* 0x040CC4 lea $611000.l,a0 */
     r->d[1] = 0x00001000u;                                              /* 0x040CCA move.l #$1000,d1 */
     push_long(m, r, 0x00040CD4u); if (Kk_001FC4(m, r) < 0) return -1;   /* 0x040CD0 jsr $1fc4.w */

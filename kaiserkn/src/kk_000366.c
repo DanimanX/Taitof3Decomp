@@ -20,5 +20,6 @@ int Kk_000366(const f3mem_t *m, f3regs_t *r)
     r->d[0] = 0x0000FFFFu;
     r->a[1] = a1;
     r->a[2] = a2;
+    r->pc = r->a[0];
     return 0;                                                      /* 0x00037E jmp (a0) (stack untouched) */
 }

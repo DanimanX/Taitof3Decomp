@@ -11,6 +11,7 @@ static int leave(f3regs_t *r, uint32_t pc)
 int Kk_038A4C(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x038A68u: goto L_038A68;
     case 0x038A7Cu: goto L_038A7C;
     case 0x038A8Au: goto L_038A8A;
     case 0x038A98u: goto L_038A98;
@@ -26,6 +27,7 @@ L_038A4C:
     push_long(m, r, 0x038A66u);                                        /* 0x038A62 jsr $1ffa.w */
     if (Kk_001FFA(m, r) < 0) return -1;
     if ((int16_t)r->d[0] < 0) goto L_038A80;                           /* 0x038A66 bmi.b $38a80 */
+L_038A68:
     if ((int8_t)rd8(m, rd32(m, r->a[3] + 0x2Cu) + 1u) < 0) goto L_038A80; /* 0x038A68 tst.b ([$2c, a3], $1); 0x038A70 bmi.b $38a80 */
     r->d[0] = set_word(r->d[0], 0x3Du);                                /* 0x038A72 move.w #$3d, d0 */
     push_long(m, r, 0x038A7Cu);                                        /* 0x038A76 jsr $2a96a.l */

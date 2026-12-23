@@ -367,10 +367,12 @@ int Kk_0124EC(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     int32_t d0l;
 
+    if (r->pc == 0x0124F8u) goto L_0124F8;                           /* back from the call, which yielded */
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x0124EC..0x0124F2 btst.b #$7,$0(a2) ; bne.b $12504 */
         push_long(m, r, 0x000124F8u);                              /* 0x0124F4 jsr $1243c(pc) */
         if (sKk_01243C(m, r) < 0) return -1;
         if (r->pc == 0x000A86u) return 0;                          /* yielded inside */
+L_0124F8:
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x0124F8..0x0124FA tst.w d0 ; bpl.w $12384 */
             { r->pc = 0x012384u; return 0; }                                              /* exits to 0x012384 (stack untouched) */
         }
@@ -419,8 +421,10 @@ int Kk_0124EC(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x01259A clr.w $62(a2) */
 
     while (rd8(m, r->a[4] + 6u) == 0u) {                           /* 0x01259E..0x0125A2 tst.b $6(a4) ; bne.b $125aa */
-        /* 0x0125A4 (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x000125A8u);                              /* 0x0125A4 jsr $66de.w ; 0x0125A8 bra.b $1259e */
+        r->pc = 0x0066DEu;
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x0125A8 */
     }
 
     wr16(m, a2 + 0xA2u, 0u);                                       /* 0x0125AA clr.w $a2(a2) */

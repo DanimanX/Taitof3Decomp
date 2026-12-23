@@ -41,6 +41,7 @@ static int ram_test_pass_00121A(const f3mem_t *m, f3regs_t *r, uint16_t pattern,
 
 int Kk_00121A(const f3mem_t *m, f3regs_t *r)
 {
+    r->pc = r->a[1];                                               /* every way out ends in 0x001236 jmp (a1) */
     if ((r->sr & 4u) == 0u) {                                      /* 0x00121A bne.w $1236 */
         return 0;                                                  /* 0x001236 jmp (a1) (stack untouched) */
     }

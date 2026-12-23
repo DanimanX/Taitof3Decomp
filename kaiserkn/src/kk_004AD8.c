@@ -307,6 +307,8 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
     const uint32_t a3 = r->a[3];
     const uint32_t a5 = r->a[5];
     switch (r->pc) {
+    case 0x004C38u: goto L_004C38;
+    case 0x004BBEu: goto L_004BBE;
     case 0x004AD8u: break;
     case 0x004B08u: goto L_004B08;
     case 0x004B4Cu: goto L_004B4C;
@@ -395,6 +397,7 @@ L_00AFAE:
         r->a[7] += 4u;
         if (ra != 0x004BBEu) { r->pc = ra; return 0; }                 /* called from another place */
     }
+L_004BBE:
     r->d[6] = rd32(m, r->a[7]);                                       /* 0x004BBE */
     r->a[7] += 4u;
     if (rd16(m, a5 + 0x45ACu) != 0xBu ||                              /* 0x004BC2, 0x004BC8 */
@@ -445,6 +448,7 @@ L_00A9E2:
         r->a[7] += 4u;
         if (ra != 0x004C38u) { r->pc = ra; return 0; }                 /* called from another place */
     }
+L_004C38:
     if (call(m, r, 0x004C3Cu, stop_display_tasks) != 0) return -1;    /* 0x004C38 */
     wr8(m, a5 + 0x139Au, 0u);                                         /* 0x004C3C */
     uint8_t players = (uint8_t)(rd8(m, a5 + 0x139Fu) +                /* 0x004C40, 0x004C44 */

@@ -39,6 +39,8 @@ static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
 int Kk_02A8A2(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x02A8B6u: goto L_02A8B6;
+    case 0x02A8B2u: goto L_02A8B2;
     case 0x02A8AAu: goto L_02A8AA;
     default: break;
     }
@@ -51,7 +53,9 @@ L_02A8AA:
     push_long(m, r, 0x02A8B2u);                                      /* 0x02A8AC jsr ([$104, a2]) */
     if (callback(m, r, rd32(m, r->a[2] + 0x104u)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;                                /* the hook waits: the task goes on inside it */
+L_02A8B2:
     CALL(Kk_02A618, 0x02A618u, 0x02A8B6u);                           /* 0x02A8B2 jsr $2a618(pc) */
+L_02A8B6:
     r->d[7] = rd32(m, r->a[2]);                                      /* 0x02A8B6 move.l $0(a2), d7 */
     r->d[6] = rd32(m, r->a[3]);                                      /* 0x02A8BA move.l $0(a3), d6 */
     if ((r->d[6] & 0x400u) != 0u) goto L_02A8CC;                     /* 0x02A8BE btst.b #$a, d6 ; 0x02A8C2 bne.b $2a8cc */

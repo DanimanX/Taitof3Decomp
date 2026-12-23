@@ -36,6 +36,7 @@ int Kk_06A7D0(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x06A81Eu: goto L_06A81E;
     case 0x0028A0u: goto L_0028A0;
     case 0x06A7D0u: goto L_06A7D0;
     case 0x06A812u: goto L_06A812;

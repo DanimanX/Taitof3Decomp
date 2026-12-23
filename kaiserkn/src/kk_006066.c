@@ -5,6 +5,7 @@ int Kk_006066(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x006090u) goto L_006090;                           /* back from the call, which yielded */
     r->a[7] += 2u;                                                 /* 0x006066 addq.l #$2, a7 */
     wr32(m, a2 + 0x34u, 0u);                                       /* 0x006068 clr.l $34(a2) */
     wr32(m, a2 + 0x38u, 0u);                                       /* 0x00606C clr.l $38(a2) */
@@ -28,6 +29,7 @@ int Kk_006066(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x006090 */
+L_006090: ;
     }
 
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x006092 clr.w $5e(a2) */

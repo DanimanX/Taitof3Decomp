@@ -396,6 +396,8 @@ int Kk_06F826(const f3mem_t *m, f3regs_t *r)
 
     const uint32_t a5 = r->a[5];
     switch (r->pc) {
+    case 0x06F958u: goto L_06F958;
+    case 0x06F8E8u: goto L_06F8E8;
     case 0x06F826u: goto L_F826;
     case 0x06F85Eu: goto L_F85E;
     case 0x06F894u: goto L_F894;
@@ -476,6 +478,7 @@ L_A964:
     if (fade(m, r, 0, 1) == 0)
         return 0;
     if (ra != 0x06F8E8u) { r->pc = ra; return 0; } /* fade called from elsewhere */
+L_06F8E8:
     for (unsigned reg = 3; reg < 8; reg++) {        /* 0x06F8E8 */
         r->d[reg] = rd32(m, r->a[7]);
         r->a[7] += 4u;
@@ -527,6 +530,7 @@ L_A9E2:
     if (fade(m, r, 1, 1) == 0)
         return 0;
     if (ra != 0x06F958u) { r->pc = ra; return 0; } /* fade called from elsewhere */
+L_06F958:
     push_word(m, r, 3u);                           /* 0x06F958 */
     if (call(m, r, 0x06F960u, Kk_000B56) < 0)      /* 0x06F95C */
         return -1;

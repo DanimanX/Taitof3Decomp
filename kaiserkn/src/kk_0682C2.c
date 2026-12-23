@@ -6,6 +6,7 @@ int Kk_0682C2(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x06830Eu: goto L_06830E;
     case 0x000682C2u:
         goto L_0682C2;
     case 0x000028A0u:                                              /* back from the yield inside $28a2 */
@@ -58,6 +59,7 @@ L_0028A2:
         r->a[7] += 4u;
         if (ra != 0x0006830Eu) { r->pc = ra; return 0; }                 /* called from another place */
     }
+L_06830E:
     wr8(m, a5 + 0x67C2u, (uint8_t)(rd8(m, a5 + 0x67C2u) & ~0x40u));/* 0x06830E bclr.b #$6,$67c2(a5) */
     push_long(m, r, 0x00068318u);                                  /* 0x068314 jsr $cfe.w */
     r->a[6] = rd32(m, 0x0040E162u);                                /* 0x000CFE movea.l $40e162.l,a6 */

@@ -83,6 +83,8 @@ int Kk_00EEE0(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a5 = r->a[5];
 
+    if (r->pc == 0x005680u) goto L_005680;                           /* back from the call, which yielded */
+    if (r->pc == 0x005670u) goto L_005670;                           /* back from the call, which yielded */
     if ((rd8(m, a2 + 0u) & 0x10u) != 0u) {                         /* 0x005606..0x00560C btst.b #$4,$0(a2) ; bne.w $6008 */
         return sKk_006008(m, r);
     }
@@ -122,6 +124,7 @@ int Kk_00EEE0(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005670 */
+L_005670:
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005670 movea.l $78(a2),a0 */
         { r->pc = r->a[0]; return 0; }                          /* 0x005674 jmp (a0) (stack untouched) */
     }
@@ -133,6 +136,7 @@ int Kk_00EEE0(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005680 */
+L_005680:
     wr16(m, a2 + 0x96u, rd16(m, a2 + 0x62u));                      /* 0x005680 move.w $62(a2),$96(a2) */
     push_long(m, r, 0x0000568Au);                                  /* 0x005686 jsr $765c(pc) */
     if (Kk_00765C(m, r) < 0) {

@@ -74,6 +74,11 @@ int Kk_01EB78(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01EC14u: goto L_01EC14;
+    case 0x01EC48u: goto L_01EC48;
+    case 0x01EC7Cu: goto L_01EC7C;
+    case 0x01ECB6u: goto L_01ECB6;
+    case 0x01ECC8u: goto L_01ECC8;
     case 0x005B10u: goto L_005B10;
     case 0x01EB72u: goto L_01EB72;
     default: goto L_01EB78;
@@ -118,7 +123,7 @@ L_005AF6:
     wr8(m, a2, (uint8_t)(rd8(m, a2) & 0x7Fu));                         /* 0x005AF6 bclr.b #$7, $0(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x005AFC clr.w $5e(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005B00 movea.l $78(a2), a0 */
-    r->pc = 0x005B04u; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005B04 jmp (a0) */
 L_005B06:
     wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));         /* 0x005B06 ori.b #$f, $67(a2) */
     push_long(m, r, 0x005B10u);                                        /* 0x005B0C jsr $66de(pc) */

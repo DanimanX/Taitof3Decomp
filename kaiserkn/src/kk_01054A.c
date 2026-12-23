@@ -396,6 +396,7 @@ int Kk_01054A(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint8_t b;
 
+    if (r->pc == 0x010556u) goto L_010556;                           /* back from the call, which yielded */
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x01054A..0x010550 btst.b #$7,$0(a2) ; bne.b $10556 */
         push_long(m, r, 0x00010556u);                              /* 0x010552 jsr $10490(pc) */
         if (sKk_010490(m, r) < 0) {
@@ -404,6 +405,7 @@ int Kk_01054A(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
     }
 
+L_010556:
     b = (uint8_t)((uint8_t)~rd8(m, a2 + 0x66u) & 1u);              /* 0x010556..0x01055C move.b $66(a2),d0 ; not.b d0 ; andi.b #$1,d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | b;
     if (b != 0u) {                                                 /* 0x010560 bne.b $1056e */

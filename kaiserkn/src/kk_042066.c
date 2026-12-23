@@ -43,6 +43,7 @@ int Kk_042066(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x042768u: goto L_042768;
     case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
         r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
         if (queue_040E46(m, r) < 0) return -1;
@@ -679,7 +680,10 @@ L_04272E:
     push_long(m, r, 0x00042762u); r->pc = 0x00000A86u; return 0;        /* 0x04275E jsr $a86.w */
 L_042762:
     r->a[7] += 2u;                                                      /* 0x042762 addq.l #2,a7 */
+    r->pc = 0x042774u;
     push_long(m, r, 0x00042768u); if (Kk_042774(m, r) < 0) return -1;   /* 0x042764 jsr $42774(pc) */
+    if (r->pc == 0x00000A86u) return 0;                              /* yielded inside the callee: the task goes on at 0x042768 */
+L_042768:
     if ((int16_t)rd16(m, r->a[6] - 0x18u) > -448) goto L_04272E;        /* 0x042768 cmpi.w #$fe40,-$18(a6); 0x04276E bgt $4272e */
     push_long(m, r, 0x00042774u); r->pc = 0x00000CFEu; return 0;        /* 0x042770 jsr $cfe.w */
 }

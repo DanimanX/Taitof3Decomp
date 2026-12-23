@@ -75,8 +75,10 @@ int Kk_016DB8(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
     if (r->pc == 0x016DDCu) goto distance;
 
-    if (rd8(m, a2) & 0x80u)                                        /* 0x016DB8 btst.b #$7,$0(a2) ; 0x016DBE bne.w $170be */
-        return -1;                                                 /* 0x0170BE (no capture reaches it yet, not counted) */
+    if (rd8(m, a2) & 0x80u) {                                       /* 0x016DB8 btst.b #$7,$0(a2) ; 0x016DBE bne.w $170be */
+        r->pc = 0x0170BEu;                                         /* goes on in its own file (stack untouched) */
+        return 0;
+    }
     push_long(m, r, 0x00016DC6u);                                  /* 0x016DC2 jsr $6a32.w */
     if (Kk_006A32(m, r) < 0)
         return -1;

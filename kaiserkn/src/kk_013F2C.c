@@ -1,7 +1,7 @@
 /* ROM 0x013F2C: airborne fighter attack state (bit 7 of A2+0): check AI via Kk_0074EE, cancel to 0x013A98 if bit 5 of A2+1 is set, else play sound 0xAB via Kk_007C16, pick animation 0x33 (A2+0x34 == 0) or 0x3D (!= 0), and tail-jump to 0x005C9A. */
 #include "kk_auto.h"
 
-/* ROM 0x005CD6: initialize airborne attack state A2 via Kk_0066D0 and stop at 0x005D06 before looping Kk_0066DE. */
+/* ROM 0x005CD6: initialize airborne attack state A2 via Kk_0066D0 and wait in Kk_0066DE. */
 static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -14,7 +14,11 @@ static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x005CE0 clr.w $62(a2) */
     wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005CE4 move.w #$b, $10(a2) */
     wr16(m, a2 + 0x54u, 0u);                                       /* 0x005CEA clr.w $54(a2) */
-    r->pc = 0x005D06u; return 0;                                                      /* 0x005CEE bra.b $5d06 (F3_EXIT=005D06, stack untouched) */
+    push_long(m, r, 0x005D0Au);                                    /* 0x005CEE bra.b $5d06 ; 0x005D06 jsr $66de(pc) */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x005D0A */
+    return Kk_01558E(m, r);                                        /* the script is finished: the loop goes on at 0x005D0A, in 01558E */
 }
 
 int Kk_013F2C(const f3mem_t *m, f3regs_t *r)

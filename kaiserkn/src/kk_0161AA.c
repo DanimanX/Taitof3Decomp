@@ -5,6 +5,7 @@ int Kk_0161AA(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x0161C6u) goto L_0161C6;                           /* back from the call, which yielded */
     /* 0x0161AA  move.l #$fffb8000, $34(a2) */
     wr32(m, a2 + 0x34u, 0xFFFB8000u);
     /* 0x0161B2  btst.b #$0, $c(a2) */
@@ -27,6 +28,7 @@ L_0161C2:
             r->pc = 0x000A86u;
             return 0;
         }
+L_0161C6:
         /* 0x0161C6  bra.b $1615e */
         /* 0x01615E  tst.w $54(a2) */
         if (rd16(m, a2 + 0x54u) != 0u) {

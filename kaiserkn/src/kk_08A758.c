@@ -13,6 +13,12 @@ int Kk_08A758(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x08A8D0u: goto L_08A8D0;
+    case 0x08A8C6u: goto L_08A8C6;
+    case 0x08A814u: goto L_08A814;
+    case 0x08A806u: goto L_08A806;
+    case 0x08A79Cu: goto L_08A79C;
+    case 0x08A792u: goto L_08A792;
     case 0u:
     case 0x08A758u:
         goto L_08A758;
@@ -76,12 +82,14 @@ L_08A764:
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_08A792:
     r->d[0] = 0x0120000Fu;                                         /* 0x08A792 move.l #$120000f, d0 */
     push_long(m, r, 0x0008A79Cu);                                  /* 0x08A798 jsr $874a6(pc) */
     if (Kk_0874A6(m, r) < 0) {
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_08A79C:
     push_long(m, r, 0x0008A7A0u);                                  /* 0x08A79C jsr $8a932(pc) */
     if (Kk_08A932(m, r) < 0) {
         return -1;
@@ -142,6 +150,7 @@ L_08A7F0:
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_08A806:
     r->d[0] = 0x0120000Fu;                                         /* 0x08A806 move.l #$120000f, d0 */
     r->a[0] = 0x000869CEu;                                         /* 0x08A80C lea.l $869ce(pc), a0 */
     push_long(m, r, 0x0008A814u);                                  /* 0x08A810 jsr $87492(pc) */
@@ -149,6 +158,7 @@ L_08A7F0:
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_08A814:
     yield_frames(m, r, 0x0001u, 0x0008A81Cu);                      /* 0x08A814..0x08A818 */
     return 0;
 
@@ -231,12 +241,14 @@ L_08A8A4:
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_08A8C6:
     r->d[0] = 0x0120000Fu;                                         /* 0x08A8C6 move.l #$120000f, d0 */
     push_long(m, r, 0x0008A8D0u);                                  /* 0x08A8CC jsr $874a6(pc) */
     if (Kk_0874A6(m, r) < 0) {
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_08A8D0:
     yield_frames(m, r, 0x0001u, 0x0008A8D8u);                      /* 0x08A8D0..0x08A8D4 */
     return 0;
 

@@ -6,11 +6,13 @@ int Kk_01256C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x012572u: goto L_012572;
     case 0x0125A8u: goto L_0125A8;
     default: goto L_01256C;
     }
 L_01256C:
     wr16(m, a2 + 0x0Cu, (uint16_t)(rd16(m, a2 + 0x0Cu) ^ 0x0100u));    /* 0x01256C eori.w #$100, $c(a2) */
+L_012572:
     if ((rd8(m, a2 + 0x03u) & 0x02u) != 0u) goto L_0125EC;             /* 0x012572..0x012578 btst.b #$1, $3(a2) ; bne.b $125ec */
     wr16(m, a2 + 0x58u, 0x0048u);                                      /* 0x01257A move.w #$48, $58(a2) */
     wr16(m, a2 + 0x5Au, 0x0063u);                                      /* 0x012580 move.w #$63, $5a(a2) */

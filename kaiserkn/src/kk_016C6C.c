@@ -52,6 +52,7 @@ int Kk_016C6C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x016C78u: goto L_016C78;
     case 0x00593Au: goto L_00593A;
     case 0x005B10u: goto L_005B10;
     default: goto L_016C6C;
@@ -90,7 +91,7 @@ L_005930:
 L_00593A:
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                          /* 0x00593A move.w $62(a2), $a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005940 movea.l $78(a2), a0 */
-    r->pc = 0x005944u; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005944 jmp (a0) */
 L_005A70:
     r->d[7] = 0x0u;                                                    /* 0x005A70..0x005A72 moveq #$0, d7 ; bra.b $5a76 */
     goto L_005A76;
@@ -131,7 +132,7 @@ L_005AF6:
     wr8(m, a2, (uint8_t)(rd8(m, a2) & 0x7Fu));                         /* 0x005AF6 bclr.b #$7, $0(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x005AFC clr.w $5e(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005B00 movea.l $78(a2), a0 */
-    r->pc = 0x005B04u; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005B04 jmp (a0) */
 L_005B06:
     wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));         /* 0x005B06 ori.b #$f, $67(a2) */
     push_long(m, r, 0x005B10u);                                        /* 0x005B0C jsr $66de(pc) */
@@ -150,6 +151,7 @@ L_016C6C:
     push_long(m, r, 0x016C78u);                                        /* 0x016C74 jsr $16bea(pc) */
     if (Kk_016BEA(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
+L_016C78:
     wr16(m, a2 + 0x58u, 0x0005u);                                      /* 0x016C78 move.w #$5, $58(a2) */
 L_016C7E:
     if ((int16_t)rd16(m, a2 + 0x08u) <= 0x48) goto L_016CA2;           /* 0x016C7E..0x016C84 cmpi.w #$48, $8(a2) ; ble.b $16ca2 */

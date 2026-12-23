@@ -66,17 +66,8 @@ int Kk_0107E2(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x0107E2..0x0107E8 btst.b #$7,$0(a2) ; bne.w $10974 */
-        /* 0x010974: tst.b (a2) is < 0 so bpl.w $10680 is not taken */
-        push_long(m, r, 0x0001097Eu);                              /* 0x01097A jsr $74ee.w */
-        if (Kk_0074EE(m, r) < 0) {
-            return -1;
-        }
-        if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                     /* 0x01097E..0x010984 btst.b #$5,$1(a2) ; beq.b $10990 */
-            wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));  /* 0x010986 bclr.b #$5,$1(a2) */
-            { r->pc = 0x0103D4u; return 0; }                                              /* 0x01098C bra.w $103d4 (dispatcher, stack untouched) */
-        }
-        /* 0x010990 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x010680u;                                         /* 0x010974 is in Kk_010680, whose first test (bit 7 again) goes there */
+        return Kk_010680(m, r);
     }
 
     push_long(m, r, 0x000107F0u);                                  /* 0x0107EC jsr $6a32.w */

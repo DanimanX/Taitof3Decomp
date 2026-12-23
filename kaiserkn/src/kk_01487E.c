@@ -58,5 +58,27 @@ int Kk_01487E(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, r->a[3]);                                      /* 0x014976 movem.l d6/a1/a3,-(a7) */
     push_long(m, r, r->a[1]);
     push_long(m, r, r->d[6]);
-    { r->pc = 0x01497Au; return 0; }                                                      /* 0x01497A jsr $66de.w (exit before frame-wait coroutine) */
+    push_long(m, r, 0x01497Eu);                                    /* 0x01497A jsr $66de.w */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x01497E */
+    r->d[6] = rd32(m, r->a[7]);                                    /* 0x01497E movem.l (a7)+,d6/a1/a3 */
+    r->a[1] = rd32(m, r->a[7] + 4u);
+    r->a[3] = rd32(m, r->a[7] + 8u);
+    r->a[7] += 12u;
+    if ((uint16_t)r->d[7] == 0xFFFFu) {                            /* 0x014982..0x014986 cmpi.w #$ffff,d7 ; bne.w $14836 */
+        r->d[7] = 0xFFFFFFFEu;                                     /* 0x01498A moveq #$fe,d7 */
+        wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x04u));      /* 0x01498C bclr.b #$2,$2(a2) ; 0x014992 bra.w $14836 */
+    }
+    if (rd16(m, a2 + 0x5Eu) == 0u) {                               /* 0x014836..0x01483A tst.w $5e(a2) ; beq.b $14850 */
+        r->pc = 0x014850u;
+        return Kk_0147B8(m, r);                                    /* its entry 0x014850 */
+    }
+    wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x01u));          /* 0x01483C bclr.b #$0,$3(a2) */
+    wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x014842 clr.w $5e(a2) */
+    push_long(m, r, 0x01484Au);                                    /* 0x014846 jsr $76f6.w */
+    if (Kk_0076F6(m, r) < 0) return -1;
+    r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x01484A movea.l $78(a2),a0 */
+    r->pc = r->a[0];                                               /* 0x01484E jmp (a0) */
+    return 0;
 }

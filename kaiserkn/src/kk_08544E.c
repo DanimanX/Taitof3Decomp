@@ -76,9 +76,15 @@ int Kk_08544E(const f3mem_t *m, f3regs_t *r)
     uint16_t scroll_x = rd16(m, a5 - 0x7EC4u);
     uint16_t scroll_y = rd16(m, a5 - 0x7ECCu);
 
-    r->d[0] = ((d0 / 6u) << 16) | 0x130Au;                         /* the swap left the quotient in the high word ; 0x085468 move.w #$130a,d0 */
-    r->d[6] = set_word(r->d[6], d6w);
-    r->a[4] = a4;
+    if (r->pc == 0x085470u) {                                      /* entry of the bra.b at 0x08544C: A4, D0, D6 and D7 are ready */
+        a4 = r->a[4];
+        d6w = (uint16_t)r->d[6];
+        d7w = (uint16_t)r->d[7];
+    } else {
+        r->d[0] = ((d0 / 6u) << 16) | 0x130Au;                         /* the swap left the quotient in the high word ; 0x085468 move.w #$130a,d0 */
+        r->d[6] = set_word(r->d[6], d6w);
+        r->a[4] = a4;
+    }
 
     do {
         int32_t d2s = (int16_t)rd16(m, a4 + 0u);                   /* 0x085470 movem.w (a4)+,d2-d5 */
@@ -107,6 +113,7 @@ int Kk_08544E(const f3mem_t *m, f3regs_t *r)
     r->d[7] = set_word(r->d[7], d7w);
 
     if (rd8(m, a5 + 0x5796u) != 0u) {                              /* 0x085496..0x08549A */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;                                             /* 0x08549C rts */
         return 0;
     }
@@ -168,6 +175,7 @@ int Kk_08544E(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x085576 rts */
     return 0;
 }

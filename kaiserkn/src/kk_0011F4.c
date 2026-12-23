@@ -11,5 +11,6 @@ int Kk_0011F4(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[7] = 0x00417FFCu;                                         /* 0x0011F8 lea.l $417ffc.l,a7 */
+    r->pc = r->a[0];
     return 0;                                                      /* 0x0011FE jmp (a0) (stack reset, not rts) */
 }

@@ -1,6 +1,20 @@
 /* ROM 0x0552A4: Background animation task; polls flag byte 0x631A(A5), yields via 0x000A86, cycles through handler table at 0x055376/0x05533E/0x055352. */
 #include "kk_auto.h"
 
+/* ROM 0x0551F4: DMA copy table entry via Kk_0028AA. */
+static int sKk_0551F4(const f3mem_t *m, f3regs_t *r)
+{
+    r->d[0] = 0x9180001Fu;                                         /* 0x0551F4 move.l #$9180001f,d0 */
+    r->d[1] = 0x13030020u;                                         /* 0x0551FA move.l #$13030020,d1 */
+    r->a[0] = 0x000A2F80u + 0x0300u;                               /* 0x055200..0x055206 lea.l $a2f80.l,a0 ; adda.w #$300,a0 */
+    push_long(m, r, 0x00055210u);                                  /* 0x05520A jsr $28aa.l */
+    if (Kk_0028AA(m, r) < 0) {
+        return -1;
+    }
+    r->a[7] += 4u;                                                 /* 0x055210 rts */
+    return 0;
+}
+
 static int sKk_dispatch_055318(const f3mem_t *m, f3regs_t *r, uint32_t target)
 {
     switch (target) {
@@ -25,8 +39,7 @@ static int sKk_dispatch_055318(const f3mem_t *m, f3regs_t *r, uint32_t target)
     case 0x00055212u:
         return Kk_055212(m, r);
     case 0x000551F4u:
-        /* 0x0551F4 (no capture reaches it yet, not counted) */
-        return -1;
+        return sKk_0551F4(m, r);
     default:
         return -1;
     }

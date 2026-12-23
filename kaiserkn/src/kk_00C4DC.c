@@ -8,6 +8,7 @@ int Kk_00C4DC(const f3mem_t *m, f3regs_t *r)
 
     switch (r->pc) {
     case 0x00C4DCu: break;
+    case 0x00C4DEu: goto L_00C4DE;                                   /* the input routines 0x00C51C..0x00C778 come back here */
     case 0x00C4E6u: goto L_00C4E6;
     default: return -1;
     }

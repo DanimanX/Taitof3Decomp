@@ -17,7 +17,7 @@ static int play_sound(const f3mem_t *m, f3regs_t *r, uint16_t sound, uint32_t re
 static int sound_arg(const f3mem_t *m, f3regs_t *r)
 {
     if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) == 0u && (rd8(m, r->a[5] + 0x3156u) & 0x40u) == 0u) {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (no capture reaches it yet, not counted) */
+        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
         return 0;
     }
     return Kk_096D1A(m, r);

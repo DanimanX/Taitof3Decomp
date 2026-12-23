@@ -54,11 +54,13 @@ L_02A95A:
     goto L_02A500;                                                   /* 0x02A966 bra.w $2a500 */
 L_02A500:
     r->d[0] = 0u;                                                    /* 0x02A500 moveq #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                      /* its flags: a beq / bmi after the rts reads them */
     r->pc = rd32(m, r->a[7]);                                        /* 0x02A502 rts */
     r->a[7] += 4u;
     return 0;
 L_02A516:
     r->d[0] = 0xFFFFFFFFu;                                           /* 0x02A516 moveq #$ff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                      /* its flags: a beq / bmi after the rts reads them */
     r->pc = rd32(m, r->a[7]);                                        /* 0x02A518 rts */
     r->a[7] += 4u;
     return 0;

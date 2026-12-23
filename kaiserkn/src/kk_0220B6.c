@@ -53,7 +53,7 @@ L_0220BE:
     r->d[1] = 0xFFA00000u;                              /* 0x0220FA move.l #$ffa00000,d1 */
     push_long(m, r, 0x022104u);                         /* 0x022100 jsr $7a12.w */
     if (Kk_007A12(m, r) != 0) return -1;
-    if ((r->sr & 0x04u) == 0u) {                        /* 0x022104 bne.w 0x2214e (no capture reaches it yet) */
+    if ((r->sr & 0x04u) == 0u) {                        /* 0x022104 bne.w 0x2214e */
         push_long(m, r, 0x022152u);                     /* 0x02214E jsr $2218a(pc) */
         if (Kk_02218A(m, r) != 0) return -1;
         push_long(m, r, 0x022156u);                     /* 0x022152 jsr $cfe.w */

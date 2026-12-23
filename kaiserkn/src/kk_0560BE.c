@@ -36,7 +36,7 @@ static int sKk_002CCE(const f3mem_t *m, f3regs_t *r, uint32_t a1_val)
 {
     push_long(m, r, r->d[1]);                                   /* 0x002CCE move.l d1, -(a7) */
     push_long(m, r, 0x00002CD2u);                               /* 0x002CD0 bsr.b $2c92 */
-    if (!sKk_002C92(m, r)) {                                    /* 0x002CD2 bne.b $2cfa (no capture reaches it yet, not counted) */
+    if (!sKk_002C92(m, r)) {                                    /* 0x002CD2 bne.b $2cfa */
         r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;              /* 0x002CFA movem.l (a7)+, a0-a1 */
         r->a[1] = rd32(m, r->a[7]); r->a[7] += 4u;
         r->d[1] = rd32(m, r->a[7]); r->a[7] += 4u;              /* 0x002CFE movem.l (a7)+, d1 */
@@ -77,7 +77,7 @@ static void sKk_0481EE(const f3mem_t *m, f3regs_t *r)
         r->d[0] = set_word(r->d[0], d0w);
         uprod = (uint32_t)d0w * (uint32_t)d2w;                  /* 0x048214 mulu.w d0, d2 */
         r->d[2] = 0u - uprod;                                   /* 0x048216 neg.l d2 */
-    } else {                                                    /* 0x04821A (no capture reaches it yet, not counted) */
+    } else {                                                    /* 0x04821A (not run in this copy, not counted here: validated in another file) */
         d3w = (uint16_t)(0u - d3w);                             /* 0x04821A neg.w d3 */
         d3w = (uint16_t)(d3w - 1u);                             /* 0x04821C subq.w #$1, d3 */
         d3w = (uint16_t)(d3w + d3w);                            /* 0x04821E add.w d3, d3 */
@@ -109,11 +109,11 @@ static int sKk_048246(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
     r->d[1] = set_word(r->d[1], (uint16_t)d4);                  /* 0x048252 move.w d4, d1 */
     r->d[0] = 0x000100DFu;                                      /* 0x048260/04826A/048274 move.l #$100df, d0 */
-    if (d0w == 1u) {                                            /* 0x048254..048258 (no capture reaches it yet, not counted) */
-        tbl = 0x00002DBAu;                                      /* 0x048270 jmp $2d10.w (no capture reaches it yet, not counted) */
-    } else if (d0w == 3u) {                                     /* 0x04825A..04825E (no capture reaches it yet, not counted) */
-        tbl = 0x00002DCEu;                                      /* 0x04827A jmp $2d1e.w (no capture reaches it yet, not counted) */
-    } else {                                                    /* 0x04821A (no capture reaches it yet, not counted) */
+    if (d0w == 1u) {                                            /* 0x048254..048258 */
+        tbl = 0x00002DBAu;                                      /* 0x048270 jmp $2d10.w (not run in this copy, not counted here: validated in another file) */
+    } else if (d0w == 3u) {                                     /* 0x04825A..04825E */
+        tbl = 0x00002DCEu;                                      /* 0x04827A jmp $2d1e.w (not run in this copy, not counted here: validated in another file) */
+    } else {                                                    /* 0x04821A */
         tbl = 0x00002DE2u;                                      /* 0x048266 jmp $2cce.w */
     }
     return sKk_002CCE(m, r, tbl);

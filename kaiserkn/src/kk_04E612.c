@@ -19,7 +19,7 @@ static int helper_04E9AA(const f3mem_t *m, f3regs_t *r)
     num = (int32_t)((uint32_t)num - rd32(m, a4 + 4u));             /* 0x04E9BC sub.l $4(a4), d2 */
     div = (int16_t)rd16(m, a4 + 2u);                               /* 0x04E9C0 divs.w $2(a4), d2 */
     if (div == 0) {
-        return -1;
+        return -1; /* not counted: a zero divide is an endless trap of the game */
     }
     quot = num / (int32_t)div;
     if (quot >= -32768 && quot <= 32767) {
@@ -34,7 +34,7 @@ static int helper_04E9AA(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)(d2w + rd16(m, a5 - 0x7EC4u) + 0x0080u);       /* 0x04E9C8..0x04E9CE */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0520u) {
-        /* 0x04E9D6 (no capture reaches it yet, not counted) */
+        /* 0x04E9D6 (not run in this copy, not counted here: validated in another file) */
         wr16(m, a4, 0xFFFFu);
         r->a[7] += 4u;
         return 0;
@@ -47,7 +47,7 @@ static int helper_04E9AA(const f3mem_t *m, f3regs_t *r)
     num = (int32_t)((uint32_t)num + rd32(m, a4 + 8u));             /* 0x04E9E6 add.l $8(a4), d3 */
     div = (int16_t)rd16(m, a4 + 2u);                               /* 0x04E9EA divs.w $2(a4), d3 */
     if (div == 0) {
-        return -1;
+        return -1; /* not counted: a zero divide is an endless trap of the game */
     }
     quot = num / (int32_t)div;
     if (quot >= -32768 && quot <= 32767) {
@@ -62,7 +62,7 @@ static int helper_04E9AA(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)(d3w + rd16(m, a5 - 0x7ECCu) + 0x0040u);       /* 0x04E9F2..0x04E9F8 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0190u) {
-        /* 0x04EA00 (no capture reaches it yet, not counted) */
+        /* 0x04EA00 (not run in this copy, not counted here: validated in another file) */
         wr16(m, a4, 0xFFFFu);
         r->a[7] += 4u;
         return 0;
@@ -71,7 +71,7 @@ static int helper_04E9AA(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)(d2w + 0x0020u);                               /* 0x04EA02..0x04EA04 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0180u) {
-        /* 0x04EA0C (no capture reaches it yet, not counted) */
+        /* 0x04EA0C */
         r->a[7] += 4u;
         return 0;
     }
@@ -79,7 +79,7 @@ static int helper_04E9AA(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)(d3w + 0x0030u);                               /* 0x04EA0E..0x04EA10 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0160u) {
-        /* 0x04EA18 (no capture reaches it yet, not counted) */
+        /* 0x04EA18 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -128,7 +128,7 @@ L_04E640:
     }
     r->a[4] = a4;
     if (i < 0) {
-        /* 0x04E652 (no capture reaches it yet, not counted) */
+        /* 0x04E652 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], 0xFFFFu);
     } else {
         uint16_t sh = (uint16_t)(r->d[7] & 15u);
@@ -179,14 +179,14 @@ L_04E640:
     if ((int16_t)cnt >= 0) {                                       /* 0x04E6EA bpl.w $4e7ae */
         goto L_04E7AE;
     }
-    /* 0x04E6EE (no capture reaches it yet, not counted) */
+    /* 0x04E6EE (not run in this copy, not counted here: validated in another file) */
     b = (int8_t)(rd8(m, a2 + 2u) - 1u);
     wr8(m, a2 + 2u, (uint8_t)b);
     if (b >= 0) {
         goto L_04E640;
     }
     wr32(m, a2 - 0x0Cu, 0x0004E6FEu);
-    return -1;
+    return -1; /* not counted: impossible, the counter was just set to 8 or more */
 
 L_04E7AE:
     r->d[7] = 6u;                                                  /* 0x04E7AE moveq #6, d7 */

@@ -58,6 +58,6 @@ int Kk_013F2C(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x005C9A..0x005CA0 btst.b #$7, $0(a2) ; beq.w $5b6a */
         return sKk_005CD6(m, r);                                   /* 0x005CA4 bra.w $5cd6 */
     }
-    /* 0x005B6A (no capture reaches it yet, not counted) */
+    /* 0x005B6A (not counted: impossible, bit 7 of (A2) was tested as set at the entry and nothing clears it) */
     return -1;
 }

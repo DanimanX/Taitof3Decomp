@@ -33,7 +33,7 @@ static int sKk_005768(const f3mem_t *m, f3regs_t *r)
             if ((rd8(m, rd32(m, a2 + 0x6Cu)) & 0x20u) != 0u) {     /* 0x0057AA..0x0057B4 btst.b #$5, ([$6c, a2]) ; bne.w $5fa4 */
                 return Kk_005FA4(m, r);
             }
-            /* 0x0057B8 (no capture reaches it yet, not counted) */
+            /* 0x0057B8 */
             push_long(m, r, 0x000057BCu);                          /* 0x0057B8 jsr $774e(pc) */
             if (Kk_00774E(m, r) < 0) {
                 return -1;
@@ -49,7 +49,7 @@ static int sKk_005768(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int16_t)(uint16_t)r->d[0] <= 0x00C0) {                /* 0x0057CC..0x0057D2 cmpi.w #$c0, d0 ; bgt.b $57d6 ; bra.w $5fa4 */
-            /* 0x0057D2 (no capture reaches it yet, not counted) */
+            /* 0x0057D2 (not run in this copy, not counted here: validated in another file) */
             return Kk_005FA4(m, r);
         }
         push_long(m, r, 0x000057DAu);                              /* 0x0057D6 jsr $7722(pc) */

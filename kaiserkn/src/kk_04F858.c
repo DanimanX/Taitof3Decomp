@@ -20,7 +20,7 @@ int Kk_04F858(const f3mem_t *m, f3regs_t *r)
     uint16_t val;
 
     if (rd8(m, a5 + 0x5F08u) == 0u) {                              /* 0x04F858..0x04F85C tst.b $5f08(a5) ; beq.b $4f878 */
-        /* 0x04F878 (no capture reaches it yet, not counted) */
+        /* 0x04F878 */
         r->d[0] = 0u;
         r->a[7] += 4u;
         return 0;
@@ -32,7 +32,7 @@ int Kk_04F858(const f3mem_t *m, f3regs_t *r)
     idx = (int16_t)(r->d[0] & 0xFFFFu) >> 5;                       /* 0x04F862 asr.w #$5,d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)idx);
     if (idx < 0 || (uint16_t)idx >= rd16(m, a5 + 0x4644u)) {       /* 0x04F864..0x04F86A bmi/cmp.w $4644(a5),d0/bcc */
-        /* 0x04F878 (no capture reaches it yet, not counted) */
+        /* 0x04F878 */
         r->d[0] = 0u;                                              /* 0x04F878 moveq #0,d0 */
         r->a[7] += 4u;                                             /* 0x04F87A rts */
         return 0;

@@ -61,7 +61,7 @@ static int sKk_005606(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x08u));            /* 0x005A52 bclr.b #$3, $0(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x005A58 clr.w $5e(a2) */
             if ((rd8(m, a2) & 0x40u) != 0u) {                      /* 0x005A5C..0x005A62 btst.b #$6, $0(a2) ; beq.b $5a6a */
-                /* 0x005A64 (no capture reaches it yet, not counted) */
+                /* 0x005A64 (not run in this copy, not counted here: validated in another file) */
                 wr16(m, a2 + 0x9Au, 0x0032u);
             }
         }

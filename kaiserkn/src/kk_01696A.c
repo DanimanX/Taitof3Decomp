@@ -52,14 +52,14 @@ int Kk_01696A(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         if (rd32(m, a2 + 0x08u) == 0u) {                           /* 0x016A24..0x016A28 tst.l $8(a2) ; beq.b $16a44 */
-            /* 0x016A44 (no capture reaches it yet, not counted) */
+            /* 0x016A44 (not run in this copy, not counted here: validated in another file) */
             wr16(m, a2 + 0x5Cu, 0u);                               /* clr.w $5c(a2) */
             r->pc = 0x00005A74u;
             return 0;                                              /* jmp $5a74.w */
         }
         if ((uint16_t)r->d[7] == 0u &&                             /* 0x016A2A..0x016A2C tst.w d7 ; bne.b $16a3e */
             (int32_t)rd32(m, a2 + 0x3Cu) < 0) {                    /* 0x016A2E..0x016A32 tst.l $3c(a2) ; bpl.b $16a3e */
-            /* 0x016A34 (no capture reaches it yet, not counted) */
+            /* 0x016A34 (not run in this copy, not counted here: validated in another file) */
             wr32(m, a2 + 0x40u, 0xFFFF8000u);                      /* move.l #$ffff8000, $40(a2) */
             r->d[7] = 0xFFFFFFFFu;                                 /* moveq #$ff, d7 */
         }

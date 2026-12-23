@@ -12,6 +12,8 @@ int Kk_03B6E0(const f3mem_t *m, f3regs_t *r)
 {
     int borrow;
 
+    if (r->pc == 0x03B730u) goto L_03B730;                               /* the neighbour's copy of the loop ends here */
+
     r->a[7] = rd32(m, r->a[2] + 0x120u);                               /* 0x03B6E0 movea.l $120(a2), a7 */
     push_long(m, r, 0x03B6E8u);                                        /* 0x03B6E4 jsr $3bbc8(pc) */
     if (Kk_03BBC8(m, r) < 0) return -1;
@@ -42,6 +44,7 @@ L_03B724:
         r->a[0] += 0x24u;                                              /* 0x03B72A lea.l $24(a0), a0 */
         goto L_03B724;                                                 /* 0x03B72E bra.b $3b724 */
     }
+L_03B730:
     r->a[0] = rd32(m, r->a[0] + 0x20u);                                /* 0x03B730 movea.l $20(a0), a0 */
     return leave(r, r->a[0]);                                          /* 0x03B734 jmp (a0) */
 }

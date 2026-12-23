@@ -20,7 +20,7 @@ int Kk_04D35A(const f3mem_t *m, f3regs_t *r)
     d7w = (uint16_t)((uint16_t)r->d[7] - 1u);                      /* 0x04D2A2 dbra d7,$4d264 */
     r->d[7] = set_word(r->d[7], d7w);
     if (d7w != 0xFFFFu) {
-        /* 0x04D264 (no capture reaches it yet, not counted) */
+        /* 0x04D264 */
         return Kk_04D264(m, r);
     }
     r->a[7] += 4u;                                                 /* 0x04D2A6 rts */

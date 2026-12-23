@@ -18,7 +18,7 @@ static int helper_04DC16(const f3mem_t *m, f3regs_t *r)
     d3w = (uint16_t)((r->d[3] & 0xFFFFu) + rd16(m, a6 + 2u));      /* add.w $2(a6),d3 */
 
     if ((idx & 0x80u) != 0u) {                                     /* 0x04DC1C bpl.b $4dc58 */
-        uint8_t layer = rd8(m, a6 + 4u);                           /* 0x04DC1E (no capture reaches it yet, not counted) */
+        uint8_t layer = rd8(m, a6 + 4u);                           /* 0x04DC1E (not run in this copy, not counted here: validated in another file) */
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | layer;
         switch (layer) {
         case 0u:
@@ -88,7 +88,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)((int16_t)w8 + 1);                             /* 0x04DBC6..0x04DBC8 ext.w d0 ; addq.w #1,d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w == 0u) {                                               /* 0x04DBCA beq.b $4dc02 */
-        /* 0x04DC02 (no capture reaches it yet, not counted) */
+        /* 0x04DC02 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
         return 0;
@@ -108,7 +108,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
         d1w = (uint16_t)(-(int16_t)d1w + 0x0140);                  /* 0x04DBDC..0x04DBDE neg.w d1 ; addi.w #$140,d1 */
         r->d[1] = set_word(r->d[1], d1w);
         if ((int16_t)d2w >= (int16_t)d1w) {                        /* 0x04DBE2..0x04DBE4 cmp.w d1,d2 ; bge */
-            /* 0x04DC02 (no capture reaches it yet, not counted) */
+            /* 0x04DC02 (not run in this copy, not counted here: validated in another file) */
             r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
             r->a[7] += 6u;
             return 0;
@@ -118,7 +118,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
         return Kk_003E3C(m, r);                                    /* 0x04DBE8 jmp $3e3c.w */
     }
 
-    /* 0x04DBEC (no capture reaches it yet, not counted) */
+    /* 0x04DBEC (not run in this copy, not counted here: validated in another file) */
     if ((int16_t)d2w <= (int16_t)d1w) {
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
@@ -177,7 +177,7 @@ int Kk_04DD8A(const f3mem_t *m, f3regs_t *r)
 
     /* 0x04DD92 jsr $4dc7c(pc) */
     if (rd8(m, a5 + 0x5EA0u) != 0u) {                              /* 0x04DC7C tst.b $5ea0(a5) ; beq */
-        /* 0x04DC82 (no capture reaches it yet, not counted) */
+        /* 0x04DC82 */
         uint16_t d0w = rd16(m, a2 + 2u);
         uint32_t a0 = (uint32_t)((int32_t)a6 + (int32_t)(int16_t)d0w);
         uint32_t a1 = rd32(m, a0);

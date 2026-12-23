@@ -16,13 +16,13 @@ static int sKk_05C496(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 12u, r->a[3]);
 
     if ((int32_t)r->d[0] < 0) {                                    /* 0x05C49A..0x05C49C tst.l d0 ; bmi.w $5c512 */
-        /* 0x05C512 (no capture reaches it yet, not counted) */
+        /* 0x05C512 (not counted: impossible, D0 is a constant whose sign does not lead here) */
         return -1;
     }
 
     a1 = 0x0005C688u;                                              /* 0x05C4AA lea.l $5c688(pc), a1 */
     if (d1w == 0x1010u) {                                          /* 0x05C4AE..0x05C4B2 cmpi.w #$1010, d1 ; bne.w $5c4be */
-        /* 0x05C4B6 (no capture reaches it yet, not counted) */
+        /* 0x05C4B6 (not run in this copy, not counted here: validated in another file) */
         d0w = 0x0009u;
     } else {
         d0w = 0x0013u;                                             /* 0x05C4BE move.w #$13, d0 */
@@ -39,7 +39,7 @@ static int sKk_05C496(const f3mem_t *m, f3regs_t *r)
                 uint32_t a3 = rd32(m, a0 + 8u);                    /* 0x05C4D6 movea.l $8(a0), a3 */
 
                 if (d1w == 0x1010u) {                              /* 0x05C4DA..0x05C4DE cmpi.w #$1010, d1 ; bne.w $5c4e8 */
-                    /* 0x05C4E2 (no capture reaches it yet, not counted) */
+                    /* 0x05C4E2 (not run in this copy, not counted here: validated in another file) */
                     wr8(m, a3, rd8(m, a2));
                 } else {
                     wr8(m, a3 + 1u, rd8(m, a2));                   /* 0x05C4E8 move.b (a2), $1(a3) */
@@ -79,7 +79,7 @@ int Kk_055BDE(const f3mem_t *m, f3regs_t *r)
     if (rd16(m, 0x001FFFFEu) != 1u) {                              /* 0x055BE8..0x055BF0 cmpi.w #$1, $1ffffe.l ; beq.b $55bf6 */
         r->d[1] = set_word(r->d[1], 0x0101u);                      /* 0x055BF2 move.w #$101, d1 */
     } else {
-        /* 0x055BF0 (no capture reaches it yet, not counted) */
+        /* 0x055BF0 (not run in this copy, not counted here: validated in another file) */
     }
 
     for (;;) {

@@ -22,7 +22,7 @@ static int sKk_000C3E(const f3mem_t *m, f3regs_t *r)
     while (rd16(m, a6) != 0u) {                                    /* 0x000C4A bra.b $c62 ; 0x000C62 tst.w (a6) ; 0x000C64 beq.b $c78 */
         a6 += 0x200u;                                              /* 0x000C66 lea.l $200(a6),a6 */
         if (a6 >= 0x0040E162u) {                                   /* 0x000C6A cmpa.l #$40e162,a6 ; 0x000C70 bcs.b $c62 */
-            /* 0x000C72 (no capture reaches it yet, not counted) */
+            /* 0x000C72 (not run in this copy, not counted here: validated in another file) */
             r->d[1] = rd32(m, r->a[7]);
             r->a[6] = rd32(m, r->a[7] + 4u);
             r->a[7] = sp + 4u;

@@ -6,7 +6,7 @@ static int helper_0561B8(const f3mem_t *m, f3regs_t *r)
 {
     (void)m;
     if ((int32_t)r->d[0] >= 0) {                                   /* 0x0561B8..0x0561BA tst.l d0 ; bmi.b $561ee */
-        /* 0x0561BC (no capture reaches it yet, not counted) */
+        /* 0x0561BC (not counted: impossible, D0 is a constant whose sign does not lead here) */
         return -1;
     }
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x0058u)); /* 0x0561EE addi.w #$58,d0 */
@@ -23,7 +23,7 @@ static int helper_05C6D8(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
 
     if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x05C6D8..0x05C6E0 cmpi.w #$1,$1ffffe.l ; bne.w $56ce4 */
-        /* 0x05C6E4 (no capture reaches it yet, not counted) */
+        /* 0x05C6E4 (not counted: impossible, the region word of this ROM is 3) */
         return -1;
     }
 
@@ -39,7 +39,7 @@ static int helper_05C6D8(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp + 28u, r->a[3]);
 
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x056CE8..0x056CEA tst.w d0 ; bmi.w $56e58 */
-        /* 0x056CEE (no capture reaches it yet, not counted) */
+        /* 0x056CEE (not counted: impossible, D0 is a constant whose sign does not lead here) */
         return -1;
     }
 

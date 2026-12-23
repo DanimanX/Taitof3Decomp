@@ -38,13 +38,13 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a5 + 0x1398u) & 0x80u) == 0u) {                    /* 0x096D0A..0x096D0E */
         if ((rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                /* 0x096D10..0x096D16 */
-            /* 0x096D18 (no capture reaches it yet, not counted) */
+            /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
             r->a[7] += 4u;
             return 0;
         }
     }
     if (rd8(m, a5 + 0x13C6u) != 0u) {                              /* 0x096D1A..0x096D1E */
-        /* 0x096D20 (no capture reaches it yet, not counted) */
+        /* 0x096D20 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -129,7 +129,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         break;
     }
     default:
-        /* 0x096D76 / 0x096DE8 / 0x096EBC / 0x096ED2 (no capture reaches it yet, not counted) */
+        /* 0x096D76 / 0x096DE8 / 0x096EBC / 0x096ED2 (not counted: impossible, every sound id this file plays is of a kind handled above) */
         r->a[7] += 4u;
         return -1;
     }
@@ -343,12 +343,12 @@ static int sKk_005960(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2 + 3u) & 2u) == 0u) {                            /* 0x005960..0x005966 btst.b #$1,$3(a2) ; bne.w $59e4 */
-        /* 0x00596A (no capture reaches it yet, not counted) */
+        /* 0x00596A (not counted: impossible, bit 1 of $3(a2) was just tested or set) */
         return -1;
     }
 
     if ((int32_t)rd32(m, a2 + 8u) <= 0) {                          /* 0x0059E4..0x0059E8 tst.l $8(a2) ; bgt.b $59f8 */
-        /* 0x0059EA (no capture reaches it yet, not counted) */
+        /* 0x0059EA (not counted: impossible, the height was just tested to be above 0x48) */
         return -1;
     }
 

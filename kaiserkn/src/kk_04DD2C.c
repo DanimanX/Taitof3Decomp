@@ -88,7 +88,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)((int16_t)w8 + 1);                             /* 0x04DBC6..0x04DBC8 ext.w d0 ; addq.w #1,d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w == 0u) {
-        /* 0x04DBCA..0x04DC02 (no capture reaches it yet, not counted) */
+        /* 0x04DBCA..0x04DC02 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
         return 0;

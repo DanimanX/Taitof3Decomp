@@ -47,7 +47,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
         d0w = rd16(m, a2 + 2u) & 0x0380u;                          /* 0x04EEEC..0x04EEF0 move.w $2(a2),d0 ; andi.w #$380,d0 */
         r->d[0] = set_word(r->d[0], d0w);
         if (d0w == 0x0280u && (int16_t)rd16(m, a2 + 4u) >= 0x0260) { /* 0x04EEF4..0x04EF00 */
-            /* 0x04EFB2 (no capture reaches it yet, not counted) */
+            /* 0x04EFB2 (not counted: impossible, $2(a2) was just cleared) */
             return -1;
         }
         d0 = 0x0000E000u;                                          /* 0x04EF04 move.l #$e000,d0 */
@@ -57,7 +57,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
         d0w = rd16(m, a2 + 2u) & 0x0380u;                          /* 0x04EF5E..0x04EF62 */
         r->d[0] = set_word(r->d[0], d0w);
         if (d0w == 0x0280u && (int16_t)rd16(m, a2 + 4u) <= 0x01C0) { /* 0x04EF66..0x04EF72 */
-            /* 0x04EFB2 (no capture reaches it yet, not counted) */
+            /* 0x04EFB2 (not counted: impossible, $2(a2) was just cleared) */
             return -1;
         }
         d0 = 0xFFFF2000u;                                          /* 0x04EF76 move.l #$ffff2000,d0 */

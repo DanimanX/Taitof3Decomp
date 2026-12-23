@@ -43,7 +43,7 @@ int Kk_0311CA(const f3mem_t *m, f3regs_t *r)
         }
         /* 0x0310AC */
         if (rd16(m, a1) == 0xFFFFu) {                              /* 0x0310AC..0x0310B0 cmpi.w #$ffff, (a1) ; bne.w $310c0 */
-            /* 0x0310B4 (no capture reaches it yet, not counted) */
+            /* 0x0310B4 (not counted: impossible, no other handler follows in the table) */
             r->a[1] = a1;
             return -1;
         }

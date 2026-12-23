@@ -42,7 +42,7 @@ static int sKk_04DBB6(const f3mem_t *m, f3regs_t *r)
             goto out_pop;
         }
     } else {
-        /* 0x04DBEC..0x04DBFA (no capture reaches it yet, not counted) */
+        /* 0x04DBEC..0x04DBFA (not run in this copy, not counted here: validated in another file) */
         if ((int16_t)d2 <= (int16_t)d1) {
             goto out_pop;
         }
@@ -61,7 +61,7 @@ static int sKk_04DBB6(const f3mem_t *m, f3regs_t *r)
     return Kk_003E3C(m, r);                           /* 0x04DBE8 jmp $3e3c.w */
 
 out_pop:
-    /* 0x04DC02..0x04DC04 (no capture reaches it yet, not counted) */
+    /* 0x04DC02..0x04DC04 (not run in this copy, not counted here: validated in another file) */
     d0 = rd16(m, r->a[7]);
     r->a[7] += 2u;
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;

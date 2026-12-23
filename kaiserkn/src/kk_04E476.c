@@ -39,7 +39,7 @@ static int helper_04E4E0(const f3mem_t *m, f3regs_t *r)
     }
     r->a[0] = a0;
     r->d[0] = set_word(d0, d0w);
-    if (found == 0u) {                                             /* 0x04E4F2 (no capture reaches it yet, not counted) */
+    if (found == 0u) {                                             /* 0x04E4F2 */
         r->a[7] += 4u;
         return 0;
     }
@@ -47,7 +47,7 @@ static int helper_04E4E0(const f3mem_t *m, f3regs_t *r)
     wr16(m, a0, 0u);                                               /* 0x04E4F4 clr.w (a0) */
     wr16(m, a0 + 0x0Eu, 0x0F42u);                                  /* 0x04E4F6 move.w #$f42,$e(a0) */
     if ((rd8(m, a2 + 3u) & 0x02u) == 0u) {                         /* 0x04E4FC..0x04E502 btst.b #$1,$3(a2) ; bne.b $4e51e */
-        /* 0x04E504..0x04E51C (no capture reaches it yet, not counted) */
+        /* 0x04E504..0x04E51C (not run in this copy, not counted here: validated in another file) */
         wr8(m, a0 + 0x16u, 0u);
         d0 = (r->d[0] & 0xFFFFFF00u) | rd8(m, a5 + 0x5E9Au);
         d0w = (uint16_t)(d0 & 0x001Fu);
@@ -106,7 +106,7 @@ static int helper_04E9A4(const f3mem_t *m, f3regs_t *r, uint16_t d4init)
     d0w = (uint16_t)(d2w + rd16(m, a5 - 0x7EC4u) + 0x0080u);       /* 0x04E9C8..0x04E9CE */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0520u) {                                           /* 0x04E9D2..0x04E9D6 cmpi.w #$520,d0 ; bhi.b $4ea30 */
-        /* 0x04EA30..0x04EA34 (no capture reaches it yet, not counted) */
+        /* 0x04EA30..0x04EA34 (not run in this copy, not counted here: validated in another file) */
         wr16(m, a4, 0xFFFFu);
         r->a[7] += 4u;
         return 0;
@@ -121,7 +121,7 @@ static int helper_04E9A4(const f3mem_t *m, f3regs_t *r, uint16_t d4init)
     d0w = (uint16_t)(d3w + rd16(m, a5 - 0x7ECCu) + 0x0040u);       /* 0x04E9F2..0x04E9F8 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0190u) {                                           /* 0x04E9FC..0x04EA00 cmpi.w #$190,d0 ; bhi.b $4ea30 */
-        /* 0x04EA30..0x04EA34 (no capture reaches it yet, not counted) */
+        /* 0x04EA30..0x04EA34 (not run in this copy, not counted here: validated in another file) */
         wr16(m, a4, 0xFFFFu);
         r->a[7] += 4u;
         return 0;
@@ -130,14 +130,14 @@ static int helper_04E9A4(const f3mem_t *m, f3regs_t *r, uint16_t d4init)
     d0w = (uint16_t)(d2w + 0x0020u);                               /* 0x04EA02..0x04EA04 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0180u) {                                           /* 0x04EA08..0x04EA0C cmpi.w #$180,d0 ; bhi.b $4ea34 */
-        /* 0x04EA34 (no capture reaches it yet, not counted) */
+        /* 0x04EA34 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
     d0w = (uint16_t)(d3w + 0x0030u);                               /* 0x04EA0E..0x04EA10 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x0160u) {                                           /* 0x04EA14..0x04EA18 cmpi.w #$160,d0 ; bhi.b $4ea34 */
-        /* 0x04EA34 (no capture reaches it yet, not counted) */
+        /* 0x04EA34 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -197,7 +197,7 @@ int Kk_04E476(const f3mem_t *m, f3regs_t *r)
             if ((int16_t)timer >= 0) {                             /* 0x04E4D4 bpl.w $4e57e */
                 break;
             }
-            /* 0x04E4D8..0x04E4DC (no capture reaches it yet, not counted) */
+            /* 0x04E4D8..0x04E4DC (not run in this copy, not counted here: validated in another file) */
             cnt = (int8_t)(rd8(m, a2 + 3u) - 1u);
             wr8(m, a2 + 3u, (uint8_t)cnt);
             if (cnt < 0) {
@@ -254,7 +254,7 @@ int Kk_04E476(const f3mem_t *m, f3regs_t *r)
                     return -1;
                 }
             } else {
-                /* 0x04E5FC (no capture reaches it yet, not counted) */
+                /* 0x04E5FC (not run in this copy, not counted here: validated in another file) */
                 r->d[5] = set_word(r->d[5], d5w);
                 push_long(m, r, 0x0004E600u);
                 if (helper_04E9A4(m, r, 0x00F0u) < 0) {

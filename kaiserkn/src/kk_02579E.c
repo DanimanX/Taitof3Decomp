@@ -60,7 +60,7 @@ int Kk_02579E(const f3mem_t *m, f3regs_t *r)
         d0 = rd32(m, a3 + 0xE0u);                                  /* 0x0257C0 move.l $e0(a3),d0 */
         r->d[0] = d0;
         if (d0 != rd32(m, a5 + 0x40B6u)) {                         /* 0x0257C4..0x0257C8 cmp.l $40b6(a5),d0 ; beq.b $257f0 */
-            /* 0x0257CA (no capture reaches it yet, not counted) */
+            /* 0x0257CA */
             if ((int32_t)d0 > 0x05F5E0FF) {                        /* 0x0257CA..0x0257D0 cmpi.l #$5f5e0ff,d0 ; ble.b $257dc */
                 d0 = 0x05F5E0FFu;                                  /* 0x0257D2 move.l #$5f5e0ff,d0 */
                 r->d[0] = d0;
@@ -89,7 +89,7 @@ int Kk_02579E(const f3mem_t *m, f3regs_t *r)
         d0 = rd32(m, a4 + 0xE0u);                                  /* 0x02580E move.l $e0(a4),d0 */
         r->d[0] = d0;
         if (d0 != rd32(m, a5 + 0x40BAu)) {                         /* 0x025812..0x025816 cmp.l $40ba(a5),d0 ; beq.b $2583e */
-            /* 0x025818 (no capture reaches it yet, not counted) */
+            /* 0x025818 */
             if ((int32_t)d0 > 0x05F5E0FF) {                        /* 0x025818..0x02581E cmpi.l #$5f5e0ff,d0 ; ble.b $2582a */
                 d0 = 0x05F5E0FFu;                                  /* 0x025820 move.l #$5f5e0ff,d0 */
                 r->d[0] = d0;

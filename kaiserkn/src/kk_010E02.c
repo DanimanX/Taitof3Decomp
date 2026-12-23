@@ -37,13 +37,13 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a5 + 0x1398u) & 0x80u) == 0u) {                    /* 0x096D0A..0x096D0E */
         if ((rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                /* 0x096D10..0x096D16 */
-            /* 0x096D18 (no capture reaches it yet, not counted) */
+            /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
             r->a[7] += 4u;
             return 0;
         }
     }
     if (rd8(m, a5 + 0x13C6u) != 0u) {                              /* 0x096D1A..0x096D1E */
-        /* 0x096D20 (no capture reaches it yet, not counted) */
+        /* 0x096D20 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -127,7 +127,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         break;
     }
     default:
-        /* 0x096D76 / 0x096DE8 / 0x096EBC / 0x096ED2 (no capture reaches it yet, not counted) */
+        /* 0x096D76 / 0x096DE8 / 0x096EBC / 0x096ED2 (not counted: impossible, every sound id this file plays is of a kind handled above) */
         return -1;
     }
     r->a[7] += 4u;                                                 /* handler rts */
@@ -158,7 +158,7 @@ static int sKk_005B2A(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00005B52u;                                         /* 0x005B2A lea.l $5b52(pc),a0 */
     r->d[0] = set_word(r->d[0], snd);
     if ((int16_t)snd < 0) {                                        /* 0x005B38 bmi.b $5b50 */
-        /* 0x005B50 (no capture reaches it yet, not counted) */
+        /* 0x005B50 */
         r->a[7] += 4u;
         return 0;
     }
@@ -218,7 +218,7 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
 
     if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x005AE4..0x005AE8 tst.w $5e(a2) ; beq.b $5b06 */
         if ((int16_t)rd16(m, a2 + 0x58u) > 3) {                    /* 0x005AEA..0x005AF0 cmpi.w #$3,$58(a2) ; ble.b $5af6 */
-            /* 0x005AF2 (no capture reaches it yet, not counted) */
+            /* 0x005AF2 (not run in this copy, not counted here: validated in another file) */
             push_long(m, r, 0x00005AF6u);
             if (Kk_0076F0(m, r) < 0) {
                 return -1;
@@ -230,7 +230,7 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
         { r->pc = r->a[0]; return 0; }                                                  /* 0x005B04 jmp (a0) (stack untouched) */
     }
 
-    /* 0x005B06 (no capture reaches it yet, not counted) */
+    /* 0x005B06 (not counted: impossible, the landing comes only after 0066DE without a yield, which sets $5E) */
     return -1;
 }
 
@@ -263,7 +263,7 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x005C20..0x005C24 tst.w $5e(a2) ; bne.b $5c4c */
             break;
         }
-        /* 0x005C26 (no capture reaches it yet, not counted) */
+        /* 0x005C26 */
         if ((uint16_t)r->d[6] == 0u &&
             rd32(m, r->a[4] + 0x0Cu) == 0u &&
             (int16_t)rd16(m, a2 + 0x62u) < 2) {
@@ -299,7 +299,7 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
     wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));          /* 0x005C4C bclr.b #$5,$1(a2) */
     wr16(m, a2 + 0x9Au, 0u);                                       /* 0x005C52 clr.w $9a(a2) */
     if ((rd8(m, a2) & 0x40u) != 0u) {                              /* 0x005C56..0x005C5C btst.b #$6,$0(a2) ; beq.b $5c64 */
-        /* 0x005C5E (no capture reaches it yet, not counted) */
+        /* 0x005C5E (not run in this copy, not counted here: validated in another file) */
         wr16(m, a2 + 0x9Au, 0x0032u);                              /* 0x005C5E move.w #$32,$9a(a2) */
     }
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x005C64 clr.w $5e(a2) */
@@ -330,7 +330,7 @@ static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
         }
         if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005D0A */
         if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                     /* 0x005CF0..0x005CF6 btst.b #$5,$1(a2) ; bne.b $5d0c */
-            /* 0x005D0C (no capture reaches it yet, not counted) */
+            /* 0x005D0C (not run in this copy, not counted here: validated in another file) */
             wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));
             wr16(m, a2 + 0x5Eu, 0u);
             r->a[0] = rd32(m, a2 + 0x78u);
@@ -418,7 +418,7 @@ int Kk_010E02(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x010E3C / 0x010E46 jmp $5c9a.w -> 0x005C9A btst.b #$7,$0(a2) */
-        /* 0x005CA0 (no capture reaches it yet, not counted) */
+        /* 0x005CA0 (not counted: impossible, bit 7 of (A2) was tested as set at the entry and nothing clears it) */
         return -1;
     }
     return sKk_005CD6(m, r);                                       /* 0x005CA4 bra.w $5cd6 */

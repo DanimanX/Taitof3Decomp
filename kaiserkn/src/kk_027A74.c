@@ -21,7 +21,7 @@ int Kk_027A74(const f3mem_t *m, f3regs_t *r)
     }
 
     if (!found) {
-        /* 0x027A86 (no capture reaches it yet, not counted) */
+        /* 0x027A86 */
         r->d[1] = set_word(r->d[1], d1w);
         r->a[1] = a1;
         r->a[7] += 4u;                                    /* 0x027A86 rts */

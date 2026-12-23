@@ -4,7 +4,7 @@
 /* 68020 divs.l dn,dq (32 by 32 bits, quotient only); a zero divisor traps and an overflow keeps the register: neither happens here */
 static int divs_l(uint32_t *d, uint32_t by)
 {
-    if (by == 0u || (*d == 0x80000000u && by == 0xFFFFFFFFu)) return -1;
+    if (by == 0u || (*d == 0x80000000u && by == 0xFFFFFFFFu)) return -1; /* a zero divide is an endless trap of the game; no capture gives the overflow */
     *d = (uint32_t)((int32_t)*d / (int32_t)by);
     return 0;
 }
@@ -24,10 +24,10 @@ L_043C82:
     r->d[7] = set_word(r->d[7], (uint16_t)((uint16_t)r->d[7] + 0x0001u)); /* 0x043C8E addq.w #1,d7 */
     r->d[7] = (uint32_t)(int32_t)(int16_t)r->d[7];                      /* 0x043C90 ext.l d7 */
     r->d[2] = r->d[2] - r->d[0];                                        /* 0x043C92 sub.l d0,d2 */
-    if (divs_l(&r->d[2], r->d[7]) < 0) return -1;                       /* 0x043C94 divs.l d7,d2 */
+    if (divs_l(&r->d[2], r->d[7]) < 0) return -1;                       /* 0x043C94 divs.l d7,d2 */ /* passes on the failure of a callee */
     r->a[3] = r->d[2];                                                  /* 0x043C98 movea.l d2,a3 */
     r->d[3] = r->d[3] - r->d[1];                                        /* 0x043C9A sub.l d1,d3 */
-    if (divs_l(&r->d[3], r->d[7]) < 0) return -1;                       /* 0x043C9C divs.l d7,d3 */
+    if (divs_l(&r->d[3], r->d[7]) < 0) return -1;                       /* 0x043C9C divs.l d7,d3 */ /* passes on the failure of a callee */
     r->a[4] = r->d[3];                                                  /* 0x043CA0 movea.l d3,a4 */
     r->d[7] = set_word(r->d[7], (uint16_t)((uint16_t)r->d[7] - 0x0001u)); /* 0x043CA2 subq.w #1,d7 */
     if (rd16(m, r->a[1]) != 0u) goto L_043CF8;                          /* 0x043CA4 tst.w (a1); 0x043CA6 bne $43cf8 */

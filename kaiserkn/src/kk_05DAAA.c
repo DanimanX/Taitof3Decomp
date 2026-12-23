@@ -41,7 +41,7 @@ static void sKk_002CAE(const f3mem_t *m, f3regs_t *r)
     r->a[0] += 4u;                                                 /* 0x002CAE */
     d1w = (uint16_t)(rd16(m, r->a[5] - 0x016Cu) + 1u);             /* 0x002CB0 */
     if (d1w == 0u) {
-        /* 0x002CB8 (no capture reaches it yet, not counted) */
+        /* 0x002CB8 (not run in this copy, not counted here: validated in another file) */
         r->d[1] = 1u;
         d1w = 1u;
     } else {
@@ -60,7 +60,7 @@ static int sKk_002CCE(const f3mem_t *m, f3regs_t *r, uint32_t ret, uint32_t hand
     push_long(m, r, r->d[1]);                                      /* 0x002CCE */
     push_long(m, r, ret);
     if (!sKk_002C92(m, r)) {
-        /* 0x002CFA (no capture reaches it yet, not counted) */
+        /* 0x002CFA (not run in this copy, not counted here: validated in another file) */
         r->a[0] = rd32(m, r->a[7]);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->d[1] = rd32(m, r->a[7] + 8u);

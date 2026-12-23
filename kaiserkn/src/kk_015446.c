@@ -19,13 +19,13 @@ static int sKk_00569C(const f3mem_t *m, f3regs_t *r)
                 return -1;
             }
             if ((int16_t)(uint16_t)r->d[0] <= 0x00C0) {            /* 0x0056C4..0x0056C8 cmpi.w #$c0, d0 ; ble.w $5fa4 */
-                /* 0x0056C8 (no capture reaches it yet, not counted) */
+                /* 0x0056C8 (not run in this copy, not counted here: validated in another file) */
                 return Kk_005FA4(m, r);
             }
             /* 0x0056CC bra.w $6008 */
             wr16(m, a2 + 0x5Au, 0x000Cu);                          /* 0x006008 move.w #$c, $5a(a2) */
             if ((rd8(m, a2 + 0x67u) & 0x02u) == 0u) {              /* 0x00600E..0x006014 btst.b #$1, $67(a2) ; bne.b $601c */
-                /* 0x006016 (no capture reaches it yet, not counted) */
+                /* 0x006016 (not run in this copy, not counted here: validated in another file) */
                 wr16(m, a2 + 0x5Au, 0x000Eu);
             }
             push_long(m, r, 0x00006020u);                          /* 0x00601C jsr $66d0(pc) */
@@ -45,7 +45,7 @@ static int sKk_00569C(const f3mem_t *m, f3regs_t *r)
                 wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x10u));        /* 0x00603C bclr.b #$4, $0(a2) */
                 wr16(m, a2 + 0x5Eu, 0u);                           /* 0x006042 clr.w $5e(a2) */
                 if ((rd8(m, a2 + 0x67u) & 0x02u) == 0u) {          /* 0x006046..0x00604C btst.b #$1, $67(a2) ; bne.b $6054 */
-                    /* 0x00604E (no capture reaches it yet, not counted) */
+                    /* 0x00604E (not run in this copy, not counted here: validated in another file) */
                     wr16(m, a2 + 0x9Au, 0x0032u);
                 }
             }
@@ -58,7 +58,7 @@ static int sKk_00569C(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int16_t)(uint16_t)r->d[0] <= 0x00C0) {                /* 0x0056D4..0x0056DA cmpi.w #$c0, d0 ; bgt.b $56de ; bra.w $5fa4 */
-            /* 0x0056DA (no capture reaches it yet, not counted) */
+            /* 0x0056DA (not run in this copy, not counted here: validated in another file) */
             return Kk_005FA4(m, r);
         }
         push_long(m, r, 0x000056E2u);                              /* 0x0056DE jsr $7722(pc) */

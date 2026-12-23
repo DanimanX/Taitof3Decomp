@@ -51,7 +51,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
                     wr32(m, a0 + 6u, cur - 2u);                    /* 0x05FBEE subq.l #$2,$6(a0) */
                     wr8(m, a0 + 0x0Fu, (uint8_t)(step - 1u));      /* 0x05FBF2 subq.b #$1,$f(a0) */
                 } else {
-                    /* 0x05FBFA (no capture reaches it yet, not counted) */
+                    /* 0x05FBFA (not run in this copy, not counted here: validated in another file) */
                     wr32(m, a0 + 6u, rd32(m, a0 + 0x0Au));
                     wr8(m, a0 + 0x0Fu, 0u);
                 }

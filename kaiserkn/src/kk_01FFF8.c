@@ -13,7 +13,7 @@ static int step_0066DE(const f3mem_t *m, f3regs_t *r)
     uint32_t sp = r->a[7];
 
     if (Kk_0066DE(m, r) >= 0) { r->pc = rd32(m, sp); return 0; }
-    if (r->a[7] != sp) return -1;
+    if (r->a[7] != sp) return -1; /* passes on a failure below 0066DE (the stack is not back at this call) */
     push_word(m, r, 1u);                                           /* 0x006902 move.w #$1,-(a7) */
     push_long(m, r, 0x0000690Au);                                  /* 0x006906 jsr $a86.w */
     r->pc = 0x000A86u;

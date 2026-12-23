@@ -31,6 +31,7 @@ int Kk_000B56(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = rd32(m, r->a[7] + 0u);               /* 0x000B86 movem.l (a7)+ */
     r->a[6] = rd32(m, r->a[7] + 4u);
-    r->a[7] = sp + 4u;                             /* 0x000B8C rts */
+    if (r->pc == 0x000B56u) r->pc = rd32(m, sp);   /* 0x000B8C rts; a pc left at 0x000B56 would pass a later old-style call for a new one */
+    r->a[7] = sp + 4u;
     return 0;
 }

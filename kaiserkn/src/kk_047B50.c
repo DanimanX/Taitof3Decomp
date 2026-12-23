@@ -192,7 +192,7 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
         /* 0x047BF8 move.l d2, d3 */
         r->d[3] = r->d[2];
         /* 0x047BFA divu.l d4, d3 */
-        if (r->d[4] == 0u) return -1;
+        if (r->d[4] == 0u) return -1; /* a zero divide is an endless trap of the game */
         r->d[3] = r->d[3] / r->d[4];
         /* 0x047BFE move.l d3, d0 */
         /* 0x047C00 lsr.l #$1, d0 */
@@ -207,7 +207,7 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
             r->d[2] = (r->d[2] >> 16) | (r->d[2] << 16);
             /* 0x047C0C divu.w d2, d0 */
             d2w = (uint16_t)r->d[2];
-            if (d2w == 0u) return -1;
+            if (d2w == 0u) return -1; /* a zero divide is an endless trap of the game */
             q = r->d[0] / d2w;
             rem = r->d[0] % d2w;
             if (q <= 0xFFFFu)                    /* on overflow d0 keeps its value */
@@ -221,7 +221,7 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
             d0w = (uint16_t)((d0w & 0xFF00u) | 0x0080u);
             r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
             /* 0x047C16 jsr (a6) */
-            if (r->a[6] != 0x00047D2Cu) return -1;
+            if (r->a[6] != 0x00047D2Cu) return -1; /* impossible, A6 holds only this routine here */
             push_long(m, r, 0x047C18u);
             if (Kk_047D2C(m, r) != 0) return -1;
             /* 0x047C18 lsl.l #$6, d1 */
@@ -273,7 +273,7 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
         r->d[2] = (r->d[2] >> 16) | (r->d[2] << 16);
         /* 0x047C46 divu.w d2, d0 */
         d2w = (uint16_t)r->d[2];
-        if (d2w == 0u) return -1;
+        if (d2w == 0u) return -1; /* a zero divide is an endless trap of the game */
         q = r->d[0] / d2w;
         rem = r->d[0] % d2w;
         if (q <= 0xFFFFu)                    /* on overflow d0 keeps its value */
@@ -287,7 +287,7 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
         d0w = (uint16_t)((d0w & 0xFF00u) | 0x0080u);
         r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
         /* 0x047C50 jsr (a6) */
-        if (r->a[6] != 0x00047D2Cu) return -1;
+        if (r->a[6] != 0x00047D2Cu) return -1; /* impossible, A6 holds only this routine here */
         push_long(m, r, 0x047C52u);
         if (Kk_047D2C(m, r) != 0) return -1;
         /* 0x047C52 lsl.l #$6, d1 */

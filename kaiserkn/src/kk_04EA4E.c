@@ -10,7 +10,7 @@ static void sKk_04EC28(const f3mem_t *m, f3regs_t *r)
 
     a0 += 2u;
     if (a0 >= 0x0004EA4Eu) {                                       /* 0x04EC2E..0x04EC34 cmpa.l #$4ea4e,a0 ; bcs.b $4ec3a */
-        /* 0x04EC36 (no capture reaches it yet, not counted) */
+        /* 0x04EC36 (not run in this copy, not counted here: validated in another file) */
         a0 = 0x0004EA3Eu;                                          /* 0x04EC36 lea.l $4ea3e(pc),a0 */
     }
     r->a[0] = a0;

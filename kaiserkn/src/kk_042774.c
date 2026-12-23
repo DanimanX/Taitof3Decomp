@@ -17,7 +17,7 @@ static int sKk_0432CA(const f3mem_t *m, f3regs_t *r)
             r->a[7] += 4u;                                         /* 0x0432E0/0x04331A rts */
             return 0;
         }
-        /* 0x0432E2 (no capture reaches it yet, not counted) */
+        /* 0x0432E2 */
         if (rd16(m, a5 + 0x454Eu) == d1w) {
             int8_t f1 = (int8_t)rd8(m, a5 + 0x455Bu);
             if (f1 != 0 && f1 >= 0) {
@@ -31,7 +31,7 @@ static int sKk_0432CA(const f3mem_t *m, f3regs_t *r)
     {
         int8_t f1 = (int8_t)rd8(m, a5 + 0x455Bu);
         if (f1 != 0 && rd16(m, a5 + 0x454Eu) == d1w) {             /* 0x0432F2..0x0432FC */
-            /* 0x0432FE (no capture reaches it yet, not counted) */
+            /* 0x0432FE */
             if (f1 < 0) {
                 r->a[0] += 0x40u;
             }
@@ -39,7 +39,7 @@ static int sKk_0432CA(const f3mem_t *m, f3regs_t *r)
             return 0;
         }
         if (rd16(m, a5 + 0x454Cu) == d1w) {                        /* 0x043306..0x04330A */
-            /* 0x04330C (no capture reaches it yet, not counted) */
+            /* 0x04330C */
             int8_t f0 = (int8_t)rd8(m, a5 + 0x455Au);
             if (f0 != 0 && f0 >= 0) {
                 r->a[0] += 0x40u;
@@ -89,7 +89,7 @@ int Kk_042774(const f3mem_t *m, f3regs_t *r)
     }
 
     if (rd16(m, a5 + 0x455Cu) == 0u && (int8_t)rd8(m, a6 - 0x3Cu) >= 0) { /* 0x042774..0x04277E */
-        /* 0x0427AE (no capture reaches it yet, not counted) */
+        /* 0x0427AE */
         r->pc = rd32(m, r->a[7]);                                  /* 0x0427AE rts */
         r->a[7] += 4u;
         return 0;

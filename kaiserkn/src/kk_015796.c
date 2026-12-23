@@ -51,7 +51,7 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
             { r->pc = r->a[0]; return 0; }                                              /* 0x005BE8 jmp (a0) (stack untouched) */
         }
 
-        /* 0x005BEA (no capture reaches it yet, not counted) */
+        /* 0x005BEA */
         push_long(m, r, 0x00005BEEu);
         r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {

@@ -21,7 +21,7 @@ static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
 
     d3w = rd16(m, a2 + 8u);                                        /* 0x04F0B8 move.w $8(a2),d3 */
     if ((int16_t)d3w < 0x0060) {                                   /* 0x04F0BC..0x04F0C0 cmpi.w #$60,d3 ; bge.b $4f0c6 */
-        /* 0x04F0C2 (no capture reaches it yet, not counted) */
+        /* 0x04F0C2 (not run in this copy, not counted here: validated in another file) */
         d3w = 0x0060u;
     }
     d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));                 /* 0x04F0C6 sub.w -$7ecc(a5),d3 */
@@ -29,7 +29,7 @@ static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
     r->d[4] = (uint32_t)rd16(m, a3 + 2u);                          /* 0x04F0CA..0x04F0CC moveq #$0,d4 ; move.w $2(a3),d4 */
     d5w = rd16(m, a3 + 4u);                                        /* 0x04F0D0 move.w $4(a3),d5 */
     if (rd8(m, a2 + 0x1Du) != 0u) {                                /* 0x04F0D4..0x04F0D8 tst.b $1d(a2) ; beq.b $4f0de */
-        /* 0x04F0DA (no capture reaches it yet, not counted) */
+        /* 0x04F0DA (not run in this copy, not counted here: validated in another file) */
         d5w ^= 0x0100u;                                            /* 0x04F0DA bchg.b #$8,d5 */
     }
     r->d[5] = set_word(r->d[5], d5w);

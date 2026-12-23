@@ -47,7 +47,7 @@ int Kk_017ED4(const f3mem_t *m, f3regs_t *r)
     }
 
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x017F2E..0x017F32 tst.w $5e(a2) ; bne.b $17f3a */
-        /* 0x017F34 (no capture reaches it yet, not counted): jsr $66de.w yields inside 0066DE */
+        /* 0x017F34: jsr $66de.w yields inside 0066DE */
         push_long(m, r, 0x00017F38u);
         r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
@@ -68,7 +68,7 @@ L_017F3A:
 
     /* 0x017F4E..0x017F52: A2+0x5E was just cleared to 0, so the first iteration enters 0x017F54. */
     if (rd8(m, r->a[4] + 6u) != 0u) {                              /* 0x017F54..0x017F58 tst.b $6(a4) ; beq.b $17f7e */
-        /* 0x017F5A (no capture reaches it yet, not counted) */
+        /* 0x017F5A (not run in this copy, not counted here: validated in another file) */
         push_long(m, r, r->d[0]);                                  /* 0x017F5A movem.l d0,-(a7) */
         r->d[0] = set_word(r->d[0], 0x0059u);                      /* 0x017F5E move.w #$59,d0 */
         push_long(m, r, 0x00017F68u);                              /* 0x017F62 jsr $7c16.l */

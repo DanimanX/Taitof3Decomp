@@ -63,7 +63,7 @@ L_04E656:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x0080u)); /* 0x04E6A8 addi.w #$80, d0 */
     wr16(m, r->a[4] + 0x12u, (uint16_t)r->d[0]);                       /* 0x04E6AC move.w d0, $12(a4) */
     r->d[0] = 0x0001C000u;                                             /* 0x04E6B0 move.l #$1c000, d0 */
-    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E6B6 divs.w $2(a4), d0 */
+    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E6B6 divs.w $2(a4), d0 */ /* a zero divide is an endless trap of the game */
     {
         const int32_t n = (int32_t)r->d[0], q = n / (int16_t)rd16(m, r->a[4] + 0x2u);
         if (q == (int16_t)q) r->d[0] = ((uint32_t)(n % (int16_t)rd16(m, r->a[4] + 0x2u)) << 16) | (uint16_t)q;
@@ -118,7 +118,7 @@ L_04E71C:
     wr32(m, r->a[4] + 0x10u, rd32(m, r->a[3]));                        /* 0x04E740 move.l (a3)+, $10(a4) */
     r->a[3] += 4u;
     r->d[0] = 0x0001C000u;                                             /* 0x04E744 move.l #$1c000, d0 */
-    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E74A divs.w $2(a4), d0 */
+    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E74A divs.w $2(a4), d0 */ /* a zero divide is an endless trap of the game */
     {
         const int32_t n = (int32_t)r->d[0], q = n / (int16_t)rd16(m, r->a[4] + 0x2u);
         if (q == (int16_t)q) r->d[0] = ((uint32_t)(n % (int16_t)rd16(m, r->a[4] + 0x2u)) << 16) | (uint16_t)q;

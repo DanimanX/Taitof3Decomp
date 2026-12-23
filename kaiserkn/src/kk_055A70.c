@@ -80,25 +80,25 @@ static int sKk_05EDCE(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     mode = rd16(m, a0);                                            /* 0x05EDDC..0x05EDF4 */
     if (mode == 0u) {
-        /* 0x05EE08 (no capture reaches it yet, not counted) */
+        /* 0x05EE08 (not run in this copy, not counted here: validated in another file) */
         r->a[1] = 0x00610000u;
         r->a[2] = 0x000024D6u;
     } else if (mode == 1u) {
-        /* 0x05EE18 (no capture reaches it yet, not counted) */
+        /* 0x05EE18 (not run in this copy, not counted here: validated in another file) */
         r->a[1] = 0x00611000u;
         r->a[2] = 0x000024FEu;
     } else if (mode == 2u) {
         r->a[1] = 0x00612000u;                                     /* 0x05EE28 lea.l $612000.l,a1 */
         r->a[2] = 0x00002526u;                                     /* 0x05EE2E lea.l $2526.l,a2 */
     } else {
-        /* 0x05EDF8 (no capture reaches it yet, not counted) */
+        /* 0x05EDF8 (not run in this copy, not counted here: validated in another file) */
         r->a[1] = 0x00613000u;
         r->a[2] = 0x00002578u;
     }
     d1 = (d1 << 16) | (d1 >> 16);                                  /* 0x05EE34 swap d1 */
     r->d[1] = d1;
     if ((d1 & 0x8000u) == 0u) {                                    /* 0x05EE36..0x05EE38 tst.w d1 ; bmi.w $5ee46 */
-        /* 0x05EE3C (no capture reaches it yet, not counted) */
+        /* 0x05EE3C (not counted: impossible, D0 is a constant whose sign does not lead here) */
         return -1;
     }
     push_word(m, r, rd16(m, a0 + 2u));                             /* 0x05EE46..0x05EE4A */
@@ -108,7 +108,7 @@ static int sKk_05EDCE(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, a0 + 6u);                                    /* 0x05EE56 move.l $6(a0),d0 */
     push_long(m, r, r->d[0]);                                      /* 0x05EE5A move.l d0,-(a7) */
     if ((int32_t)rd32(m, a0 + 0x0Au) < 0) {                        /* 0x05EE5C..0x05EE60 */
-        /* 0x05EE74 (no capture reaches it yet, not counted) */
+        /* 0x05EE74 (not run in this copy, not counted here: validated in another file) */
         push_long(m, r, 0x0005EE7Au);
         if (Kk_003F94(m, r) < 0)
             return -1;

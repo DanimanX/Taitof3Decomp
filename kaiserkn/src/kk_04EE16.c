@@ -14,7 +14,7 @@ int Kk_04EE16(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2, 0x000Fu);                                      /* 0x04EE22 move.w #$f,(a2) */
         wr32(m, a2 - 0x0Cu, 0x0004EE2Eu);                          /* 0x04EE26 move.l #$4ee2e,-$c(a2) */
         if (rd8(m, a5 + 0x5EA2u) != 0u) {                          /* 0x04EE2E..0x04EE32 tst.b $5ea2(a5) ; bne.w $4ee4a */
-            /* 0x04EE4A (no capture reaches it yet, not counted) */
+            /* 0x04EE4A (not run in this copy, not counted here: validated in another file) */
             wr16(m, a2, 0u);
             wr16(m, a2 + 2u, 3u);
             wr32(m, a2 + 8u, 0x00660000u);

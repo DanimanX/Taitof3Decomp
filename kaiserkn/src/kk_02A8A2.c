@@ -13,7 +13,7 @@ static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
 {
     r->pc = fn;
     switch (fn) {
-    case 0x02A516u: r->d[0] = 0xFFFFFFFFu; r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0; /* 0x02A516 moveq #-1,d0 */
+    case 0x02A516u: r->d[0] = 0xFFFFFFFFu; r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u); r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0; /* 0x02A516 moveq #-1,d0 */
     case 0x02A518u: r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0;   /* 0x02A518 rts */
     case 0x02B3E6u: return Kk_02B3E6(m, r);
     case 0x02B3A0u: return Kk_02B3A0(m, r);
@@ -74,6 +74,7 @@ L_02A8F0:
     r->d[3] = set_word(r->d[3], (uint16_t)(r->d[3] - rd16(m, r->a[2] + 8u))); /* 0x02A8F4 sub.w $8(a2), d3 */
     if ((r->d[7] & 0x10u) != 0u) goto L_02A8A2;                      /* 0x02A8F8 btst.b #$4, d7 ; 0x02A8FC bne.b $2a8a2 */
     r->d[0] = 0xFFFFFFFFu;                                           /* 0x02A8FE moveq #$ff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                      /* its flags: a beq / bmi after the rts reads them */
     r->pc = rd32(m, r->a[7]);                                        /* 0x02A900 rts */
     r->a[7] += 4u;
     return 0;

@@ -15,7 +15,7 @@ static void sKk_007864(const f3mem_t *m, f3regs_t *r)
     r->d[2] = 0u;                                                  /* 0x007866 moveq #$0,d2 */
 
     if ((rd8(m, a2 + 2u) & 0x80u) != 0u) {                         /* 0x007882..0x007888 btst.b #$7,$2(a2) ; bne.b $78bc */
-        /* 0x0078BC (no capture reaches it yet, not counted) */
+        /* 0x0078BC */
         r->d[0] = 0xFFFFFFFFu;
         r->a[7] += 4u;
         return;
@@ -42,7 +42,7 @@ static void sKk_007864(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    /* 0x0078A2 (no capture reaches it yet, not counted) */
+    /* 0x0078A2 */
     a0 += 0x0Au;
     d0w = (uint16_t)(d0w - 0x0Au);
     for (;;) {

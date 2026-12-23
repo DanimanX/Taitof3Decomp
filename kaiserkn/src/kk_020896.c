@@ -29,7 +29,7 @@ L_0208C2:
     /* DATA 0x0208F8-0x02091B: Animation frame words read via A3 at $208C6 until $FFFF. */
     d0w = rd16(m, (uint32_t)((int32_t)r->a[3] + (int32_t)(int16_t)d0w)); /* 0x0208C6 move.w (a3, d0.w), d0 */
     r->d[0] = set_word(r->d[0], d0w);
-    if ((int16_t)d0w < 0) {                        /* 0x0208CA bmi.b $208f4 (exit 0x000CFE: no capture reaches it yet) */
+    if ((int16_t)d0w < 0) {                        /* 0x0208CA bmi.b $208f4 */
         push_long(m, r, 0x000208F8u);              /* 0x0208F4 jsr $cfe.w */
         r->pc = 0x000CFEu;
         return 0;

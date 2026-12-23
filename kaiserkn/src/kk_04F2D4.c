@@ -8,12 +8,12 @@ int Kk_04F2D4(const f3mem_t *m, f3regs_t *r)
     uint8_t b;
 
     if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                       /* 0x04F2D4..0x04F2DA btst.b #$0,$13a9(a5) ; bne.b $4f2ee */
-        /* 0x04F2EE (no capture reaches it yet, not counted) */
+        /* 0x04F2EE (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
     if (rd8(m, a5 + 0x5796u) != 0u) {                              /* 0x04F2DC..0x04F2E0 tst.b $5796(a5) ; bne.b $4f2ee */
-        /* 0x04F2EE (no capture reaches it yet, not counted) */
+        /* 0x04F2EE (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }

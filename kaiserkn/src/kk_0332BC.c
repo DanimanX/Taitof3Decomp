@@ -75,7 +75,7 @@ int Kk_0332BC(const f3mem_t *m, f3regs_t *r)
         return 0;
     /* 0x0332EC  beq.w $30ff6 (Kk_02AC2E sets D0 = -1, so Z=0) */
     if (r->d[0] == 0u) {
-        /* 0x030FF6 (no capture reaches it yet, not counted) */
+        /* 0x030FF6 (not counted: impossible, 02AC2E comes back with D0 = -1) */
         return -1;
     }
     /* 0x0332F0  move.w (a0), d0 */

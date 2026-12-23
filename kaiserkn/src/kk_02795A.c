@@ -36,7 +36,7 @@ L_02797E:
     if ((int32_t)r->d[7] >= 0) {                       /* 0x027986 bpl.b $27960 */
         goto L_027960;
     }
-    /* 0x027988 (no capture reaches it yet, not counted) */
+    /* 0x027988 */
     wr32(m, a5 - 0x7ED4u, 0u);                         /* 0x027988 clr.l -$7ed4(a5) */
     wr32(m, a5 - 0x7EDCu, 0u);                         /* 0x02798C clr.l -$7edc(a5) */
     push_long(m, r, 0x00027994u);                      /* 0x027990 jsr $cfe.w */

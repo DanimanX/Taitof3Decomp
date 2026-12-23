@@ -89,7 +89,7 @@ int Kk_04DA2C(const f3mem_t *m, f3regs_t *r)
     /* 0x04DA72 jmp $2d7a.w -> 0x002D7A jsr $2c92(pc) */
     push_long(m, r, 0x00002D7Eu);
     if (!sKk_002C92(m, r)) {                                       /* 0x002D7E bne.w $2c8c */
-        /* 0x002C8C (no capture reaches it yet, not counted) */
+        /* 0x002C8C (not run in this copy, not counted here: validated in another file) */
         r->a[0] = rd32(m, r->a[7] + 0u);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 12u;

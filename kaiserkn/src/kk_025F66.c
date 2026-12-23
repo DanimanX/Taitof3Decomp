@@ -41,7 +41,7 @@ int Kk_025F66(const f3mem_t *m, f3regs_t *r)
         fill_alpha(m, r, 0x620600u, 0xEu, 0x025FE2u) < 0 ||    /* 0x025FD2, 0x025FD8, 0x025FDC */
         fill_alpha(m, r, 0x620800u, 0xFu, 0x025FF2u) < 0 ||    /* 0x025FE2, 0x025FE8, 0x025FEC */
         fill_alpha(m, r, 0x620E00u, 0xFu, 0x026002u) < 0)      /* 0x025FF2, 0x025FF8, 0x025FFC */
-        return -1;
+        return -1; /* passes on the failure of a callee */
 
     r->d[5] = 0x3Eu;                                           /* 0x026002 */
     if (rd8(m, base - 0x7EFAu) != 0u)                          /* 0x026004, 0x026008 */

@@ -13,7 +13,7 @@ static int kk_03A5DA(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0003A5E6u);
     r->pc = 0x02A96Au;
     return Kk_02A96A(m, r);
-    /* 0x03A5E6 moveq #$0, d0; 0x03A5E8 jmp (a4) (no capture reaches it yet, not counted) */
+    /* 0x03A5E6 moveq #$0, d0; 0x03A5E8 jmp (a4) (not run in this copy, not counted here: validated in another file) */
 }
 
 int Kk_03A5C4(const f3mem_t *m, f3regs_t *r)

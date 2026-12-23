@@ -9,7 +9,7 @@ int Kk_04F268(const f3mem_t *m, f3regs_t *r)
     wr32(m, a2 + 2u, 0x0004F2F0u);                                 /* 0x04F268 move.l #$4f2f0,$2(a2) */
     a0 = rd32(m, a2 + 2u) + 2u;                                    /* 0x04F270..0x04F274 movea.l $2(a2),a0 ; addq.l #$2,a0 */
     if (a0 >= 0x0004F308u) {                                       /* 0x04F276..0x04F27C cmpa.l #$4f308,a0 ; bcs.b $4f282 */
-        /* 0x04F27E (no capture reaches it yet, not counted) */
+        /* 0x04F27E (not run in this copy, not counted here: validated in another file) */
         a0 = 0x0004F2F0u;                                          /* 0x04F27E lea.l $4f2f0(pc),a0 */
     }
     r->a[0] = a0;

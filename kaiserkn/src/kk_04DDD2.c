@@ -95,7 +95,7 @@ static int helper_04DAF6(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
     pause = rd16(m, a1 + 2u);                                      /* 0x04DAFA tst.w $2(a1) */
     if (pause != 0u) {                                             /* 0x04DAFE bne.b $4db24 */
-        /* 0x04DB24 (no capture reaches it yet, not counted) */
+        /* 0x04DB24 (not run in this copy, not counted here: validated in another file) */
         wr16(m, a1 + 2u, (uint16_t)(pause - 1u));
         r->d[0] = 0xFFFFFFFFu;
         r->a[7] += 4u;

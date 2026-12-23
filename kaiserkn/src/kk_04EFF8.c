@@ -20,7 +20,7 @@ static int draw_04F0A0(const f3mem_t *m, f3regs_t *r)
 
     d3w = rd16(m, a2 + 8u);                                        /* 0x04F0B8 move.w $8(a2),d3 */
     if ((int16_t)d3w < 0x0060) {                                   /* 0x04F0BC..0x04F0C0 cmpi.w #$60,d3 ; bge.b $4f0c6 */
-        /* 0x04F0C2 (no capture reaches it yet, not counted) */
+        /* 0x04F0C2 (not run in this copy, not counted here: validated in another file) */
         d3w = 0x0060u;
     }
     d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));                 /* 0x04F0C6 sub.w -$7ecc(a5),d3 */
@@ -54,7 +54,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
             return Kk_04F040(m, r);                                /* 0x04F040 */
         }
         if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                   /* 0x04EEE2..0x04EEE8 btst.b #$0,$13a9(a5) ; bne.w $4f0a0 */
-            /* 0x04EEE2 taken (no capture reaches it yet, not counted) */
+            /* 0x04EEE2 taken (not run in this copy, not counted here: validated in another file) */
             return draw_04F0A0(m, r);
         }
         d0w = rd16(m, a2 + 2u) & 0x0380u;                          /* 0x04EEEC..0x04EEF0 move.w $2(a2),d0 ; andi.w #$380,d0 */
@@ -74,7 +74,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
             return Kk_04F040(m, r);                                /* 0x04F040 */
         }
         if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                   /* 0x04EF54..0x04EF5A btst.b #$0,$13a9(a5) ; bne.w $4f0a0 */
-            /* 0x04EF54 taken (no capture reaches it yet, not counted) */
+            /* 0x04EF54 taken (not run in this copy, not counted here: validated in another file) */
             return draw_04F0A0(m, r);
         }
         d0w = rd16(m, a2 + 2u) & 0x0380u;                          /* 0x04EF5E..0x04EF62 */

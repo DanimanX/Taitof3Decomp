@@ -7,7 +7,7 @@ int Kk_055842(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, 0x0007u);                      /* 0x055844 move.w #$7,-(a7) */
     push_long(m, r, 0x0005584Cu);                  /* 0x055848 jsr $b56.w */
     if (Kk_000B56(m, r) < 0) {
-        r->pc = 0x00000A86u;                       /* 0x000B94 bra.w $a86 (no capture reaches it yet, not counted) */
+        r->pc = 0x00000A86u;                       /* 0x000B94 bra.w $a86 (not run in this copy, not counted here: validated in another file) */
         return 0;
     }
     r->pc = 0x0005584Cu;                           /* 0x000B8C rts */

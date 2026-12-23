@@ -99,5 +99,5 @@ int Kk_041D08(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00041DECu);
     r->pc = 0x000A86u;
     return 0;
-    /* 0x041DEC..0x041E7A (no capture reaches it yet, not counted) */
+    /* 0x041DEC..0x041E7A (not run in this copy, not counted here: validated in another file) */
 }

@@ -32,7 +32,7 @@ int Kk_055254(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x05531Au);                                 /* 0x055318 jsr (a1) */
     switch (a1) {
     case 0x0005515Eu: Kk_05515E(m, r); break;
-    default: return -1;                                         /* (no capture reaches it yet, not counted) */
+    default: return -1;                                         /* (not counted: no other entry exists) */
     }
 
     r->d[0] = rd32(m, sp + 0u);                                 /* 0x05531A movem.l (a7)+,d0-d2/a0 */

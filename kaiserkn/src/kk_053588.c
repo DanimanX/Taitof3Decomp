@@ -25,7 +25,7 @@ static int helper_00A974(const f3mem_t *m, f3regs_t *r)
             if ((int16_t)d7w <= (int16_t)d3w) {                    /* 0x00A98A..0x00A98C cmp.w d3, d7 ; bgt.b $a9b6 */
                 d1w = rd16(m, a0);                                 /* 0x00A98E move.w (a0), d1 */
                 if (d1w != 0xFFFFu) {                              /* 0x00A990..0x00A994 cmpi.w #$ffff, d1 ; beq.b $a9b6 */
-                    if (d6w == 6u && (int16_t)d7w > 7) {           /* 0x00A996..0x00A9A0 (no capture reaches it yet, not counted) */
+                    if (d6w == 6u && (int16_t)d7w > 7) {           /* 0x00A996..0x00A9A0 */
                         if (d1w != 0x0FFFu) {                      /* 0x00A9A2..0x00A9A6 */
                             d1w = (uint16_t)(d1w + 0x0101u);       /* 0x00A9A8 */
                             wr16(m, a0, d1w);                      /* 0x00A9AC */

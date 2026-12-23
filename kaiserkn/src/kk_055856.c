@@ -30,10 +30,10 @@ static int Kk_00505C(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, base + 8u);                         /* base+4 jsr $b56.w / $b98.w */
         if (k505c_is_b98(i)) {
             if (Kk_000B98(m, r) < 0)
-                return -1;                                  /* 0x000B8E yield (no capture reaches it yet) */
+                return -1;                                  /* 0x000B8E yield (not counted: impossible, the calls before it would already have left) */
         } else {
             if (Kk_000B56(m, r) < 0) {
-                r->pc = 0x00000A86u;                        /* 0x000B94 bra.w $a86 (no capture reaches it yet) */
+                r->pc = 0x00000A86u;                        /* 0x000B94 bra.w $a86 (not run in this copy, not counted here: validated in another file) */
                 return 1;
             }
         }
@@ -56,7 +56,7 @@ int Kk_055856(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0005585Eu);                           /* 0x055858 jsr $505c.l */
     y = Kk_00505C(m, r);
     if (y < 0)
-        return -1;
+        return -1; /* passes on the failure of a callee */
     if (y > 0)
         return 0;                                           /* yielded inside 0x00505C */
     r->a[7] -= 4u;                                          /* 0x05585E move.l #$5576c,-(a7) */

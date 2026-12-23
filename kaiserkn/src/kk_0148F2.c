@@ -53,7 +53,7 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
 
     d0w = rd16(m, r->a[4]);                                        /* 0x01491E move.w $0(a4), d0 */
     r->d[0] = set_word(r->d[0], d0w);
-    if (d0w == rd16(m, a2 + 0x62u)) {                              /* 0x014922..0x014926 (no capture reaches it yet, not counted) */
+    if (d0w == rd16(m, a2 + 0x62u)) {                              /* 0x014922..0x014926 */
         r->a[1] += 0x0Cu;                                          /* 0x014928 lea.l $c(a1), a1 */
     }
 

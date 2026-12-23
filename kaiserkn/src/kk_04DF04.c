@@ -223,6 +223,9 @@ static void helper_04DB2C(const f3mem_t *m, f3regs_t *r)
         b = (uint8_t)(rd8(m, a1 + 5u) - 1u);
         wr8(m, a1 + 5u, b);
         if ((int8_t)b < 0) {
+            /* No capture tells this from the version without it: same instructions as in kk_04DF3E.c, where one does (gap_04DF3E_gn) */
+            r->d[0] = set_word(r->d[0], d0w);                      /* 0x04DB46 add.w d1, d0: 0x04DB6C saves D0-D1 */
+            r->d[1] = set_word(r->d[1], d1w);                      /* 0x04DB48 move.w $2(a6, d0.w), d1 */
             push_long(m, r, 0x0004DB56u);
             helper_04DB6C(m, r);
         }

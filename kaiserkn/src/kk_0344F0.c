@@ -22,7 +22,7 @@ static int entry_0344F0(const f3mem_t *m, f3regs_t *r)
     case 0x000344F0u:
         goto L_0344F0;
     default:
-        /* 0x034516..0x034572 (no capture reaches it yet, not counted) */
+        /* 0x034516..0x034572 (not counted: no other entry exists) */
         return -1;
     }
 

@@ -73,10 +73,10 @@ int Kk_04EF4C(const f3mem_t *m, f3regs_t *r)
             wr32(m, a2 + 0x10u, d1);                               /* 0x04EFDE move.l d1,$10(a2) */
             wr32(m, a2 + 4u, rd32(m, a2 + 4u) + d1);               /* 0x04EFE2 add.l d1,$4(a2) */
             wr32(m, a2 + 8u, rd32(m, a2 + 8u) - 0x00002000u);      /* 0x04EFE6 subi.l #$2000,$8(a2) */
-            if (rd32(m, a2 + 8u) == 0x00618000u) {                 /* 0x04EFEE..0x04EFF6 (no capture reaches it yet, not counted) */
+            if (rd32(m, a2 + 8u) == 0x00618000u) {                 /* 0x04EFEE..0x04EFF6 */
                 wr8(m, a2 + 0x1Du, (uint8_t)~rd8(m, a2 + 0x1Du));  /* 0x04EFF8 */
             }
-            if ((int16_t)rd16(m, a2 + 8u) < 0x0060) {              /* 0x04EFFC..0x04F002 (no capture reaches it yet, not counted) */
+            if ((int16_t)rd16(m, a2 + 8u) < 0x0060) {              /* 0x04EFFC..0x04F002 */
                 wr16(m, a2 + 2u, 0u);                              /* 0x04F006 */
                 if (rd8(m, a2 + 0x1Du) == 0u) {                    /* 0x04F00A..0x04F00E */
                     wr8(m, a2 + 0x1Du, 0u);                        /* 0x04EECE */
@@ -85,7 +85,7 @@ int Kk_04EF4C(const f3mem_t *m, f3regs_t *r)
                     wr8(m, a2 + 0x1Du, 0xFFu);                     /* 0x04EF40 */
                     wr32(m, a2 - 0x0Cu, 0x0004EF4Cu);              /* 0x04EF44 */
                 }
-                return -1;                                         /* 0x04EEDA / 0x04EF4C (no capture reaches it yet, not counted) */
+                return -1;                                         /* 0x04EEDA / 0x04EF4C (not counted: impossible, $8(a2) was just set to 0x630000 - 0x2000) */
             }
         } else {
             d0 = 0xFFFF2000u;                                      /* 0x04EF76 move.l #$ffff2000,d0 */

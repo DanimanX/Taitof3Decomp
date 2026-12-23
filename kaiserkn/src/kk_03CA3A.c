@@ -22,7 +22,7 @@ static int sKk_000C3E(const f3mem_t *m, f3regs_t *r)
     while (rd16(m, a6) != 0u) {                                    /* 0x000C4A bra.b $c62 ; 0x000C62 tst.w (a6) ; 0x000C64 beq.b $c78 */
         a6 += 0x200u;                                              /* 0x000C66 lea.l $200(a6),a6 */
         if (a6 >= 0x0040E162u) {                                   /* 0x000C6A cmpa.l #$40e162,a6 ; 0x000C70 bcs.b $c62 */
-            /* 0x000C72 (no capture reaches it yet, not counted) */
+            /* 0x000C72 (not run in this copy, not counted here: validated in another file) */
             r->d[1] = rd32(m, r->a[7]);
             r->a[6] = rd32(m, r->a[7] + 4u);
             r->a[7] = sp + 4u;
@@ -94,7 +94,7 @@ int Kk_03CA3A(const f3mem_t *m, f3regs_t *r)
     wr8(m, a2 + 0x84u, (uint8_t)r->d[0]);                          /* 0x03CA3E move.b d0,$84(a2) */
 
     if (((uint8_t)r->d[5] & 0x80u) == 0u) {                        /* 0x03CA42 bra.b $3ca50 ; 0x03CA50 tst.b d5 ; 0x03CA52 bmi.b $3ca70 */
-        /* 0x03CA54 (no capture reaches it yet, not counted) */
+        /* 0x03CA54 (not run in this copy, not counted here: validated in another file) */
         int32_t off = (int32_t)(int16_t)r->d[5] * 8;
         uint8_t d0b;
         d2 = rd32(m, (uint32_t)(0x0003C8BA + off));
@@ -117,7 +117,7 @@ int Kk_03CA3A(const f3mem_t *m, f3regs_t *r)
         b &= rd8(m, a3);                                           /* 0x03CA7A and.b $0(a3),d1 */
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | b;
         if ((b & 0x80u) != 0u) {                                   /* 0x03CA7E bpl.b $3ca84 */
-            /* 0x03CA80 (no capture reaches it yet, not counted) */
+            /* 0x03CA80 (not run in this copy, not counted here: validated in another file) */
             r->d[5] = 0x00010000u;                                 /* 0x03CA80..0x03CA82 moveq #$1,d5 ; swap d5 */
         }
     }

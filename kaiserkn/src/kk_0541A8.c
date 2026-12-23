@@ -74,7 +74,7 @@ int Kk_0541A8(const f3mem_t *m, f3regs_t *r)
         } else if (handler == 0x00054206u) {
             if (sKk_054206(m, r) < 0) return -1;
         } else {
-            return -1;
+            return -1; /* not counted: impossible, the results that get here have one of these handlers */
         }
     }
 

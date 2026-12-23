@@ -12,7 +12,7 @@ int Kk_04D2A8(const f3mem_t *m, f3regs_t *r)
     r->d[3] = (uint32_t)d3;
 
     if (d3 < 0 && d1 < 0) {                                        /* 0x04D2B2..0x04D2B6 bpl.b $4d2dc ; tst.l d1 ; bpl.b $4d2dc */
-        /* 0x04D2B8 (no capture reaches it yet, not counted) */
+        /* 0x04D2B8 */
         uint32_t d5 = r->d[5];
         int32_t d6;
 

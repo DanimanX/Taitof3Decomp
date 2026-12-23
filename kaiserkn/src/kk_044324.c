@@ -30,7 +30,7 @@ static int helper_0441C4(const f3mem_t *m, f3regs_t *r)
     r->d[1] = set_word(r->d[1], d1w);
 
     if (d6w > 0x00C8u) {                                           /* 0x0441CC..0x0441D0 cmpi.w #$c8,d6 ; bls.b $441f6 */
-        /* 0x0441D2 (no capture reaches it yet, not counted) */
+        /* 0x0441D2 */
         d6w = 0x00C8u;
         r->d[6] = set_word(r->d[6], d6w);
         wr16(m, a2 + 0xECu, d6w);
@@ -54,13 +54,13 @@ static int helper_0441C4(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((int16_t)d1w < (int16_t)d6w) {                             /* 0x0441FA blt.b $4420e */
-        /* 0x04420E (no capture reaches it yet, not counted) */
+        /* 0x04420E */
         d1w = (uint16_t)(d1w + 5u);
         if (d1w > d6w) {
             d1w = d6w;
         }
     } else {
-        /* 0x0441FC (no capture reaches it yet, not counted) */
+        /* 0x0441FC (not run in this copy, not counted here: validated in another file) */
         wr8(m, a6 + 0x10u, 0u);
         d1w = (uint16_t)(d1w - 5u);
         if ((int16_t)d1w < (int16_t)d6w) {

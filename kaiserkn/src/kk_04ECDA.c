@@ -15,14 +15,14 @@ static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
     r->d[2] = set_word(r->d[2], d2w);
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x01A0u) {                                           /* 0x04F0B2..0x04F0B6 cmpi.w #$1a0,d0 ; bhi.b $4f0f6 */
-        /* 0x04F0F6 (no capture reaches it yet, not counted) */
+        /* 0x04F0F6 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
 
     d3w = rd16(m, a2 + 8u);                                        /* 0x04F0B8 move.w $8(a2),d3 */
     if ((int16_t)d3w < 0x0060) {                                   /* 0x04F0BC..0x04F0C0 cmpi.w #$60,d3 ; bge.b $4f0c6 */
-        /* 0x04F0C2 (no capture reaches it yet, not counted) */
+        /* 0x04F0C2 (not run in this copy, not counted here: validated in another file) */
         d3w = 0x0060u;
     }
     d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));                 /* 0x04F0C6 sub.w -$7ecc(a5),d3 */
@@ -39,7 +39,7 @@ static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
     return Kk_003E3C(m, r);                                        /* 0x04F0F0 jmp $3e3c.l */
 }
 
-/* 0x04F0F8 (no capture reaches it yet, not counted): draw falling/flapping object variant. */
+/* 0x04F0F8 (not run in this copy, not counted here: validated in another file): draw falling/flapping object variant. */
 static int sKk_04F0F8(const f3mem_t *m, f3regs_t *r, int add1)
 {
     uint32_t a2 = r->a[2];
@@ -86,7 +86,7 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
         wr32(m, a2 - 0x0Cu, 0x0004EEDAu);                          /* 0x04EED2 move.l #$4eeda,-$c(a2) */
 
         if (rd8(m, a5 + 0x5EA2u) != 0u) {                          /* 0x04EEDA..0x04EEDE tst.b $5ea2(a5) ; bne.w $4f026 */
-            /* 0x04F026 (no capture reaches it yet, not counted) */
+            /* 0x04F026 (not run in this copy, not counted here: validated in another file) */
             wr16(m, a2 + 0u, 4u);
             wr16(m, a2 + 2u, 3u);
             wr32(m, a2 + 8u, 0x004B0000u);
@@ -106,7 +106,7 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
         }
 
         if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                   /* 0x04EEE2..0x04EEE8 btst.b #$0,$13a9(a5) ; bne.w $4f0a0 */
-            /* 0x04F0A0 (no capture reaches it yet, not counted) */
+            /* 0x04F0A0 (not run in this copy, not counted here: validated in another file) */
             return sKk_04F0A0(m, r);
         }
 
@@ -154,7 +154,7 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
     wr32(m, a2 - 0x0Cu, 0x0004ED46u);                              /* 0x04ED3E move.l #$4ed46,-$c(a2) */
 
     if (rd8(m, a5 + 0x5EA2u) != 0u) {                              /* 0x04ED46..0x04ED4A tst.b $5ea2(a5) ; bne.w $4ee4a */
-        /* 0x04EE4A (no capture reaches it yet, not counted) */
+        /* 0x04EE4A (not run in this copy, not counted here: validated in another file) */
         wr16(m, a2 + 0u, 0u);
         wr16(m, a2 + 2u, 3u);
         wr32(m, a2 + 8u, 0x00660000u);
@@ -175,7 +175,7 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                       /* 0x04ED4E..0x04ED54 btst.b #$0,$13a9(a5) ; bne.w $4f0a0 */
-        /* 0x04F0A0 (no capture reaches it yet, not counted) */
+        /* 0x04F0A0 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], d0w);
         r->d[1] = set_word(r->d[1], d1w);
         return sKk_04F0A0(m, r);

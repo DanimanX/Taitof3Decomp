@@ -307,7 +307,7 @@ int Kk_04D7E2(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
     } else {
-        return -1;
+        return -1; /* not counted: impossible, the table holds only the handlers above */
     }
 
     d0 = r->d[0];

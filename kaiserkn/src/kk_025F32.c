@@ -148,7 +148,7 @@ L_025F48:
     return 0;
 
 L_025F56:
-    /* 0x025F56..0x025F58 (no capture reaches it yet, not counted) */
+    /* 0x025F56..0x025F58 */
     r->a[7] += 2u;                                                 /* 0x025F56 addq.l #$2, a7 */
     r->pc = rd32(m, r->a[7]);                                      /* 0x025F58 rts */
     r->a[7] += 4u;

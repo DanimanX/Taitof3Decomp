@@ -13,7 +13,7 @@ int Kk_029374(const f3mem_t *m, f3regs_t *r)
 
     a0 = 0x00624400u;                                              /* 0x029374 lea.l $624400.l,a0 */
     if (rd8(m, a5 + 0x40EFu) != 0u) {                              /* 0x02937A..0x02937E tst.b $40ef(a5) ; beq.b $29384 */
-        /* 0x029380 (no capture reaches it yet, not counted) */
+        /* 0x029380 */
         a0 += 0x0800u;                                             /* 0x029380 lea.l $800(a0),a0 */
     }
     a0 += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);       /* 0x029384 adda.w -$7ef8(a5),a0 */
@@ -35,7 +35,7 @@ int Kk_029374(const f3mem_t *m, f3regs_t *r)
         wr16(m, a6 - 0x20u, 0x0280u);                              /* 0x0293A0 move.w #$280,-$20(a6) */
     }
     if (rd16(m, a6 - 0x1Cu) >= 0x0280u) {                          /* 0x0293A6..0x0293AC cmpi.w #$280,-$1c(a6) ; bcs.b $293b4 */
-        /* 0x0293AE (no capture reaches it yet, not counted) */
+        /* 0x0293AE */
         wr16(m, a6 - 0x1Cu, 0x0280u);                              /* 0x0293AE move.w #$280,-$1c(a6) */
     }
     d0w = rd16(m, a6 - 0x14u);                                     /* 0x0293B4 move.w -$14(a6),d0 */

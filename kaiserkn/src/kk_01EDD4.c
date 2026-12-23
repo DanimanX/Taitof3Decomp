@@ -58,7 +58,7 @@ int Kk_01EDD4(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    /* 0x01EE20..0x01EE86 (no capture reaches it yet, not counted) */
+    /* 0x01EE20..0x01EE86 (not run in this copy, not counted here: validated in another file) */
     if (s_play_sfx_01EDD4(m, r, 0x00ADu, 0x0001EE2Eu) < 0) {       /* 0x01EE20..0x01EE2E */
         return -1;
     }
@@ -87,5 +87,5 @@ int Kk_01EDD4(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x5Cu, 0u);                                       /* 0x01EE82 clr.w $5c(a2) */
     r->pc = 0x00005A74u;
-    return 0;                                                      /* 0x01EE86 jmp $5a74.w (no capture reaches it yet) */
+    return 0;                                                      /* 0x01EE86 jmp $5a74.w (not run in this copy, not counted here: validated in another file) */
 }

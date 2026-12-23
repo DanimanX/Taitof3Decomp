@@ -26,7 +26,7 @@ int Kk_048690(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x0486D6 rts */
         return 0;
     }
-    /* 0x0486A8 (no capture reaches it yet, not counted) */
+    /* 0x0486A8 (not run in this copy, not counted here: validated in another file) */
     if ((int16_t)d6w >= 0x00A0) {
         r->a[7] += 4u;
         return 0;

@@ -30,7 +30,7 @@ static void sKk_0561B8(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
     uint16_t d1w = (uint16_t)r->d[1];
 
-    if ((int32_t)r->d[0] < 0) {                                    /* 0x0561B8..0x0561BA (no capture reaches it yet, not counted) */
+    if ((int32_t)r->d[0] < 0) {                                    /* 0x0561B8..0x0561BA */
         d0w = (uint16_t)((uint16_t)r->d[0] + 0x0058u);
         r->d[0] = set_word(r->d[0], d0w);
         r->a[7] += 4u;
@@ -72,7 +72,7 @@ static int sKk_05C6D8(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a1;
     uint16_t d0w;
 
-    if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x05C6D8..0x05C6E0 (no capture reaches it yet, not counted) */
+    if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x05C6D8..0x05C6E0 (not counted: impossible, the region word of this ROM is 3) */
         return -1;
     }
 
@@ -87,7 +87,7 @@ static int sKk_05C6D8(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp_save + 24u, r->a[2]);
     wr32(m, sp_save + 28u, r->a[3]);
 
-    if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x056CE8..0x056CEA (no capture reaches it yet, not counted) */
+    if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x056CE8..0x056CEA (not counted: impossible, D0 is a constant whose sign does not lead here) */
         return -1;
     }
 

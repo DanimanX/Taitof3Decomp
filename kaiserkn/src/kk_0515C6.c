@@ -122,5 +122,5 @@ int Kk_0515C6(const f3mem_t *m, f3regs_t *r)
     if (sub_051984(m, r)) {
         return 0;                                                  /* yielded in 0x051A14 */
     }
-    return -1;                                                     /* 0x0518BC jmp $515ee (no capture reaches it yet) */
+    return -1;                                                     /* 0x0518BC jmp $515ee (not counted: impossible, the text is longer than one letter, so drawing it yields) */
 }

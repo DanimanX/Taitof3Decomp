@@ -42,7 +42,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
     } else if (target == 0x00096F8Au) {
         r->a[7] += 4u;                                             /* 0x096F8A rts */
     } else {
-        return -1;
+        return -1; /* not counted: impossible, the table holds only the handlers above */
     }
 
     d1w = (uint16_t)((uint16_t)r->d[1] << 1);                      /* 0x096F00 add.w d1, d1 */

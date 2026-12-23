@@ -51,7 +51,7 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
             { r->pc = r->a[0]; return 0; }                                              /* 0x005BE8 jmp (a0) (stack untouched) */
         }
 
-        /* 0x005BEA (no capture reaches it yet, not counted) */
+        /* 0x005BEA */
         push_long(m, r, 0x00005BEEu);                              /* 0x005BEA jsr $66de(pc) */
         r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
@@ -109,7 +109,7 @@ L_01F21E:
             return -1;
         }
         if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                     /* btst.b #$5,$1(a2) ; beq.b ... */
-            /* 0x01F5EA / 0x01F61C (no capture reaches it yet, not counted) */
+            /* 0x01F5EA / 0x01F61C */
             wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));
             continue;                                              /* bra.w $1f228 */
         }

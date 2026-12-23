@@ -144,7 +144,7 @@ int Kk_050E4A(const f3mem_t *m, f3regs_t *r)
                                (uint32_t)((int32_t)a5 + k_rows[i].a5_off1), k_rows[i].ret1,
                                (uint32_t)((int32_t)a5 + k_rows[i].a5_off2), k_rows[i].ret2,
                                0, 0u) < 0) {
-            return -1;
+            return -1; /* passes on the failure of a callee */
         }
     }
 
@@ -159,7 +159,7 @@ int Kk_050E4A(const f3mem_t *m, f3regs_t *r)
                                a5 + k_zoom_rows[i].a5_off1, k_zoom_rows[i].ret1,
                                a5 + k_zoom_rows[i].a5_off2, k_zoom_rows[i].ret2,
                                1, d5w) < 0) {
-            return -1;
+            return -1; /* passes on the failure of a callee */
         }
     }
 

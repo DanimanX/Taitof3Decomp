@@ -51,7 +51,7 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
             { r->pc = r->a[0]; return 0; }                                              /* 0x005BE8 jmp (a0) (stack untouched) */
         }
 
-        /* 0x005BEA (no capture reaches it yet, not counted) */
+        /* 0x005BEA */
         push_long(m, r, 0x00005BEEu);
         r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
@@ -94,7 +94,7 @@ int Kk_01AA34(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int16_t)(uint16_t)r->d[0] <= 0x003E) {                /* 0x01A722..0x01A726 cmpi.w #$3e,d0 ; bgt.b $1a736 */
-            /* 0x01A728..0x01A732 (no capture reaches it yet, not counted) */
+            /* 0x01A728..0x01A732 */
             r->d[0] = 0x1Au;
             r->d[1] = 0u;
             push_long(m, r, 0x0001A730u);

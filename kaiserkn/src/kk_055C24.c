@@ -42,7 +42,7 @@ static int helper_05EDCE(const f3mem_t *m, f3regs_t *r)
     /* 0x05EDDC..0x05EDF4 dispatch on (a0) */
     type = rd16(m, r->a[0]);
     if (type == 0u) {
-        /* 0x05EE08 (no capture reaches it yet, not counted) */
+        /* 0x05EE08 (not counted: impossible, all the pictures used here are of type 1) */
         return -1;
     } else if (type == 1u) {
         /* 0x05EE18 lea.l $611000.l, a1 */
@@ -50,10 +50,10 @@ static int helper_05EDCE(const f3mem_t *m, f3regs_t *r)
         /* 0x05EE1E lea.l $24fe.l, a2 */
         r->a[2] = 0x000024FEu;
     } else if (type == 2u) {
-        /* 0x05EE28 (no capture reaches it yet, not counted) */
+        /* 0x05EE28 (not counted: impossible, all the pictures used here are of type 1) */
         return -1;
     } else {
-        /* 0x05EDF8 (no capture reaches it yet, not counted) */
+        /* 0x05EDF8 (not counted: impossible, all the pictures used here are of type 1) */
         return -1;
     }
     /* 0x05EE34 swap d1 */
@@ -69,7 +69,7 @@ static int helper_05EDCE(const f3mem_t *m, f3regs_t *r)
         if (r->a[2] == 0x000024FEu) {
             if (helper_0024FE(m, r) != 0) return -1;
         } else {
-            return -1;
+            return -1; /* not counted: impossible, all the pictures used here are of type 1 */
         }
         /* 0x05EE42 movem.l (a7)+, a0-a1 */
         r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;

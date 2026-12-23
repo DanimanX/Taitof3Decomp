@@ -95,7 +95,7 @@ static int helper_04DAF6(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
     w = rd16(m, a1 + 2u);                                          /* 0x04DAFA tst.w $2(a1) */
     if (w != 0u) {                                                 /* 0x04DAFE bne.b $4db24 */
-        /* 0x04DB24 (no capture reaches it yet, not counted) */
+        /* 0x04DB24 (not run in this copy, not counted here: validated in another file) */
         wr16(m, a1 + 2u, (uint16_t)(w - 1u));
         r->d[0] = 0xFFFFFFFFu;
         r->a[7] += 4u;
@@ -110,7 +110,7 @@ static int helper_04DAF6(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, a1);                                             /* 0x04DB06 move.w (a1), d0 */
     d1w = rd16(m, a6 + (int32_t)(int16_t)d0w + 2);                 /* 0x04DB08 move.w $2(a6, d0.w), d1 */
     if ((d1w & 0x8000u) != 0u) {                                   /* 0x04DB0C bpl.b $4db16 */
-        /* 0x04DB0E (no capture reaches it yet, not counted) */
+        /* 0x04DB0E (not run in this copy, not counted here: validated in another file) */
         d1w = (uint16_t)(d1w + d1w);
         d0w = (uint16_t)(d0w + d1w);
         d1w = rd16(m, a6 + (int32_t)(int16_t)d0w + 2);
@@ -154,7 +154,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)((int16_t)w8 + 1);                             /* 0x04DBC6..0x04DBC8 ext.w d0 ; addq.w #1, d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w == 0u) {                                               /* 0x04DBCA beq.b $4dc02 */
-        /* 0x04DC02 (no capture reaches it yet, not counted) */
+        /* 0x04DC02 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
         return 0;
@@ -163,7 +163,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     d2w = (uint16_t)(r->d[2] & 0xFFFFu);
     d5w = (uint16_t)(r->d[5] & 0xFFFFu);
     if ((d5w & 0x0100u) != 0u) {                                   /* 0x04DBCC..0x04DBD0 btst.b #8, d5 ; beq */
-        /* 0x04DBD2 (no capture reaches it yet, not counted) */
+        /* 0x04DBD2 */
         d0w = (uint16_t)((d0w << 4) + d1w);
         d0w = (uint16_t)(-(int16_t)d0w);
         r->d[0] = set_word(r->d[0], d0w);

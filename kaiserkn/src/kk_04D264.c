@@ -52,7 +52,7 @@ int Kk_04D264(const f3mem_t *m, f3regs_t *r)
                         goto L_04D29E;                    /* 0x04D2DA bra.b $4d29e */
                     }
                 } else {
-                    return -1;                            /* the table 0x04D1B6-0x04D1CD and the handlers store no other */
+                    return -1;                            /* the table 0x04D1B6-0x04D1CD and the handlers store no other */ /* impossible, the table holds only the handlers above */
                 }
                 wr32(m, a6 + 0x08u, r->d[0]);             /* 0x04D27C movem.l d0-d3/d5,$8(a6) */
                 wr32(m, a6 + 0x0Cu, r->d[1]);

@@ -54,7 +54,7 @@ static int kk_05fb8a(const f3mem_t *m, f3regs_t *r)
         if ((int8_t)rd8(m, a0 + 0x0Eu) < 0) {                   /* 0x05FBC0..0x05FBC4 tst.b $e(a0) ; bmi */
             advance = 1;
         } else {
-            uint8_t f = rd8(m, a0 + 0x0Fu);                     /* 0x05FBC8..0x05FBD2 (no capture reaches it yet, not counted) */
+            uint8_t f = rd8(m, a0 + 0x0Fu);                     /* 0x05FBC8..0x05FBD2 (not run in this copy, not counted here: validated in another file) */
             r->d[1] = (uint32_t)f;
             if (f != rd8(m, a0 + 0x0Eu)) {
                 advance = 1;
@@ -70,7 +70,7 @@ static int kk_05fb8a(const f3mem_t *m, f3regs_t *r)
         a2 = p;                                                 /* 0x05FBDE movea.l $6(a0),a2 */
         r->a[2] = a2;
         if ((int16_t)rd16(m, a2) < 0) {                         /* 0x05FBE2..0x05FBE4 tst.w (a2) ; bpl */
-            if ((int32_t)d0 < 0) {                              /* 0x05FBE8..0x05FBEA (no capture reaches it yet, not counted) */
+            if ((int32_t)d0 < 0) {                              /* 0x05FBE8..0x05FBEA */
                 wr32(m, a0 + 0x06u, p - 2u);
                 wr8(m, a0 + 0x0Fu, (uint8_t)(f - 1u));
             } else {

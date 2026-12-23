@@ -35,7 +35,7 @@ int Kk_0485BC(const f3mem_t *m, f3regs_t *r)
     }
 
     if (d1w <= rd16(m, a5 + 0x6158u)) {                            /* 0x0483AC..0x0483B0 cmp.w $6158(a5),d1 ; bhi.b $483b6 */
-        /* 0x0483B2 (no capture reaches it yet, not counted) */
+        /* 0x0483B2 */
         wr16(m, a5 + 0x6158u, d1w);
     }
     r->a[7] += 4u;                                                 /* 0x0483B6 rts */

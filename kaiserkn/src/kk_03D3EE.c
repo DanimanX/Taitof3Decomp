@@ -10,7 +10,7 @@ static void sKk_0211F6(const f3mem_t *m, f3regs_t *r)
     int16_t d3w;
 
     if ((rd8(m, a5 + 0x3161u) & 0x04u) == 0u) {                    /* 0x0211F6..0x0211FC */
-        r->a[7] += 4u;                                         /* the caller tested the same bit (no capture reaches it yet, not counted) */
+        r->a[7] += 4u;                                         /* the caller tested the same bit (not counted) */
         return;
     }
 

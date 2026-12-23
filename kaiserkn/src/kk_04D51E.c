@@ -102,7 +102,7 @@ int Kk_04D51E(const f3mem_t *m, f3regs_t *r)
         rem = dividend % divisor;
         remw = (uint16_t)rem;
         if ((int16_t)(uint16_t)quo < 0) {                          /* 0x04D530..0x04D532 swap d0 ; bpl.b $4d536 */
-            /* 0x04D534 (no capture reaches it yet, not counted) */
+            /* 0x04D534 (not run in this copy, not counted here: validated in another file) */
             remw = (uint16_t)(remw + d4w);
         }
     }

@@ -633,6 +633,7 @@ static int handler(const f3mem_t *m, f3regs_t *r, uint32_t target)
 static int segment(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x000B56u: return Kk_000B56(m, r);
     case 0x000B98u: return Kk_000B98(m, r);
     case 0x000BEAu: return Kk_000BEA(m, r);
     case 0x000C4Cu: return Kk_000C4C(m, r);
@@ -705,6 +706,7 @@ static int segment(const f3mem_t *m, f3regs_t *r)
     case 0x048A3Au: return Kk_04882C(m, r);
     case 0x048A8Au: return Kk_048A8A(m, r);
     case 0x048A9Cu: return Kk_048A9C(m, r);
+    case 0x04D1CEu: return Kk_04D1CE(m, r);
     case 0x04DAB2u: return Kk_04DAB2(m, r);
     case 0x04DAC6u: return Kk_04DAC6(m, r);
     case 0x04DB2Cu: return Kk_04DB2C(m, r);
@@ -819,6 +821,10 @@ static int segment(const f3mem_t *m, f3regs_t *r)
     case 0x04F388u: return Kk_04F388(m, r);
     case 0x04F3D4u: return Kk_04F3D4(m, r);
     case 0x04F3E6u: return Kk_04F3D4(m, r);
+    case 0x056CE4u: return Kk_056CE4(m, r);
+    case 0x05C570u: return Kk_05C570(m, r);
+    case 0x05C6D8u: return Kk_05C6D8(m, r);
+    case 0x05FD28u: return Kk_05FD28(m, r);
     case 0x084704u: return Kk_084704(m, r);
     case 0x084728u: return Kk_084704(m, r);
     case 0x084732u: return Kk_084732(m, r);
@@ -1041,7 +1047,7 @@ static int segment(const f3mem_t *m, f3regs_t *r)
     case 0x086874u: return Kk_086762(m, r);
     case 0x096D0Au: return sKk_096D0A(m, r);
     case 0x096D1Au: return Kk_096D1A(m, r);
-    default: return -1;             /* not reached: 1200 frames of every stage table and 240 with the game flags varied, against an emulator */
+    default: return -1;             /* not reached: 1200 frames of every stage table, 3000 of the ending scene (table 11), against an emulator */
     }
 }
 
@@ -1053,6 +1059,7 @@ static int kk_080C1C_dispatch(const f3mem_t *m, f3regs_t *r, uint32_t target)
 
     if (handler(m, r, target) < 0) return -1;
     while (r->a[7] != end) {
+        if (r->pc == 0x000A86u) return 0;      /* a handler yields (0x084C98 through 0x05C6D8); its rts comes back to 0x080C60 or 0x080C9A */
         if (r->a[7] == sp + 4u) r->pc = top;   /* an rts of a routine that does not set the pc itself */
         sp = r->a[7];
         top = rd32(m, sp);
@@ -1072,8 +1079,12 @@ int Kk_080C1C(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x080C1Cu:
         goto L_080C1C;
+    case 0x080C60u:
+        goto L_080C60;                                             /* rts of a handler that yielded */
     case 0x080C7Cu:
         goto L_080C7C;
+    case 0x080C9Au:
+        goto L_080C9A;                                             /* rts of a handler that yielded */
     default:
         return -1;
     }
@@ -1115,6 +1126,8 @@ L_080C1C:
         if (rc < 0) {
             return rc;
         }
+        if (r->pc == 0x000A86u) return 0;
+L_080C60:
         r->d[7] = rd32(m, r->a[7] + 0u);                           /* 0x080C60 movem.l (a7)+, d7/a1 */
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;
@@ -1155,6 +1168,8 @@ L_080C7C:
         if (rc < 0) {
             return rc;
         }
+        if (r->pc == 0x000A86u) return 0;
+L_080C9A:
         r->d[7] = rd32(m, r->a[7]);                                /* 0x080C9A move.l (a7)+, d7 */
         r->a[7] += 4u;
         a2 = r->a[2];

@@ -52,11 +52,11 @@ static int helper_097068(const f3mem_t *m, f3regs_t *r)
         uint32_t a2 = a5 + 0x76A2u;                                /* 0x0970B2 lea.l $76a2(a5),a2 */
 
         if ((rd8(m, r->a[7] + 0x1Du) & 0x80u) != 0u) {             /* 0x09709A..0x09709E tst.b $1d(a7) ; bpl.b $970a6 */
-            /* 0x0970A0 (no capture reaches it yet, not counted) */
+            /* 0x0970A0 (not run in this copy, not counted here: validated in another file) */
             wr8(m, r->a[7] + 0x1Du, rd8(m, a0 + 1u));
         }
         if ((rd8(m, r->a[7] + 0x1Fu) & 0x80u) != 0u) {             /* 0x0970A6..0x0970AA tst.b $1f(a7) ; bpl.b $970b2 */
-            /* 0x0970AC (no capture reaches it yet, not counted) */
+            /* 0x0970AC (not run in this copy, not counted here: validated in another file) */
             wr8(m, r->a[7] + 0x1Fu, rd8(m, a0 + 1u));
         }
 

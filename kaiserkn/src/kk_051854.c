@@ -10,7 +10,7 @@ static int helper_051A14(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, r->a[5] + 0x6310u);                              /* 0x051A18 move.w $6310(a5),d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w != 0u) {                                               /* 0x051A1C..0x051A1E tst.w d0 ; beq.w $51a34 */
-        /* 0x051A22 (no capture reaches it yet, not counted) */
+        /* 0x051A22 (not counted: impossible, $6310 was just cleared) */
         return -1;
     }
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x051A34 movem.l (a7)+,d0 */

@@ -233,7 +233,7 @@ L_04000C:
     r->pc = 0x00050682u;
     if (Kk_050682(m, r) < 0) return -1;
     if (r->pc == 0x00000A86u) return 0;
-    /* 0x04001C..0x040034 (no capture reaches it yet, not counted) */
+    /* 0x04001C..0x040034 (not counted: impossible, 050682 always yields) */
     return -1;
 
 L_040038:

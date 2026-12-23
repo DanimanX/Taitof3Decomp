@@ -38,7 +38,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
             a2 = rd32(m, a0 + 6u);                                 /* 0x05FBDE movea.l $6(a0),a2 */
             if ((int16_t)rd16(m, a2) < 0) {                        /* 0x05FBE2..0x05FBE4 tst.w (a2) ; bpl.w $5fc0a */
                 if ((int32_t)r->d[0] < 0) {                        /* 0x05FBE8..0x05FBEA tst.l d0 ; bpl.w $5fbfa */
-                    /* 0x05FBEE (no capture reaches it yet, not counted) */
+                    /* 0x05FBEE (not run in this copy, not counted here: validated in another file) */
                     wr32(m, a0 + 6u, a2 - 2u);
                     wr8(m, a0 + 0x0Fu, (uint8_t)(rd8(m, a0 + 0x0Fu) - 1u));
                 } else {

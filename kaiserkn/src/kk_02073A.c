@@ -11,7 +11,7 @@ static int sub_02081C(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x16u, rd16(m, a2 + 0x12u));      /* 0x020828 */
     wr16(m, a4 + 0x18u, rd16(m, a2 + 0x0Cu));      /* 0x02082E */
     push_long(m, r, 0x020838u);                    /* 0x020834 */
-    if (Kk_001FFA(m, r)) return -1;
+    if (Kk_001FFA(m, r)) return -1; /* passes on the failure of a callee */
     d0 = (r->d[0] & 0xFFFF0000u) | (r->d[0] & 0x1FFu); /* 0x020838 */
     d0 = (d0 << 16) | (d0 >> 16);                  /* 0x02083C */
     d0 &= 0xFFFF0000u;                             /* 0x02083E */
@@ -54,7 +54,7 @@ static int sub_020876(const f3mem_t *m, f3regs_t *r)
         r->d[5] = set_word(r->d[5], (uint16_t)(rd16(m, a4 + 0x16u) |
                                                rd16(m, a4 + 0x18u))); /* 0x020888 */
         push_long(m, r, 0x020894u);                /* 0x020890 */
-        if (Kk_003E34(m, r)) return -1;
+        if (Kk_003E34(m, r)) return -1; /* passes on the failure of a callee */
     }
     r->a[7] += 4u;                                 /* 0x020894 */
     return 0;

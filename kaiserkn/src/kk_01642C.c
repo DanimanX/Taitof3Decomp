@@ -10,7 +10,7 @@ static int spark(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) != 0u || (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) {
         if (Kk_096D1A(m, r) < 0) return -1;
     } else {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (no capture reaches it yet, not counted) */
+        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
     }
     r->a[7] += 2u;                                                     /* 0x04D7E0 addq.l #$2, a7 */
     return Kk_04D7E2(m, r);

@@ -75,7 +75,7 @@ int Kk_042066(const f3mem_t *m, f3regs_t *r)
     case 0x00042762u:
         goto L_042762;
     default:
-        /* Other resume points (no capture reaches them yet) */
+        /* Other resume points (not counted: no other entry exists) */
         return -1;
     }
 

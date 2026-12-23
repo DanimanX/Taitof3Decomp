@@ -66,16 +66,16 @@ int Kk_011474(const f3mem_t *m, f3regs_t *r)
         if ((r->d[7] & 0xFFFFu) == 0u) {                           /* 0x0114FC..0x0114FE tst.w d7 ; bne.b $11516 */
             uint32_t d0 = rd32(m, a2 + 0x34u);                     /* 0x011500 move.l $34(a2), d0 */
             if ((int32_t)d0 < 0) {                                 /* 0x011504 bpl.b $11508 */
-                /* 0x011506 (no capture reaches it yet, not counted) */
+                /* 0x011506 (not counted: impossible, D6 = D7 = 0 in the first frame, and a wait that comes back leaves the loop) */
                 return -1;
             }
             r->d[0] = d0;
             if ((int32_t)d0 >= 0x00080000) {                       /* 0x011508..0x01150E cmpi.l #$80000, d0 ; blt.b $11528 */
-                /* 0x011510..0x011524 (no capture reaches it yet, not counted) */
+                /* 0x011510..0x011524 (not counted: impossible, D6 = D7 = 0 in the first frame, and a wait that comes back leaves the loop) */
                 return -1;
             }
         } else {
-            /* 0x011516..0x011524 (no capture reaches it yet, not counted) */
+            /* 0x011516..0x011524 (not counted: impossible, D6 = D7 = 0 in the first frame, and a wait that comes back leaves the loop) */
             return -1;
         }
 
@@ -100,7 +100,7 @@ int Kk_011474(const f3mem_t *m, f3regs_t *r)
             a0 += 2u;
             r->a[0] = a0;
         } else {                                                   /* 0x011560 bra.b $1158c */
-            /* 0x011562..0x01158A (no capture reaches it yet, not counted) */
+            /* 0x011562..0x01158A (not counted: impossible, D6 = D7 = 0 in the first frame, and a wait that comes back leaves the loop) */
             return -1;
         }
 

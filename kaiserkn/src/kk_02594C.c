@@ -9,7 +9,7 @@ int Kk_02594C(const f3mem_t *m, f3regs_t *r)
     uint16_t w;
 
     if (d2 == 0u) {
-        return -1;
+        return -1; /* not counted: a zero divide is an endless trap of the game */
     }
     d1 = d0 / d2;                                                  /* 0x02594C..0x02594E move.l d0,d1 ; divul.l d2,d0:d1 */
     r->d[0] = d0 % d2;

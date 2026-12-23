@@ -6,7 +6,7 @@ static void sub_040194(f3regs_t *r)
 {
     uint16_t d0w = (uint16_t)r->d[0];
 
-    /* 0x040194  cmpi.w #$f, d0 ; 0x040198  beq.b $401a4 (d0w == 0xF: no capture reaches it yet, not counted) */
+    /* 0x040194  cmpi.w #$f, d0 ; 0x040198  beq.b $401a4 */
     if (d0w != 0x000Fu) {
         /* 0x04019A  addq.w #$1, d0 */
         d0w = (uint16_t)(d0w + 1u);

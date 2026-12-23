@@ -38,8 +38,8 @@ int Kk_04E9AA(const f3mem_t *m, f3regs_t *r)
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)d2;                        /* 0x04E9C8 move.w d2,d0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(d0 + rd16(m, a5 - 0x7EC4u)); /* 0x04E9CA add.w -$7ec4(a5),d0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(d0 + 0x0080u);            /* 0x04E9CE addi.w #$80,d0 */
-    if ((uint16_t)d0 > 0x0520u) {                                  /* 0x04E9D2..0x04E9D6 (no capture reaches it yet, not counted) */
-        wr16(m, a4, 0xFFFFu);                                      /* 0x04EA30 (no capture reaches it yet, not counted) */
+    if ((uint16_t)d0 > 0x0520u) {                                  /* 0x04E9D2..0x04E9D6 */
+        wr16(m, a4, 0xFFFFu);                                      /* 0x04EA30 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = d0;
         r->d[2] = d2;
         r->d[4] = d4;
@@ -58,8 +58,8 @@ int Kk_04E9AA(const f3mem_t *m, f3regs_t *r)
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)d3;                        /* 0x04E9F2 move.w d3,d0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(d0 + rd16(m, a5 - 0x7ECCu)); /* 0x04E9F4 add.w -$7ecc(a5),d0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(d0 + 0x0040u);            /* 0x04E9F8 addi.w #$40,d0 */
-    if ((uint16_t)d0 > 0x0190u) {                                  /* 0x04E9FC..0x04EA00 (no capture reaches it yet, not counted) */
-        wr16(m, a4, 0xFFFFu);                                      /* 0x04EA30 (no capture reaches it yet, not counted) */
+    if ((uint16_t)d0 > 0x0190u) {                                  /* 0x04E9FC..0x04EA00 */
+        wr16(m, a4, 0xFFFFu);                                      /* 0x04EA30 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = d0;
         r->d[2] = d2;
         r->d[3] = d3;
@@ -70,7 +70,7 @@ int Kk_04E9AA(const f3mem_t *m, f3regs_t *r)
 
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)d2;                        /* 0x04EA02 move.w d2,d0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(d0 + 0x0020u);            /* 0x04EA04 addi.w #$20,d0 */
-    if ((uint16_t)d0 > 0x0180u) {                                  /* 0x04EA08..0x04EA0C (no capture reaches it yet, not counted) */
+    if ((uint16_t)d0 > 0x0180u) {                                  /* 0x04EA08..0x04EA0C */
         r->d[0] = d0;
         r->d[2] = d2;
         r->d[3] = d3;
@@ -81,7 +81,7 @@ int Kk_04E9AA(const f3mem_t *m, f3regs_t *r)
 
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)d3;                        /* 0x04EA0E move.w d3,d0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(d0 + 0x0030u);            /* 0x04EA10 addi.w #$30,d0 */
-    if ((uint16_t)d0 > 0x0160u) {                                  /* 0x04EA14..0x04EA18 (no capture reaches it yet, not counted) */
+    if ((uint16_t)d0 > 0x0160u) {                                  /* 0x04EA14..0x04EA18 */
         r->d[0] = d0;
         r->d[2] = d2;
         r->d[3] = d3;

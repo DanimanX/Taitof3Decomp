@@ -127,7 +127,7 @@ static int kk_096d0a(const f3mem_t *m, f3regs_t *r)
                 r->d[0] = cmd;
                 off = (int16_t)rd16(m, 0x00096D6Cu + (uint32_t)cmd * 2u); /* 0x096D54 */
                 r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)off;
-                if (off != 0x00C0) return -1;                        /* other handlers (no capture reaches them yet) */
+                if (off != 0x00C0) return -1;                        /* other handlers (not counted: impossible, every sound id this file plays is of a kind handled above) */
                 push_long(m, r, 0x00096D60u);                        /* 0x096D5C jsr $96d6c(pc,d0.w) */
                 if (kk_096e2c(m, r) < 0) return -1;
                 r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[1]); /* 0x096D60 */

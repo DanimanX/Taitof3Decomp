@@ -85,7 +85,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
         const uint16_t scale = rd16(m, base + 0x56B4u);
         r->d[1] = set_word(r->d[1], scale);
         if (scale == 0)
-            return -1; /* Divide exception (no capture reaches it yet). */
+            return -1; /* Divide exception (not counted: a zero divide is an endless trap of the game). */
         const uint32_t dividend = (uint32_t)(uint16_t)(scale - 0x1000u) << 16;
         const uint32_t quotient = dividend / scale;
         /* 0x04F8D8, 0x04F8DC, 0x04F8E0, 0x04F8E4 */

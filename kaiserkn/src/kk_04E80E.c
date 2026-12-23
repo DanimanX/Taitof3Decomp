@@ -59,7 +59,7 @@ L_04E868:
     wr16(m, r->a[4] + 0x14u, (uint16_t)r->d[0]);                       /* 0x04E8AA move.w d0, $14(a4) */
     wr16(m, r->a[4] + 0xEu, 0x0F28u);                                  /* 0x04E8AE move.w #$f28, $e(a4) */
     r->d[0] = 0x00010000u;                                             /* 0x04E8B4 move.l #$10000, d0 */
-    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E8BA divs.w $2(a4), d0 */
+    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E8BA divs.w $2(a4), d0 */ /* a zero divide is an endless trap of the game */
     {
         const int32_t n = (int32_t)r->d[0], q = n / (int16_t)rd16(m, r->a[4] + 0x2u);
         if (q == (int16_t)q) r->d[0] = ((uint32_t)(n % (int16_t)rd16(m, r->a[4] + 0x2u)) << 16) | (uint16_t)q;

@@ -8,7 +8,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
 
     if ((int8_t)rd8(m, a5 + 0x1398u) >= 0 &&           /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
         (rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {        /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-        /* 0x096D18 (no capture reaches it yet, not counted) */
+        /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }

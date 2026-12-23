@@ -25,7 +25,7 @@ static int sKk_04D7D6(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
     } else {
-        r->a[7] += 4u;                                             /* 0x096D18 rts (no capture reaches it yet, not counted) */
+        r->a[7] += 4u;                                             /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
     }
     r->a[7] += 2u;                                                 /* 0x04D7E0 addq.l #$2,a7 */
     return Kk_04D7E2(m, r);

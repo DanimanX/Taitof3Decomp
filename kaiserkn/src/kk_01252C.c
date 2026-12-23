@@ -38,13 +38,13 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a5 + 0x1398u) & 0x80u) == 0u) {                    /* 0x096D0A..0x096D0E */
         if ((rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                /* 0x096D10..0x096D16 */
-            /* 0x096D18 (no capture reaches it yet, not counted) */
+            /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
             r->a[7] += 4u;
             return 0;
         }
     }
     if (rd8(m, a5 + 0x13C6u) != 0u) {                              /* 0x096D1A..0x096D1E */
-        /* 0x096D20 (no capture reaches it yet, not counted) */
+        /* 0x096D20 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -77,7 +77,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00096D60u);                                  /* 0x096D5C jsr $96d6c(pc,d0.w) */
     switch ((uint32_t)(0x00096D6Cu + (int32_t)(int16_t)disp)) {
     case 0x00096D76u: {
-        /* 0x096D76 (no capture reaches it yet, not counted) */
+        /* 0x096D76 (not run in this copy, not counted here: validated in another file) */
         uint8_t b0 = rd8(m, a0);
         if ((b0 & 0x80u) == 0u) {
             wr8(m, a5 + 0x7622u + (uint32_t)b0, b0);
@@ -111,7 +111,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         break;
     }
     case 0x00096DE8u: {
-        /* 0x096DE8 (no capture reaches it yet, not counted) */
+        /* 0x096DE8 (not run in this copy, not counted here: validated in another file) */
         uint8_t b0 = rd8(m, a0);
         uint8_t ch = (uint8_t)(b0 & 0x7Fu);
         wr8(m, a5 + 0x7622u + (uint32_t)ch, b0);
@@ -184,7 +184,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         break;
     }
     case 0x00096EBCu: {
-        /* 0x096EBC (no capture reaches it yet, not counted) */
+        /* 0x096EBC (not run in this copy, not counted here: validated in another file) */
         uint16_t cnt = (uint16_t)rd8(m, a0);
         a0 += 1u;
         for (;;) {
@@ -199,7 +199,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         break;
     }
     default:
-        /* 0x096ED2 (no capture reaches it yet, not counted) */
+        /* 0x096ED2 (not run in this copy, not counted here: validated in another file) */
         break;
     }
     r->a[7] += 4u;
@@ -352,7 +352,7 @@ static int sKk_01243C(const f3mem_t *m, f3regs_t *r)
             return 0;
         }
 
-        /* 0x0124C4 (no capture reaches it yet, not counted) */
+        /* 0x0124C4 */
         wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));
         push_long(m, r, 0x000124CEu);
         r->pc = 0x0066DEu;
@@ -408,12 +408,12 @@ static int sKk_005960(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2 + 3u) & 2u) == 0u) {                            /* 0x005960..0x005966 btst.b #$1,$3(a2) ; bne.w $59e4 */
-        /* 0x00596A (no capture reaches it yet, not counted) */
+        /* 0x00596A (not counted: impossible, bit 1 of $3(a2) was just tested or set) */
         return -1;
     }
 
     if ((int32_t)rd32(m, a2 + 8u) <= 0) {                          /* 0x0059E4..0x0059E8 tst.l $8(a2) ; bgt.b $59f8 */
-        /* 0x0059EA (no capture reaches it yet, not counted) */
+        /* 0x0059EA (not run in this copy, not counted here: validated in another file) */
         wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x02u));
         wr32(m, a2 + 8u, 0u);
         r->d[7] = 0u;
@@ -488,7 +488,7 @@ L_012538:
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x01259A clr.w $62(a2) */
 
     while (rd8(m, r->a[4] + 6u) == 0u) {                           /* 0x01259E..0x0125A2 tst.b $6(a4) ; bne.b $125aa */
-        /* 0x0125A4 (no capture reaches it yet, not counted) */
+        /* 0x0125A4 (not run in this copy, not counted here: validated in another file) */
         push_long(m, r, 0x000125A8u);
         r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) return -1;

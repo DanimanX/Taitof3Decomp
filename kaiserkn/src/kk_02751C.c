@@ -10,13 +10,13 @@ int Kk_02751C(const f3mem_t *m, f3regs_t *r)
     default: return -1;
     }
 
-L_02751C: /* 0x02751C (no capture reaches it yet, not counted) */
+L_02751C: /* 0x02751C */
     push_word(m, r, 0x003Cu);                                   /* 0x02751C move.w #$3c, -(a7) */
     push_long(m, r, 0x00027524u);                               /* 0x027520 jsr $a86.w */
     r->pc = 0x000A86u;
     return 0;
 
-L_027524: /* 0x027524 (no capture reaches it yet, not counted) */
+L_027524: /* 0x027524 */
     r->a[7] += 2u;                                              /* 0x027524 addq.l #$2, a7 */
     push_long(m, r, r->a[6]);                                   /* 0x027526 link.w a6, #-$80 */
     r->a[6] = r->a[7];

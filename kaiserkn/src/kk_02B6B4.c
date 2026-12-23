@@ -31,7 +31,7 @@ static void helper_02ADD8(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    /* 0x02ADF2 (no capture reaches it yet, not counted) */
+    /* 0x02ADF2 */
     r->a[0] = a0;
     {
         int32_t d0l = (int32_t)rd32(m, a0 + 0x34u);                /* 0x02ADF2 move.l $34(a0),d0 */
@@ -142,7 +142,7 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
         return Kk_02B81E(m, r);
 
     default:
-        if (a0 != 0x0002B850u) return -1;                          /* the table holds these six handlers only */
+        if (a0 != 0x0002B850u) return -1;                          /* the table holds these six handlers only */ /* impossible, the table holds only the handlers above */
         r->pc = a0;
         return Kk_02B850(m, r);
     }

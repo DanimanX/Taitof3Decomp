@@ -59,6 +59,6 @@ int Kk_011372(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x011472u);                        /* 0x01146E jsr $66de.w */
     r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) return -1;
-    if (r->pc != 0x000A86u) return -1;                 /* 0x011472 (no capture reaches it yet) */
+    if (r->pc != 0x000A86u) return -1;                 /* 0x011472 (not counted: impossible, the first frame of a script always waits) */
     return 0;
 }

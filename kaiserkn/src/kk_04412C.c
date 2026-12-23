@@ -167,7 +167,7 @@ static int state_step(const f3mem_t *m, f3regs_t *r)
                   (uint16_t)(rd16(m, a6 + 6u) - 1u));              /* 0x044350 ; 0x044354 subq.w */
         return sub_0441B4(m, r);                                   /* 0x044356 bra.w $441b4 */
     }
-    return -1;
+    return -1; /* not counted: impossible, the object steps are only the ones above */
 }
 
 static void exg_swap(f3regs_t *r)

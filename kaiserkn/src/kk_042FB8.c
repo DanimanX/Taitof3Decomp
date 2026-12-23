@@ -96,7 +96,7 @@ L_040E68:
     }
     if (d0 == 0x00043056u) goto L_043056;
     if (d0 == 0x00043140u) goto L_043140;
-    return -1;
+    return -1; /* not counted: impossible, 040E5A is called from these two places only */
 
 L_042FB8:
     push_word(m, r, 1u);                                           /* 0x042FB8 move.w #$1,-(a7) */

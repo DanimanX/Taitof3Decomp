@@ -190,7 +190,7 @@ L_03FFDC:
     return 0;
 
 L_03FFF8:
-    /* 0x03FFF8..0x04000C (no capture reaches it yet, not counted) */
+    /* 0x03FFF8..0x04000C (not run in this copy, not counted here: validated in another file) */
     r->a[7] += 2u;                                                 /* 0x03FFF8 addq.l #$2, a7 */
     push_long(m, r, 0x0003FFFEu);                                  /* 0x03FFFA jsr $3d2.w */
     if (Kk_0003D2(m, r) < 0) {

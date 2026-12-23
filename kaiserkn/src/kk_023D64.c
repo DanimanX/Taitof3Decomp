@@ -47,7 +47,7 @@ L_024690:
     wr32(m, a2 + 0x3Cu, rd32(m, a2 + 0x3Cu) + d1);                 /* 0x0246D6 add.l d1, $3c(a2) */
     r->d[1] = d1;
 
-    if (rd16(m, a2 + 0x14u) == 0x001Du &&                          /* 0x0246DA..0x0246E0 (no capture reaches it yet, not counted) */
+    if (rd16(m, a2 + 0x14u) == 0x001Du &&                          /* 0x0246DA..0x0246E0 */
         (int16_t)rd16(m, a2 + 0x58u) > 3 &&
         rd8(m, a2 + 1u) != 0u) {
         wr16(m, a2 + 0x4Au, rd16(m, a2 + 0x48u));
@@ -64,14 +64,14 @@ L_024690:
     if (Kk_024780(m, r) < 0) {
         return -1;
     }
-    if (rd32(m, r->a[4] + 0x0Cu) != 0u) {                          /* 0x024724..0x024728 (no capture reaches it yet, not counted) */
+    if (rd32(m, r->a[4] + 0x0Cu) != 0u) {                          /* 0x024724..0x024728 */
         r->a[0] = r->a[4];
         push_long(m, r, 0x00024732u);
         if (Kk_03C5CC(m, r) < 0) {
             return -1;
         }
     }
-    if (rd32(m, r->a[4] + 8u) != 0u) {                             /* 0x024732..0x024736 (no capture reaches it yet, not counted) */
+    if (rd32(m, r->a[4] + 8u) != 0u) {                             /* 0x024732..0x024736 */
         r->a[0] = r->a[4];
         push_long(m, r, 0x00024740u);
         if (Kk_03C546(m, r) < 0) {

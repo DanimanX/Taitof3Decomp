@@ -76,7 +76,7 @@ static int s_state_4f026(const f3mem_t *m, f3regs_t *r)
         if (d0w < 0x00E0u) {                                       /* 0x04F04E..0x04F052 cmpi.w #$e0,d0 ; bcs.b $4f056 */
             r->d[0] = set_word(r->d[0], d0w);
         } else {
-            /* 0x04F054 (no capture reaches it yet, not counted) */
+            /* 0x04F054 (not run in this copy, not counted here: validated in another file) */
             d0w = 0u;
             r->d[0] = 0u;
         }
@@ -117,7 +117,7 @@ int Kk_04EEDA(const f3mem_t *m, f3regs_t *r)
             uint32_t y = rd32(m, a2 + 8u) - 0x2000u;               /* 0x04EFE6 subi.l #$2000,$8(a2) */
             wr32(m, a2 + 8u, y);
             if (y == 0x00618000u) {                                /* 0x04EFEE..0x04EFF6 */
-                /* 0x04EFF8 (no capture reaches it yet, not counted) */
+                /* 0x04EFF8 (not run in this copy, not counted here: validated in another file) */
                 wr8(m, a2 + 0x1Du, (uint8_t)~rd8(m, a2 + 0x1Du));
             }
         }

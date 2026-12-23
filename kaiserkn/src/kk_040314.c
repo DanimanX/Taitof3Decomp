@@ -27,7 +27,7 @@ static int queue_palette(const f3mem_t *m, f3regs_t *r)
     if (Kk_0027FA(m, r) != 0)
         return -1;
     if ((uint16_t)r->d[1] == 0xFFFFu) { /* 0x040E4A beq */
-        /* 0x040E4C-0x040E50 (no capture reaches it yet, not counted) */
+        /* 0x040E4C-0x040E50 */
         yield_frame(m, r, 0x040E54u);
         return 1;
     }

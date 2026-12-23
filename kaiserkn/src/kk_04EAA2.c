@@ -11,7 +11,7 @@ static int helper_04EC56(const f3mem_t *m, f3regs_t *r)
     static const uint16_t frame_tbl[4] = { 0x0001u, 0x0000u, 0x0001u, 0x0002u }; /* 0x04EA36 */
 
     if (rd8(m, a2 + 0x0Bu) == 0u && rd8(m, a5 + 0x5EA2u) != 0u) {  /* 0x04EC56..0x04EC60 */
-        /* 0x04EC62 (no capture reaches it yet, not counted) */
+        /* 0x04EC62 (not run in this copy, not counted here: validated in another file) */
         wr8(m, a2 + 0x0Bu, 0xFFu);
     }
     a3 = rd32(m, a2 - 8u);                                         /* 0x04EC66 movea.l -$8(a2),a3 */
@@ -25,7 +25,7 @@ static int helper_04EC56(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x04EC7E (no capture reaches it yet, not counted) */
+    /* 0x04EC7E (not run in this copy, not counted here: validated in another file) */
     d3w = (uint16_t)(rd16(m, a2 + 8u) - rd16(m, a5 - 0x7ECCu));
     r->d[3] = set_word(r->d[3], d3w);
     r->d[4] = (uint32_t)rd16(m, a3 + 6u);
@@ -47,7 +47,7 @@ int Kk_04EAA2(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
 
     if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                       /* 0x04EAA2..0x04EAA8 btst.b #0,$13a9(a5) ; bne.w $4ec56 */
-        /* 0x04EC56 (no capture reaches it yet, not counted) */
+        /* 0x04EC56 (not run in this copy, not counted here: validated in another file) */
         return helper_04EC56(m, r);
     }
 
@@ -55,7 +55,7 @@ int Kk_04EAA2(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0w & 0x01E0u);                    /* 0x04EAB0 andi.w #$1e0,d0 */
     if ((d0w & 0x01E0u) == 0u) {                                   /* 0x04EAB4 bne.b $4eac8 */
         if (rd8(m, a2 + 0x0Bu) != 0u) {                            /* 0x04EAB6..0x04EABA tst.b $b(a2) ; bne.w $4eb8a */
-            /* 0x04EB8A (no capture reaches it yet, not counted) */
+            /* 0x04EB8A (not run in this copy, not counted here: validated in another file) */
             wr8(m, a2 + 0x0Au, (uint8_t)~rd8(m, a2 + 0x0Au));      /* 0x04EB8A not.b $a(a2) */
             wr16(m, a2, 0u);                                       /* 0x04EB8E clr.w (a2) */
             wr32(m, a2 - 0x0Cu, 0x0004EB98u);                      /* 0x04EB90 move.l #$4eb98,-$c(a2) */
@@ -64,7 +64,7 @@ int Kk_04EAA2(const f3mem_t *m, f3regs_t *r)
         d0w = rd16(m, a2 + 4u);                                    /* 0x04EABE move.w $4(a2),d0 */
         r->d[0] = set_word(r->d[0], d0w);
         if ((int16_t)d0w <= (int16_t)rd16(m, a2 + 0x10u)) {        /* 0x04EAC2..0x04EAC6 cmp.w $10(a2),d0 ; ble.b $4eb1a */
-            /* 0x04EB1A (no capture reaches it yet, not counted) */
+            /* 0x04EB1A (not run in this copy, not counted here: validated in another file) */
             wr16(m, a2, 0x0013u);                                  /* 0x04EB1A move.w #$13,(a2) */
             wr32(m, a2 - 0x0Cu, 0x0004EB26u);                      /* 0x04EB1E move.l #$4eb26,-$c(a2) */
             return Kk_04EB26(m, r);

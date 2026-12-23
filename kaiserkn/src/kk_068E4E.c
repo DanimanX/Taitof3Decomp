@@ -252,6 +252,7 @@ L_068F4E:
     r->d[0] = set_word(r->d[0], 0xFF89u);                           /* 0x068F4E move.w #$ff89, d0 */
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x068F52 move.w #$3, d1 */
     if (call(m, r, 0x00068F5Cu, Kk_05C6D8) < 0) return -1;          /* 0x068F56 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;
     if (enter(m, r, 0x00068F60u, 0x0006AB72u, Kk_06AB44) < 0) return -1; /* 0x068F5C jsr $6ab72(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_068F60:
@@ -306,6 +307,7 @@ L_06905E:
     r->d[0] = set_word(r->d[0], 0xFF8Au);                           /* 0x06906A move.w #$ff8a, d0 */
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x06906E move.w #$3, d1 */
     if (call(m, r, 0x00069078u, Kk_05C6D8) < 0) return -1;          /* 0x069072 jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;
     if (enter(m, r, 0x0006907Cu, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069078 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_06907C:
@@ -407,6 +409,7 @@ L_0691F6:
     r->d[0] = set_word(r->d[0], 0xFF8Bu);                           /* 0x0691F6 move.w #$ff8b, d0 */
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x0691FA move.w #$3, d1 */
     if (call(m, r, 0x00069204u, Kk_05C6D8) < 0) return -1;          /* 0x0691FE jsr $5c6d8.l */
+    if (r->pc == 0x00000A86u) return 0;                             /* start call (D0.w < 0): it never waits, only step calls can */
     if (enter(m, r, 0x00069208u, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069204 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_069208:

@@ -6,7 +6,7 @@ int Kk_012D9E(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x012D9E..0x012DA0 tst.b (a2) ; bpl.w $12b32 */
-        /* 0x012B32 (no capture reaches it yet, not counted) */
+        /* 0x012B32 (not run in this copy, not counted here: validated in another file) */
         r->pc = 0x00012B32u;
         return 0;
     }

@@ -90,6 +90,6 @@ int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x005CC0..0x005CC6 btst.b #$7, $0(a2) ; beq.w $5b76 */
         return sKk_005CD6(m, r);                                   /* 0x005CCA bra.w $5cd6 */
     }
-    /* 0x005B76 (no capture reaches it yet, not counted) */
+    /* 0x005B76 (not counted: impossible, bit 7 of (A2) was tested as set at the entry and nothing clears it) */
     return -1;
 }

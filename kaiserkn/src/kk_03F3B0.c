@@ -8,7 +8,7 @@ static int kk_03f3b0_cba(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, id);
     push_long(m, r, 0x00000CC2u);                                  /* 0x000CBE jsr $b56(pc) */
     if (Kk_000B56(m, r) < 0) {
-        r->pc = 0x00000A86u;                                       /* 0x000B94 bra.w $a86 (yield, no capture reaches it yet) */
+        r->pc = 0x00000A86u;                                       /* 0x000B94 bra.w $a86 (not run in this copy, not counted here: validated in another file) */
         return 1;
     }
     r->a[7] += 2u;                                                 /* 0x000CC2 addq.l #$2, a7 */

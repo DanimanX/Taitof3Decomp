@@ -44,7 +44,7 @@ int Kk_014A5E(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x014AAE tst.w $5e(a2) / 0x014AB2 bne.b $14b32 */
-            /* 0x014B32 (no capture reaches it yet, not counted) */
+            /* 0x014B32 (not run in this copy, not counted here: validated in another file) */
             wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x08u));  /* 0x014B32 bclr.b #$3, $2(a2) */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x014B38 clr.w $5c(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x014B3C clr.w $5e(a2) */
@@ -54,7 +54,7 @@ int Kk_014A5E(const f3mem_t *m, f3regs_t *r)
 
         if ((rd8(m, a2 + 2u) & 0x08u) == 0u &&                     /* 0x014AB4 btst.b #$3, $2(a2) / 0x014ABA bne.b $14b22 */
             rd8(m, r->a[4] + 6u) != 0u) {                          /* 0x014ABC tst.b $6(a4) / 0x014AC0 beq.b $14b22 */
-            /* 0x014AC2 (no capture reaches it yet, not counted) */
+            /* 0x014AC2 (not run in this copy, not counted here: validated in another file) */
             uint32_t a0 = rd32(m, a2 + 0x2Cu);                     /* 0x014AC2 movea.l $2c(a2), a0 */
             r->a[0] = a0;
             wr32(m, a0 + 0x2Cu, a2);                               /* 0x014AC6 move.l a2, $2c(a0) */

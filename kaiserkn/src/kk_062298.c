@@ -70,7 +70,7 @@ static int kk_05fb8a(const f3mem_t *m, f3regs_t *r)
         a2 = p;                                                 /* 0x05FBDE movea.l $6(a0),a2 */
         r->a[2] = a2;
         if ((int16_t)rd16(m, a2) < 0) {                         /* 0x05FBE2..0x05FBE4 tst.w (a2) ; bpl */
-            if ((int32_t)d0 < 0) {                              /* 0x05FBE8..0x05FBEA (no capture reaches it yet, not counted) */
+            if ((int32_t)d0 < 0) {                              /* 0x05FBE8..0x05FBEA */
                 wr32(m, a0 + 0x06u, p - 2u);
                 wr8(m, a0 + 0x0Fu, (uint8_t)(f - 1u));
             } else {

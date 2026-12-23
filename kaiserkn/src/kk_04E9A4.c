@@ -14,7 +14,7 @@ L_04E9AE:
     r->d[2] = (uint32_t)((int32_t)r->d[2] >> 8);                       /* 0x04E9B8 asr.l #$8, d2 */
     r->d[2] = (uint32_t)(0u - r->d[2]);                                /* 0x04E9BA neg.l d2 */
     r->d[2] -= rd32(m, r->a[4] + 0x4u);                                /* 0x04E9BC sub.l $4(a4), d2 */
-    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E9C0 divs.w $2(a4), d2 */
+    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E9C0 divs.w $2(a4), d2 */ /* a zero divide is an endless trap of the game */
     {
         const int32_t n = (int32_t)r->d[2], q = n / (int16_t)rd16(m, r->a[4] + 0x2u);
         if (q == (int16_t)q) r->d[2] = ((uint32_t)(n % (int16_t)rd16(m, r->a[4] + 0x2u)) << 16) | (uint16_t)q;
@@ -29,7 +29,7 @@ L_04E9AE:
     r->d[3] = (uint32_t)((int32_t)r->d[3] >> 8);                       /* 0x04E9E2 asr.l #$8, d3 */
     r->d[3] = (uint32_t)(0u - r->d[3]);                                /* 0x04E9E4 neg.l d3 */
     r->d[3] += rd32(m, r->a[4] + 0x8u);                                /* 0x04E9E6 add.l $8(a4), d3 */
-    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E9EA divs.w $2(a4), d3 */
+    if (rd16(m, r->a[4] + 0x2u) == 0u) return -1; /* zero divide exception */ /* 0x04E9EA divs.w $2(a4), d3 */ /* a zero divide is an endless trap of the game */
     {
         const int32_t n = (int32_t)r->d[3], q = n / (int16_t)rd16(m, r->a[4] + 0x2u);
         if (q == (int16_t)q) r->d[3] = ((uint32_t)(n % (int16_t)rd16(m, r->a[4] + 0x2u)) << 16) | (uint16_t)q;

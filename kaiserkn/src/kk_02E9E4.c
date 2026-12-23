@@ -26,7 +26,7 @@ int Kk_02E9E4(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0002E9FCu);                                  /* 0x02E9F6 jsr $2ac20.l */
     if (Kk_02AC20(m, r) < 0) {
-        /* 0x02AC2C -> 0x02ABB0 -> 0x02A8A2 -> 0x000A86 (no capture reaches it yet, not counted) */
+        /* 0x02AC2C -> 0x02ABB0 -> 0x02A8A2 -> 0x000A86 (passes on the failure of a callee) */
         return -1;
     }
     if (r->pc == 0x000A86u) return 0;                              /* yielded inside the callee: the task resumes at 0x02E9FC */

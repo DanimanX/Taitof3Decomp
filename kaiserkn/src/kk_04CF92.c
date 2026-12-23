@@ -99,7 +99,7 @@ static int sKk_04D060(const f3mem_t *m, f3regs_t *r)
     uint32_t d2 = r->d[2];
 
     if (level < 0 || level > 5)
-        return -1;
+        return -1; /* not counted: impossible, the fade level runs from 0 to 5 */
     for (;;) {
         d1 = rd32(m, a2);                                          /* move.l (a2)+, d1 */
         a2 += 4u;

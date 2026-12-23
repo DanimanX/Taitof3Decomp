@@ -28,6 +28,7 @@ int Kk_00C5E8(const f3mem_t *m, f3regs_t *r)
 
     d1b ^= d0b;                                                    /* 0x00C5FE eor.b d0, d1 */
     d1 = (d1 & 0xFFFFFF00u) | d1b;
+    d0 = d0b;                                                      /* a button that is held stays in D0 when nothing changed */
     if (d1b != 0u) {                                               /* 0x00C600 beq.b $c658 */
         d0b &= d1b;                                                /* 0x00C602 and.b d1, d0 */
         d0 = d0b;

@@ -335,6 +335,7 @@ L_0406B4:
     wr8(m, r->a[5] + 0x45B4u, 0xFFu);                                   /* 0x0406B6 st $45b4(a5) */
     push_long(m, r, 0x000406BEu); if (sKk_03F374(m, r) < 0) return -1;  /* 0x0406BA jsr $3f374(pc) */
     push_long(m, r, 0x000406C4u); if (Kk_0508A6(m, r) < 0) return -1;   /* 0x0406BE jsr $508a6.l */
+    if (r->pc == 0x00000A86u) return 0;                             /* 0508A6 leaves 0xA86 when the task stops itself; not possible from this task */
     push_long(m, r, 0x000406C8u); r->pc = 0x0003F3B0u; return Kk_03F3B0(m, r); /* ends at the callee's own yield */   /* 0x0406C4 jsr $3f3b0(pc) */
 L_0406C8:
     push_long(m, r, 0x000406CEu); if (Kk_050984(m, r) < 0) return -1;   /* 0x0406C8 jsr $50984.l */

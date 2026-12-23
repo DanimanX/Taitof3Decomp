@@ -13,7 +13,7 @@ static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x054220 (no capture reaches it yet, not counted): set A5-0x1E96 to 0x0101 if (~A1[1] & 7) != 0 or (~A0[1] & 0xF0) != 0. */
+/* 0x054220 (not run in this copy, not counted here: validated in another file): set A5-0x1E96 to 0x0101 if (~A1[1] & 7) != 0 or (~A0[1] & 0xF0) != 0. */
 static void helper_054220(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -34,7 +34,7 @@ static void helper_054220(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x054246 rts */
 }
 
-/* 0x05414A (no capture reaches it yet, not counted): clear A5-0x1E96 and poll input pairs (A2,A3) then (A0,A1) via 0x054220. */
+/* 0x05414A (not run in this copy, not counted here: validated in another file): clear A5-0x1E96 and poll input pairs (A2,A3) then (A0,A1) via 0x054220. */
 static void helper_05414A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];

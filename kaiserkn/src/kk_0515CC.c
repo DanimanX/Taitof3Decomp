@@ -100,8 +100,11 @@ int Kk_0515CC(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 + 0x6312u, 0x10u);                                   /* 0x0518AC move.b #$10, $6312(a5) */
     r->a[0] = 0x0005197Au;                                         /* 0x0518B2 lea.l $5197a(pc), a0 */
     push_long(m, r, 0x000518BCu);                                  /* 0x0518B6 jsr $51984.l */
-    if (sub_051984(m, r)) {
-        return 0;                                                  /* yielded in 0x051A14 */
+    {
+        int q = sub_051984(m, r);
+        if (q != 0) {
+            return q < 0 ? -1 : 0;                                 /* 1: yielded in 0x051A14 */
+        }
     }
     /* 0x0518BC jmp $515ee.l (no capture reaches it yet) */
     return -1;

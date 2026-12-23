@@ -44,7 +44,7 @@ int Kk_01113E(const f3mem_t *m, f3regs_t *r)
 
         if ((rd8(m, a2 + 2u) & 0x08u) == 0u &&          /* 0x0111B4..0x0111BA btst.b #$3, $2(a2) ; bne.b $11210 */
             rd8(m, r->a[4] + 6u) != 0u) {               /* 0x0111BC..0x0111C0 tst.b $6(a4) ; beq.b $11210 */
-            /* 0x0111C2..0x01120A (no capture reaches it yet, not counted) */
+            /* 0x0111C2..0x01120A (not run in this copy, not counted here: validated in another file) */
             uint32_t a0 = rd32(m, a2 + 0x2Cu);
             r->a[0] = a0;
             wr32(m, a0 + 0x2Cu, a2);
@@ -67,7 +67,7 @@ int Kk_01113E(const f3mem_t *m, f3regs_t *r)
         }
 
         if (rd16(m, a2 + 0x62u) == 0x0011u) {           /* 0x011210..0x011216 cmpi.w #$11, $62(a2) ; bne.b $1122a */
-            /* 0x011218..0x011226 (no capture reaches it yet, not counted) */
+            /* 0x011218..0x011226 (not run in this copy, not counted here: validated in another file) */
             push_long(m, r, r->d[0]);
             r->d[0] = set_word(r->d[0], 0x0092u);
             push_long(m, r, 0x00011226u);

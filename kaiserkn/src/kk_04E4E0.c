@@ -33,7 +33,7 @@ L_04E52C:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x0100u)); /* 0x04E52C addi.w #$100, d0 */
     wr16(m, r->a[0] + 0x2u, (uint16_t)r->d[0]);                        /* 0x04E530 move.w d0, $2(a0) */
     r->d[1] = 0x00010000u;                                             /* 0x04E534 move.l #$10000, d1 */
-    if ((uint16_t)r->d[0] == 0u) return -1; /* zero divide exception */ /* 0x04E53A divs.w d0, d1 */
+    if ((uint16_t)r->d[0] == 0u) return -1; /* zero divide exception */ /* 0x04E53A divs.w d0, d1 */ /* impossible, at least 0x100 has just been added to D0, no zero divide */
     {
         const int32_t n = (int32_t)r->d[1], q = n / (int16_t)r->d[0];
         if (q == (int16_t)q) r->d[1] = ((uint32_t)(n % (int16_t)r->d[0]) << 16) | (uint16_t)q;

@@ -42,7 +42,7 @@ static void sKk_007864(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    /* 0x0078A2 (no capture reaches it yet, not counted) */
+    /* 0x0078A2 */
     a0 += 0x0Au;                                                   /* 0x0078A2 adda.w #$a, a0 */
     d0 = set_word(d0, (uint16_t)((uint16_t)d0 - 0x000Au));         /* 0x0078A6 subi.w #$a, d0 */
     for (;;) {

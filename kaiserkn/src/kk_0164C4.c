@@ -70,7 +70,7 @@ static void sKk_03C558(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 8u;                                                 /* pop d2/d3 + rts */
 }
 
-/* 0x03C5DE (no capture reaches it yet, not counted): record active attackbox entry into A5+0x42FC list. */
+/* 0x03C5DE: record active attackbox entry into A5+0x42FC list. */
 static void sKk_03C5DE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0], a2 = r->a[2], a5 = r->a[5];

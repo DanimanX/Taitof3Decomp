@@ -23,7 +23,7 @@ int Kk_0339D8(const f3mem_t *m, f3regs_t *r)
             return 0;
         }
         if (rd16(m, r->a[1]) != 0xFFFFu) {                         /* 0x0338C0..0x0338C4 cmpi.w #$ffff,(a1) ; bne.w $338ce */
-            /* 0x0338CE (no capture reaches it yet, not counted) */
+            /* 0x0338CE (not run in this copy, not counted here: validated in another file) */
             d0w = rd16(m, r->a[1]);
             r->d[0] = set_word(r->d[0], d0w);
             if (d0w != rd16(m, a3 + 0x5Cu)) {
@@ -45,7 +45,7 @@ int Kk_0339D8(const f3mem_t *m, f3regs_t *r)
                 goto write_res;                                    /* 0x033A1C bra.w $338f6 */
             }
         } else {
-            return -1;                                             /* 0x0338CC other table handler (no capture reaches it yet, not counted) */
+            return -1;                                             /* 0x0338CC other table handler (not counted: impossible, only these two handlers follow in the table) */
         }
     }
 

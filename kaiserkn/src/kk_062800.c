@@ -1,7 +1,7 @@
 /* ROM 0x062800: advance motion slot 0 via 0x05DE70, clamp/branch on D2 against 0x200, store coords in $677E/$6782(A5), and update HUD sprite slot 1 via 0x05FB8A/0x05FB48 */
 #include "kk_auto.h"
 
-/* 0x05E04C (no capture reaches it yet, not counted) */
+/* 0x05E04C */
 static int sKk_05E04C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7] - 44u;
@@ -92,7 +92,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
 
     /* 0x05DE74: tst.l d0 ; 0x05DE76: bmi.w $5de84 */
     if ((int32_t)r->d[0] < 0) {
-        /* 0x05DE84 (no capture reaches it yet, not counted) */
+        /* 0x05DE84 (not counted: impossible, D0 is a constant whose sign does not lead here) */
         return -1;
     }
 
@@ -112,7 +112,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
     r->a[2] = a2;
     /* 0x05DF3A: tst.l (a0) ; 0x05DF3C: bmi.w $5e03e */
     if ((int32_t)a1 < 0) {
-        /* 0x05E03E (no capture reaches it yet, not counted) */
+        /* 0x05E03E (not run in this copy, not counted here: validated in another file) */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | 0xFFFFu;
         wr32(m, a0, rd32(m, a0) + 4u);
         goto L_05DFCE;
@@ -131,9 +131,9 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
         goto L_05DE7E;
     }
 
-    /* 0x05DF62: tst.b (a2) ; 0x05DF64: beq.w $5df6c (no capture reaches it yet, not counted) */
+    /* 0x05DF62: tst.b (a2) ; 0x05DF64: beq.w $5df6c */
     if (rd8(m, a2) == 0u) {
-        /* 0x05DF6C (no capture reaches it yet, not counted) */
+        /* 0x05DF6C */
         wr8(m, a0 + 4u, 0u);
         /* 0x05DF72: move.w $e(a0), d0 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a0 + 0x0Eu);
@@ -183,7 +183,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
         goto L_05DFCE;
     }
 
-    /* 0x05DFDC (no capture reaches it yet, not counted) */
+    /* 0x05DFDC (not run in this copy, not counted here: validated in another file) */
     wr8(m, a0 + 4u, 0u);
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a0 + 0x0Eu);
     push_long(m, r, 0x05DFECu);
@@ -208,7 +208,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
     wr32(m, a0 + 0x0Au, d2);
 
 L_05E018:
-    /* 0x05E018 (no capture reaches it yet, not counted) */
+    /* 0x05E018 */
     wr8(m, a0 + 5u, (uint8_t)(rd8(m, a0 + 5u) - 1u));
     if (rd8(m, a0 + 5u) != 0u) {
         wr16(m, a0 + 0x0Eu, rd16(m, a2 + 2u));
@@ -273,7 +273,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
     int16_t w;
 
     if (rd8(m, a5 + 0x67C2u) == 0x44u) {
-        /* 0x05FC46 (no capture reaches it yet, not counted) */
+        /* 0x05FC46 */
         r->a[7] += 4u;
         return 0;
     }
@@ -312,7 +312,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
             a2 = cur;
             if ((int16_t)rd16(m, a2) < 0) {
                 if ((int32_t)r->d[0] < 0) {
-                    /* 0x05FBEE..0x05FBF2 (no capture reaches it yet, not counted) */
+                    /* 0x05FBEE..0x05FBF2 (not run in this copy, not counted here: validated in another file) */
                     wr32(m, a0 + 6u, cur - 2u);
                     wr8(m, a0 + 0x0Fu, (uint8_t)(step - 1u));
                 } else {

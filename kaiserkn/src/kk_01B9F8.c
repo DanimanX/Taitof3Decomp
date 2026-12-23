@@ -29,14 +29,14 @@ static int sKk_01B962(const f3mem_t *m, f3regs_t *r)
         if (Kk_006A32(m, r) < 0) return -1;
         wr8(m, a2, (uint8_t)(rd8(m, a2) | 0x80u));                 /* 0x01B99E bset.b #$7, $0(a2) */
 
-        if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                     /* 0x01B9A4 btst.b #$5, $1(a2) (no capture reaches it yet) */
+        if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                     /* 0x01B9A4 btst.b #$5, $1(a2) */
             wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));  /* 0x01B9AC bclr.b #$5, $1(a2) */
             wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x04u));  /* 0x01B9B2 bclr.b #$2, $3(a2) */
             r->d[0] = 0u;                                          /* 0x01B9B8 moveq #$0, d0 */
             r->a[7] += 4u;                                         /* 0x01B9BA rts */
             return 0;
         }
-        if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x01B9BC tst.w $5e(a2) (no capture reaches it yet) */
+        if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x01B9BC tst.w $5e(a2) */
             wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x80u));            /* 0x01B9C2 bclr.b #$7, $0(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x01B9C8 clr.w $5e(a2) */
             r->d[0] = 0xFFFFFFFFu;                                 /* 0x01B9CC moveq #$ff, d0 */
@@ -78,7 +78,7 @@ L_01B9F8:
     if (rc > 0) return 0;                                          /* yielded at 0x000A86 inside 0x0066DE */
 L_01BA04:
 
-    /* 0x01BA04..0x01BA0A (no capture reaches it yet, not counted) */
+    /* 0x01BA04..0x01BA0A */
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x01BA04..0x01BA06 tst.w d0 ; bpl.w $1b8b8 */
         r->pc = 0x01B8B8u;
         return 0;

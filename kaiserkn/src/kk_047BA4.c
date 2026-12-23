@@ -29,7 +29,7 @@ static int sKk_002C68(const f3mem_t *m, f3regs_t *r)
     }
 
     if (!found) {                                                  /* 0x002C6A bne.b $2c8c */
-        /* 0x002C8C (no capture reaches it yet, not counted) */
+        /* 0x002C8C */
         r->d[1] = d1w;
         r->a[0] = rd32(m, r->a[7]);
         r->a[1] = rd32(m, r->a[7] + 4u);
@@ -46,7 +46,7 @@ static int sKk_002C68(const f3mem_t *m, f3regs_t *r)
     a0 += 4u;                                                      /* 0x002CAE */
     d1w = (uint16_t)(rd16(m, a5 - 0x016Cu) + 1u);                  /* 0x002CB0..0x002CB4 */
     if (d1w == 0u) {                                               /* 0x002CB6 */
-        /* 0x002CB8 (no capture reaches it yet, not counted) */
+        /* 0x002CB8 (not run in this copy, not counted here: validated in another file) */
         d1w = 1u;
     }
     wr16(m, a5 - 0x016Cu, d1w);                                    /* 0x002CBA */
@@ -72,7 +72,7 @@ static int sKk_scale(const f3mem_t *m, f3regs_t *r)
     if (r->a[6] == 0x00047D46u) {
         return Kk_047D46(m, r);
     }
-    return -1;
+    return -1; /* not counted: impossible, A6 holds only these two routines */
 }
 
 int Kk_047BA4(const f3mem_t *m, f3regs_t *r)
@@ -239,13 +239,13 @@ int Kk_047BA4(const f3mem_t *m, f3regs_t *r)
     /* the signed branches below test N^V (compare the operands), not the sign of the result */
     d4w = (uint16_t)(d4w - d6w);                                   /* 0x047CC0 */
     if ((int16_t)(d4w + d6w) < (int16_t)d6w) {                                        /* 0x047CC2 */
-        /* 0x047CC4 (no capture reaches it yet, not counted) */
+        /* 0x047CC4 (not run in this copy, not counted here: validated in another file) */
         d2w = (uint16_t)(d2w + d4w);
         d6w = (uint16_t)(d6w + d4w);
     }
     d5w = (uint16_t)(d5w - d7w);                                   /* 0x047CC8 */
     if ((int16_t)(d5w + d7w) > (int16_t)d7w) {                                        /* 0x047CCA */
-        /* 0x047CCC (no capture reaches it yet, not counted) */
+        /* 0x047CCC (not run in this copy, not counted here: validated in another file) */
         d3w = (uint16_t)(d3w + d5w);
         d7w = (uint16_t)(d7w + d5w);
     }

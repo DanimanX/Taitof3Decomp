@@ -25,7 +25,7 @@ L_04D3FE:
     r->d[1] = set_word(r->d[1], (uint16_t)(rd16(m, r->a[5] + 0x5E92u)));/* 0x04D408 move.w $5e92(a5), d1 */
     r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] + r->d[1]));         /* 0x04D40C add.w d1, d1 */
     n = r->d[1] & 0xFFFFu;
-    if (n == 0u) return -1;                              /* division by zero trap */
+    if (n == 0u) return -1;                              /* division by zero trap */ /* a zero divide is an endless trap of the game */
     q = r->d[0] / n;                                                    /* 0x04D40E divu.w d1, d0 */
     r->d[0] = ((r->d[0] % n) << 16) | q;                 /* at most 25500 / 2: it always fits */
     return rts(m, r);                                                   /* 0x04D410 rts */

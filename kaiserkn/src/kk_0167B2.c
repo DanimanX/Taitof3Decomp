@@ -95,7 +95,7 @@ int Kk_0167B2(const f3mem_t *m, f3regs_t *r)
     while (rd32(m, a2 + 0x08u) != 0u) {                            /* 0x0168C6..0x0168CA tst.l $8(a2) ; beq.b $168f8 */
         uint32_t d0 = rd32(m, a2 + 0x3Cu);                         /* 0x0168CC move.l $3c(a2), d0 */
         r->d[0] = d0;
-        if (d0 == rd32(m, a3)) {                                   /* 0x0168D0..0x0168D2 cmp.l (a3), d0 ; bne.b $168da (0x0168D4..0x0168D8: no capture reaches it yet, not counted) */
+        if (d0 == rd32(m, a3)) {                                   /* 0x0168D0..0x0168D2 cmp.l (a3), d0 ; bne.b $168da */
             r->a[4] += 0x1Au;                                      /* 0x0168D4 lea.l $1a(a4), a4 */
             a3 += 4u;                                              /* 0x0168D8 addq.l #$4, a3 */
             r->a[3] = a3;
@@ -110,7 +110,7 @@ int Kk_0167B2(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;
     }
 
-    /* 0x0168F8..0x01691E (no capture reaches it yet, not counted) */
+    /* 0x0168F8..0x01691E (not run in this copy, not counted here: validated in another file) */
     r->a[4] += 0x1Au;                                              /* 0x0168F8 lea.l $1a(a4), a4 */
     r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x04u));              /* 0x0168FC move.w $4(a2), d0 */
     push_long(m, r, r->d[0]);                                      /* 0x016900 move.l d0, -(a7) */

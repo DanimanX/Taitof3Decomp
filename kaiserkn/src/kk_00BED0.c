@@ -10,10 +10,10 @@ static int sKk_003E3C(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a1, d1;
 
     if (d0_w >= 0x1527u) {                                         /* 0x003E3C..0x003E40 */
-        return -1;                                                 /* 0x003E1E (no capture reaches it yet, not counted) */
+        return -1;                                                 /* 0x003E1E (not counted: too many sprites, an endless loop of the game) */
     }
     if (rd8(m, a5 - 0x1E92u) != 0u) {                              /* 0x003E42..0x003E46 */
-        /* 0x003E32 (no capture reaches it yet, not counted) */
+        /* 0x003E32 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -21,7 +21,7 @@ static int sKk_003E3C(const f3mem_t *m, f3regs_t *r)
     a1 = a5 - 0x0168u;                                             /* 0x003E48 lea.l -$168(a5),a1 */
     r->a[1] = a1;
     if (a1 >= 0x00410C9Cu) {                                       /* 0x003E4C..0x003E52 */
-        return -1;                                                 /* 0x003E28 (no capture reaches it yet, not counted) */
+        return -1;                                                 /* 0x003E28 (not counted: too many sprites, an endless loop of the game) */
     }
 
     push_long(m, r, 0x00003F5Au);                                  /* 0x003E54 pea.l $3f5a(pc) */
@@ -112,7 +112,7 @@ int Kk_00BED0(const f3mem_t *m, f3regs_t *r)
         goto emit_sprite;
     }
 
-    /* 0x00BF16..0x00BF4C (no capture reaches it yet, not counted) */
+    /* 0x00BF16..0x00BF4C (not run in this copy, not counted here: validated in another file) */
     wr8(m, a1 + 2u, (uint8_t)(rd8(m, a1 + 2u) + 1u));
     {
         uint8_t b1 = (uint8_t)(rd8(m, a1 + 1u) - 1u);

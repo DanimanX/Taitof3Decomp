@@ -23,15 +23,15 @@ static int read_inputs(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] | r->d[1]));       /* 0x0019C0 */
     r->d[1] = set_word(r->d[1], rd16(m, a5 - 0x1E7Cu));               /* 0x0019C2 */
     wr16(m, a5 - 0x1E7Cu, (uint16_t)r->d[0]);                         /* 0x0019C6 */
-    if (edge(m, r, 4u, a5 - 0x1E76u, 0x0019D6u)) return -1;           /* 0x0019CA..0x0019D2 */
-    if (edge(m, r, 5u, a5 - 0x1E74u, 0x0019E2u)) return -1;           /* 0x0019D6..0x0019DE */
-    if (edge(m, r, 1u, a5 - 0x1E6Eu, 0x0019EEu)) return -1;           /* 0x0019E2..0x0019EA */
+    if (edge(m, r, 4u, a5 - 0x1E76u, 0x0019D6u)) return -1;           /* 0x0019CA..0x0019D2 */ /* passes on the failure of a callee */
+    if (edge(m, r, 5u, a5 - 0x1E74u, 0x0019E2u)) return -1;           /* 0x0019D6..0x0019DE */ /* passes on the failure of a callee */
+    if (edge(m, r, 1u, a5 - 0x1E6Eu, 0x0019EEu)) return -1;           /* 0x0019E2..0x0019EA */ /* passes on the failure of a callee */
     uint8_t mode = (uint8_t)(rd8(m, a5 + 0x1399u) - 1u);              /* 0x0019EE, 0x0019F2 */
     r->d[3] = (r->d[3] & 0xFFFFFF00u) | mode;
     if (mode < 2u) {                                                  /* 0x0019F4, 0x0019F8 */
-        if (edge(m, r, 6u, a5 - 0x1E72u, 0x001A08u)) return -1;       /* 0x0019FC..0x001A04 */
-        if (edge(m, r, 7u, a5 - 0x1E70u, 0x001A14u)) return -1;       /* 0x001A08..0x001A10 */
-        if (edge(m, r, 2u, a5 - 0x1E6Cu, 0x001A20u)) return -1;       /* 0x001A14..0x001A1C */
+        if (edge(m, r, 6u, a5 - 0x1E72u, 0x001A08u)) return -1;       /* 0x0019FC..0x001A04 */ /* passes on the failure of a callee */
+        if (edge(m, r, 7u, a5 - 0x1E70u, 0x001A14u)) return -1;       /* 0x001A08..0x001A10 */ /* passes on the failure of a callee */
+        if (edge(m, r, 2u, a5 - 0x1E6Cu, 0x001A20u)) return -1;       /* 0x001A14..0x001A1C */ /* passes on the failure of a callee */
     }
     r->a[7] += 4u;                                                    /* 0x0019FA / 0x001A20 */
     return 0;
@@ -53,7 +53,7 @@ int Kk_001372(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], rd16(m, 0x1FFF8Eu + (int16_t)r->d[0])); /* 0x00139A, 0x0013AC */
     wr16(m, a5 - 0x1E48u, (uint16_t)r->d[0]);                         /* 0x0013B0 */
     push_long(m, r, 0x0013B8u);                                       /* 0x0013B4 */
-    if (read_inputs(m, r)) return -1;
+    if (read_inputs(m, r)) return -1; /* passes on the failure of a callee */
     r->a[7] += 4u;                                                    /* 0x0013B8 */
     return 0;
 }

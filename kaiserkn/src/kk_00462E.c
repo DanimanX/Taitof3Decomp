@@ -287,7 +287,9 @@ L_0046EA:
     }
     push_word(m, r, 0x58u);                                        /* 0x0046F6 move.w #$58,-(a7) */
     push_long(m, r, 0x0046FEu);                                    /* 0x0046FA jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->pc = 0x0046FEu;                                             /* somebody joins: the task goes on in Kk_0046FE */
     return Kk_0046FE(m, r);
 

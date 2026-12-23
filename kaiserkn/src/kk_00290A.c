@@ -34,7 +34,7 @@ static int sKk_0028F6(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a5 - 0x0490u, seq);
     if (seq == 0u) {                                               /* 0x0028FA bne.b $2902 */
-        /* 0x0028FC (no capture reaches it yet, not counted) */
+        /* 0x0028FC (not run in this copy, not counted here: validated in another file) */
         seq = 1u;
         wr16(m, a5 - 0x0490u, seq);
     }

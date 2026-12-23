@@ -230,7 +230,9 @@ L_00474E:
     if (rd8(m, a5 + 0x139Fu) != 0u) {                              /* 0x00474E, 0x004752: player 1 joins */
         push_word(m, r, 0x11u);                                    /* 0x004754 move.w #$11,-(a7) */
         push_long(m, r, 0x00475Cu);                                /* 0x004758 jsr $b98.w */
+        r->pc = 0x000B98u;
         if (Kk_000B98(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
         r->a[7] += 2u;                                             /* 0x00475C addq.l #$2,a7 */
         wr8(m, a5 + 0x139Bu, 0xFFu);                               /* 0x00475E st.b $139b(a5) */
         if (rd8(m, a5 + 0x45B0u) == 0u) {                          /* 0x004762, 0x004766 */
@@ -248,7 +250,10 @@ L_00474E:
     if (rd8(m, a5 + 0x13A1u) != 0u) {                              /* 0x0047A0, 0x0047A4: player 2 joins */
         push_word(m, r, 0x12u);                                    /* 0x0047A6 move.w #$12,-(a7) */
         push_long(m, r, 0x0047AEu);                                /* 0x0047AA jsr $b98.w */
+        r->pc = 0x000B98u;
         if (Kk_000B98(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
+        r->pc = 0x00434Cu;
         r->a[7] += 2u;                                             /* 0x0047AE addq.l #$2,a7 */
         wr8(m, a5 + 0x139Cu, 0xFFu);                               /* 0x0047B0 st.b $139c(a5) */
         if (rd8(m, a5 + 0x45B2u) == 0u) {                          /* 0x0047B4, 0x0047B8 */

@@ -39,6 +39,7 @@ int Kk_02AB66(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02AB7Cu: goto L_02AB7C;
     case 0x02AB70u: goto L_02AB70;
+    case 0x02AB96u: goto L_02AB96;
     default: break;
     }
     wr16(m, r->a[2] + 0x58u, 2u);                                    /* 0x02AB66 move.w #$2, $58(a2) */
@@ -56,6 +57,8 @@ L_02AB7C:
     if ((int16_t)r->d[2] < 0) { r->pc = 0x02AB9Cu; return 0; }       /* 0x02AB8A tst.w d2 ; 0x02AB8C bmi.w $2ab9c */
     push_long(m, r, 0x02AB96u);                                      /* 0x02AB90 jsr ([$100, a2]) */
     if (callback(m, r, rd32(m, r->a[2] + 0x100u)) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                                /* the callback waits: the task goes on inside it */
+L_02AB96:
     if (r->d[0] == 0u) goto L_02A500;                                /* 0x02AB96 beq.w $2a500 */
     r->pc = 0x02AB9Au; return 0;
 L_02A500:

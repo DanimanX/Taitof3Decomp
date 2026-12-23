@@ -134,7 +134,7 @@ static uint32_t character_palette(const f3mem_t *m, uint32_t a5, unsigned offset
     return 0x051CB6u + (uint32_t)(int32_t)(int16_t)index;
 }
 
-/* 0x00A974 (no capture reaches it yet, not counted): brighten the tilemap over 32 frames. */
+/* 0x00A974: brighten the tilemap over 32 frames. */
 static void brighten_tiles(const f3mem_t *m, f3regs_t *r)
 {
     r->a[0] = 0x626200u + (uint32_t)(int32_t)(int16_t)rd16(m, r->a[5] - 0x7EF8u); /* 0x00A97C-0x00A982 */
@@ -172,7 +172,7 @@ static void brighten_tiles(const f3mem_t *m, f3regs_t *r)
     r->d[7] = 0xFFFFu;
 }
 
-/* 0x00262A (no capture reaches it yet, not counted): restore the playfield maps. */
+/* 0x00262A: restore the playfield maps. */
 static int reset_playfields(const f3mem_t *m, f3regs_t *r)
 {
     static const uint32_t layer_return[] = {0x00262Eu, 0x002632u, 0x002636u, 0x00263Au};

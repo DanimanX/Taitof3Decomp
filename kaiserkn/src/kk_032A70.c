@@ -1,4 +1,5 @@
-/* ROM 0x032A70: AI handlers 0x032A70-0x032AA3 (bmi 032A80), ending in 0x030FBC, 0x032AAC, 0x032AEC */
+/* ROM 0x032A76: AI handlers 0x032A76-0x032AA3 (bmi 032A80), ending in 0x030FBC, 0x032AAC, 0x032AEC */
+/* DATA 0x032A70-0x032A75: command record (move 0x38, limits 0x80 and 0x40), loaded by lea.l at 0x032A0C and read as (a0), 2(a0), 4(a0) */
 #include "kk_auto.h"
 
 /* leave the segment at another ROM address (external branch, or a callee that can yield) */
@@ -10,7 +11,6 @@ static int leave(f3regs_t *r, uint32_t pc)
 
 int Kk_032A70(const f3mem_t *m, f3regs_t *r)
 {
-    wr8(m, 0x000040u, (uint8_t)(rd8(m, 0x000040u) | 0x80u));           /* 0x032A70 ori.b #$80, $40.w */
     wr16(m, r->a[2] + 0x138u, 0u);                                     /* 0x032A76 clr.w $138(a2) */
     push_long(m, r, 0x032A80u);                                        /* 0x032A7A jsr $2ae04.l */
     if (Kk_02AE04(m, r) < 0) return -1;

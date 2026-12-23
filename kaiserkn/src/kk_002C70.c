@@ -9,7 +9,7 @@ static int sKk_002CAE(const f3mem_t *m, f3regs_t *r)
 
     r->a[0] += 4u;                                                 /* 0x002CAE addq.l #$4,a0 */
     if (d1w == 0u) {                                               /* 0x002CB6 bne.b $2cba */
-        /* 0x002CB8 (no capture reaches it yet, not counted) */
+        /* 0x002CB8 */
         r->d[1] = 1u;
     } else {
         r->d[1] = set_word(r->d[1], d1w);

@@ -62,7 +62,7 @@ L_005B7C:
             return 0;
         }
 
-        /* 0x005BEA (no capture reaches it yet, not counted) */
+        /* 0x005BEA */
         push_long(m, r, 0x00005BEEu);                              /* 0x005BEA jsr $66de(pc) */
         r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {

@@ -54,7 +54,7 @@ int Kk_011148(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x0111AC..0x0111B0 tst.w $5e(a2) ; bne.w $1123a */
-            /* 0x01123A (no capture reaches it yet, not counted) */
+            /* 0x01123A (not run in this copy, not counted here: validated in another file) */
             wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x08u));  /* 0x01123A bclr.b #$3, $2(a2) */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x011240 clr.w $5c(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x011244 clr.w $5e(a2) */
@@ -63,7 +63,7 @@ int Kk_011148(const f3mem_t *m, f3regs_t *r)
         }
         if ((rd8(m, a2 + 2u) & 0x08u) == 0u &&                     /* 0x0111B4..0x0111BA btst.b #$3, $2(a2) ; bne.b $11210 */
             rd8(m, r->a[4] + 6u) != 0u) {                          /* 0x0111BC..0x0111C0 tst.b $6(a4) ; beq.b $11210 */
-            /* 0x0111C2..0x01120A (no capture reaches it yet, not counted) */
+            /* 0x0111C2..0x01120A (not run in this copy, not counted here: validated in another file) */
             a0 = rd32(m, a2 + 0x2Cu);
             r->a[0] = a0;
             wr32(m, a0 + 0x2Cu, a2);
@@ -87,7 +87,7 @@ int Kk_011148(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) | 0x08u));
         }
         if (rd16(m, a2 + 0x62u) == 0x0011u) {                      /* 0x011210..0x011216 cmpi.w #$11, $62(a2) ; bne.b $1122a */
-            /* 0x011218..0x011226 (no capture reaches it yet, not counted) */
+            /* 0x011218..0x011226 (not run in this copy, not counted here: validated in another file) */
             if (s_play_sfx_011148(m, r, 0x0092u, 0x00011226u) < 0) {
                 return -1;
             }

@@ -24,7 +24,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         (rd8(m, a5 + 0x3156u) & 0x40u) != 0u) {                    /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
         return Kk_096D1A(m, r);                                    /* 0x096D1A */
     }
-    /* 0x096D18 (no capture reaches it yet, not counted) */
+    /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
     r->a[7] += 4u;                                                 /* 0x096D18 rts */
     return 0;
 }

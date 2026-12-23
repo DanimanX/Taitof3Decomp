@@ -93,7 +93,7 @@ int Kk_00EEE8(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t d0, d1;
 
-    if ((rd8(m, a5 + 0x3161u) & 0x20u) != 0u) {                    /* 0x00569C..0x0056A2 btst.b #$5,$3161(a5) ; bne.b $56f6 */
+    if ((rd8(m, a5 + 0x3161u) & 0x20u) != 0u) {                    /* 0x00EEE8 jmp $569c.w ; 0x00569C..0x0056A2 btst.b #$5,$3161(a5) ; bne.b $56f6 */
         goto L_56F6;
     }
     if ((rd8(m, a2 + 2u) & 0x80u) != 0u) {                         /* 0x0056A4..0x0056A8 tst.b $2(a2) ; bmi.b $56f6 */

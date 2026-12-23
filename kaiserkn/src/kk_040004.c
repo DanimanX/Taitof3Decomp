@@ -12,7 +12,9 @@ static int sKk_03F374(const f3mem_t *m, f3regs_t *r)
 
     push_word(m, r, 0x0015u);                      /* 0x03F374 move.w #$15, -(a7) */
     push_long(m, r, 0x0003F37Cu);                  /* 0x03F378 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                 /* 0x03F37C addq.l #$2, a7 */
     wr8(m, a5 + 0x139Au, 0u);                      /* 0x03F37E sf.b $139a(a5) */
     wr8(m, a5 + 0x13A2u, 0u);                      /* 0x03F382 sf.b $13a2(a5) */
@@ -51,6 +53,7 @@ L_04000C:
     wr8(m, r->a[5] + 0x45B4u, 0u);                 /* 0x04000E sf.b $45b4(a5) */
     push_long(m, r, 0x00040016u);                  /* 0x040012 jsr $3f374(pc) */
     if (sKk_03F374(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     push_long(m, r, 0x0004001Cu);                  /* 0x040016 jsr $50682.l */
     r->pc = 0x050682u;
     if (Kk_050682(m, r) < 0) return -1;

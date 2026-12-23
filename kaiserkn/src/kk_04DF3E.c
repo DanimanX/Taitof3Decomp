@@ -220,6 +220,8 @@ static void helper_04DB2C(const f3mem_t *m, f3regs_t *r)
         b = (uint8_t)(rd8(m, a1 + 5u) - 1u);
         wr8(m, a1 + 5u, b);
         if ((int8_t)b < 0) {
+            r->d[0] = set_word(r->d[0], d0w);                      /* 0x04DB46 add.w d1, d0: 0x04DB6C saves D0-D1 */
+            r->d[1] = set_word(r->d[1], d1w);                      /* 0x04DB48 move.w $2(a6, d0.w), d1 */
             push_long(m, r, 0x0004DB56u);
             helper_04DB6C(m, r);
         }
@@ -242,7 +244,8 @@ int Kk_04DF3E(const f3mem_t *m, f3regs_t *r)
     r->a[6] = a6;
     r->a[4] = (uint32_t)((int32_t)a6 + (int32_t)(int16_t)rd16(m, a2)); /* 0x04DF42..0x04DF44 movea.l a6, a4 ; adda.w (a2), a4 */
 
-    /* 0x04DF46 jsr $4dc7c(pc) */
+    push_long(m, r, 0x0004DF4Au);                                  /* 0x04DF46 jsr $4dc7c(pc) */
+    r->a[7] += 4u;                                                 /* 0x04DC7A / 0x04DCA8 rts, 0x04DC94 addq.l #$4, a7 */
     if (rd8(m, a5 + 0x5EA0u) != 0u) {                              /* 0x04DC7C..0x04DC80 tst.b $5ea0(a5) ; beq */
         /* 0x04DC82 (no capture reaches it yet, not counted) */
         uint16_t d0w = rd16(m, a2 + 2u);
@@ -267,7 +270,8 @@ int Kk_04DF3E(const f3mem_t *m, f3regs_t *r)
             case 0x0004DEACu:
                 return Kk_04DEAC(m, r);
             default:
-                return -1;
+                r->pc = a1;                                        /* 0x04DCA2 jmp (a1): the dispatcher goes on there */
+                return 0;
             }
         }
     }

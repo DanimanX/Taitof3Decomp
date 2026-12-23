@@ -42,7 +42,7 @@ int Kk_00FB36(const f3mem_t *m, f3regs_t *r)
             if (r->pc == 0x000A86u) return 0;          /* yielded: the task resumes at 0x00FBE0 */
         }
 
-        wr16(m, a2 + 0x5Cu, 0u);                        /* 0x00FBE2 (no capture reaches it yet) */
+        wr16(m, a2 + 0x5Cu, 0u);                        /* 0x00FBE2 */
         wr16(m, a2 + 0x5Eu, 0u);
         {
             uint32_t idx = (uint32_t)(int32_t)(int16_t)(rd16(m, a2 + 0x5Au) - 0x4Eu);

@@ -31,7 +31,7 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x005C20..0x005C24 tst.w $5e(a2) ; bne.b $5c4c */
             break;
         }
-        /* 0x005C26 (no capture reaches it yet, not counted) */
+        /* 0x005C26 */
         if ((uint16_t)r->d[6] == 0u &&
             rd32(m, r->a[4] + 0x0Cu) == 0u &&
             (int16_t)rd16(m, a2 + 0x62u) < 2) {

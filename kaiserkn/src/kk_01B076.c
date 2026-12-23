@@ -167,6 +167,6 @@ L_01B1BA:
     goto L_01B178;                                                     /* 0x01B1BA bra.b $1b178 */
 L_01B1BC:
     if (tail(m, r, Kk_005D1C, 0x005D1Cu) < 0) return -1;               /* 0x01B1BC jmp $5d1c.w */
-    if (r->pc == 0x005D0Au) r->pc = 0x005D1Au;                         /* it leaves with jmp (a0), older C without r->pc */
+    if (r->pc == 0x005D0Au) r->pc = r->a[0];                           /* 0x005D1A jmp (a0) */
     return 0;
 }

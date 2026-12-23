@@ -101,6 +101,7 @@ int Kk_04E3EE(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0004E39Au: goto L_04E39A;
     case 0x0004E3AAu: goto L_04E3AA;
     case 0x0004E3BAu: goto L_04E3BA;
     case 0x0004E3DEu: goto L_04E3DE;
@@ -155,6 +156,11 @@ L_04E31A:
 L_04E330:
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x04E330 rts  */
     return 0;
+L_04E39A:    /* step of the script: jmp ([a4]) */
+    wr32(m, r->a[2] - 0xCu, 0x0004E3AAu);                              /* 0x04E39A move.l #$4e3aa, -$c(a2) */
+    push_long(m, r, 0x0004E3A6u);                                      /* 0x04E3A2 jsr $4dab2(pc) */
+    if (Kk_04DAB2(m, r) < 0) return -1;
+    goto L_04E2BC;                                                     /* 0x04E3A6 bra.w $4e2bc */
 L_04E3AA:
     r->a[6] = rd32(m, r->a[2] - 0x8u);                                 /* 0x04E3AA movea.l -$8(a2), a6 */
     r->a[4] = r->a[6];                                                 /* 0x04E3AE movea.l a6, a4 */

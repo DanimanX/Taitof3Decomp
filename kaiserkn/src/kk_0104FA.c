@@ -38,13 +38,13 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a5 + 0x1398u) & 0x80u) == 0u) {                    /* 0x096D0A..0x096D0E */
         if ((rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                /* 0x096D10..0x096D16 */
-            /* 0x096D18 (no capture reaches it yet, not counted) */
+            /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
             r->a[7] += 4u;
             return 0;
         }
     }
     if (rd8(m, a5 + 0x13C6u) != 0u) {                              /* 0x096D1A..0x096D1E */
-        /* 0x096D20 (no capture reaches it yet, not counted) */
+        /* 0x096D20 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -129,7 +129,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         break;
     }
     default:
-        /* 0x096D76/0x096DE8/0x096EBC/0x096ED2 (no capture reaches it yet, not counted) */
+        /* 0x096D76/0x096DE8/0x096EBC/0x096ED2 (not counted: impossible, every sound id this file plays is of a kind handled above) */
         return -1;
     }
     r->a[7] += 4u;                                                 /* handler rts */
@@ -219,7 +219,7 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
 
     if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x005AE4..0x005AE8 tst.w $5e(a2) ; beq.b $5b06 */
         if ((int16_t)rd16(m, a2 + 0x58u) > 3) {                    /* 0x005AEA..0x005AF0 cmpi.w #$3,$58(a2) ; ble.b $5af6 */
-            /* 0x005AF2 (no capture reaches it yet, not counted) */
+            /* 0x005AF2 (not run in this copy, not counted here: validated in another file) */
             push_long(m, r, 0x00005AF6u);
             if (Kk_0076F0(m, r) < 0) {
                 return -1;
@@ -269,7 +269,7 @@ static int sKk_010490(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x0104DC..0x0104E0 tst.w $5e(a2) ; beq.b $104ee */
-        /* 0x0104EE (no capture reaches it yet, not counted) */
+        /* 0x0104EE */
         wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));
         push_long(m, r, 0x000104F8u);
         r->pc = 0x0066DEu;

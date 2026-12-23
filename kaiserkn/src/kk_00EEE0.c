@@ -85,7 +85,7 @@ int Kk_00EEE0(const f3mem_t *m, f3regs_t *r)
 
     if (r->pc == 0x005680u) goto L_005680;                           /* back from the call, which yielded */
     if (r->pc == 0x005670u) goto L_005670;                           /* back from the call, which yielded */
-    if ((rd8(m, a2 + 0u) & 0x10u) != 0u) {                         /* 0x005606..0x00560C btst.b #$4,$0(a2) ; bne.w $6008 */
+    if ((rd8(m, a2 + 0u) & 0x10u) != 0u) {                         /* 0x00EEE0 jmp $5606.w ; 0x005606..0x00560C btst.b #$4,$0(a2) ; bne.w $6008 */
         return sKk_006008(m, r);
     }
     if ((rd8(m, a2 + 0u) & 0x08u) != 0u) {                         /* 0x005610..0x005616 btst.b #$3,$0(a2) ; bne.w $5a0e */

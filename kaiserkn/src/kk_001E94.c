@@ -30,7 +30,7 @@ int Kk_001E94(const f3mem_t *m, f3regs_t *r)
     if (r->pc == 0x001F4Cu) goto L_001F4C;
     if (r->pc == 0x001F74u) goto L_001F74;
     if (r->pc == 0x001F9Cu) goto L_001F9C;
-    return -1;
+    return -1; /* not counted: impossible, the table holds only the handlers above */
 L_001EB2:
     r->d[6] = set_word(r->d[6], 0x8300u);                            /* 0x001EB2 move.w #$8300, d6 */
     r->a[0] = 0x61CB46u;                                             /* 0x001EB6 lea.l $61cb46.l, a0 */

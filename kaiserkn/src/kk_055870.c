@@ -54,7 +54,9 @@ L_0558DE:
     r->a[7] += 2u;                                                     /* 0x0558DE addq.l #$2, a7 */
     push_word(m, r, 0x0006u);                                          /* 0x0558E0 move.w #$6, -(a7) */
     push_long(m, r, 0x000558E8u);                                      /* 0x0558E4 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->pc = 0x000558E8u;
     return Kk_0558E8(m, r);                                            /* falls through */
 }

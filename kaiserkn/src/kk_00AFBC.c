@@ -19,11 +19,11 @@ static int Kk_00AFBC_B222(const f3mem_t *m, f3regs_t *r)
     r->d[1] = 0x0000FFFFu;                                  /* 0x00B22A moveq #$9,d1, then dbra */
     r->d[0] = r->d[7];                                      /* 0x00B232 */
     push_long(m, r, 0x00B238u);                             /* 0x00B234 */
-    if (Kk_00B496(m, r)) return -1;
+    if (Kk_00B496(m, r)) return -1; /* passes on the failure of a callee */
     push_long(m, r, 0x00413104u);                           /* 0x00B238 */
     push_word(m, r, 0x005Eu);                               /* 0x00B23E */
     push_long(m, r, 0x00B246u);                             /* 0x00B242 */
-    if (Kk_000C3E(m, r)) return -1;
+    if (Kk_000C3E(m, r)) return -1; /* passes on the failure of a callee */
     r->a[7] += 6u;                                          /* 0x00B246 */
     push_word(m, r, 3u);                                    /* 0x00B248 */
     push_long(m, r, 0x00B250u);                             /* 0x00B24C jsr $a86 */
@@ -45,7 +45,7 @@ int Kk_00AFBC(const f3mem_t *m, f3regs_t *r)
     uint32_t wait;
 
     if (r->pc == 0x00B250u) {                               /* 0x00B222 goes on after its wait and returns */
-        if (Kk_00AFBC_B222(m, r)) return -1;
+        if (Kk_00AFBC_B222(m, r)) return -1; /* passes on the failure of a callee */
         if (r->pc != 0x00B024u && r->pc != 0x00B05Eu) return 0;
     }
     switch (r->pc) {
@@ -82,24 +82,24 @@ int Kk_00AFBC(const f3mem_t *m, f3regs_t *r)
 
 L_AFDC:
     push_long(m, r, 0x00AFE0u);                             /* 0x00AFDC */
-    if (Kk_00B0DC(m, r)) return -1;
+    if (Kk_00B0DC(m, r)) return -1; /* passes on the failure of a callee */
     wait = 0x00AFE8u; push_word(m, r, 0x000Cu); goto yield; /* 0x00AFE0..0x00AFE4 */
 L_AFE8:
     r->a[7] += 2u;                                          /* 0x00AFE8 */
     push_long(m, r, 0x00AFEEu);                             /* 0x00AFEA */
-    if (Kk_00B140(m, r)) return -1;
+    if (Kk_00B140(m, r)) return -1; /* passes on the failure of a callee */
     wr16(m, a5 + 0x30C6u, 0x0090u);                         /* 0x00AFEE */
     wait = 0x00AFFCu; push_word(m, r, 0x000Cu); goto yield; /* 0x00AFF4..0x00AFF8 */
 L_AFFC:
     r->a[7] += 2u;                                          /* 0x00AFFC */
     push_long(m, r, 0x00B002u);                             /* 0x00AFFE */
-    if (Kk_00B1AC(m, r)) return -1;
+    if (Kk_00B1AC(m, r)) return -1; /* passes on the failure of a callee */
     wr16(m, a5 + 0x30E6u, 0x0078u);                         /* 0x00B002 */
     wait = 0x00B010u; push_word(m, r, 0x000Cu); goto yield; /* 0x00B008..0x00B00C */
 L_B010:
     r->a[7] += 2u;                                          /* 0x00B010 */
     push_long(m, r, 0x00B016u);                             /* 0x00B012 */
-    if (Kk_00B1FC(m, r)) return -1;
+    if (Kk_00B1FC(m, r)) return -1; /* passes on the failure of a callee */
     wait = 0x00B01Eu; push_word(m, r, 0x000Cu); goto yield; /* 0x00B016..0x00B01A */
 L_B01E:
     r->a[7] += 2u;                                          /* 0x00B01E */
@@ -113,17 +113,17 @@ L_B02C:
 
 L_B030:
     push_long(m, r, 0x00B034u);                             /* 0x00B030 */
-    if (Kk_00B140(m, r)) return -1;
+    if (Kk_00B140(m, r)) return -1; /* passes on the failure of a callee */
     wait = 0x00B03Cu; push_word(m, r, 0x000Fu); goto yield; /* 0x00B034..0x00B038 */
 L_B03C:
     r->a[7] += 2u;                                          /* 0x00B03C */
     push_long(m, r, 0x00B042u);                             /* 0x00B03E */
-    if (Kk_00B1AC(m, r)) return -1;
+    if (Kk_00B1AC(m, r)) return -1; /* passes on the failure of a callee */
     wait = 0x00B04Au; push_word(m, r, 0x000Fu); goto yield; /* 0x00B042..0x00B046 */
 L_B04A:
     r->a[7] += 2u;                                          /* 0x00B04A */
     push_long(m, r, 0x00B050u);                             /* 0x00B04C */
-    if (Kk_00B1FC(m, r)) return -1;
+    if (Kk_00B1FC(m, r)) return -1; /* passes on the failure of a callee */
     wait = 0x00B058u; push_word(m, r, 0x000Fu); goto yield; /* 0x00B050..0x00B054 */
 L_B058:
     r->a[7] += 2u;                                          /* 0x00B058 */
@@ -152,7 +152,7 @@ L_B086:
 
 L_B090:
     push_long(m, r, 0x00B094u);                             /* 0x00B090 */
-    if (Kk_00B26A(m, r)) return -1;
+    if (Kk_00B26A(m, r)) return -1; /* passes on the failure of a callee */
     r->a[0] = 0x0062B000u + (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u); /* 0x00B094..0x00B09A */
     r->d[0] = set_word(r->d[0], (uint16_t)((rd16(m, r->a[0]) & 0x3FFFu) | 0x4000u)); /* 0x00B09E..0x00B0A4 */
     for (r->d[1] = set_word(r->d[1], 0x00DFu);              /* 0x00B0A8 */

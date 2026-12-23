@@ -19,6 +19,7 @@ static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
 int Kk_0399B2(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x039A6Eu: goto L_039A6E;   /* entry: handler in the weight table 0x0397EE */
     case 0x039A28u: goto L_039A28;   /* other entry of this span */
     case 0x0399E2u: goto L_0399E2;
     case 0x039A14u: goto L_039A14;

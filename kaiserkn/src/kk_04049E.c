@@ -341,17 +341,26 @@ L_0406C8:
     push_long(m, r, 0x000406D2u); r->pc = 0x0003F44Cu; return Kk_03F44C(m, r); /* ends at the callee's own yield */   /* 0x0406CE jsr $3f44c(pc) */
 L_0406D2:
     push_word(m, r, 0x000Eu);                                           /* 0x0406D2 move.w #$e,-(a7) */
-    push_long(m, r, 0x000406DAu); if (Kk_000B98(m, r) < 0) return -1;   /* 0x0406D6 jsr $b98.w */
+    push_long(m, r, 0x000406DAu);   /* 0x0406D6 jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x0406DA addq.l #2,a7 */
     push_word(m, r, 0x0001u);                                           /* 0x0406DC move.w #$1,-(a7) */
     push_long(m, r, 0x000406E4u); r->pc = 0x00000A86u; return 0;        /* 0x0406E0 jsr $a86.w */
 L_0406E4:
     r->a[7] += 2u;                                                      /* 0x0406E4 addq.l #2,a7 */
     push_word(m, r, 0x0006u);                                           /* 0x0406E6 move.w #$6,-(a7) */
-    push_long(m, r, 0x000406EEu); if (Kk_000B98(m, r) < 0) return -1;   /* 0x0406EA jsr $b98.w */
+    push_long(m, r, 0x000406EEu);   /* 0x0406EA jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x0406EE addq.l #2,a7 */
     push_word(m, r, 0x0007u);                                           /* 0x0406F0 move.w #$7,-(a7) */
-    push_long(m, r, 0x000406F8u); if (Kk_000B98(m, r) < 0) return -1;   /* 0x0406F4 jsr $b98.w */
+    push_long(m, r, 0x000406F8u);   /* 0x0406F4 jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x0406F8 addq.l #2,a7 */
     wr16(m, r->a[5] + 0x3224u, 0x002Du);                                /* 0x0406FA move.w #$2d,$3224(a5) */
     wr16(m, r->a[5] + 0x31DEu, 0x007Cu);                                /* 0x040700 move.w #$7c,$31de(a5) */
@@ -470,13 +479,22 @@ L_040884:
 L_04089E:
     r->a[7] += 2u;                                                      /* 0x04089E addq.l #2,a7 */
     push_word(m, r, 0x000Au);                                           /* 0x0408A0 move.w #$a,-(a7) */
-    push_long(m, r, 0x000408A8u); if (Kk_000B56(m, r) < 0) return -1;   /* 0x0408A4 jsr $b56.w */
+    push_long(m, r, 0x000408A8u);   /* 0x0408A4 jsr $b56.w */
+    r->pc = 0x000B56u;
+    if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x0408A8 addq.l #2,a7 */
     push_word(m, r, 0x0014u);                                           /* 0x0408AA move.w #$14,-(a7) */
-    push_long(m, r, 0x000408B2u); if (Kk_000B56(m, r) < 0) return -1;   /* 0x0408AE jsr $b56.w */
+    push_long(m, r, 0x000408B2u);   /* 0x0408AE jsr $b56.w */
+    r->pc = 0x000B56u;
+    if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x0408B2 addq.l #2,a7 */
     push_word(m, r, 0x0016u);                                           /* 0x0408B4 move.w #$16,-(a7) */
-    push_long(m, r, 0x000408BCu); if (Kk_000B56(m, r) < 0) return -1;   /* 0x0408B8 jsr $b56.w */
+    push_long(m, r, 0x000408BCu);   /* 0x0408B8 jsr $b56.w */
+    r->pc = 0x000B56u;
+    if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x0408BC addq.l #2,a7 */
     wr16(m, r->a[5] + 0x40DAu, 0x025Du);                                /* 0x0408BE move.w #$25d,$40da(a5) */
     wr16(m, r->a[5] + 0x40DCu, 0x0FF0u);                                /* 0x0408C4 move.w #$ff0,$40dc(a5) */
@@ -497,13 +515,22 @@ L_040902:                                                               /* entry
 L_04090A:
     r->a[7] += 2u;                                                      /* 0x04090A addq.l #2,a7 */
     push_word(m, r, 0x0003u);                                           /* 0x04090C move.w #$3,-(a7) */
-    push_long(m, r, 0x00040914u); if (Kk_000B98(m, r) < 0) return -1;   /* 0x040910 jsr $b98.w */
+    push_long(m, r, 0x00040914u);   /* 0x040910 jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x040914 addq.l #2,a7 */
     push_word(m, r, 0x0016u);                                           /* 0x040916 move.w #$16,-(a7) */
-    push_long(m, r, 0x0004091Eu); if (Kk_000B98(m, r) < 0) return -1;   /* 0x04091A jsr $b98.w */
+    push_long(m, r, 0x0004091Eu);   /* 0x04091A jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x04091E addq.l #2,a7 */
     push_word(m, r, 0x000Au);                                           /* 0x040920 move.w #$a,-(a7) */
-    push_long(m, r, 0x00040928u); if (Kk_000B98(m, r) < 0) return -1;   /* 0x040924 jsr $b98.w */
+    push_long(m, r, 0x00040928u);   /* 0x040924 jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x040928 addq.l #2,a7 */
     r->a[0] = 0x00624400u;                                              /* 0x04092A lea $624400.l,a0 */
     r->a[0] += (uint32_t)(int32_t)(int16_t)rd16(m, r->a[5] - 0x7EF8u);  /* 0x040930 adda.w -$7ef8(a5),a0 */

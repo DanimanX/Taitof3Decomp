@@ -23,7 +23,7 @@ int Kk_001228(const f3mem_t *m, f3regs_t *r)
         uint16_t d0w;
         wr16(m, a2, 0u);                                           /* 0x001240 move.w d1,(a2) */
         if (rd16(m, a2) != 0u) {                                   /* 0x001242..0x001244 cmp.w (a2)+,d1 ; bne.w $1258 */
-            /* 0x001244 (no capture reaches it yet, not counted) */
+            /* 0x001244 (not run in this copy, not counted here: validated in another file) */
             r->a[2] = a2 + 2u;
             r->d[0] = d0;
             r->d[5] = d5;

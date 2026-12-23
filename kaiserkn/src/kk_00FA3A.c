@@ -34,7 +34,7 @@ int Kk_00FA3A(const f3mem_t *m, f3regs_t *r)
 
         if ((rd8(m, a2 + 2u) & 0x08u) == 0u &&          /* 0x00FA9E..0x00FAA4 btst.b #$3, $2(a2) ; bne.b $fafa */
             rd8(m, r->a[4] + 6u) != 0u) {               /* 0x00FAA6..0x00FAAA tst.b $6(a4) ; beq.b $fafa */
-            /* 0x00FAAC..0x00FAF4 (no capture reaches it yet, not counted) */
+            /* 0x00FAAC..0x00FAF4 */
             uint32_t a0 = rd32(m, a2 + 0x2Cu);
             r->a[0] = a0;
             wr32(m, a0 + 0x2Cu, a2);
@@ -57,7 +57,7 @@ int Kk_00FA3A(const f3mem_t *m, f3regs_t *r)
         }
 
         if (rd16(m, a2 + 0x62u) == 0x0015u) {           /* 0x00FAFA..0x00FB00 cmpi.w #$15, $62(a2) ; bne.b $fb14 */
-            /* 0x00FB02..0x00FB10 (no capture reaches it yet, not counted) */
+            /* 0x00FB02..0x00FB10 (not run in this copy, not counted here: validated in another file) */
             push_long(m, r, r->d[0]);
             r->d[0] = set_word(r->d[0], 0x0080u);
             push_long(m, r, 0x0000FB10u);

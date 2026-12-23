@@ -6,7 +6,7 @@ int Kk_00233C(const f3mem_t *m, f3regs_t *r)
     uint32_t div = (uint16_t)r->d[7], q = r->d[4] / (div ? div : 1u);
     int zero = 0;                                                  /* on overflow D4 stays and Z is clear, as after the moveq #$64 / #$a of the callers */
 
-    if (div == 0u) return -1;                                      /* zero divide exception */
+    if (div == 0u) return -1;                                      /* zero divide exception */ /* a zero divide is an endless trap of the game */
     if (q <= 0xFFFFu) {                                            /* 0x00233C divu.w d7,d4 */
         r->d[4] = ((r->d[4] % div) << 16) | q;
         zero = q == 0u;

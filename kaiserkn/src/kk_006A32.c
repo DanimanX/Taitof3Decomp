@@ -37,7 +37,7 @@ static void sKk_007434(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                 /* 0x00743E rts */
 }
 
-/* 0x007450 (no capture reaches it yet, not counted): check bit 2 of upper nibble of A2+0x66/0x67, else lower nibble of A2+0x68/0x69. */
+/* 0x007450 (not run in this copy, not counted here: validated in another file): check bit 2 of upper nibble of A2+0x66/0x67, else lower nibble of A2+0x68/0x69. */
 static void sKk_007450(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -80,7 +80,7 @@ static void sKk_00747E(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 }
 
-/* 0x00749E (no capture reaches it yet, not counted): check lower-nibble bits 2..1 == 6 on A2+0x68 and 0 on A2+0x69. */
+/* 0x00749E (not run in this copy, not counted here: validated in another file): check lower-nibble bits 2..1 == 6 on A2+0x68 and 0 on A2+0x69. */
 static void sKk_00749E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -105,7 +105,7 @@ static void sKk_00749E(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 }
 
-/* 0x0074BE (no capture reaches it yet, not counted): return -1 if opponent A2+0x6C is free for throw/super, else 0. */
+/* 0x0074BE (not run in this copy, not counted here: validated in another file): return -1 if opponent A2+0x6C is free for throw/super, else 0. */
 static void sKk_0074BE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a3 = rd32(m, r->a[2] + 0x6Cu);        /* 0x0074BE movea.l $6c(a2), a3 */
@@ -315,7 +315,7 @@ static void sKk_0078CC(const f3mem_t *m, f3regs_t *r, uint32_t a0)
     r->a[7] += 4u;                                 /* 0x0078FA rts */
 }
 
-/* 0x0078C0 (no capture reaches it yet, not counted): check directional transitions in A2+0x70 buffer. */
+/* 0x0078C0: check directional transitions in A2+0x70 buffer. */
 static void sKk_0078C0(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d1w = (uint16_t)((uint16_t)r->d[1] << 4); /* 0x0078C0 lsl.w #$4, d1 */
@@ -323,7 +323,7 @@ static void sKk_0078C0(const f3mem_t *m, f3regs_t *r)
     sKk_0078CC(m, r, rd32(m, r->a[2] + 0x70u));     /* 0x0078C2..0x0078C6 */
 }
 
-/* 0x0078C8 (no capture reaches it yet, not counted): check button transitions in A2+0x74 buffer. */
+/* 0x0078C8 (not run in this copy, not counted here: validated in another file): check button transitions in A2+0x74 buffer. */
 static void sKk_0078C8(const f3mem_t *m, f3regs_t *r)
 {
     sKk_0078CC(m, r, rd32(m, r->a[2] + 0x74u));     /* 0x0078C8 */
@@ -420,7 +420,7 @@ static void sKk_007904(const f3mem_t *m, f3regs_t *r)
     }
 }
 
-/* 0x00798C (no capture reaches it yet, not counted): match directional sequence + bit-test hold in A2+0x70 ring buffer. */
+/* 0x00798C (not run in this copy, not counted here: validated in another file): match directional sequence + bit-test hold in A2+0x70 ring buffer. */
 static void sKk_00798C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -1018,12 +1018,14 @@ static int Kk_00702E_h(const f3mem_t *m, f3regs_t *r)
                     r->a[7] += 4u;
                     return 0;
                 }
+                goto L_0070C6;                                     /* 0x0070AC..0x0070AE tst.w d0 ; bmi.b $70c6 */
             }
         }
         r->a[7] += 4u;
         return 0;
     }
 
+L_0070C6:
     push_long(m, r, 0x000070CAu);
     sKk_007420(m, r);
     if ((uint16_t)r->d[0] != 0u) {

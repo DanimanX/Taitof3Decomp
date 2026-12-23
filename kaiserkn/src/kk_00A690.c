@@ -34,7 +34,7 @@ static int sKk_00A770(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x00A7EA rts */
         return 0;
     }
-    /* 0x00A77A..0x00A7E8 (no capture reaches it yet, not counted: ROM 0x1FFFFE is 0x0003) */
+    /* 0x00A77A..0x00A7E8 (not counted: impossible, the region word of this ROM is 3) */
     return -1;
 }
 

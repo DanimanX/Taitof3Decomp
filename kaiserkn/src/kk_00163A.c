@@ -1,7 +1,7 @@
 /* ROM 0x00163A: coin-slot 1 credit pulse and coin-to-credit award into (a2). */
 #include "kk_auto.h"
 
-/* 0x097786 (no capture reaches it yet, not counted) */
+/* 0x097786 */
 static int sub_097786(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -23,7 +23,7 @@ static int sub_097786(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x097672 (no capture reaches it yet, not counted) */
+/* 0x097672 */
 static int sub_097672(const f3mem_t *m, f3regs_t *r)
 {
     r->a[7] -= 2u;

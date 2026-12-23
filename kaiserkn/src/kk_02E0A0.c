@@ -11,6 +11,7 @@ static int leave(f3regs_t *r, uint32_t pc)
 int Kk_02E0A0(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x02E2CAu: goto L_02E2CA;   /* entry: handler in the weight table 0x02DF64 */
     case 0x0002E134u: goto L_02E134;   /* other entry of this span */
     case 0x0002E1FEu: goto L_02E1FE;   /* other entry of this span */
     case 0x0002E32Eu: goto L_02E32E;   /* other entry of this span */

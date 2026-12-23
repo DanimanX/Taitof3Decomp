@@ -80,7 +80,9 @@ L_019008:
 L_01900E:
     push_word(m, r, 0x004Au);                                          /* 0x01900E move.w #$4a, -(a7) */
     push_long(m, r, 0x019016u);                                        /* 0x019012 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 0x2u;                                                   /* 0x019016 addq.l #$2, a7 */
     wr16(m, a2 + 0x5Au, 0x0010u);                                      /* 0x019018 move.w #$10, $5a(a2) */
     push_long(m, r, 0x019022u);                                        /* 0x01901E jsr $66d0.w */

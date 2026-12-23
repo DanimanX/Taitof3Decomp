@@ -308,6 +308,8 @@ static int helper_04DB2C(const f3mem_t *m, f3regs_t *r)
         b = (uint8_t)(rd8(m, a1 + 5u) - 1u);
         wr8(m, a1 + 5u, b);
         if ((int8_t)b < 0) {
+            r->d[0] = set_word(r->d[0], d0w);                      /* 0x04DB46 add.w d1, d0: 0x04DB6C saves D0-D1 */
+            r->d[1] = set_word(r->d[1], d1w);                      /* 0x04DB48 move.w $2(a6, d0.w), d1 */
             push_long(m, r, 0x0004DB56u);
             helper_04DB6C(m, r);
         }
@@ -357,6 +359,10 @@ int Kk_04DCAA(const f3mem_t *m, f3regs_t *r)
     uint32_t a4, a1, d0;
     int rc;
 
+    const uint32_t ret = r->pc == 0x0004DBA4u || r->pc == 0x0004DECAu ? rd32(m, r->a[7]) : 0u; /* started inside: its rts sets the pc */
+
+    if (r->pc == 0x0004DBA4u) { rc = helper_04DBA4(m, r); if (rc >= 0) r->pc = ret; return rc; } /* bra.w from 0x04E0D8, 0x04E298, 0x04E29C */
+    if (r->pc == 0x0004DECAu) { a6 = r->a[6]; a1 = 0x0004DECAu; goto step; } /* jmp ([a4]) of the other handlers */
     r->a[6] = a6;
     wr16(m, a2 - 4u, 0x000Au);                                     /* 0x04DCAE move.w #$a,-$4(a2) */
     a4 = a6 + 0x0Cu;                                               /* 0x04DCB4 lea.l $c(a6),a4 */
@@ -370,6 +376,7 @@ int Kk_04DCAA(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 2u, (uint16_t)d0);                                /* 0x04DCC6 move.w d0,$2(a2) */
     a1 = rd32(m, a4);                                              /* 0x04DCCA jmp ([a4]) */
 
+step:
     switch (a1) {
     case 0x0004DD50u:                                              /* 0x04DD50 */
         wr32(m, a2 - 0x0Cu, 0x0004DD5Eu);                          /* 0x04DD50 move.l #$4dd5e,-$c(a2) */
@@ -405,7 +412,9 @@ int Kk_04DCAA(const f3mem_t *m, f3regs_t *r)
                 return rc;
             }
         }
-        return helper_04DBA4(m, r);                                /* 0x04DF00 bra.w $4dba4 */
+        rc = helper_04DBA4(m, r);
+        if (ret != 0u && rc >= 0) r->pc = ret;
+        return rc;                                /* 0x04DF00 bra.w $4dba4 */
 
     case 0x0004DF2Cu:                                              /* 0x04DF2C */
         wr32(m, a2 - 0x0Cu, 0x0004DF3Eu);                          /* 0x04DF2C move.l #$4df3e,-$c(a2) */

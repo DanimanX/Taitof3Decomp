@@ -112,7 +112,7 @@ static int sKk_002D7A(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00002D7Eu);                                  /* 0x002D7A jsr $2c92(pc) */
     z_neq = sKk_002C92(m, r);
     if (z_neq != 0) {                                              /* 0x002D7E bne.w $2c8c */
-        /* 0x002C8C (no capture reaches it yet, not counted) */
+        /* 0x002C8C */
         r->a[0] = rd32(m, r->a[7] + 0u);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 12u;                                            /* pop a0-a1 + rts */

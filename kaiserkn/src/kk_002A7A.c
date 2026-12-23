@@ -14,7 +14,7 @@ int Kk_002A7A(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x002A7C (no capture reaches it yet, not counted) */
+    /* 0x002A7C (not run in this copy, not counted here: validated in another file) */
     if ((int16_t)rd16(m, r->a[2] + 6u) > 0) {
         wr16(m, r->a[2] + 6u, (uint16_t)(rd16(m, r->a[2] + 6u) - 0x0010u));
     }

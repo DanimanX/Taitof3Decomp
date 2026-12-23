@@ -120,23 +120,33 @@ L_050702:
     r->a[7] += 2u;                                                     /* 0x05078C addq.l #$2, a7 */
     push_word(m, r, 0x000Cu);                                          /* 0x05078E move.w #$c, -(a7) */
     push_long(m, r, 0x00050796u);                                      /* 0x050792 jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x050796 addq.l #$2, a7 */
     push_word(m, r, 0x000Du);                                          /* 0x050798 move.w #$d, -(a7) */
     push_long(m, r, 0x000507A0u);                                      /* 0x05079C jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x0507A0 addq.l #$2, a7 */
     push_word(m, r, 0x0052u);                                          /* 0x0507A2 move.w #$52, -(a7) */
     push_long(m, r, 0x000507AAu);                                      /* 0x0507A6 jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x0507AA addq.l #$2, a7 */
     push_word(m, r, 0x0057u);                                          /* 0x0507AC move.w #$57, -(a7) */
     push_long(m, r, 0x000507B4u);                                      /* 0x0507B0 jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x0507B4 addq.l #$2, a7 */
     push_word(m, r, 0x005Au);                                          /* 0x0507B6 move.w #$5a, -(a7) */
     push_long(m, r, 0x000507BEu);                                      /* 0x0507BA jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x0507BE addq.l #$2, a7 */
     r->pc = 0x000507C0u;                                               /* Stop before the return instruction. */
     return 0;

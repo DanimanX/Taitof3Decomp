@@ -64,7 +64,7 @@ static int sKk_002D7A(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x00002D7Eu);                                  /* 0x002D7A jsr $2c92(pc) */
     if (sKk_002C92(m, r) != 0) {                                   /* 0x002D7E bne.w $2c8c */
-        /* 0x002C8C (no capture reaches it yet, not counted) */
+        /* 0x002C8C */
         r->a[0] = rd32(m, r->a[7] + 0u);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;
@@ -129,7 +129,7 @@ retry:
             push_long(m, r, 0x00002872u);                          /* 0x00286E jsr $2d7a.w */
             full = sKk_002D7A(m, r);
             if (full < 0) {
-                return -1;
+                return -1; /* passes on the failure of a callee */
             }
             if (full != 0) {                                       /* 0x002872 beq.b $2880 */
                 push_word(m, r, 1u);                               /* 0x002874 move.w #$1,-(a7) */

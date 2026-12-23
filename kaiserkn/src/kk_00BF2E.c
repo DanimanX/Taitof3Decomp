@@ -11,7 +11,7 @@ static int sKk_003E3C(const f3mem_t *m, f3regs_t *r)
     uint32_t d1;
 
     if ((uint16_t)d0 >= 0x1527u)                                   /* 0x003E3C cmpi.w #$1527,d0 ; 0x003E40 bcc.b $3e1e */
-        return -1;                                                 /* 0x003E1E error code 0xC540 and hang (no capture reaches it yet, not counted) */
+        return -1;                                                 /* 0x003E1E error code 0xC540 and hang (not counted: too many sprites, an endless loop of the game) */
 
     if (rd8(m, a5 - 0x1E92u) != 0u) {                              /* 0x003E42 tst.b -$1e92(a5) ; 0x003E46 bne.b $3e32 */
         /* 0x003E32 */
@@ -21,7 +21,7 @@ static int sKk_003E3C(const f3mem_t *m, f3regs_t *r)
 
     a1 = a5 - 0x0168u;                                             /* 0x003E48 lea.l -$168(a5),a1 */
     if (a1 >= 0x00410C9Cu)                                         /* 0x003E4C cmpa.l #$410c9c,a1 ; 0x003E52 bcc.b $3e28 */
-        return -1;                                                 /* 0x003E28 error code 0xC541 and hang (no capture reaches it yet, not counted) */
+        return -1;                                                 /* 0x003E28 error code 0xC541 and hang (not counted: too many sprites, an endless loop of the game) */
 
     push_long(m, r, 0x00003F5Au);                                  /* 0x003E54 pea.l $3f5a(pc) */
 

@@ -17,6 +17,7 @@ int Kk_085AA4(const f3mem_t *m, f3regs_t *r)
     case 0x00085B14u: goto L085B14;
     case 0x00085B2Eu: goto L085B2E;
     case 0x00085B32u: goto L085B32;
+    case 0x00085B3Au: goto L085B3A;   /* stored in -$c(a2) by 0x085A8C and 0x085B32 */
     default: return -1;
     }
 L085AA6:

@@ -72,7 +72,8 @@ def walk(a, n, data):
     e = a + n
     for ds, de in [d for d in data if d[1] >= a and d[0] < e] + [(e, e)]:
         if a < ds:
-            for i in md.disasm(G.rom[a:ds], a):
+            for i in md.disasm(G.rom[a:ds + (10 if ds == e else 0)], a):       # the last instruction may end behind the row
+                if i.address >= ds: break
                 if not i.mnemonic.startswith(".") and i.address not in FALSE: yield i
         a = max(a, (de + 2) & ~1)
 

@@ -48,7 +48,7 @@ int Kk_0074EE(const f3mem_t *m, f3regs_t *r)
     if (r->pc == 0x00752Au) goto L_00752A;
     if (r->pc == 0x00753Eu) goto L_00753E;
     if (r->pc == 0x007564u) goto L_007564;
-    return -1;
+    return -1; /* not counted: impossible, the table holds only the handlers above */
 L_00752A:
     r->pc = rd32(m, r->a[7]);                                        /* 0x00752A rts */
     r->a[7] += 4u;

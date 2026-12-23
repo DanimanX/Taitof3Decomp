@@ -13,6 +13,7 @@ static inline uint32_t set_byte(uint32_t reg, uint8_t b) { return (reg & 0xFFFFF
 int Kk_02B0C2(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    case 0x02B0BAu: goto L_02B0BA;   /* entry: handler in the weight table 0x02AEC0 */
     case 0x02B056u: goto L_02B056;
     case 0x02B0DAu: goto L_02B0DA;
     case 0x02B0FAu: goto L_02B0FA;

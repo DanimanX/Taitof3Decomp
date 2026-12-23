@@ -69,7 +69,9 @@ L_05453C:
     r->a[7] += 2u;                                                     /* 0x05453C addq.l #$2, a7 */
     push_word(m, r, 0x0006u);                                          /* 0x05453E move.w #$6, -(a7) */
     push_long(m, r, 0x00054546u);                                      /* 0x054542 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x054546 addq.l #$2, a7 */
     push_long(m, r, 0x0004F57Cu);                                      /* 0x054548 move.l #$4f57c, -(a7) */
     push_word(m, r, 0x0003u);                                          /* 0x05454E move.w #$3, -(a7) */
@@ -140,7 +142,9 @@ L_0545EC:
     r->a[7] += 6u;                                                     /* 0x0545FA addq.l #$6, a7 */
     push_word(m, r, 0x003Du);                                          /* 0x0545FC move.w #$3d, -(a7) */
     push_long(m, r, 0x00054604u);                                      /* 0x054600 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x054604 addq.l #$2, a7 */
     push_word(m, r, 0x0010u);                                          /* 0x054606 move.w #$10, -(a7) */
     push_long(m, r, 0x0005460Eu);                                      /* 0x05460A jsr $a86.w */

@@ -109,9 +109,11 @@ L_055A66:
     r->a[7] += 2u;                                                 /* 0x055A66 addq.l #$2,a7 */
     push_word(m, r, 0x0007u);                                      /* 0x055A68 move.w #$7,-(a7) */
     push_long(m, r, 0x00055A70u);                                  /* 0x055A6C jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                 /* 0x055A70 addq.l #$2,a7 */
     r->a[0] = r->a[3];                                             /* 0x055A72 movea.l a3,a0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0xFFu;                     /* 0x055A74 move.b #$ff,d0 */

@@ -99,7 +99,7 @@ static void sKk_007802(const f3mem_t *m, f3regs_t *r)
                 r->d[1] = (r->d[1] & 0xFFFFFF00u) | d1b;
                 r->a[0] = a0;
                 r->a[1] = a1;
-                /* 0x007852 (no capture reaches it yet, not counted) */
+                /* 0x007852 (not run in this copy, not counted here: validated in another file) */
                 r->a[7] += 4u;
                 return;
             }

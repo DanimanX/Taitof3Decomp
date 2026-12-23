@@ -351,15 +351,19 @@ L_005358:
     }
     push_word(m, r, 0x0011u);                                      /* 0x005382 move.w #$11,-(a7) */
     push_long(m, r, 0x0000538Au);                                  /* 0x005386 jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                 /* 0x00538A addq.l #$2,a7 */
     push_word(m, r, 0x0012u);                                      /* 0x00538C move.w #$12,-(a7) */
     push_long(m, r, 0x00005394u);                                  /* 0x005390 jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                 /* 0x005394 addq.l #$2,a7 */
     push_long(m, r, 0x0000539Cu);                                  /* 0x005396 jsr $276a.l */
     if (Kk_00276A(m, r) < 0) {

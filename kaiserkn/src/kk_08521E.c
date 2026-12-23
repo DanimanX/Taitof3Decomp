@@ -9,6 +9,7 @@ int Kk_08521E(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x0008521Eu: goto L08521E;
     case 0x00085244u: goto L085244;
+    case 0x00085246u: goto L085246;   /* stored in -$c(a2) by 0x085226 */
     case 0x0008524Cu: goto L08524C;
     case 0x00085264u: goto L085264;
     case 0x0008526Au: goto L08526A;
@@ -33,6 +34,7 @@ L08521E:
     /* 0x08523E jsr $96d0a.l */ push_long(m, r, 0x00085244u); r->pc = 0x00096D0Au; return 0;
 L085244:
     /* 0x085244 addq.l #$2, a7 */ r->a[7] = r->a[7] + 0x2u;
+L085246:
     /* 0x085246 subq.w #$1, $8(a2) */ wr16(m, r->a[2] + 0x8u, rd16(m, r->a[2] + 0x8u) - 0x1u); take = rd16(m, r->a[2] + 0x8u) != 0u;
     /* 0x08524A bne.b $8525a */ if (take) goto L08525A;
 L08524C:

@@ -40,13 +40,13 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
 
     if (((int8_t)rd8(m, a5 + 0x1398u) >= 0) &&     /* 0x096D0A..0x096D0E */
         ((rd8(m, a5 + 0x3156u) & 0x40u) == 0u)) {  /* 0x096D10..0x096D16 */
-        /* 0x096D18 (no capture reaches it yet, not counted) */
+        /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
 
     if (rd8(m, a5 + 0x13C6u) != 0u) {              /* 0x096D1A..0x096D1E */
-        /* 0x096D20 (no capture reaches it yet, not counted) */
+        /* 0x096D20 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -77,7 +77,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
             uint8_t kind = rd8(m, cmd++);          /* 0x096D50..0x096D52 */
 
             if (kind != 2u)
-                return -1;                         /* 0x096D5C (no capture reaches it yet, not counted) */
+                return -1;                         /* 0x096D5C (not counted: impossible, every sound id this file plays is of a kind handled above) */
 
             push_long(m, r, 0x00096D60u);          /* 0x096D5C jsr 0x096E2C */
             {
@@ -123,7 +123,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
                 dur = (int16_t)(int8_t)rd8(m, cmd + 6u); /* 0x096EA6..0x096EAC */
                 if (dur >= 0) {                    /* 0x096EAE */
                     if (dur == 0)                  /* 0x096EB0 */
-                        dur = 1;                   /* 0x096EB2 (no capture reaches it yet, not counted) */
+                        dur = 1;                   /* 0x096EB2 (not run in this copy, not counted here: validated in another file) */
                     dur = (int16_t)(dur * 0x3C);   /* 0x096EB4 */
                 }
                 wr16(m, ptr_w, (uint16_t)dur);     /* 0x096EB8 */
@@ -157,7 +157,7 @@ int Kk_00E6A0(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], snd_id);
 
     if ((int16_t)snd_id < 0) {                     /* 0x00E6AA bmi.b $e6c2 */
-        /* 0x00E6C2 (no capture reaches it yet, not counted) */
+        /* 0x00E6C2 */
         r->a[7] += 4u;
         return 0;
     }

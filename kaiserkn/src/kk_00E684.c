@@ -4,7 +4,7 @@
 int Kk_00E684(const f3mem_t *m, f3regs_t *r)
 {
     if ((int16_t)rd16(m, r->a[2] + 0x60u) < 0) {                    /* 0x00E684..0x00E688 tst.w $60(a2) ; bmi.b $e6c2 */
-        /* 0x00E6C2 (no capture reaches it yet, not counted) */
+        /* 0x00E6C2 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }

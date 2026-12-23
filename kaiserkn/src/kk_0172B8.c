@@ -50,7 +50,7 @@ int Kk_0172B8(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
-        r->pc = 0x00005BE8u;                                       /* left by jmp ($78(a2)) at 0x005BE8 */
+        r->pc = r->a[0];                                               /* 0x005BE8 jmp (a0) */
         return 0;
     }
 

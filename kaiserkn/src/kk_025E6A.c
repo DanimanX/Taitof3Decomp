@@ -155,7 +155,9 @@ L_025E88:
 
     push_word(m, r, 0x0014u);                                      /* 0x025EAE move.w #$14,-(a7) */
     push_long(m, r, 0x00025EB6u);                                  /* 0x025EB2 jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) != 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                 /* 0x025EB6 addq.l #$2,a7 */
 
     push_long(m, r, 0x000278CCu);                                  /* 0x025EB8 move.l #$278cc,-(a7) */
@@ -166,7 +168,9 @@ L_025E88:
 
     push_word(m, r, 0x0015u);                                      /* 0x025EC8 move.w #$15,-(a7) */
     push_long(m, r, 0x00025ED0u);                                  /* 0x025ECC jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) != 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                 /* 0x025ED0 addq.l #$2,a7 */
 
     push_word(m, r, 1u);                                           /* 0x025ED2 move.w #$1,-(a7) */

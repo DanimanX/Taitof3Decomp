@@ -7,6 +7,7 @@ int Kk_012338(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a1;
     uint16_t d0w;
 
+    if (r->pc == 0x0001237Au) goto L_01237A;                       /* jmp ([$78, a2]): back from an action */
     a0 = 0x0001237Au;                                              /* 0x012338 lea.l $1237a(pc),a0 */
     wr32(m, a2 + 0x78u, a0);                                       /* 0x01233C move.l a0,$78(a2) */
 
@@ -35,6 +36,7 @@ int Kk_012338(const f3mem_t *m, f3regs_t *r)
     }
     r->a[7] += 6u;                                                 /* 0x012378 addq.l #$6,a7 */
 
+L_01237A:
     wr16(m, a2 + 0x1Au, 0u);                                       /* 0x01237A clr.w $1a(a2) */
     wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x04u));          /* 0x01237E bclr.b #$2,$1(a2) */
     d0w = rd16(m, a2 + 0x58u);                                     /* 0x012384 move.w $58(a2),d0 */

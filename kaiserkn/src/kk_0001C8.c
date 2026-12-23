@@ -94,7 +94,7 @@ int Kk_0001C8(const f3mem_t *m, f3regs_t *r)
     /* 0x0019AC reads the input bits 7..4 of the shared EEPROM port.
      * rd8 with a serial device attached only returns the DO bit. */
     inputs.eeprom = NULL;
-    if (Kk_001372(&inputs, r) < 0) return -1;
+    if (Kk_001372(&inputs, r) < 0) return -1; /* passes on the failure of a callee */
     push_long(m, r, 0x000228u);                 /* 0x000222 jsr $002756 */
     if (Kk_002756(m, r) < 0) return -1;
     push_long(m, r, 0x00022Eu);                 /* 0x000228 jsr $002BE0 */

@@ -95,7 +95,7 @@ L_002B74:
     r->a[1] = rd32(m, a2 + 0x0Au);                                 /* 0x002B7C movea.l $a(a2),a1 */
     push_long(m, r, 0x002B84u);                                    /* 0x002B80 jsr $2cce.w */
     queued = queue_fill(m, r);
-    if (queued < 0) return -1;
+    if (queued < 0) return -1; /* passes on the failure of a callee */
     if (queued == 0) {                                             /* 0x002B84 beq.b $2b94 */
         if ((int16_t)rd16(m, a2 + 0x16u) > 0)                      /* 0x002B86 tst.w $16(a2) ; 0x002B8A ble.b $2b92 */
             wr16(m, a2 + 0x16u, (uint16_t)(rd16(m, a2 + 0x16u) - 0x10u)); /* 0x002B8C subi.w #$10,$16(a2) */

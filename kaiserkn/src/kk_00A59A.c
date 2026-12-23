@@ -205,7 +205,7 @@ L_00A5C4:
     if (rd16(m, 0x001FFFFEu) != 0x0002u) {                         /* 0x029CB6..0x029CBE cmpi.w #2,$1ffffe.l ; bne.w $29da6 */
         r->a[7] += 4u;                                             /* 0x029DA6 rts */
     } else {
-        /* 0x029CC2 (no capture reaches it yet, not counted) */
+        /* 0x029CC2 (not counted: impossible, the region word of this ROM is 3) */
         return -1;
     }
 

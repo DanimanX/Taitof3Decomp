@@ -20,6 +20,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_032880(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x032894u: goto L_032894;   /* entry: handler in the weight table 0x0322E8 */
     case 0x032890u: goto L_032890;
     case 0x0328AEu: goto L_0328AE;
     case 0x0328C4u: goto L_0328C4;
@@ -35,6 +36,7 @@ L_032880:
     return leave(r, 0x03268Cu);
 L_032890:
     if ((r->sr & 4u) != 0u) return leave(r, 0x030FBCu);                /* 0x032890 beq.w $30fbc */
+L_032894:
     push_long(m, r, 0x03289Au);                                        /* 0x032894 jsr $3277e.l */
     if (Kk_03277E(m, r) < 0) return -1;
     if ((uint16_t)r->d[0] == 0u) return leave(r, 0x03285Cu);           /* 0x03289A beq.w $3285c */

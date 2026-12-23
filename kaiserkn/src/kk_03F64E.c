@@ -332,7 +332,10 @@ L_03F84A:
 L_03F870:
     r->a[7] += 2u;                                                      /* 0x03F870 addq.l #2,a7 */
     push_word(m, r, 0x000Au);                                           /* 0x03F872 move.w #$a,-(a7) */
-    push_long(m, r, 0x0003F87Au); if (Kk_000B56(m, r) < 0) return -1;   /* 0x03F876 jsr $b56.w */
+    push_long(m, r, 0x0003F87Au);   /* 0x03F876 jsr $b56.w */
+    r->pc = 0x000B56u;
+    if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x03F87A addq.l #2,a7 */
     goto L_03F6E6;                                                      /* 0x03F87C bra $3f6e6 */
 L_03F880:

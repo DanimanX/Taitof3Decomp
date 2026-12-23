@@ -17,7 +17,7 @@ int Kk_002AC4(const f3mem_t *m, f3regs_t *r)
         return Kk_002A1C(m, r);                                    /* 0x002A1C..0x002A98 */
     }
 
-    /* 0x002ACC (no capture reaches it yet, not counted) */
+    /* 0x002ACC */
     wr16(m, a2 + 6u, (uint16_t)(timer - 0x10));                    /* 0x002ACC subi.w #$10,$6(a2) */
     r->a[7] += 4u;                                                 /* 0x002AD2 rts */
     return 0;

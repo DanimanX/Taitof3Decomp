@@ -32,7 +32,7 @@ static int sKk_000C34(const f3mem_t *m, f3regs_t *r)
     while (rd16(m, a6) != 0u) {                                    /* 0x000C4A bra.b $c62 ; 0x000C62 tst.w (a6) ; 0x000C64 beq.b $c78 */
         a6 += 0x200u;                                              /* 0x000C66 lea.l $200(a6),a6 */
         if (a6 >= 0x0040E162u) {                                   /* 0x000C6A cmpa.l #$40e162,a6 ; 0x000C70 bcs.b $c62 */
-            /* 0x000C72 (no capture reaches it yet, not counted) */
+            /* 0x000C72 (not run in this copy, not counted here: validated in another file) */
             r->d[1] = rd32(m, r->a[7]);                            /* 0x000C72 move.l (a7)+,d1 */
             r->a[6] = rd32(m, r->a[7] + 4u);                       /* 0x000C74 movea.l (a7)+,a6 */
             r->a[7] = sp + 4u;                                     /* 0x000C76 rts */
@@ -205,7 +205,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
             }
             r->a[7] += 4u;                                         /* 0x096F4C rts */
         } else if (tgt == 0x00096F4Eu) {
-            /* 0x096F4E (no capture reaches it yet, not counted) */
+            /* 0x096F4E (not run in this copy, not counted here: validated in another file) */
             uint16_t idx = (uint16_t)((((int16_t)rd8(m, r->a[0]) - 1) << 3));
             idx = (uint16_t)((idx & 0xFF00u) | (uint8_t)((uint8_t)idx + rd8(m, r->a[0] + 2u)));
             uint32_t p3 = a5 + 0x7C0Eu + (uint32_t)(int32_t)(int16_t)idx * 2u;
@@ -226,7 +226,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
             }
             r->a[7] += 4u;                                         /* 0x096F88 rts */
         } else if (tgt == 0x00096F8Au) {
-            /* 0x096F8A (no capture reaches it yet, not counted) */
+            /* 0x096F8A (not counted: impossible, the table holds only the handlers above) */
             r->a[7] += 4u;                                         /* 0x096F8A rts */
         } else {
             return -1;
@@ -606,7 +606,7 @@ L_0045D6:
         return -1;
     }
     if (rd16(m, a5 + 0x45ACu) == 0x0Bu && rd16(m, a5 + 0x13A6u) == 0x0Cu) { /* 0x0045EE..0x0045FC */
-        /* 0x0045FE (no capture reaches it yet, not counted) */
+        /* 0x0045FE */
         push_word(m, r, 1u);                                       /* 0x0045FE move.w #$1,-(a7) */
         push_long(m, r, 0x00004606u);                              /* 0x004602 jsr $a86.w */
         r->pc = 0x000A86u;

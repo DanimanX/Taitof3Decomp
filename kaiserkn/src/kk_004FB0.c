@@ -10,7 +10,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         (rd8(m, a5 + 0x3156u) & 0x40u) != 0u) {                    /* 0x096D10..0x096D16 btst.b #$6,$3156(a5) ; bne.b $96d1a */
         return Kk_096D1A(m, r);
     }
-    /* 0x096D18 (no capture reaches it yet, not counted) */
+    /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
     r->a[7] += 4u;                                                 /* 0x096D18 rts */
     return 0;
 }
@@ -25,7 +25,7 @@ int Kk_004FB0(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
     if (rd16(m, a5 + 0x13A4u) != 1u) {                             /* 0x004FB8..0x004FBE cmpi.w #$1,$13a4(a5) ; bne.b $4fe2 */
-        /* 0x004FBE (no capture reaches it yet, not counted) */
+        /* 0x004FBE */
         r->a[7] += 4u;                                             /* 0x004FE2 rts */
         return 0;
     }

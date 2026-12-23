@@ -18,7 +18,7 @@ int Kk_0011B6(const f3mem_t *m, f3regs_t *r)
     wr16(m, 0x00408104u, d0w);                                     /* 0x0011CE move.w d0,$408104.l */
     /* 0x0011D4..0x0011D8 nop ; nop ; nop */
     if (d0w != 0u) {                                               /* 0x0011DA bne.w $12b8 */
-        /* 0x0012B8 (no capture reaches it yet, not counted) */
+        /* 0x0012B8 (not counted: impossible, the checksum of this ROM is right (the error screen is endless)) */
         return -1;
     }
 

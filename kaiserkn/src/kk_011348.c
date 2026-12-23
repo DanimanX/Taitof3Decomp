@@ -61,7 +61,7 @@ int Kk_011348(const f3mem_t *m, f3regs_t *r)
     /* Kk_0066DE stops at the frame wait with its return address still on top.
      * Nested failures leave another call on the stack. */
     if (Kk_0066DE(m, r) >= 0 || r->a[7] != sp)
-        return -1;                                     /* 0x011472 (no capture reaches it yet) */
+        return -1;                                     /* 0x011472 (not counted: impossible, the first frame of a script always waits) */
     push_word(m, r, 1u);                               /* 0x006902 move.w #1,-(a7) */
     push_long(m, r, 0x00690Au);                        /* 0x006906 jsr $a86.w */
     r->pc = 0x000A86u;

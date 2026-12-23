@@ -1,7 +1,7 @@
 /* ROM 0x001472: shared-credit coin handler (update coin 1/2, service credit, meter pulses, lockout). */
 #include "kk_auto.h"
 
-/* 0x097786 (no capture reaches it yet, not counted) */
+/* 0x097786 (not run in this copy, not counted here: validated in another file) */
 static int sub_097786(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -23,7 +23,7 @@ static int sub_097786(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x097672 / 0x097688 (no capture reaches it yet, not counted) */
+/* 0x097672 / 0x097688 (not run in this copy, not counted here: validated in another file) */
 static int sub_097672_cmd(const f3mem_t *m, f3regs_t *r, uint8_t cmd, uint32_t ret1, uint32_t ret2)
 {
     r->a[7] -= 2u;                                                 /* move.b #cmd,-(a7) */

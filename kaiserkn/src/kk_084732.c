@@ -27,6 +27,7 @@ int Kk_084732(const f3mem_t *m, f3regs_t *r)
     case 0x0008485Au: goto L08485A;
     case 0x00084884u: goto L084884;
     case 0x0008488Cu: goto L08488C;
+    case 0x0008488Eu: goto L08488E;   /* bra.w from 0x08472E */
     case 0x000848A2u: goto L0848A2;
     case 0x000848A4u: goto L0848A4;
     case 0x000848ACu: goto L0848AC;
@@ -141,6 +142,7 @@ L084884:
     /* 0x084888 jsr $bea.w */ push_long(m, r, 0x0008488Cu); r->pc = 0xBEAu; return 0;
 L08488C:
     /* 0x08488C addq.l #$2, a7 */ r->a[7] = r->a[7] + 0x2u;
+L08488E:
     /* 0x08488E move.b #$ff, $75e8(a5) */ wr8(m, r->a[5] + 0x75E8u, 0xFFu);
     /* 0x084894 move.l #$8489c, -$c(a2) */ wr32(m, r->a[2] - 0xCu, 0x0008489Cu);
 L08489C:    /* handler stored in -$c(a2) */

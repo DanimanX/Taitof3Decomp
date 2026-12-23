@@ -88,7 +88,7 @@ static void sKk_00C3EE(const f3mem_t *m, f3regs_t *r)
     r->d[0] = 0u;                                                  /* 0x00C42C..0x00C42E */
     push_long(m, r, 0x0000C432u); sKk_00C45A(m, r);
     if ((uint16_t)r->d[0] == 0u) {                                 /* 0x00C432..0x00C434 */
-        /* 0x00C436 (no capture reaches it yet, not counted) */
+        /* 0x00C436 (not run in this copy, not counted here: validated in another file) */
         wr8(m, a5 + 0x3149u, 0xFFu);
     }
 

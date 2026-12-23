@@ -40,6 +40,9 @@ int Kk_02ABB0(const f3mem_t *m, f3regs_t *r)
     case 0x02AB4Eu: goto L_02AB4E;
     case 0x02ABC6u: goto L_02ABC6;
     case 0x02ABFAu: goto L_02ABFA;
+    case 0x02ABE6u: goto L_02ABE6;
+    case 0x02AC1Au: goto L_02AC1A;
+    case 0x02AB60u: goto L_02AB60;
     default: break;
     }
     if ((uint16_t)r->d[2] > (uint16_t)r->d[0]) goto L_02ABEC;        /* 0x02ABB0 cmp.w d0, d2 ; 0x02ABB2 bhi.b $2abec */
@@ -57,6 +60,8 @@ L_02ABC6:
     if ((r->d[7] & 0x30000u) != 0u) goto L_02A4F4;                   /* 0x02ABD8 bftst d7{14:2} ; 0x02ABDC bne.w $2a4f4 */
     push_long(m, r, 0x02ABE6u);                                      /* 0x02ABE0 jsr ([$100, a2]) */
     if (callback(m, r, rd32(m, r->a[2] + 0x100u)) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                                /* the callback waits: the task goes on inside it */
+L_02ABE6:
     if (r->d[0] == 0u) goto L_02A4F4;                                /* 0x02ABE6 beq.w $2a4f4 */
     goto L_02ABC2;                                                   /* 0x02ABEA bra.b $2abc2 */
 L_02ABEC:
@@ -73,6 +78,8 @@ L_02ABFA:
     if ((r->d[7] & 0x30000u) != 0u) goto L_02A4F4;                   /* 0x02AC0C bftst d7{14:2} ; 0x02AC10 bne.w $2a4f4 */
     push_long(m, r, 0x02AC1Au);                                      /* 0x02AC14 jsr ([$100, a2]) */
     if (callback(m, r, rd32(m, r->a[2] + 0x100u)) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                                /* the callback waits: the task goes on inside it */
+L_02AC1A:
     if (r->d[0] == 0u) goto L_02A4F4;                                /* 0x02AC1A beq.w $2a4f4 */
     goto L_02ABF6;                                                   /* 0x02AC1E bra.b $2abf6 */
 L_02A4F4:
@@ -105,6 +112,8 @@ L_02AB4E:
     if ((int16_t)r->d[2] < 0) goto L_02A500;                         /* 0x02AB54 tst.w d2 ; 0x02AB56 bmi.w $2a500 */
     push_long(m, r, 0x02AB60u);                                      /* 0x02AB5A jsr ([$100, a2]) */
     if (callback(m, r, rd32(m, r->a[2] + 0x100u)) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                                /* the callback waits: the task goes on inside it */
+L_02AB60:
     if (r->d[0] == 0u) goto L_02A500;                                /* 0x02AB60 beq.w $2a500 */
     goto L_02AB4A;                                                   /* 0x02AB64 bra.b $2ab4a */
 L_02ABA2:

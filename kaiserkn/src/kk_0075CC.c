@@ -18,7 +18,7 @@ static int sub_003E34(const f3mem_t *m, f3regs_t *r)
     r->d[3] = (r->d[3] & 0xFFFF0000u) | d3_w;                      /* 0x003E38 sub.w $616e(a5),d3 */
 
     if (d0_w >= 0x1527u)                                           /* 0x003E1E */
-        return -1;
+        return -1; /* not counted: too many sprites, an endless loop of the game */
     if (rd8(m, a5 - 0x1E92u) != 0u) {                              /* 0x003E32 */
         r->a[7] += 4u;
         return 0;
@@ -26,7 +26,7 @@ static int sub_003E34(const f3mem_t *m, f3regs_t *r)
 
     a1 = a5 - 0x0168u;                                             /* 0x003E48 lea.l -$168(a5),a1 */
     if (a1 >= 0x00410C9Cu)                                         /* 0x003E28 */
-        return -1;
+        return -1; /* not counted: too many sprites, an endless loop of the game */
 
     push_long(m, r, 0x00003F5Au);                                  /* 0x003E54 pea.l $3f5a(pc) */
 

@@ -465,15 +465,21 @@ L_05395E:
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     push_word(m, r, 0x0003u);                                          /* 0x053968 move.w #$3, -(a7) */
     push_long(m, r, 0x00053970u);                                      /* 0x05396C jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x053970 addq.l #$2, a7 */
     push_word(m, r, 0x002Bu);                                          /* 0x053972 move.w #$2b, -(a7) */
     push_long(m, r, 0x0005397Au);                                      /* 0x053976 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x05397A addq.l #$2, a7 */
     push_word(m, r, 0x003Du);                                          /* 0x05397C move.w #$3d, -(a7) */
     push_long(m, r, 0x00053984u);                                      /* 0x053980 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x053984 addq.l #$2, a7 */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x053986 move.w $6364(a5), -(a7) */
     r->pc = 0x0005398Au;

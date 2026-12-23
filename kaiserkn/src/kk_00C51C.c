@@ -33,7 +33,7 @@ L_00C538:
     if ((rd8(m, a2 + 0u) & 0x80u) == 0u &&                         /* 0x00C506..0x00C50C btst.b #$7,$0(a2) ; bne.b $c4de */
         rd32(m, a2 + 0x08u) == 0u &&                               /* 0x00C50E..0x00C512 tst.l $8(a2) ; bne.b $c4de */
         (rd8(m, a2 + 3u) & 0x10u) == 0u) {                         /* 0x00C514..0x00C51A btst.b #$4,$3(a2) ; bne.b $c4de */
-        /* 0x00C51C..0x00C534 (no capture reaches it yet, not counted) */
+        /* 0x00C51C..0x00C534 */
         goto L_00C51C;
     }
     push_word(m, r, 1u);                                           /* 0x00C4DE move.w #$1,-(a7) */

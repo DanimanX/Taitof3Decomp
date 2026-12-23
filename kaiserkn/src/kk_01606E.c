@@ -11,7 +11,9 @@ static int sKk_00605A(const f3mem_t *m, f3regs_t *r)
 
     push_word(m, r, 0x0010u);                                      /* 0x00605E move.w #$10, -(a7) */
     push_long(m, r, 0x00006066u);                                  /* 0x006062 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                 /* 0x006066 addq.l #$2, a7 */
 
     wr32(m, a2 + 0x34u, 0u);                                       /* 0x006068 clr.l $34(a2) */

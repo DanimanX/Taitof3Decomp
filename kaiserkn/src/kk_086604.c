@@ -9,6 +9,11 @@ int Kk_086604(const f3mem_t *m, f3regs_t *r)
     uint32_t a1;
     uint16_t d6w;
 
+    if (r->pc == 0x0008661Eu) {                                    /* stored in -$c(a2) by 0x086616 */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                   /* 0x08661E rts */
+        return 0;
+    }
+
     for (;;) {
         a1 = a0;                                                   /* 0x086604 movea.l a0,a1 */
         a0 -= 0x80u;                                               /* 0x086606 suba.w #$80,a0 */

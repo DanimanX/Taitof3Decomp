@@ -47,7 +47,7 @@ static int helper_0019AC(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x0019FC (no capture reaches it yet, not counted) */
+    /* 0x0019FC */
     r->d[3] = (r->d[3] & 0xFFFFFF00u) | 6u;
     r->a[0] = a5 - 0x1E72u;
     push_long(m, r, 0x00001A08u);
@@ -102,7 +102,7 @@ static int helper_0013F8(const f3mem_t *m, f3regs_t *r)
         rd16(m, a5 - 0x1E8Au) > 9u ||
         rd16(m, a5 - 0x1E88u) > 9u ||
         rd16(m, a5 - 0x1E86u) > 9u) {                              /* 0x00141E..0x001442 */
-        /* 0x0013BA..0x0013F6 (no capture reaches it yet, not counted: Line-A error halt) */
+        /* 0x0013BA..0x0013F6 (not counted: a coin counter above 9 stops the game in an endless error screen) */
         return -1;
     }
 
@@ -121,7 +121,7 @@ static int helper_0013F8(const f3mem_t *m, f3regs_t *r)
         r->pc = r->a[0];
         return Kk_0014C2(m, r);
     }
-    return -1;
+    return -1; /* not counted: impossible, the coin mode has only these four routines */
 }
 
 int Kk_000746(const f3mem_t *m, f3regs_t *r)

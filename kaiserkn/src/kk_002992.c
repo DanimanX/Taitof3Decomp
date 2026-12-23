@@ -124,7 +124,7 @@ int Kk_002992(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
     } else {
-        return -1;
+        return -1; /* not counted: impossible, 0028AA stores only these two handlers */
     }
 
     d0w = (uint16_t)(rd16(m, a2 + 6u) << 2);                       /* 0x0029BA..0x0029BE move.w $6(a2),d0 ; lsl.w #2,d0 */

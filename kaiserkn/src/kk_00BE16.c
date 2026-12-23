@@ -32,10 +32,10 @@ static int kk_00BE16_draw(const f3mem_t *m, f3regs_t *r)
 
 /* ROM 0x00BEC6: state 0 (delay countdown before slide-in).
  * ROM 0x00BED0: state 1 (ease-in to 0).
- * 0x00BF0C (no capture reaches it yet, not counted): state 2.
- * 0x00BF1A (no capture reaches it yet, not counted): state 3.
- * 0x00BF2E (no capture reaches it yet, not counted): state 4.
- * 0x00BF4A (no capture reaches it yet, not counted): state 5. */
+ * 0x00BF0C: state 2.
+ * 0x00BF1A: state 3.
+ * 0x00BF2E: state 4.
+ * 0x00BF4A: state 5. */
 static int kk_00BE16_step(const f3mem_t *m, f3regs_t *r, uint32_t target)
 {
     uint16_t d1w, d2w, d3w, d4w;

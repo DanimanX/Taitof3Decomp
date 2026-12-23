@@ -94,7 +94,7 @@ static int sKk_029CB6(const f3mem_t *m, f3regs_t *r)
 {
     if (rd16(m, 0x001FFFFEu) == 2u) {                              /* 0x029CB6 cmpi.w #$2, $1ffffe.l; 0x029CBE bne.w $29da6 */
         /* 0x029CC2..0x029DA4 */
-        return -1;
+        return -1; /* not counted: impossible, the region word of this ROM is 3 */
     }
     r->a[7] += 4u;                                                 /* 0x029DA6 rts */
     return 0;

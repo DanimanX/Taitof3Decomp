@@ -452,6 +452,41 @@ static int sKk_04ED46(const f3mem_t *m, f3regs_t *r)
     return sKk_04F0A0(m, r);                                       /* 0x04ED96 bra.w $4f0a0 */
 }
 
+/* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */
+static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t a5 = r->a[5];
+
+    if ((int8_t)rd8(m, a5 + 0x1398u) < 0) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
+    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x096D18 rts  */
+    return 0;
+}
+
+/* ROM 0x0027FA with its result in Z: when the queue is full it gives A0 back, else A0 is the slot (0x002804 / 0x00280C) */
+static int sKk_0027FA(const f3mem_t *m, f3regs_t *r)
+{
+    const uint32_t a0 = r->a[0];
+
+    if (Kk_0027FA(m, r) < 0) return -1;
+    r->sr = (uint16_t)(r->a[0] != a0 ? r->sr | 4u : r->sr & ~4u);
+    return 0;
+}
+
+/* ROM 0x0024D6: clear playfield 0 (0x610000) and its line scroll (0x62A000) */
+static int sKk_0024D6(const f3mem_t *m, f3regs_t *r)
+{
+    r->a[0] = 0x00610000u;                                         /* 0x0024D6 lea.l $610000.l, a0 */
+    r->d[1] = 0x00001000u;                                         /* 0x0024DC move.l #$1000, d1 */
+    push_long(m, r, 0x000024E8u);                                  /* 0x0024E2 jsr $1fc4.l */
+    if (Kk_001FC4(m, r) < 0) return -1;
+    r->a[0] = 0x0062A000u;                                         /* 0x0024E8 lea.l $62a000.l, a0 */
+    r->d[1] = 0x00000200u;                                         /* 0x0024EE move.l #$200, d1 */
+    r->d[0] = set_word(r->d[0], 0x003Fu);                          /* 0x0024F4 move.w #$3f, d0 */
+    r->pc = 0x00001FC6u;                                           /* 0x0024F8 jmp $1fc6.l */
+    return Kk_001FC6(m, r);
+}
+
 /* The handler of a list entry, -$c(A2): the first one comes from the stage table, later ones from the handler itself (move.l #x, -$c(a2)). */
 static int handler(const f3mem_t *m, f3regs_t *r, uint32_t target)
 {
@@ -586,8 +621,11 @@ static int handler(const f3mem_t *m, f3regs_t *r, uint32_t target)
     case 0x084868u: return Kk_084732(m, r);
     case 0x08489Cu: return Kk_084732(m, r);
     case 0x08490Eu: return Kk_084732(m, r);
+    case 0x085246u: return Kk_08521E(m, r);
+    case 0x085B3Au: return Kk_085AA4(m, r);
+    case 0x08661Eu: return Kk_086604(m, r);
     default:
-        return -1;                  /* no C entry yet: 0x085246, 0x085B3A, 0x08661E */
+        return -1;                  /* none left: every handler of the 28 stage tables and all 89 values that a move.l #x, -$c(a2) of the ROM stores are above */
     }
 }
 
@@ -597,68 +635,413 @@ static int segment(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x000B98u: return Kk_000B98(m, r);
     case 0x000BEAu: return Kk_000BEA(m, r);
+    case 0x000C4Cu: return Kk_000C4C(m, r);
     case 0x000CD2u: return Kk_000CD2(m, r);
+    case 0x0024D6u: return sKk_0024D6(m, r);
+    case 0x0027FAu: return sKk_0027FA(m, r);
+    case 0x0028AAu: return Kk_0028AA(m, r);
     case 0x002CC2u: return sKk_002CC2(m, r);
     case 0x003E3Cu: return Kk_003E3C(m, r);
     case 0x02A060u: return Kk_02A060(m, r);
     case 0x02A182u: return Kk_02A182(m, r);
+    case 0x047A06u: return Kk_047A06(m, r);
+    case 0x047A26u: return Kk_047A26(m, r);
+    case 0x047A3Eu: return Kk_047A3E(m, r);
+    case 0x047A56u: return Kk_047A56(m, r);
+    case 0x047A7Cu: return Kk_047A7C(m, r);
+    case 0x047AC8u: return Kk_047AC8(m, r);
+    case 0x047AE2u: return Kk_047AE2(m, r);
+    case 0x047B08u: return Kk_047B08(m, r);
+    case 0x047B50u: return Kk_047B50(m, r);
+    case 0x047B66u: return Kk_047B66(m, r);
+    case 0x047BA4u: return Kk_047BA4(m, r);
+    case 0x047CA0u: return Kk_047CA0(m, r);
+    case 0x047D2Cu: return Kk_047D2C(m, r);
     case 0x047D46u: return Kk_047D46(m, r);
+    case 0x047D60u: return Kk_047D60(m, r);
+    case 0x047DDAu: return Kk_047DDA(m, r);
+    case 0x047DE0u: return Kk_047DE0(m, r);
+    case 0x047DE6u: return Kk_047DE6(m, r);
+    case 0x047E42u: return Kk_047E42(m, r);
+    case 0x047E66u: return Kk_047E66(m, r);
+    case 0x047EF2u: return Kk_047EF2(m, r);
+    case 0x047F2Au: return Kk_047F2A(m, r);
+    case 0x047FDEu: return Kk_047FDE(m, r);
+    case 0x04811Cu: return Kk_04811C(m, r);
+    case 0x048146u: return Kk_048146(m, r);
+    case 0x04817Cu: return Kk_04817C(m, r);
+    case 0x048246u: return Kk_048246(m, r);
+    case 0x048318u: return Kk_048334(m, r);
+    case 0x04831Au: return Kk_048334(m, r);
+    case 0x048320u: return Kk_048334(m, r);
+    case 0x048322u: return Kk_048334(m, r);
+    case 0x048328u: return Kk_048334(m, r);
+    case 0x04832Au: return Kk_048334(m, r);
+    case 0x048330u: return Kk_048334(m, r);
+    case 0x048332u: return Kk_048334(m, r);
+    case 0x048334u: return Kk_048334(m, r);
     case 0x04837Eu: return sKk_04837E(m, r);
+    case 0x0483B8u: return Kk_0483B8(m, r);
+    case 0x04855Eu: return Kk_04855E(m, r);
+    case 0x0485BCu: return Kk_0485BC(m, r);
+    case 0x0485CEu: return Kk_0485CE(m, r);
+    case 0x0485F0u: return Kk_0485F0(m, r);
+    case 0x048626u: return Kk_048626(m, r);
+    case 0x048690u: return Kk_048690(m, r);
+    case 0x0486CCu: return Kk_0486CC(m, r);
+    case 0x0486D8u: return Kk_0486D8(m, r);
+    case 0x04870Au: return Kk_04870A(m, r);
+    case 0x048728u: return Kk_048728(m, r);
+    case 0x048798u: return Kk_048798(m, r);
+    case 0x0487B6u: return Kk_0487B6(m, r);
+    case 0x04880Au: return Kk_04880A(m, r);
+    case 0x04882Cu: return Kk_04882C(m, r);
+    case 0x048872u: return Kk_048872(m, r);
+    case 0x04887Cu: return Kk_04882C(m, r);
+    case 0x0488A2u: return Kk_04882C(m, r);
+    case 0x0488C4u: return Kk_04882C(m, r);
+    case 0x0488FAu: return Kk_04882C(m, r);
+    case 0x048A32u: return Kk_04882C(m, r);
+    case 0x048A3Au: return Kk_04882C(m, r);
+    case 0x048A8Au: return Kk_048A8A(m, r);
+    case 0x048A9Cu: return Kk_048A9C(m, r);
     case 0x04DAB2u: return Kk_04DAB2(m, r);
+    case 0x04DAC6u: return Kk_04DAC6(m, r);
+    case 0x04DB2Cu: return Kk_04DB2C(m, r);
+    case 0x04DB6Cu: return Kk_04DB6C(m, r);
+    case 0x04DBA4u: return Kk_04DCAA(m, r);
+    case 0x04DBB6u: return Kk_04DBB6(m, r);
+    case 0x04DC28u: return Kk_04DC28(m, r);
+    case 0x04DC38u: return Kk_04DC38(m, r);
+    case 0x04DC48u: return Kk_04DC48(m, r);
+    case 0x04DC7Cu: return Kk_04DC7C(m, r);
+    case 0x04DCAAu: return Kk_04DCAA(m, r);
+    case 0x04DCCEu: return Kk_04DCCE(m, r);
+    case 0x04DCD8u: return Kk_04DCD8(m, r);
+    case 0x04DCE2u: return Kk_04DCE2(m, r);
+    case 0x04DCF0u: return Kk_04DCF0(m, r);
+    case 0x04DCFEu: return Kk_04DCFE(m, r);
+    case 0x04DD08u: return Kk_04DD08(m, r);
+    case 0x04DD16u: return Kk_04DD16(m, r);
+    case 0x04DD2Cu: return Kk_04DD2C(m, r);
+    case 0x04DD3Au: return Kk_04DD3A(m, r);
+    case 0x04DD50u: return Kk_04DD5E(m, r);
+    case 0x04DD5Eu: return Kk_04DD5E(m, r);
+    case 0x04DD7Cu: return Kk_04DD7C(m, r);
+    case 0x04DD8Au: return Kk_04DD8A(m, r);
+    case 0x04DDB0u: return Kk_04DDB0(m, r);
+    case 0x04DDC8u: return Kk_04DDC8(m, r);
+    case 0x04DDD2u: return Kk_04DDD2(m, r);
+    case 0x04DDE0u: return Kk_04DDE0(m, r);
+    case 0x04DE6Au: return Kk_04DE6A(m, r);
+    case 0x04DE88u: return Kk_04DE88(m, r);
+    case 0x04DE96u: return Kk_04DE96(m, r);
+    case 0x04DEACu: return Kk_04DEAC(m, r);
+    case 0x04DECAu: return Kk_04DCAA(m, r);
+    case 0x04DED8u: return Kk_04DED8(m, r);
+    case 0x04DF04u: return Kk_04DF04(m, r);
+    case 0x04DF16u: return Kk_04DF16(m, r);
+    case 0x04DF2Cu: return Kk_04DF2C(m, r);
+    case 0x04DF3Eu: return Kk_04DF3E(m, r);
+    case 0x04DF6Au: return Kk_04DF6A(m, r);
+    case 0x04DFA6u: return Kk_04DF6A(m, r);
+    case 0x04DFFAu: return Kk_04DF6A(m, r);
+    case 0x04E018u: return Kk_04DF6A(m, r);
+    case 0x04E026u: return Kk_04DF6A(m, r);
     case 0x04E042u: return Kk_04DF6A(m, r);
+    case 0x04E07Eu: return Kk_04DF6A(m, r);
+    case 0x04E0C8u: return Kk_04E0C8(m, r);
     case 0x04E0DCu: return Kk_04E0C8(m, r);
+    case 0x04E0E6u: return Kk_04E0C8(m, r);
+    case 0x04E118u: return Kk_04E0C8(m, r);
+    case 0x04E180u: return Kk_04E0C8(m, r);
+    case 0x04E208u: return Kk_04E208(m, r);
     case 0x04E25Eu: return Kk_04E0C8(m, r);
+    case 0x04E27Cu: return Kk_04E0C8(m, r);
+    case 0x04E332u: return Kk_04E332(m, r);
+    case 0x04E33Eu: return Kk_04E33E(m, r);
+    case 0x04E34Au: return Kk_04E34A(m, r);
+    case 0x04E39Au: return Kk_04E3EE(m, r);
+    case 0x04E3AAu: return Kk_04E3AA(m, r);
+    case 0x04E3BAu: return Kk_04E3BA(m, r);
+    case 0x04E3DEu: return Kk_04E3EE(m, r);
+    case 0x04E3EEu: return Kk_04E3EE(m, r);
+    case 0x04E410u: return Kk_04E3EE(m, r);
+    case 0x04E428u: return Kk_04E3EE(m, r);
+    case 0x04E44Au: return Kk_04E44A(m, r);
+    case 0x04E456u: return Kk_04E456(m, r);
+    case 0x04E476u: return Kk_04E476(m, r);
+    case 0x04E4A0u: return Kk_04E4A0(m, r);
+    case 0x04E4D2u: return Kk_04E4D2(m, r);
+    case 0x04E4E0u: return Kk_04E4E0(m, r);
+    case 0x04E612u: return Kk_04E612(m, r);
+    case 0x04E63Au: return Kk_04E6FE(m, r);
+    case 0x04E6E8u: return Kk_04E6E8(m, r);
+    case 0x04E6FEu: return Kk_04E6FE(m, r);
+    case 0x04E80Eu: return Kk_04E80E(m, r);
+    case 0x04E8EEu: return Kk_04E8EE(m, r);
+    case 0x04E9A4u: return Kk_04E9A4(m, r);
+    case 0x04E9AAu: return Kk_04E9AA(m, r);
+    case 0x04EA4Eu: return Kk_04EA4E(m, r);
+    case 0x04EAA2u: return Kk_04EAA2(m, r);
+    case 0x04EAE6u: return Kk_04EAE6(m, r);
+    case 0x04EB26u: return Kk_04EB26(m, r);
+    case 0x04EB4Cu: return Kk_04EB4C(m, r);
+    case 0x04EB6Eu: return Kk_04EB6E(m, r);
+    case 0x04EB8Au: return Kk_04EB8A(m, r);
+    case 0x04EB98u: return Kk_04EB98(m, r);
+    case 0x04EBD0u: return Kk_04EBD0(m, r);
+    case 0x04EC00u: return Kk_04EC00(m, r);
+    case 0x04ECBEu: return Kk_04ECBE(m, r);
+    case 0x04ECDAu: return Kk_04ECDA(m, r);
+    case 0x04ED00u: return Kk_04ED00(m, r);
+    case 0x04ED84u: return Kk_04ED84(m, r);
+    case 0x04ED9Au: return Kk_04ED9A(m, r);
+    case 0x04EDA8u: return Kk_04EDA8(m, r);
+    case 0x04EDCEu: return Kk_04EDCE(m, r);
+    case 0x04EE16u: return Kk_04EE16(m, r);
+    case 0x04EE2Eu: return Kk_04EE2E(m, r);
+    case 0x04EE62u: return Kk_04EE62(m, r);
+    case 0x04EEDAu: return Kk_04EEDA(m, r);
+    case 0x04EF40u: return Kk_04EF40(m, r);
+    case 0x04EF4Cu: return Kk_04EF4C(m, r);
+    case 0x04EFC2u: return Kk_04EFC2(m, r);
+    case 0x04EFF8u: return Kk_04EFF8(m, r);
+    case 0x04F00Au: return Kk_04F00A(m, r);
+    case 0x04F040u: return Kk_04F040(m, r);
+    case 0x04F104u: return Kk_04F104(m, r);
+    case 0x04F13Eu: return Kk_04F13E(m, r);
+    case 0x04F162u: return Kk_04F162(m, r);
+    case 0x04F262u: return Kk_04F262(m, r);
     case 0x04F268u: return Kk_04F268(m, r);
+    case 0x04F2A4u: return Kk_04F2A4(m, r);
+    case 0x04F2D4u: return Kk_04F2D4(m, r);
+    case 0x04F388u: return Kk_04F388(m, r);
+    case 0x04F3D4u: return Kk_04F3D4(m, r);
+    case 0x04F3E6u: return Kk_04F3D4(m, r);
+    case 0x084704u: return Kk_084704(m, r);
     case 0x084728u: return Kk_084704(m, r);
     case 0x084732u: return Kk_084732(m, r);
     case 0x08473Au: return Kk_084732(m, r);
+    case 0x084794u: return Kk_084732(m, r);
+    case 0x0847A4u: return Kk_084732(m, r);
+    case 0x0847AEu: return Kk_084732(m, r);
+    case 0x0847C2u: return Kk_084732(m, r);
     case 0x0847E2u: return Kk_084732(m, r);
     case 0x0847ECu: return Kk_084732(m, r);
+    case 0x0847EEu: return Kk_084732(m, r);
+    case 0x0847FEu: return Kk_084732(m, r);
     case 0x084802u: return Kk_084732(m, r);
+    case 0x084816u: return Kk_084732(m, r);
+    case 0x084818u: return Kk_084732(m, r);
+    case 0x084826u: return Kk_084732(m, r);
+    case 0x084834u: return Kk_084732(m, r);
     case 0x084846u: return Kk_084732(m, r);
+    case 0x08484Au: return Kk_084732(m, r);
     case 0x084854u: return Kk_084732(m, r);
+    case 0x084856u: return Kk_084732(m, r);
+    case 0x08485Au: return Kk_084732(m, r);
+    case 0x084868u: return Kk_084732(m, r);
+    case 0x084884u: return Kk_084732(m, r);
     case 0x08488Cu: return Kk_084732(m, r);
+    case 0x08488Eu: return Kk_084732(m, r);
+    case 0x08489Cu: return Kk_084732(m, r);
+    case 0x0848A2u: return Kk_084732(m, r);
+    case 0x0848A4u: return Kk_084732(m, r);
     case 0x0848ACu: return Kk_084732(m, r);
     case 0x0848BCu: return Kk_084732(m, r);
     case 0x0848ECu: return Kk_084732(m, r);
+    case 0x08490Eu: return Kk_084732(m, r);
     case 0x084912u: return Kk_084912(m, r);
+    case 0x084916u: return Kk_084912(m, r);
+    case 0x08491Au: return Kk_084912(m, r);
     case 0x084920u: return Kk_084920(m, r);
     case 0x084948u: return Kk_084920(m, r);
     case 0x08494Au: return Kk_084920(m, r);
+    case 0x084950u: return Kk_084920(m, r);
     case 0x08496Au: return Kk_084920(m, r);
+    case 0x084976u: return Kk_084920(m, r);
+    case 0x084978u: return Kk_084920(m, r);
     case 0x084992u: return Kk_084920(m, r);
     case 0x0849ACu: return Kk_084920(m, r);
     case 0x0849C6u: return Kk_084920(m, r);
     case 0x0849E0u: return Kk_084920(m, r);
     case 0x0849FAu: return Kk_084920(m, r);
     case 0x084A00u: return Kk_084704(m, r);
+    case 0x084A0Cu: return Kk_084A0A(m, r);
+    case 0x084A12u: return Kk_084A0A(m, r);
+    case 0x084A24u: return Kk_084A0A(m, r);
+    case 0x084A36u: return Kk_084A0A(m, r);
+    case 0x084A48u: return Kk_084A0A(m, r);
+    case 0x084A5Au: return Kk_084A0A(m, r);
+    case 0x084A6Cu: return Kk_084A0A(m, r);
+    case 0x084A7Eu: return Kk_084A0A(m, r);
+    case 0x084A90u: return Kk_084A0A(m, r);
+    case 0x084AA2u: return Kk_084A0A(m, r);
     case 0x084BA4u: return Kk_084BA4(m, r);
+    case 0x084BBEu: return Kk_084BA4(m, r);
+    case 0x084BC6u: return Kk_084BA4(m, r);
+    case 0x084BD6u: return Kk_084BA4(m, r);
+    case 0x084BE4u: return Kk_084BA4(m, r);
+    case 0x084BECu: return Kk_084BEC(m, r);
+    case 0x084BF2u: return Kk_084BEC(m, r);
+    case 0x084C24u: return Kk_084BEC(m, r);
+    case 0x084C70u: return Kk_084BEC(m, r);
+    case 0x084C78u: return Kk_084BEC(m, r);
+    case 0x084C86u: return Kk_084BEC(m, r);
+    case 0x084C98u: return Kk_084C98(m, r);
+    case 0x084CA0u: return Kk_084C98(m, r);
+    case 0x084CBCu: return Kk_084C98(m, r);
+    case 0x084CE6u: return Kk_084C98(m, r);
+    case 0x084D3Eu: return Kk_084BEC(m, r);
+    case 0x084D6Au: return Kk_084BEC(m, r);
+    case 0x084D8Cu: return Kk_084BEC(m, r);
+    case 0x084DBEu: return Kk_084BEC(m, r);
+    case 0x084E1Au: return Kk_084E1A(m, r);
+    case 0x084E26u: return Kk_084E1A(m, r);
+    case 0x084E2Au: return Kk_084E2A(m, r);
+    case 0x085014u: return Kk_084704(m, r);
+    case 0x085030u: return Kk_084704(m, r);
     case 0x08505Eu: return Kk_08505E(m, r);
     case 0x08506Eu: return Kk_08505E(m, r);
     case 0x085092u: return Kk_08505E(m, r);
+    case 0x0850BCu: return Kk_08505E(m, r);
+    case 0x0850C6u: return Kk_08505E(m, r);
     case 0x0850CCu: return Kk_08505E(m, r);
+    case 0x085168u: return Kk_084704(m, r);
+    case 0x08518Au: return Kk_084704(m, r);
     case 0x0851E8u: return Kk_0851E8(m, r);
+    case 0x0851F8u: return Kk_0851E8(m, r);
+    case 0x0851FAu: return Kk_084704(m, r);
+    case 0x085216u: return Kk_084704(m, r);
     case 0x08521Eu: return Kk_08521E(m, r);
+    case 0x085244u: return Kk_08521E(m, r);
+    case 0x085246u: return Kk_08521E(m, r);
+    case 0x08524Cu: return Kk_08521E(m, r);
+    case 0x085264u: return Kk_08521E(m, r);
+    case 0x08526Au: return Kk_08521E(m, r);
+    case 0x085282u: return Kk_08521E(m, r);
+    case 0x085286u: return Kk_08521E(m, r);
+    case 0x085290u: return Kk_08521E(m, r);
+    case 0x0852ACu: return Kk_08521E(m, r);
+    case 0x0852B4u: return Kk_08521E(m, r);
+    case 0x0852BAu: return Kk_08521E(m, r);
+    case 0x0852CAu: return Kk_08521E(m, r);
+    case 0x0852E2u: return Kk_08521E(m, r);
+    case 0x08530Cu: return Kk_08521E(m, r);
+    case 0x08534Eu: return Kk_084704(m, r);
+    case 0x085380u: return Kk_084704(m, r);
     case 0x085386u: return Kk_084704(m, r);
+    case 0x0853A2u: return Kk_084704(m, r);
     case 0x0853FAu: return Kk_0853FA(m, r);
+    case 0x08540Eu: return Kk_0853FA(m, r);
+    case 0x085418u: return Kk_0853FA(m, r);
     case 0x08541Au: return Kk_084704(m, r);
     case 0x08542Au: return Kk_084704(m, r);
+    case 0x08544Eu: return Kk_08544E(m, r);
     case 0x085470u: return Kk_08544E(m, r);
+    case 0x0854D8u: return Kk_08544E(m, r);
+    case 0x085518u: return Kk_08544E(m, r);
+    case 0x085538u: return Kk_08544E(m, r);
+    case 0x085558u: return Kk_08544E(m, r);
+    case 0x085578u: return Kk_085578(m, r);
+    case 0x08557Eu: return Kk_085578(m, r);
+    case 0x085580u: return Kk_085578(m, r);
+    case 0x085590u: return Kk_085578(m, r);
+    case 0x085596u: return Kk_085578(m, r);
+    case 0x0855B2u: return Kk_085578(m, r);
+    case 0x085A7Eu: return Kk_084704(m, r);
+    case 0x085AA4u: return Kk_085AA4(m, r);
     case 0x085AA6u: return Kk_085AA4(m, r);
     case 0x085ABCu: return Kk_085AA4(m, r);
     case 0x085AD6u: return Kk_085AA4(m, r);
+    case 0x085AD8u: return Kk_085AA4(m, r);
     case 0x085AF2u: return Kk_085AA4(m, r);
+    case 0x085AF8u: return Kk_085AA4(m, r);
+    case 0x085AFAu: return Kk_085AA4(m, r);
     case 0x085B14u: return Kk_085AA4(m, r);
     case 0x085B2Eu: return Kk_085AA4(m, r);
+    case 0x085B32u: return Kk_085AA4(m, r);
+    case 0x085B3Au: return Kk_085AA4(m, r);
+    case 0x085BBCu: return Kk_085BBC(m, r);
+    case 0x085BCAu: return Kk_085BCA(m, r);
+    case 0x085BE0u: return Kk_085BCA(m, r);
     case 0x085BE6u: return Kk_085BE6(m, r);
+    case 0x085C18u: return Kk_085BE6(m, r);
     case 0x085C22u: return Kk_085BE6(m, r);
+    case 0x085C2Au: return Kk_085BE6(m, r);
+    case 0x085C30u: return Kk_085BE6(m, r);
+    case 0x085C3Eu: return Kk_085BE6(m, r);
+    case 0x085F4Cu: return Kk_085F4C(m, r);
+    case 0x085F9Au: return Kk_085F4C(m, r);
+    case 0x086180u: return Kk_086180(m, r);
     case 0x0861B8u: return Kk_0861B8(m, r);
     case 0x0861CAu: return Kk_0861B8(m, r);
+    case 0x0861E4u: return Kk_086180(m, r);
+    case 0x0862C8u: return Kk_086180(m, r);
     case 0x086326u: return Kk_086180(m, r);
+    case 0x086342u: return Kk_086180(m, r);
+    case 0x086354u: return Kk_086354(m, r);
     case 0x086356u: return Kk_086354(m, r);
     case 0x086364u: return Kk_086354(m, r);
+    case 0x086396u: return Kk_086354(m, r);
+    case 0x08639Au: return Kk_086180(m, r);
+    case 0x0863ACu: return Kk_0863AC(m, r);
+    case 0x0863AEu: return Kk_0863AC(m, r);
+    case 0x0863BCu: return Kk_0863AC(m, r);
+    case 0x0863ECu: return Kk_0863AC(m, r);
+    case 0x0863F0u: return Kk_086180(m, r);
+    case 0x08640Au: return Kk_086180(m, r);
+    case 0x086436u: return Kk_086180(m, r);
+    case 0x086460u: return Kk_086460(m, r);
+    case 0x086466u: return Kk_086460(m, r);
+    case 0x086468u: return Kk_086460(m, r);
+    case 0x086470u: return Kk_086460(m, r);
+    case 0x086472u: return Kk_086460(m, r);
+    case 0x08647Eu: return Kk_086460(m, r);
+    case 0x086480u: return Kk_086460(m, r);
+    case 0x086494u: return Kk_086460(m, r);
+    case 0x0864ACu: return Kk_086460(m, r);
+    case 0x0864B4u: return Kk_086460(m, r);
+    case 0x0864B6u: return Kk_086460(m, r);
+    case 0x0864DAu: return Kk_086460(m, r);
+    case 0x0864E2u: return Kk_086460(m, r);
+    case 0x0864E4u: return Kk_086460(m, r);
+    case 0x0864ECu: return Kk_086460(m, r);
+    case 0x0864F4u: return Kk_086460(m, r);
+    case 0x086506u: return Kk_086460(m, r);
+    case 0x086508u: return Kk_086460(m, r);
+    case 0x086512u: return Kk_086460(m, r);
+    case 0x086522u: return Kk_086460(m, r);
+    case 0x086524u: return Kk_086460(m, r);
+    case 0x08652Cu: return Kk_086460(m, r);
+    case 0x08652Eu: return Kk_086460(m, r);
+    case 0x086534u: return Kk_086460(m, r);
+    case 0x08653Au: return Kk_086460(m, r);
+    case 0x08653Eu: return Kk_086460(m, r);
+    case 0x086546u: return Kk_086460(m, r);
+    case 0x08654Eu: return Kk_086460(m, r);
+    case 0x086572u: return Kk_086460(m, r);
+    case 0x08657Cu: return Kk_086460(m, r);
+    case 0x086584u: return Kk_086460(m, r);
+    case 0x08658Eu: return Kk_086460(m, r);
+    case 0x0865ACu: return Kk_086460(m, r);
+    case 0x0865C2u: return Kk_086460(m, r);
+    case 0x0865C8u: return Kk_086460(m, r);
+    case 0x0865D2u: return Kk_086460(m, r);
+    case 0x0865F6u: return Kk_086460(m, r);
+    case 0x086604u: return Kk_086604(m, r);
+    case 0x086620u: return Kk_086620(m, r);
+    case 0x086638u: return Kk_086620(m, r);
+    case 0x08663Au: return Kk_086620(m, r);
+    case 0x08664Cu: return Kk_086620(m, r);
     case 0x086748u: return Kk_086180(m, r);
-    default: return -1;             /* no C entry; not reached in the captures of the 28 stage tables */
+    case 0x086762u: return Kk_086762(m, r);
+    case 0x08681Au: return Kk_086762(m, r);
+    case 0x086874u: return Kk_086762(m, r);
+    case 0x096D0Au: return sKk_096D0A(m, r);
+    case 0x096D1Au: return Kk_096D1A(m, r);
+    default: return -1;             /* not reached: 1200 frames of every stage table and 240 with the game flags varied, against an emulator */
     }
 }
 

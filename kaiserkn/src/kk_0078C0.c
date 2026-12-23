@@ -17,7 +17,7 @@ int Kk_0078C0(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
 
     if (rd8(m, a5 + 0x139Au) != 0u || (rd8(m, a2 + 2u) & 0x80u) != 0u) { /* 0x0078CC..0x0078D8 */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078FC (no capture reaches it yet, not counted) */
+        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078FC */
         r->a[7] += 4u;                                             /* 0x0078FE rts */
         return 0;
     }

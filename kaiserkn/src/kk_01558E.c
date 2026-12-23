@@ -206,7 +206,7 @@ L_005BC4:
     wr16(m, a2 + 0x9Au, 0x0032u);                                      /* 0x005BDE move.w #$32, $9a(a2) */
 L_005BE4:
     r->a[0] = rd32(m, a2 + 0x78u);                                     /* 0x005BE4 movea.l $78(a2), a0 */
-    r->pc = 0x005BE8u; return 0;
+    r->pc = r->a[0]; return 0;                                         /* 0x005BE8 jmp (a0) */
 L_005BEA:
     push_long(m, r, 0x005BEEu);                                        /* 0x005BEA jsr $66de(pc) */
     r->pc = 0x0066DEu;

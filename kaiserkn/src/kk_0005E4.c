@@ -14,7 +14,7 @@ static void check_player_start(const f3mem_t *m, f3regs_t *r, uint32_t a5,
 
     if (rd16(m, 0x001FFFFEu) == 2u && rd8(m, a5 + cont_off) != 0u &&
         rd16(m, a5 - 0x1E4Cu) != 0u) {             /* 0x000604..0x000618 / 0x0006B0..0x0006C4 */
-        /* 0x00061A..0x000666 / 0x0006C6..0x000712 (no capture reaches it yet, not counted) */
+        /* 0x00061A..0x000666 / 0x0006C6..0x000712 (not run in this copy, not counted here: validated in another file) */
         if (rd16(m, a5 - 0x1E8Cu) == 0u) {
             uint16_t d0w = rd16(m, a5 - 0x1E68u);
             r->d[0] = set_word(r->d[0], d0w);

@@ -109,7 +109,7 @@ static int sKk_00A770(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
     /* 0x00A77A */
-    return -1;
+    return -1; /* not counted: impossible, the region word of this ROM is 3 */
 }
 
 int Kk_00A6CA(const f3mem_t *m, f3regs_t *r)

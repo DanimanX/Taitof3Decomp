@@ -187,8 +187,10 @@ L_00A9E2:
 L_043736:
     push_word(m, r, 3u);                                           /* 0x043736 move.w #$3,-(a7) */
     push_long(m, r, 0x0004373Eu);                                  /* 0x04373A jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0)
         return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                 /* 0x04373E addq.l #$2,a7 */
     r->pc = rd32(m, r->a[7]);                                      /* 0x043740 rts, into task 0x03F906 (0x03F9BE) */
     r->a[7] += 4u;

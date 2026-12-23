@@ -155,7 +155,7 @@ static int sKk_096D22(const f3mem_t *m, f3regs_t *r)
             uint16_t ring = (uint16_t)(rd16(m, 0x00C00480u) >> 1); /* 0x096D3C..0x096D46 */
 
             if (kind != 3u)
-                return -1;                         /* other kinds: not used by the ids 0, 0x213 and 0x214 */
+                return -1;                         /* other kinds: not used by the ids 0, 0x213 and 0x214 */ /* not counted: impossible, every sound id this file plays is of a kind handled above */
 
             push_long(m, r, 0x00096D60u);          /* 0x096D5C jsr 0x096EBC */
             {

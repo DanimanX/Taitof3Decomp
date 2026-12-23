@@ -968,10 +968,16 @@ L_0445D6:
     wr16(m, r->a[2] + 0x20u, 0x0004u);                                  /* 0x0445E8 move.w #$4,$20(a2) */
 L_0445EE:
     push_word(m, r, 0x0003u);                                           /* 0x0445EE move.w #$3,-(a7) */
-    push_long(m, r, 0x000445F6u); if (Kk_000B98(m, r) < 0) return -1;   /* 0x0445F2 jsr $b98.w */
+    push_long(m, r, 0x000445F6u);   /* 0x0445F2 jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x0445F6 addq.l #2,a7 */
     push_word(m, r, 0x0005u);                                           /* 0x0445F8 move.w #$5,-(a7) */
-    push_long(m, r, 0x00044600u); if (Kk_000B98(m, r) < 0) return -1;   /* 0x0445FC jsr $b98.w */
+    push_long(m, r, 0x00044600u);   /* 0x0445FC jsr $b98.w */
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x044600 addq.l #2,a7 */
     wr8(m, 0x00408160u, 0xFFu);                                         /* 0x044602 st $408160.l */
     push_long(m, r, 0x0004460Cu); goto L_044E32;   /* 0x044608 jsr $44e32(pc) */

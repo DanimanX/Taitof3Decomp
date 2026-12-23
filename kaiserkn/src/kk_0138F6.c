@@ -239,7 +239,9 @@ L_013A5A:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + rd16(m, a2 + 0x14u))); /* 0x013A76 add.w $14(a2), d0 */
     push_word(m, r, (uint16_t)r->d[0]);                                /* 0x013A7A move.w d0, -(a7) */
     push_long(m, r, 0x013A80u);                                        /* 0x013A7C jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 0x2u;                                                   /* 0x013A80 addq.l #$2, a7 */
     wr16(m, a2 + 0x5Cu, 0u);                                           /* 0x013A82 clr.w $5c(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x013A86..0x013A8A clr.w $5e(a2) ; bra.w $12384 */

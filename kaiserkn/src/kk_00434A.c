@@ -163,7 +163,7 @@ int Kk_00434A(const f3mem_t *m, f3regs_t *r)
         wr16(m, a5 - 0x1E96u, (uint16_t)r->d[0]);                  /* 0x00440C */
     }
     if (rd16(m, a5 + 0x13A4u) != 1u)                               /* 0x004410 cmpi.w ; 0x004416 beq.w $4536 */
-        return -1;                                                 /* 0x00441A (no capture reaches it yet) */
+        return -1;                                                 /* 0x00441A (not counted: impossible, $13A4 was cleared and counted up to 1 above) */
 
     if (call_word(m, r, 0x3Eu, 0x00453Eu, Kk_000C4C) < 0)          /* 0x004536-0x00453E */
         return -1;

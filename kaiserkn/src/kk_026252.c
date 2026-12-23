@@ -529,7 +529,9 @@ L_02678C:
     if ((uint16_t)r->d[7] != 0xFFFFu) goto L_026732;
     push_word(m, r, 0x0015u);                                          /* 0x026798 move.w #$15, -(a7) */
     push_long(m, r, 0x000267A0u);                                      /* 0x02679C jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x0267A0 addq.l #$2, a7 */
     { r->pc = 0x00026818u; return Kk_026818(m, r); }                   /* 0x0267A2 bra.w $26818 */
 }

@@ -70,7 +70,7 @@ L_00D72C:
     }
 
     if ((rd8(m, a2 + 3u) & 8u) == 0u && rd16(m, a2 + 0x62u) == 6u) { /* 0x00D7DA..0x00D7E8 */
-        /* 0x00D7EA..0x00D7F0 (no capture reaches it yet, not counted) */
+        /* 0x00D7EA..0x00D7F0 (not counted: impossible, $62(a2) was cleared above) */
         return -1;
     }
 
@@ -80,7 +80,7 @@ L_00D72C:
     d6w = rd16(m, 0x0000D6B6u + (uint32_t)idx);                    /* 0x00D7FC move.w (0xD6B6,d0.w*8),d6 */
     d7w = rd16(m, 0x0000D6B8u + (uint32_t)idx);                    /* 0x00D802 move.w (0xD6B8,d0.w*8),d7 */
     if ((int16_t)rd16(m, a2 + 0x62u) >= 4) {                       /* 0x00D808..0x00D80E cmpi.w #$4,$62(a2) ; blt.b $d81c */
-        /* 0x00D810..0x00D816 (no capture reaches it yet, not counted) */
+        /* 0x00D810..0x00D816 (not run in this copy, not counted here: validated in another file) */
         d6w = rd16(m, 0x0000D6BAu + (uint32_t)idx);
         d7w = rd16(m, 0x0000D6BCu + (uint32_t)idx);
     }

@@ -6,7 +6,9 @@ static int sKk_000C34(const f3mem_t *m, f3regs_t *r)
 {
     push_word(m, r, rd16(m, r->a[7] + 4u));                            /* 0x000C34 move.w $4(a7), -(a7) */
     push_long(m, r, 0x00000C3Cu);                                      /* 0x000C38 jsr $b56(pc) */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     return Kk_000C3C(m, r);                                            /* 0x000C3C */
 }
 
@@ -92,6 +94,7 @@ L_0507E0:
     push_word(m, r, 0x0029u);                                          /* 0x050876 move.w #$29, -(a7) */
     push_long(m, r, 0x0005087Eu);                                      /* 0x05087A jsr $c34.w */
     if (sKk_000C34(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x05087E addq.l #$2, a7 */
     push_word(m, r, 0x0001u);                                          /* 0x050880 move.w #$1, -(a7) */
     push_long(m, r, 0x00050888u);                                      /* 0x050884 jsr $a86.w */

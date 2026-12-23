@@ -30,10 +30,12 @@ static int entry_03A4A4(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x03A4A4u: break;
+    case 0x03A40Au: goto L_03A40A;   /* entry: handler in the weight table 0x03A1B8 */
     default: return -1;
     }
 
     if (rd16(m, r->a[3] + 0x1Au) != 0u) {                   /* 0x03A4A4..0x03A4A8 tst.w $1a(a3), bne $3a40a */
+L_03A40A:
         push_long(m, r, 0x03A410u);                         /* 0x03A40A jsr $2a770.l */
         if (Kk_02A770(m, r) < 0) return -1;
         push_long(m, r, 0x03A414u);                         /* 0x03A410 jsr $1ffa.w */

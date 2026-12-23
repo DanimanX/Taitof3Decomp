@@ -32,7 +32,9 @@ L_01ABC0:
     if (Kk_0066D0(m, r) < 0) return -1;
     push_word(m, r, 0x0010u);                                          /* 0x01ABCE move.w #$10, -(a7) */
     push_long(m, r, 0x01ABD6u);                                        /* 0x01ABD2 jsr $b56.w */
+    r->pc = 0x000B56u;
     if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 0x2u;                                                   /* 0x01ABD6 addq.l #$2, a7 */
     wr32(m, a2 + 0x34u, 0u);                                           /* 0x01ABD8 clr.l $34(a2) */
     wr32(m, a2 + 0x38u, 0u);                                           /* 0x01ABDC clr.l $38(a2) */

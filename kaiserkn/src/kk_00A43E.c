@@ -43,7 +43,7 @@ int Kk_00A43E(const f3mem_t *m, f3regs_t *r)
     wr16(m, r->a[5] + 0x1396u, 0u);                             /* 0x00A43E */
     if (rd8(m, r->a[5] + 0x314Au) != 0u)                        /* 0x00A442..0x00A446 */
         goto done;
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, 0x4A0002u);      /* 0x00A448: (no capture reaches it yet, not counted) */
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, 0x4A0002u);      /* 0x00A448: (not run in this copy, not counted here: validated in another file) */
 L_A44E:
     if (!(r->d[0] & 2u)) {                                      /* 0x00A44E..0x00A452 */
         if (alarm_sound(m, r, 0x11u, 0x00A46Cu) < 0)            /* 0x00A462..0x00A46E */

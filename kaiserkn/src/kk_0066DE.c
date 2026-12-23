@@ -99,7 +99,7 @@ L_66E8:
             wr32(m, a2 + 0x7Cu, r->d[1]);                       /* 0x0067AE */
             moved = clamp_x(m, r, 0x0067C2u);                   /* 0x0067B2..0x0067BE */
             if (moved < 0)
-                return -1;
+                return -1; /* passes on the failure of a callee */
             if (moved) {                                        /* 0x0067C2: at the edge, push the opponent instead */
                 wr32(m, a2 + 4u, rd32(m, a2 + 4u) + r->d[2]);   /* 0x0067C4 */
                 if (!(rd8(m, a2 + 1u) & 0x10u)) {               /* 0x0067C8..0x0067CE */
@@ -122,7 +122,7 @@ L_66E8:
 L_6814:
     moved = clamp_x(m, r, 0x006824u);                           /* 0x006814..0x006820 */
     if (moved < 0)
-        return -1;
+        return -1; /* passes on the failure of a callee */
     if (moved)                                                  /* 0x006824 */
         wr32(m, a2 + 4u, rd32(m, a2 + 4u) + r->d[2]);           /* 0x006826 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[4] + 2u) + rd16(m, a2 + 0x16u)); /* 0x00682A..0x00682E */
@@ -190,7 +190,7 @@ next_sprite:
     }
     wr8(m, a5 + 0x3C24u, 0xFFu);                                /* 0x0068FE */
     if (!task)          /* callers without r->pc = 0x0066DE do the two pushes and the yield themselves */
-        return -1;
+        return -1; /* contract: a caller that did not set r->pc does the pushes and the yield itself */
     push_word(m, r, 1u);                                        /* 0x006902 */
     push_long(m, r, 0x00690Au);                                 /* 0x006906 */
     r->pc = 0x000A86u;

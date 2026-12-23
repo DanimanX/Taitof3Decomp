@@ -14,10 +14,10 @@ static int sKk_097786(const f3mem_t *m, f3regs_t *r)
         rd8(m, r->a[7] + 4u));                        /* 0x09778E move.b 4(a7), (a0,d0.w) */
     d0 = (uint16_t)(d0 + 1u);                         /* 0x097794 addq.w #1, d0 */
     if (d0 == 0x0080u) {                              /* 0x097796 cmpi.w #$80, d0 */
-        d0 = 0u;                                      /* 0x09779C (no capture reaches it yet, not counted) */
+        d0 = 0u;                                      /* 0x09779C (not run in this copy, not counted here: validated in another file) */
     }
     if (d0 == rd16(m, a5 + 0x30B2u)) {                /* 0x09779E cmp.w $30b2(a5), d0 */
-        r->d[0] = 0u;                                 /* 0x0977A4 (no capture reaches it yet, not counted) */
+        r->d[0] = 0u;                                 /* 0x0977A4 (not run in this copy, not counted here: validated in another file) */
     } else {
         wr16(m, a5 + 0x30B0u, d0);                    /* 0x0977A8 move.w d0, $30b0(a5) */
         r->d[0] = 1u;                                 /* 0x0977AC moveq #1, d0 */

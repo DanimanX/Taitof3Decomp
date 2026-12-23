@@ -28,6 +28,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_035858(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x0357C4u: goto L_0357C4;   /* entry: handler in the weight table 0x035624 */
     case 0x0357D2u: goto L_0357D2;   /* other entry of this span */
     case 0x0357CEu: goto L_0357CE;
     case 0x0357ECu: goto L_0357EC;

@@ -46,6 +46,7 @@ static int helper_04E2DC(const f3mem_t *m, f3regs_t *r, uint16_t d0w, uint16_t d
     r->a[6] = a6;
     d5w = d3w;                                                     /* 0x04E316 move.w d3,d5 */
     d3w = (uint16_t)(d3w - d2w);                                   /* 0x04E318 sub.w d2,d3 */
+    r->d[3] = set_word(r->d[3], d3w);                              /* 0x04098 saves it on the stack */
 
     for (;;) {
         uint32_t a0, a1;

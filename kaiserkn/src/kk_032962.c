@@ -1,4 +1,5 @@
-/* ROM 0x032962: AI handlers 0x032962-0x0329CF (bmi 032972), ending in 0x030FBC, 0x032A46 */
+/* ROM 0x032968: AI handlers 0x032968-0x0329CF (bmi 032972), ending in 0x030FBC, 0x032A46 */
+/* DATA 0x032962-0x032967: command record (move 0x38, limits 0x80 and 0x40), loaded by lea.l at 0x03291A and read as (a0), 2(a0), 4(a0) */
 #include "kk_auto.h"
 
 /* leave the segment at another ROM address (external branch, or a callee that can yield) */
@@ -25,7 +26,6 @@ int Kk_032962(const f3mem_t *m, f3regs_t *r)
     }
 
 L_032962:
-    wr8(m, 0x000040u, (uint8_t)(rd8(m, 0x000040u) | 0x80u));           /* 0x032962 ori.b #$80, $40.w */
     wr16(m, r->a[2] + 0x138u, 0u);                                     /* 0x032968 clr.w $138(a2) */
     push_long(m, r, 0x032972u);                                        /* 0x03296C jsr $2ae04.l */
     if (Kk_02AE04(m, r) < 0) return -1;

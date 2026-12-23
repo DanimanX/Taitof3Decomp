@@ -33,7 +33,7 @@ static int sKk_002D8A(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x002CAC rts */
 
     if (!found) {                                                  /* 0x002D8E bne.w $2c8c */
-        /* 0x002C8C (no capture reaches it yet, not counted) */
+        /* 0x002C8C (not run in this copy, not counted here: validated in another file) */
         r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;
         r->a[1] = rd32(m, r->a[7]); r->a[7] += 4u;
         r->a[7] += 4u;
@@ -129,7 +129,7 @@ int Kk_002A1C(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x002A7C (no capture reaches it yet, not counted) */
+    /* 0x002A7C (not run in this copy, not counted here: validated in another file) */
     if ((int16_t)rd16(m, r->a[2] + 6u) > 0) {
         wr16(m, r->a[2] + 6u, (uint16_t)(rd16(m, r->a[2] + 6u) - 0x0010u));
     }

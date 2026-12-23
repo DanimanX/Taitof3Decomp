@@ -35,7 +35,7 @@ static int sKk_002CCE(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x002CAC rts */
 
     if (!found) {                                                  /* 0x002CD2 bne.b $2cfa */
-        /* 0x002CFA (no capture reaches it yet, not counted) */
+        /* 0x002CFA (not run in this copy, not counted here: validated in another file) */
         r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;
         r->a[1] = rd32(m, r->a[7]); r->a[7] += 4u;
         r->d[1] = rd32(m, r->a[7]); r->a[7] += 4u;
@@ -151,7 +151,7 @@ int Kk_002BC8(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x002B86 (no capture reaches it yet, not counted) */
+    /* 0x002B86 (not run in this copy, not counted here: validated in another file) */
     acc = (int16_t)rd16(m, a2 + 0x16u);
     if (acc > 0) {
         wr16(m, a2 + 0x16u, (uint16_t)(acc - 0x10));

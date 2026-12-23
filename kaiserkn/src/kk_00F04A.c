@@ -43,7 +43,7 @@ static int sKk_007A58(const f3mem_t *m, f3regs_t *r)
         }
         goto L_7AA8;
     }
-    /* 0x007AC8 (no capture reaches it yet, not counted) */
+    /* 0x007AC8 */
     if ((int16_t)d1w < 2) {                                        /* 0x007AC8..0x007ACC cmpi.w #$2, d1 ; bge.b $7ae6 */
         d1b = (uint8_t)((~rd8(m, a2 + 0x67u)) & 0x0Fu);            /* 0x007ACE..0x007AD4 */
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | d1b;

@@ -193,7 +193,9 @@ L_01DE4C:
 L_01DE52:
     push_word(m, r, rd16(m, r->a[3] + 0x14u));                         /* 0x01DE52 move.w $14(a3), -(a7) */
     push_long(m, r, 0x01DE5Au);                                        /* 0x01DE56 jsr $b98.w */
+    r->pc = 0x000B98u;
     if (Kk_000B98(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 0x2u;                                                   /* 0x01DE5A addq.l #$2, a7 */
     r->d[0] = set_word(r->d[0], 0x0028u);                              /* 0x01DE5C move.w #$28, d0 */
     push_long(m, r, 0x01DE64u);                                        /* 0x01DE60 jsr $7b64.w */

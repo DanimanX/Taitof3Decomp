@@ -88,7 +88,7 @@ L_003EC6:
             case 0x004098u: err = Kk_004098(m, r); break;
             default: return -1;
             }
-            if (err < 0) return -1;
+            if (err < 0) return -1; /* impossible, the sprite list holds only these five handlers */
         } while (r->a[2] != 0x00410CB0u);                            /* 0x003F36 cmpa.l ; 0x003F3C bne.b $3f1a */
 
         r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)(r->a[0] - r->a[6]); /* 0x003F3E, 0x003F40 */

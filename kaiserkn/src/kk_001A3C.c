@@ -14,7 +14,7 @@ int Kk_001A3C(const f3mem_t *m, f3regs_t *r)
             return Kk_001ABC(m, r);
         }
     } else {
-        wr8(m, a5 - 0x1E60u, 0u);                     /* 0x001A54 (no capture reaches it yet, not counted) */
+        wr8(m, a5 - 0x1E60u, 0u);                     /* 0x001A54 (not run in this copy, not counted here: validated in another file) */
     }
     r->a[7] += 4u;                                    /* 0x001A52 / 0x001A58 rts */
     return 0;

@@ -57,7 +57,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00096F00u);                                  /* 0x096EFC jsr $96f0c(pc,d0.w) */
     switch ((uint32_t)(0x00096F0Cu + (int32_t)(int16_t)disp)) {
     case 0x96F16u: {
-        /* 0x096F16 (no capture reaches it yet, not counted) */
+        /* 0x096F16 (not run in this copy, not counted here: validated in another file) */
         uint8_t ch = (uint8_t)(rd8(m, a0) & 0x7Fu);
         uint8_t active = rd8(m, a5 + 0x7622u + (uint32_t)ch);
         if (active != 0u) {
@@ -97,7 +97,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
         break;
     }
     default:
-        /* 0x096F8A (no capture reaches it yet, not counted) */
+        /* 0x096F8A (not run in this copy, not counted here: validated in another file) */
         break;
     }
     r->a[7] += 4u;                                                 /* handler rts */

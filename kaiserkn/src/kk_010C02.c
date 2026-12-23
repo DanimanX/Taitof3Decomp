@@ -37,7 +37,7 @@ static int sKk_010DA8(const f3mem_t *m, f3regs_t *r)
     wr32(m, a2 + 0x3Cu, 0u);                                       /* 0x010DEC clr.l $3c(a2) */
     wr32(m, a2 + 0x40u, 0u);                                       /* 0x010DF0 clr.l $40(a2) */
     wr16(m, a2 + 0xA8u, 0u);                                       /* 0x010DF4 clr.w $a8(a2) */
-    return 0;                                                      /* 0x010DF8 bra.w $103d4 (dispatcher, stack untouched) */
+    { r->pc = 0x0103D4u; return 0; }                                                      /* 0x010DF8 bra.w $103d4 (dispatcher, stack untouched) */
 }
 
 int Kk_010C02(const f3mem_t *m, f3regs_t *r)
@@ -51,7 +51,7 @@ int Kk_010C02(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x010C06..0x010C0C btst.b #$5,$1(a2) ; beq.b $10c18 */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x010C0E bclr.b #$5,$1(a2) */
-        return 0;                                                  /* 0x010C14 bra.w $103d4 (dispatcher, stack untouched) */
+        { r->pc = 0x0103D4u; return 0; }                                                  /* 0x010C14 bra.w $103d4 (dispatcher, stack untouched) */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x010C18 movem.l d0,-(a7) */

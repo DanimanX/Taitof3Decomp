@@ -231,8 +231,13 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
         { r->pc = r->a[0]; return 0; }                          /* 0x005B04 jmp (a0) (stack untouched) */
     }
 
-    /* 0x005B06 (no capture reaches it yet, not counted) */
-    return -1;
+    wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));     /* 0x005B06 ori.b #$f, $67(a2) */
+    push_long(m, r, 0x00005B10u);                                  /* 0x005B0C jsr $66de(pc) */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                              /* yielded: the task resumes at 0x005B10 */
+    r->pc = 0x005B10u;
+    return Kk_005A74(m, r);                                        /* its entry 0x005B10 */
 }
 
 /* ROM 0x010490: initialize crouch/landing pose 0x47 until A2+0x5E is set. */
@@ -267,9 +272,9 @@ static int sKk_010490(const f3mem_t *m, f3regs_t *r)
         /* 0x0104EE (no capture reaches it yet, not counted) */
         wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));
         push_long(m, r, 0x000104F8u);
-        if (Kk_0066DE(m, r) < 0) {
-            return -1;
-        }
+        r->pc = 0x0066DEu;
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* yielded */
     }
     wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x80u));                    /* 0x0104E2 bclr.b #$7,$0(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x0104E8 clr.w $5e(a2) */
@@ -306,9 +311,9 @@ static int sKk_0058A2(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA2u));                      /* 0x005930 move.w $a2(a2),$62(a2) */
     push_long(m, r, 0x0000593Au);                                  /* 0x005936 jsr $66de(pc) */
-    if (Kk_0066DE(m, r) < 0) {
-        return -1;
-    }
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* yielded */
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x00593A move.w $62(a2),$a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005940 movea.l $78(a2),a0 */
     { r->pc = r->a[0]; return 0; }                              /* 0x005944 jmp (a0) (stack untouched) */
@@ -370,9 +375,9 @@ static int sKk_005946(const f3mem_t *m, f3regs_t *r, int kind)
 
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA2u));                      /* 0x0059F8 move.w $a2(a2),$62(a2) */
     push_long(m, r, 0x00005A02u);                                  /* 0x0059FE jsr $66de(pc) */
-    if (Kk_0066DE(m, r) < 0) {
-        return -1;
-    }
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* yielded */
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x005A02 move.w $62(a2),$a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005A08 movea.l $78(a2),a0 */
     { r->pc = r->a[0]; return 0; }                              /* 0x005A0C jmp (a0) (stack untouched) */

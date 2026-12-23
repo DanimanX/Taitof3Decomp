@@ -20,5 +20,5 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" || return 1
 while [ ! -f $N/GAP_STOP ]; do
   ( flock 8; one ) 8>$N/.vlock || exit 1
   [ "$1" = once ] && exit 0
-  sleep 1200
+  sleep ${GAP_SLEEP:-1200}
 done

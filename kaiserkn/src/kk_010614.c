@@ -1,28 +1,6 @@
 /* ROM 0x010614: handle fighter ground/air state: if airborne (bit 7 of A2+0) dispatch to 0x0108EA; else check AI via Kk_006A32, try throw via 0x007A58 if distance <= 0x40, else play sound 0xB0, pick anim 0x20 (> 0x41) or 0x16 (<= 0x41), and tail-jump to 0x005B6E. */
 #include "kk_auto.h"
 
-/* ROM 0x007A58: check throw eligibility against opponent A2+0x6C and directional input (D0=sound/throw ID, D1=mode). */
-static int sKk_007A58(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a3 = rd32(m, a2 + 0x6Cu);                             /* 0x007A58 movea.l $6c(a2),a3 */
-    uint8_t f0 = rd8(m, a3);
-
-    r->a[3] = a3;
-    if ((f0 & 0x80u) != 0u ||                                      /* 0x007A5C btst.b #$7,$0(a3) */
-        ((f0 & 0x10u) != 0u && rd16(m, a3 + 0x1Au) != 0u) ||       /* 0x007A64..0x007A70 */
-        ((uint16_t)r->d[1] != 3u && (rd8(m, a3 + 1u) & 0x04u) != 0u) || /* 0x007A72..0x007A7E */
-        (f0 & 0x04u) != 0u ||                                      /* 0x007A80 btst.b #$2,$0(a3) */
-        rd16(m, a3 + 0xA6u) != 0u) {                               /* 0x007A88 tst.w $a6(a3) */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x007A54 moveq #$ff,d0 */
-        r->a[7] += 4u;                                             /* 0x007A56 rts */
-        return 0;
-    }
-
-    /* 0x007A8E..0x007B88 (no capture reaches it yet, not counted) */
-    return -1;
-}
-
 /* ROM 0x005B7C: initialize fighter attack/move state A2 with D7.w AI-check limit and loop until cancelled/done, exiting via jmp ($78(A2)). */
 static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
 {
@@ -74,9 +52,9 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
         }
 
         push_long(m, r, 0x00005BEEu);                              /* 0x005BEA jsr $66de(pc) */
-        if (Kk_0066DE(m, r) < 0) {
-            return -1;
-        }
+        r->pc = 0x0066DEu;
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* yielded */
     }
 }
 
@@ -93,7 +71,8 @@ int Kk_010614(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));  /* 0x0108FC bclr.b #$5,$1(a2) */
             { r->pc = 0x0103D4u; return 0; }                                              /* 0x010902 bra.w $103d4 (dispatcher, stack untouched) */
         }
-        return -1;
+        r->pc = 0x00010906u;
+        return Kk_010906(m, r);
     }
 
     push_long(m, r, 0x00010622u);                                  /* 0x01061E jsr $6a32.w */
@@ -115,11 +94,12 @@ int Kk_010614(const f3mem_t *m, f3regs_t *r)
         r->d[0] = 0x00000007u;                                     /* 0x01063E moveq #$7,d0 */
         r->d[1] = 0u;                                              /* 0x010640 moveq #$0,d1 */
         push_long(m, r, 0x00010646u);                              /* 0x010642 jsr $7a58.w */
-        if (sKk_007A58(m, r) < 0) {
-            return -1;
-        }
+        r->pc = 0x007A58u;
+        if (Kk_007A58(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* yielded inside the throw */
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x010646..0x010648 tst.w d0 ; bpl.w $117fc */
-            return -1;
+            r->pc = 0x000117FCu;
+            return 0;
         }
     }
 

@@ -1369,7 +1369,7 @@ int Kk_006A32(const f3mem_t *m, f3regs_t *r)
     }
 
     idx = (int16_t)rd16(m, a2 + 0x56u);            /* 0x006A48 move.w $56(a2), d0 */
-    off = rd16(m, 0x006A56u + (uint32_t)((int32_t)(int16_t)(idx * 2))); /* 0x006A4C..0x006A4E */
+    off = rd16(m, 0x006A56u + (uint32_t)((int32_t)(int16_t)(idx * 2))); /* 0x006A4C..0x006A4E */ /* DATA 0x006A56-0x006A6D: 12-word jump table of 0x006A52 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | off;
 
     switch (idx) {                                 /* 0x006A52 jmp $6a56(pc, d0.w) */

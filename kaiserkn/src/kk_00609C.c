@@ -59,9 +59,11 @@ int Kk_00609C(const f3mem_t *m, f3regs_t *r)
             }
         }
         push_long(m, r, 0x0000614Cu);                              /* 0x006148 jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x00614C */
     }
 
     wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x10u));          /* 0x0060E8 bclr.b #$4,$2(a2) */

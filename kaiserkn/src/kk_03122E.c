@@ -44,9 +44,21 @@ int Kk_03122E(const f3mem_t *m, f3regs_t *r)
         }
         /* 0x0310AC */
         if (rd16(m, a1) == 0xFFFFu) {              /* 0x0310AC..0x0310B0 cmpi.w #$ffff, (a1) ; bne.w $310c0 */
-            /* 0x0310B4 (no capture reaches it yet, not counted) */
             r->a[1] = a1;
-            return -1;
+            d0 = set_word(d0, rd16(m, a1 + 2u));                   /* 0x0310B4 move.w $2(a1), d0 */
+            r->d[0] = d0;
+            r->a[0] = 0x0310F8u;                                   /* 0x0310B8 lea.l $310f8(pc), a0 */
+            r->pc = 0x0310F8u + (uint32_t)(int32_t)(int16_t)d0;    /* 0x0310BC jmp (a0, d0.w) */
+            switch (r->pc) {
+            case 0x031166u: return 0;                              /* next test of the list, in 0x03107A */
+            case 0x031180u: return Kk_031180(m, r);
+            case 0x03119Au: return Kk_03119A(m, r);
+            case 0x0311CAu: return Kk_0311CA(m, r);
+            case 0x0311DAu: return Kk_0311DA(m, r);
+            case 0x0311F6u: return Kk_0311F6(m, r);
+            case 0x03122Eu: return Kk_03122E(m, r);
+            default: return -1;                                    /* not in the list 0x0310F8 after this entry */
+            }
         }
         d0w = rd16(m, a1);                         /* 0x0310C0 move.w (a1), d0 */
         d0 = (d0 & 0xFFFF0000u) | d0w;

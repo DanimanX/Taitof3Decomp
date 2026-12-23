@@ -242,6 +242,8 @@ int Kk_013BB0(const f3mem_t *m, f3regs_t *r)
         if (Kk_013B44(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
+        if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
         wr16(m, a2 + 0x58u, 0x0004u);                              /* 0x013BBC move.w #$4,$58(a2) */
     }
 
@@ -268,9 +270,11 @@ int Kk_013BB0(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA2u));                      /* 0x005930 move.w $a2(a2),$62(a2) */
     push_long(m, r, 0x0000593Au);                                  /* 0x005936 jsr $66de(pc) */
+    r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x00593A */
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x00593A move.w $62(a2),$a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005940 movea.l $78(a2),a0 */
     { r->pc = r->a[0]; return 0; }                                                      /* 0x005944 jmp (a0) (stack untouched) */

@@ -23,5 +23,5 @@ int Kk_0170F0(const f3mem_t *m, f3regs_t *r)
     } else {
         wr16(m, a2 + 0x5Au, 0x003Fu);                              /* 0x017118 move.w #$3f, $5a(a2) */
     }
-    return 0;                                                      /* 0x017114 / 0x01711E jmp $5cb4.w (stack untouched) */
+    { r->pc = 0x005CB4u; return 0; }                                                      /* 0x017114 / 0x01711E jmp $5cb4.w (stack untouched) */
 }

@@ -51,8 +51,10 @@ static int sub_001A3C(const f3mem_t *m, f3regs_t *r)
     if (rd16(m, a5 - 0x1E76u) == 2u) {                             /* 0x001A3C cmpi.w #$2,-$1e76(a5) ; 0x001A42 bne.b $1a54 */
         uint8_t t = (uint8_t)(rd8(m, a5 - 0x1E60u) + 1u);          /* 0x001A44 addq.b #$1,-$1e60(a5) */
         wr8(m, a5 - 0x1E60u, t);
-        if (t == 0x1Eu)                                            /* 0x001A48 cmpi.b #$1e,-$1e60(a5) ; 0x001A4E beq.w $1abc */
-            return -1;                                             /* 0x001ABC (no capture reaches it yet, not counted) */
+        if (t == 0x1Eu) {                                            /* 0x001A48 cmpi.b #$1e,-$1e60(a5) ; 0x001A4E beq.w $1abc */
+            r->pc = 0x001ABCu;                                     /* coin 1 jammed: never comes back */
+            return Kk_001ABC(m, r) < 0 ? -1 : 1;
+        }
     } else {
         wr8(m, a5 - 0x1E60u, 0u);                                  /* 0x001A54 clr.b -$1e60(a5) */
     }
@@ -65,8 +67,10 @@ int Kk_00163A(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     push_long(m, r, 0x0000163Eu);                                  /* 0x00163A jsr $1a3c(pc) */
-    if (sub_001A3C(m, r) < 0)
-        return -1;
+    {
+        int rc = sub_001A3C(m, r);
+        if (rc != 0) return rc < 0 ? -1 : 0;
+    }
 
     if (rd16(m, a5 - 0x1E76u) == 0u) {                             /* 0x00163E cmpi.w #$0,-$1e76(a5) ; 0x001644 bne.b $1670 */
         wr8(m, a5 - 0x1E5Cu, (uint8_t)(rd8(m, a5 - 0x1E5Cu) + 1u)); /* 0x001646 addq.b #$1,-$1e5c(a5) */

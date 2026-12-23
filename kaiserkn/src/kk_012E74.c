@@ -56,6 +56,8 @@ L_00605A:
     if (Kk_006066(m, r) < 0) {                                     /* 0x006066..0x00609A */
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
+    if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
     r->pc = 0x0000609Au;                                           /* jmp (a0) is left to the caller */
     return 0;
 }

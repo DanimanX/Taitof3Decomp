@@ -17,7 +17,7 @@ int Kk_00EF6A(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x0058B8..0x0058BE btst.b #$7,$0(a2) ; bne.w $5922 */
         if ((int32_t)rd32(m, a2 + 8u) <= 0) {                      /* 0x005922..0x005926 tst.l $8(a2) ; bgt.b $5930 */
             wr32(m, a2 + 8u, 0u);                                  /* 0x005928 clr.l $8(a2) */
-            return 0;                                              /* 0x00592C bra.w $5a70 */
+            { r->pc = 0x005A70u; return 0; }                                              /* 0x00592C bra.w $5a70 */
         }
     } else {
         wr16(m, a2 + 0x5Au, 0x0006u);                              /* 0x0058C0 move.w #$6,$5a(a2) */

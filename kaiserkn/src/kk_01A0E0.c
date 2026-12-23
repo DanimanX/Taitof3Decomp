@@ -20,7 +20,7 @@ int Kk_01A0E0(const f3mem_t *m, f3regs_t *r)
     case 0x0001A25Cu:
         return Kk_01A25C(m, r);
     default:
-        /* remaining 0x01A0F8 table entries (no capture reaches them yet, not counted) */
-        return -1;
+        r->pc = target;                                            /* the other states of the table: their routines go on */
+        return 0;
     }
 }

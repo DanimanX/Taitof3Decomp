@@ -1,6 +1,20 @@
 /* ROM 0x00EEF0: initialize victory/pose state 0x47 on fighter A2 and run animation loop via Kk_0066DE until A2+0x5E != 0. */
 #include "kk_auto.h"
 
+/* jsr $66de.w: 0 = the step is done, 1 = the task waits for the next frame inside it, -1 = failure below it */
+static int step_0066DE(const f3mem_t *m, f3regs_t *r, uint32_t ret)
+{
+    uint32_t sp = r->a[7];
+
+    push_long(m, r, ret);
+    if (Kk_0066DE(m, r) >= 0) return 0;
+    if (r->a[7] != sp - 4u) return -1;
+    push_word(m, r, 1u);                                           /* 0x006902 move.w #$1, -(a7) */
+    push_long(m, r, 0x0000690Au);                                  /* 0x006906 jsr $a86.w */
+    r->pc = 0x000A86u;
+    return 1;
+}
+
 int Kk_00EEF0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -34,9 +48,9 @@ int Kk_00EEF0(const f3mem_t *m, f3regs_t *r)
 
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x00EF3C..0x00EF40 tst.w $5e(a2) ; beq.b $ef4e */
         wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu)); /* 0x00EF4E ori.b #$f, $67(a2) */
-        push_long(m, r, 0x0000EF58u);                              /* 0x00EF54 jsr $66de.w */
-        if (Kk_0066DE(m, r) < 0) {
-            return -1;
+        { /* 0x00EF54 jsr $66de.w */
+            int st = step_0066DE(m, r, 0x0000EF58u);
+            if (st != 0) return st < 0 ? -1 : 0;
         }
     }
 

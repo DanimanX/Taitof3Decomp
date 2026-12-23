@@ -6,7 +6,6 @@ int Kk_04D2A8(const f3mem_t *m, f3regs_t *r)
     int32_t d1 = (int32_t)r->d[1] - 0x0000E000;                    /* 0x04D2A8 subi.l #$e000,d1 */
     uint32_t d2 = r->d[2] + r->d[0];                               /* 0x04D2AE add.l d0,d2 */
     int32_t d3 = (int32_t)r->d[3] + d1;                            /* 0x04D2B0 add.l d1,d3 */
-    (void)m;
 
     r->d[1] = (uint32_t)d1;
     r->d[2] = d2;
@@ -31,11 +30,14 @@ int Kk_04D2A8(const f3mem_t *m, f3regs_t *r)
         d5 = (d5 & 0xFFFF0000u) | (uint16_t)((d5 & 0xFFFFu) + 1u); /* 0x04D2CC addq.w #1,d5 */
         r->d[5] = d5;
         if ((uint16_t)d5 == 3u) {                                  /* 0x04D2CE..0x04D2D2 cmpi.w #3,d5 ; bne.b $4d2dc */
-            /* 0x04D2D4 addq.l #4,a7 ; move.w #$ffff,(a6) ; bra.b $4d29e (despawn tail loop) */
-            return -1;
+            r->a[7] += 4u;                                         /* 0x04D2D4 addq.l #4,a7 */
+            wr16(m, r->a[6], 0xFFFFu);                             /* 0x04D2D6 move.w #$ffff,(a6) */
+            r->pc = 0x04D29Eu;                                     /* 0x04D2DA bra.b $4d29e: the loop of 0x04D264 goes on */
+            return 0;
         }
     }
 
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x04D2DC rts */
     return 0;
 }

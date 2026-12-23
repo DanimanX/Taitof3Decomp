@@ -45,9 +45,9 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
             }
         }
         push_long(m, r, 0x00005C72u);                              /* 0x005C6E jsr $66de(pc) */
-        if (Kk_0066DE(m, r) < 0) {
-            return -1;
-        }
+        r->pc = 0x0066DEu;
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* yielded */
         if (rd8(m, a5 + 0x139Au) == 0u &&                          /* 0x005C72..0x005C76 tst.b $139a(a5) ; bne.b $5c20 */
             rd8(m, r->a[4] + 6u) != 0u) {                          /* 0x005C78..0x005C7C tst.b $6(a4) ; beq.b $5c20 */
             if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                 /* 0x005C7E..0x005C84 btst.b #$5,$1(a2) ; bne.b $5c4c */
@@ -76,8 +76,8 @@ int Kk_00EF8A(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x00EF8A..0x00EF90 btst.b #$7,$0(a2) ; bne.w $f300 */
-        /* 0x00F300 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0000F300u;
+        return Kk_00F300(m, r);
     }
 
     push_long(m, r, 0x0000EF98u);                                  /* 0x00EF94 jsr $6a32.w */

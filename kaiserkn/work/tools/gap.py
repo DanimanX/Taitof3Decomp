@@ -18,6 +18,7 @@ instruction address (0xADDR comment) that sits on a line no passing capture exec
         kaiserkn/work/gaps_prev/). Creates the entry too when FUNC is a new file.
   gap.py fix FUNC draft.c      accept a BUG FIX that adds no bytes: a capture must fail with the
         installed C and pass with the draft
+  gap.py safe FUNC DRAFT        install an edit that no capture can tell apart yet (caller test, comment): all captures must still pass
   gap.py register FUNC TAG     make a capture a permanent test when the INSTALLED C passes it (C was right, only the capture was missing)
   gap.py drop FUNC TAG         delete one of YOUR gap captures that is not installed
   gap.py fulltest              (orchestrator) incremental full test"""
@@ -200,7 +201,7 @@ def executed_claims(text, ex):
     return good
 
 
-def check(func, src, quiet=False, fix=False):
+def check(func, src, quiet=False, fix=False, safe=False):
     text = open(src).read(); old = f"kaiserkn/src/kk_{func}.c"
     if not re.search(rf"\bint Kk_{func}\(", text): print(f"RESULT {func}: REFUSED (no int Kk_{func}())"); return None
     I = insns(); before = tree_claims() & I.keys(); val = validated()
@@ -223,6 +224,9 @@ def check(func, src, quiet=False, fix=False):
         print(f"  {sum(I[x] for x in dead)} bytes claimed as translated but NEVER EXECUTED by a capture (capture them, or mark those "
               "lines '(no capture reaches it yet, not counted)'):", " ".join(f"{x:06X}" for x in dead[:60]))
     if loss: print(f"  {loss} bytes no longer claimed:", " ".join(f"{x:06X}" for x in sorted(lost)[:40]))
+    if safe:  # no new behaviour that a capture could show yet (a caller test, a comment): everything passes and nothing is lost
+        ok = ok and not dead and not loss
+        print(f"RESULT {func}: " + ("OK (safe)" if ok else "NOT ACCEPTABLE as a safe edit")); return 0 if ok else None
     if fix:   # bug fix without new bytes: the installed C must fail a capture that the draft passes
         ires, _, _ = run_all(func, old, cov=False)
         bad = [os.path.basename(p) for p, (a, n, u, _) in (ires or {}).items() if n == 0 or a != n or u]
@@ -234,9 +238,9 @@ def check(func, src, quiet=False, fix=False):
     return gain - loss if ok else None
 
 
-def accept(func, src, fix=False):
+def accept(func, src, fix=False, safe=False):
     tested = {p for p, _ in captures(func)}          # a capture made while the check runs is not tested yet: do not register it
-    if check(func, src, quiet=True, fix=fix) is None: print("REFUSED"); return 1
+    if check(func, src, quiet=True, fix=fix, safe=safe) is None: print("REFUSED"); return 1
     dst = f"kaiserkn/src/kk_{func}.c"; isnew = not os.path.exists(dst)
     if isnew:
         stub = f"build/gapnull_{func}_{os.getpid()}.c"; weak = False
@@ -392,6 +396,7 @@ if __name__ == "__main__":
     elif a[:1] == ["check"] and len(a) == 3: sys.exit(0 if check(a[1], a[2]) is not None else 1)
     elif a[:1] == ["accept"] and len(a) == 3: sys.exit(accept(a[1], a[2]))
     elif a[:1] == ["fix"] and len(a) == 3: sys.exit(accept(a[1], a[2], fix=True))
+    elif a[:1] == ["safe"] and len(a) == 3: sys.exit(accept(a[1], a[2], safe=True))
     elif a[:1] == ["drop"] and len(a) == 3: drop(a[1], a[2])
     elif a[:1] == ["register"] and len(a) == 3: sys.exit(register(a[1], a[2]))
     elif a == ["fulltest"]: sys.exit(fulltest())

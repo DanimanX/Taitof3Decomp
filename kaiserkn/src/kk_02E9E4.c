@@ -28,5 +28,5 @@ int Kk_02E9E4(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
 
-    return 0;                                                      /* 0x02E9FC bra.w $2e88c (stack untouched) */
+    { r->pc = 0x02E88Cu; return 0; }                                                      /* 0x02E9FC bra.w $2e88c (stack untouched) */
 }

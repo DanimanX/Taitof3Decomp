@@ -12,5 +12,5 @@ int Kk_036966(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
 
-    return 0;                                                      /* 0x036976 bra.w $367d6 (explicit exit) */
+    { r->pc = 0x0367D6u; return 0; }                                                      /* 0x036976 bra.w $367d6 (explicit exit) */
 }

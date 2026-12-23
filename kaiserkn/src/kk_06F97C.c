@@ -31,8 +31,10 @@ static int sKk_002D2C(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                  /* 0x002CAC rts */
 
     if (i == 16) {                                                  /* 0x002D30 bne.w $2c8c */
-        /* 0x002C8C (no capture reaches it yet, not counted) */
-        return -1;
+        r->a[0] = rd32(m, r->a[7]);                                 /* 0x002C8C movem.l (a7)+, a0-a1 */
+        r->a[1] = rd32(m, r->a[7] + 4u);
+        r->a[7] += 12u;                                             /* 0x002C90 rts: all 16 slots busy, this step is lost */
+        return 0;
     }
 
     r->a[1] = 0x00002DF6u;                                          /* 0x002D34 lea.l $2df6(pc), a1 */
@@ -46,8 +48,7 @@ static int sKk_002D2C(const f3mem_t *m, f3regs_t *r)
     d1 = set_word(d1, rd16(m, a5 - 0x016Cu));                       /* 0x002CB0 move.w -$16c(a5), d1 */
     d1 = set_word(d1, (uint16_t)(d1 + 1u));                         /* 0x002CB4 addq.w #$1, d1 */
     if ((uint16_t)d1 == 0u) {                                       /* 0x002CB6 bne.b $2cba */
-        /* 0x002CB8 (no capture reaches it yet, not counted) */
-        return -1;
+        d1 = 1u;                                                    /* 0x002CB8 moveq #$1, d1 */
     }
     wr16(m, a5 - 0x016Cu, (uint16_t)d1);                            /* 0x002CBA move.w d1, -$16c(a5) */
     wr16(m, a0, (uint16_t)d1);                                      /* 0x002CBE move.w d1, (a0) */

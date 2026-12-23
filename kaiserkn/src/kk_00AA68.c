@@ -63,6 +63,13 @@ static int draw_banner(const f3mem_t *m, f3regs_t *r, uint16_t id, uint32_t ret)
     return Kk_003E3C(m, r);
 }
 
+/* The callee refused: the ROM writes an error code and hangs at 0x003E26 (D0 not a sprite code) or 0x003E30 (list full) */
+static int sprite_error(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = (uint16_t)r->d[0] >= 0x1527u ? 0x003E1Eu : 0x003E28u;
+    return Kk_003E1E(m, r);
+}
+
 int Kk_00AA68(const f3mem_t *m, f3regs_t *r)
 {
     int request;
@@ -169,7 +176,7 @@ ask:
     r->d[5] = set_word(r->d[5], 0x340u);                        /* 0x00AA96 */
     push_long(m, r, 0x00AA9Eu);                                 /* 0x00AA9A */
     if (Kk_003E3C(m, r) < 0)
-        return -1;
+        return sprite_error(m, r);
     push_long(m, r, r->d[2]);                                   /* 0x00AA9E */
     r->d[0] = set_word(r->d[0], 0x133Bu);                       /* 0x00AAA2 */
     r->d[0] = set_word(r->d[0], r->d[0] + r->d[6]);              /* 0x00AAA6 */
@@ -178,7 +185,7 @@ ask:
     r->d[5] = set_word(r->d[5], 0x340u);                        /* 0x00AAB0 */
     push_long(m, r, 0x00AAB8u);                                 /* 0x00AAB4 */
     if (Kk_003E3C(m, r) < 0)
-        return -1;
+        return sprite_error(m, r);
     r->d[2] = rd32(m, r->a[7]);                                 /* 0x00AAB8 */
     r->a[7] += 4u;
     push_long(m, r, 0x00AAC0u);                                 /* 0x00AABC */

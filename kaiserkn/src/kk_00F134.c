@@ -7,8 +7,8 @@ int Kk_00F134(const f3mem_t *m, f3regs_t *r)
     int16_t dist;
 
     if ((rd8(m, a2 + 0u) & 0x80u) != 0u) {                         /* 0x00F134..0x00F13A btst.b #$7,$0(a2) ; bne.w $f3f8 */
-        /* 0x00F3F8 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0000F3F8u;
+        return Kk_00F300(m, r);                                    /* its entry 0x00F3F8 */
     }
 
     push_long(m, r, 0x0000F142u);                                  /* 0x00F13E jsr $6a32.w */

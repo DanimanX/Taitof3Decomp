@@ -85,7 +85,7 @@ static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
     if (Kk_002578(m, r) < 0) return -1;
     push_long(m, r, 0x0000263Eu);                                  /* 0x00263A jsr $25da(pc) */
     if (Kk_0025DA(m, r) < 0) return -1;
-    r->a[7] += 4u;                                                 /* 0x00263E..0x00265C bra.b $265c; rts */
+    r->a[7] += 4u;                                                 /* 0x00263E bra.b $265c ; 0x00265C rts */
     return 0;
 }
 

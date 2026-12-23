@@ -224,8 +224,13 @@ static int sKk_005A76(const f3mem_t *m, f3regs_t *r)
         { r->pc = r->a[0]; return 0; }                                                  /* 0x005B04 jmp (a0) (stack untouched) */
     }
 
-    /* 0x005B06 (no capture reaches it yet, not counted) */
-    return -1;
+    wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));     /* 0x005B06 ori.b #$f, $67(a2) */
+    push_long(m, r, 0x00005B10u);                                  /* 0x005B0C jsr $66de(pc) */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                              /* yielded: the task resumes at 0x005B10 */
+    r->pc = 0x005B10u;
+    return Kk_005A74(m, r);                                        /* its entry 0x005B10 */
 }
 
 /* ROM 0x01243C: initialize fighter air attack state 0x47 and check AI/input cancel (D0=0) or anim end (D0=-1). */
@@ -283,8 +288,11 @@ static int sKk_01243C(const f3mem_t *m, f3regs_t *r)
             return 0;
         }
 
-        /* 0x0124C4 (no capture reaches it yet, not counted) */
-        return -1;
+        wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu)); /* 0x0124C4 ori.b #$f, $67(a2) */
+        push_long(m, r, 0x000124CEu);                              /* 0x0124CA jsr $66de.w ; 0x0124CE bra.b $12488 */
+        r->pc = 0x0066DEu;
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* yielded */
     }
 }
 
@@ -321,9 +329,9 @@ static int sKk_0058B8(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA2u));                      /* 0x005930 move.w $a2(a2),$62(a2) */
     push_long(m, r, 0x0000593Au);                                  /* 0x005936 jsr $66de(pc) */
-    if (Kk_0066DE(m, r) < 0) {
-        return -1;
-    }
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* yielded */
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x00593A move.w $62(a2),$a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005940 movea.l $78(a2),a0 */
     { r->pc = r->a[0]; return 0; }                                                      /* 0x005944 jmp (a0) (stack untouched) */
@@ -346,9 +354,9 @@ static int sKk_005960(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA2u));                      /* 0x0059F8 move.w $a2(a2),$62(a2) */
     push_long(m, r, 0x00005A02u);                                  /* 0x0059FE jsr $66de(pc) */
-    if (Kk_0066DE(m, r) < 0) {
-        return -1;
-    }
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* yielded */
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x005A02 move.w $62(a2),$a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005A08 movea.l $78(a2),a0 */
     { r->pc = r->a[0]; return 0; }                                                      /* 0x005A0C jmp (a0) (stack untouched) */
@@ -361,9 +369,8 @@ int Kk_0124EC(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x0124EC..0x0124F2 btst.b #$7,$0(a2) ; bne.b $12504 */
         push_long(m, r, 0x000124F8u);                              /* 0x0124F4 jsr $1243c(pc) */
-        if (sKk_01243C(m, r) < 0) {
-            return -1;
-        }
+        if (sKk_01243C(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* yielded inside */
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x0124F8..0x0124FA tst.w d0 ; bpl.w $12384 */
             { r->pc = 0x012384u; return 0; }                                              /* exits to 0x012384 (stack untouched) */
         }

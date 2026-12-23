@@ -49,6 +49,7 @@ int Kk_01B076(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01AF7Cu: goto L_01AF7C;                                     /* from the start of the throw in Kk_01AE40 / Kk_01AE8A */
     case 0x01B128u: goto L_01B128;
     case 0x01B1BAu: goto L_01B1BA;
     default: goto L_01B076;

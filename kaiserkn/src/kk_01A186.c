@@ -32,7 +32,7 @@ static int sKk_006008(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x006054 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x006058 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x006058 jmp (a0) (stack untouched) */
 }
 
 /* ROM 0x005A0E: run standing turn-around anim 0x09 on fighter A2 via 0x0066D0/0x0066DE and tail-jump to ($78(A2)). */
@@ -70,7 +70,7 @@ static int sKk_005A0E(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005A6A movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005A6E jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005A6E jmp (a0) (stack untouched) */
 }
 
 /* ROM 0x005606: run fighter idle state (dispatching stand-up, turn-around, and crouch-exit substates), exiting via jmp ($78(A2)). */
@@ -117,7 +117,7 @@ int Kk_01A186(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005670 movea.l $78(a2),a0 */
-        return 0;                                                  /* 0x005674 jmp (a0) (stack untouched) */
+        { r->pc = r->a[0]; return 0; }                                                  /* 0x005674 jmp (a0) (stack untouched) */
     }
 
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0x96u));                      /* 0x005676 move.w $96(a2),$62(a2) */
@@ -131,5 +131,5 @@ int Kk_01A186(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x00568A movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x00568E jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x00568E jmp (a0) (stack untouched) */
 }

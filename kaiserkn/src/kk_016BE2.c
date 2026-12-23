@@ -32,7 +32,7 @@ static int sKk_006008(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x006054 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x006058 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x006058 jmp (a0) (stack untouched) */
 }
 
 /* ROM 0x005708: shared walk tail — update facing via 0x0076F0, apply signed X velocity D0 to A2+0x34, tick anim via 0x0066D0/0x0066DE with counter A2+0x98, and exit via jmp ($78(A2)). */
@@ -79,7 +79,7 @@ static int sKk_005708(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x98u, rd16(m, a2 + 0x62u));                      /* 0x00575C move.w $62(a2),$98(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005762 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005766 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005766 jmp (a0) (stack untouched) */
 }
 
 /* ROM 0x00569C: check opponent attack/projectile proximity to enter standing guard (0x005FA4), continue guard (0x006008), or walk backward at -3/4 speed. */

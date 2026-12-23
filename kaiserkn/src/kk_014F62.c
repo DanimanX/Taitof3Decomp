@@ -1,30 +1,10 @@
 /* ROM 0x014F62: start fighter attack state (lookup script A4, SFX 0x14, set gravity -0x6000 and state 7, face opponent, negate X vel if facing right, advance 0x0066DE until yield at 0x000A86). */
 #include "kk_auto.h"
 
-/* 0x03C558 keeps D0 as a long; Kk_0066DE's static copy truncates it to a word, so redo the high
- * halves of the hitbox entries and of D0 (same fix as kk_01113E). hi = D0's high word before. */
-static void s_fix_03c558(const f3mem_t *m, f3regs_t *r, uint32_t hi)
-{
-    uint32_t a2 = r->a[2], hb, e, n, i;
-    if (rd8(m, a2) & 0x04u) return;                                /* 0x0068DE: not called */
-    hb = rd32(m, r->a[4] + 8u);
-    if (hb == 0u) return;                                          /* 0x03C56C */
-    if (!(rd8(m, a2 + 0x0Cu) & 0x01u)) {                           /* 0x03C5A8..0x03C5BC */
-        n = (uint32_t)rd16(m, hb) + 1u;
-        e = rd32(m, r->a[5] + 0x40F8u) - n * 8u;
-        for (i = 0; i < n; i++) {
-            uint16_t x = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, hb + 2u + i * 8u) - rd16(m, hb + 4u + i * 8u));
-            wr16(m, e + i * 8u, x);
-            hi = (uint32_t)x << 16;
-        }
-    }
-    r->d[0] = hi | (r->d[0] & 0xFFFFu);
-}
-
 int Kk_014F62(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
-    uint32_t sp, hi;
+    uint32_t sp;
 
     push_long(m, r, 0x00014F66u);                                  /* 0x014F62 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
@@ -55,11 +35,9 @@ int Kk_014F62(const f3mem_t *m, f3regs_t *r)
     }
 
     sp = r->a[7];
-    hi = r->d[0] & 0xFFFF0000u;
     push_long(m, r, 0x00014FEEu);                                  /* 0x014FEA jsr $66de.w */
     if (Kk_0066DE(m, r) < 0) {
         if (r->a[7] != sp - 4u) return -1;
-        s_fix_03c558(m, r, hi);
         push_word(m, r, 1u);                                       /* 0x006902 move.w #$1, -(a7) */
         push_long(m, r, 0x0000690Au);                              /* 0x006906 jsr $a86.w */
         r->pc = 0x000A86u;

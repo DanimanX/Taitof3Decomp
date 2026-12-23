@@ -48,5 +48,5 @@ int Kk_005FA4(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x9Cu, rd16(m, a2 + 0x62u));                      /* 0x005FFC move.w $62(a2), $9c(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x006002 movea.l $78(a2), a0 */
-    return 0;                                                      /* 0x006006 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x006006 jmp (a0) (stack untouched) */
 }

@@ -210,8 +210,9 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
             if (d2w == 0u) return -1;
             q = r->d[0] / d2w;
             rem = r->d[0] % d2w;
-            d0w = (uint16_t)q;
-            r->d[0] = (rem << 16) | d0w;
+            if (q <= 0xFFFFu)                    /* on overflow d0 keeps its value */
+                r->d[0] = (rem << 16) | q;
+            d0w = (uint16_t)r->d[0];
             /* 0x047C0E swap d2 */
             r->d[2] = (r->d[2] >> 16) | (r->d[2] << 16);
             /* 0x047C10 neg.w d0 */
@@ -275,8 +276,9 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
         if (d2w == 0u) return -1;
         q = r->d[0] / d2w;
         rem = r->d[0] % d2w;
-        d0w = (uint16_t)q;
-        r->d[0] = (rem << 16) | d0w;
+        if (q <= 0xFFFFu)                    /* on overflow d0 keeps its value */
+            r->d[0] = (rem << 16) | q;
+        d0w = (uint16_t)r->d[0];
         /* 0x047C48 swap d2 */
         r->d[2] = (r->d[2] >> 16) | (r->d[2] << 16);
         /* 0x047C4A neg.w d0 */

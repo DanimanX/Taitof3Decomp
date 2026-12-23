@@ -46,6 +46,7 @@ L_0164EA:
     push_long(m, r, 0x016528u);                                        /* 0x016524 jsr $76f0.w */
     if (Kk_0076F0(m, r) < 0) return -1;
     r->d[7] = 0x0u;                                                    /* 0x016528 moveq #$0, d7 */
+L_01652A:
     if (rd16(m, a2 + 0x5Eu) != 0u) goto L_016622;                      /* 0x01652A..0x01652E tst.w $5e(a2) ; bne.w $16622 */
     if ((rd8(m, a2 + 0x02u) & 0x08u) != 0u) goto L_0165A4;             /* 0x016532..0x016538 btst.b #$3, $2(a2) ; bne.b $165a4 */
     if (rd8(m, r->a[4] + 0x06u) == 0u) goto L_016612;                  /* 0x01653A..0x01653E tst.b $6(a4) ; beq.w $16612 */
@@ -60,7 +61,9 @@ L_016612:
     r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at the return address */
-    return tail(m, r, Kk_01661A, 0x01661Au);
+    r->d[6] = rd32(m, r->a[7]);                                        /* 0x01661A movem.l (a7)+, d6 */
+    r->a[7] += 4u;
+    goto L_01652A;                                                     /* 0x01661E bra.w $1652a */
 L_016622:
     wr8(m, a2 + 0x02u, (uint8_t)(rd8(m, a2 + 0x02u) & 0xF7u));         /* 0x016622 bclr.b #$3, $2(a2) */
     wr16(m, a2 + 0x5Cu, 0u);                                           /* 0x016628 clr.w $5c(a2) */

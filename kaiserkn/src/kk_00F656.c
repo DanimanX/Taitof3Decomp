@@ -227,7 +227,7 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
         wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x80u));                /* 0x005AF6 bclr.b #$7,$0(a2) */
         wr16(m, a2 + 0x5Eu, 0u);                                   /* 0x005AFC clr.w $5e(a2) */
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005B00 movea.l $78(a2),a0 */
-        return 0;                                                  /* 0x005B04 jmp (a0) (stack untouched) */
+        { r->pc = r->a[0]; return 0; }                          /* 0x005B04 jmp (a0) (stack untouched) */
     }
 
     /* 0x005B06 (no capture reaches it yet, not counted) */
@@ -288,7 +288,7 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
             r->d[0] = rd32(m, a2 + 0x66u) & 0x70700707u;
             if (r->d[0] == r->d[7]) {
                 r->a[0] = rd32(m, a2 + 0x78u);
-                return 0;                                          /* 0x005C98 jmp (a0) (stack untouched) */
+                { r->pc = r->a[0]; return 0; }                  /* 0x005C98 jmp (a0) (stack untouched) */
             }
         }
     }
@@ -300,7 +300,7 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
     }
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x005C64 clr.w $5e(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005C68 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005C6C jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x005C6C jmp (a0) (stack untouched) */
 }
 
 /* ROM 0x005CD6: run airborne attack animation loop via 0x0066DE until cancelled or landed (0x005A70). */
@@ -327,7 +327,7 @@ static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));  /* 0x005D0C bclr.b #$5,$1(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x005D12 clr.w $5e(a2) */
             r->a[0] = rd32(m, a2 + 0x78u);                         /* 0x005D16 movea.l $78(a2),a0 */
-            return 0;                                              /* 0x005D1A jmp (a0) (stack untouched) */
+            { r->pc = r->a[0]; return 0; }                      /* 0x005D1A jmp (a0) (stack untouched) */
         }
         if ((int32_t)rd32(m, a2 + 8u) <= 0) {                      /* 0x005CF8..0x005CFC tst.l $8(a2) ; bgt.b $5d06 */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x005CFE clr.w $5c(a2) */

@@ -331,6 +331,7 @@ int Kk_015536(const f3mem_t *m, f3regs_t *r)
         if (Kk_01544E(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                         /* yielded inside the callee: the task goes on there */
 resume:
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x015542..0x015544 tst.w d0 ; bpl.w $153a4 */
             r->pc = 0x0153A4u;

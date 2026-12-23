@@ -39,7 +39,7 @@ L_020DB4:
     a4 = r->a[4];
     if (rd16(m, a2 + 0x64u) == 0u) {                               /* 0x020DB6..0x020DBA tst.w $64(a2); bne.b $20d78 */
         if ((rd8(m, a5 + 0x13A9u) & 0x01u) == 0u) {                /* 0x020DBC..0x020DC2 btst #$0,$13a9(a5); bne.b $20d78 */
-            a4 = (uint32_t)(int32_t)(int16_t)((int16_t)a4 + 1);    /* 0x020DC4 addq.w #$1, a4 */
+            a4 += 1u;                                             /* 0x020DC4 addq.w #$1, a4 */
             r->a[4] = a4;
         }
     }

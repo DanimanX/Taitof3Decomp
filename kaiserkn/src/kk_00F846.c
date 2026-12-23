@@ -156,7 +156,7 @@ static int sKk_006150(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x006230 movea.l $78(a2), a0 */
-        return 0;                                                  /* 0x006234 jmp (a0) (stack untouched) */
+        { r->pc = r->a[0]; return 0; }                          /* 0x006234 jmp (a0) (stack untouched) */
     }
 
     /* 0x006236 (no capture reaches it yet, not counted) */

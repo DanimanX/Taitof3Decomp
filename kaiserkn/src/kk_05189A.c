@@ -16,5 +16,6 @@ int Kk_05189A(const f3mem_t *m, f3regs_t *r)
     if (rc < 0) {
         return rc;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     return Kk_0515EE(m, r);                                        /* 0x0518BC jmp $515ee.l */
 }

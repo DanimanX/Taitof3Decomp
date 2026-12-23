@@ -69,8 +69,7 @@ int Kk_08544E(const f3mem_t *m, f3regs_t *r)
     uint16_t scroll_x = rd16(m, a5 - 0x7EC4u);
     uint16_t scroll_y = rd16(m, a5 - 0x7ECCu);
 
-    r->d[0] = (uint32_t)rem << 16 | (d0 / 6u);
-    r->d[0] = set_word(r->d[0], 0x130Au);                          /* 0x085468 move.w #$130a,d0 */
+    r->d[0] = ((d0 / 6u) << 16) | 0x130Au;                         /* the swap left the quotient in the high word ; 0x085468 move.w #$130a,d0 */
     r->d[6] = set_word(r->d[6], d6w);
     r->a[4] = a4;
 

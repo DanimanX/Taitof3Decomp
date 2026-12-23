@@ -68,7 +68,7 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
     }
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x005C64 clr.w $5e(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005C68 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005C6C jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x005C6C jmp (a0) (stack untouched) */
 }
 
 int Kk_00F53A(const f3mem_t *m, f3regs_t *r)

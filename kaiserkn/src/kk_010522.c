@@ -1,26 +1,6 @@
 /* ROM 0x010522: fighter jump-back/air action handler; calls 0x010490 if bit 7 of A2+0 is clear, then dispatches to 0x0058B8 (landing/continue) or 0x010572 (double-jump via 0x005946/0x005960/0x00597A). */
 #include "kk_auto.h"
 
-/* 0x03C558 keeps D0 as a long; Kk_0066DE's static copy truncates it to a word, so redo the high
- * halves of the hitbox entries and of D0 (same fix as kk_01697E). */
-static void s_fix_03c558_010522(const f3mem_t *m, f3regs_t *r, uint32_t hi)
-{
-    uint32_t a2 = r->a[2], hb, e, n, i;
-    if (rd8(m, a2) & 0x04u) return;                                /* 0x0068DE: not called */
-    hb = rd32(m, r->a[4] + 8u);
-    if (hb == 0u) return;                                          /* 0x03C56C */
-    if (!(rd8(m, a2 + 0x0Cu) & 0x01u)) {                           /* 0x03C5A8..0x03C5BC */
-        n = (uint32_t)rd16(m, hb) + 1u;
-        e = rd32(m, r->a[5] + 0x40F8u) - n * 8u;
-        for (i = 0; i < n; i++) {
-            uint16_t x = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, hb + 2u + i * 8u) - rd16(m, hb + 4u + i * 8u));
-            wr16(m, e + i * 8u, x);
-            hi = (uint32_t)x << 16;
-        }
-    }
-    r->d[0] = (r->d[0] & 0x0000FFFFu) | hi;
-}
-
 /* ROM 0x096C5C: copy a length-prefixed packet from A5+0x76A2 into DPRAM ring A1+D1.w. */
 static void sKk_096C5C(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
                        uint32_t a1, uint16_t *d1_w)
@@ -315,7 +295,7 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x5Eu, 0u);                                   /* 0x005AFC clr.w $5e(a2) */
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005B00 movea.l $78(a2),a0 */
         r->pc = 0x00005B04u;
-        return 0;                                                  /* 0x005B04 jmp (a0) */
+        { r->pc = r->a[0]; return 0; }                                                  /* 0x005B04 jmp (a0) */
     }
 
     /* 0x005B06 (no capture reaches it yet, not counted) */
@@ -381,14 +361,12 @@ static int sKk_005946_common(const f3mem_t *m, f3regs_t *r, int mode)
 
 step_anim: {
     uint32_t sp = r->a[7];
-    uint32_t hi = r->d[0] & 0xFFFF0000u;
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA2u));                      /* 0x0059F8 move.w $a2(a2), $62(a2) */
     push_long(m, r, 0x00005A02u);                                  /* 0x0059FE jsr $66de(pc) */
     if (Kk_0066DE(m, r) < 0) {
         if (r->a[7] != sp - 4u) {
             return -1;
         }
-        s_fix_03c558_010522(m, r, hi);
         push_word(m, r, 1u);                                       /* 0x006902 move.w #$1, -(a7) */
         push_long(m, r, 0x0000690Au);                              /* 0x006906 jsr $a86.w */
         r->pc = 0x00000A86u;
@@ -397,7 +375,7 @@ step_anim: {
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x005A02 move.w $62(a2), $a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005A08 movea.l $78(a2), a0 */
     r->pc = 0x00005A0Cu;
-    return 0;                                                      /* 0x005A0C jmp (a0) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005A0C jmp (a0) */
 }
 }
 
@@ -411,6 +389,7 @@ int Kk_010522(const f3mem_t *m, f3regs_t *r)
         if (Kk_010490(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee: the task goes on there */
     }
 
     b = (uint8_t)((uint8_t)(~rd8(m, a2 + 0x66u)) & 0x01u);         /* 0x01052E..0x010534 */

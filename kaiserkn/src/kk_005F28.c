@@ -22,7 +22,7 @@ int Kk_005F28(const f3mem_t *m, f3regs_t *r)
     uint32_t entry_sp = r->a[7];
     uint32_t a6 = r->a[6];
     uint32_t a5 = r->a[5];
-    uint32_t a2 = r->a[2];
+    
     uint32_t a3 = r->a[3];
     uint32_t a4 = r->a[4];
     uint32_t d0;
@@ -67,7 +67,7 @@ int Kk_005F28(const f3mem_t *m, f3regs_t *r)
     r->d[0] = 0;
 
     /* 0x005F5A: move.w $ae(a2), d1 */
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint32_t)rd16(m, a2 + 0x00AEu);
+    r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint32_t)rd16(m, r->a[2] + 0x00AEu);
 
     /* 0x005F5E: movem.l a1, -(a7) */
     r->a[7] -= 4;
@@ -105,7 +105,7 @@ skip_block:
     wr32(m, r->a[7], r->a[1]);
 
     /* 0x005F84: movea.l $6c(a2), a1 */
-    r->a[1] = rd32(m, a2 + 0x006Cu);
+    r->a[1] = rd32(m, r->a[2] + 0x006Cu);
 
     /* 0x005F88: jsr $3cf3e.l */
     push_long(m, r, 0x005F8E);
@@ -125,7 +125,7 @@ skip_block:
         wr8(m, a5 + 0x139Au, 0xFFu);
 
         /* 0x005F9C: move.w #$1e, $64(a2) */
-        wr16(m, a2 + 0x0064u, 0x001Eu);
+        wr16(m, r->a[2] + 0x0064u, 0x001Eu);
     }
 
 done:

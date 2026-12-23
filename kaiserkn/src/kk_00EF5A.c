@@ -44,5 +44,5 @@ int Kk_00EF5A(const f3mem_t *m, f3regs_t *r)
     }
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x00593A move.w $62(a2),$a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005940 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005944 jmp (a0) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x005944 jmp (a0) */
 }

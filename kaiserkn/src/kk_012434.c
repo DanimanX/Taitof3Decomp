@@ -48,7 +48,7 @@ static int sKk_00569C(const f3mem_t *m, f3regs_t *r)
             }
         }
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x006054 movea.l $78(a2),a0 */
-        return 0;                                                  /* 0x006058 jmp (a0) (stack untouched) */
+        { r->pc = r->a[0]; return 0; }                                                  /* 0x006058 jmp (a0) (stack untouched) */
     }
 
     push_long(m, r, 0x000056D4u);                                  /* 0x0056D0 jsr $774e(pc) */
@@ -113,7 +113,7 @@ L_56F6:
     }
     wr16(m, a2 + 0x98u, rd16(m, a2 + 0x62u));                      /* 0x00575C move.w $62(a2),$98(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005762 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005766 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005766 jmp (a0) (stack untouched) */
 }
 
 int Kk_012434(const f3mem_t *m, f3regs_t *r)

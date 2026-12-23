@@ -31,7 +31,7 @@ static int sKk_005606(const f3mem_t *m, f3regs_t *r)
             }
         }
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x006054 movea.l $78(a2), a0 */
-        return 0;                                                  /* 0x006058 jmp (a0) */
+        { r->pc = r->a[0]; return 0; }                                                  /* 0x006058 jmp (a0) */
     }
 
     if ((rd8(m, a2) & 0x08u) != 0u) {                              /* 0x005610..0x005616 btst.b #$3, $0(a2) ; bne.w $5a0e */
@@ -62,7 +62,7 @@ static int sKk_005606(const f3mem_t *m, f3regs_t *r)
             }
         }
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005A6A movea.l $78(a2), a0 */
-        return 0;                                                  /* 0x005A6E jmp (a0) */
+        { r->pc = r->a[0]; return 0; }                                                  /* 0x005A6E jmp (a0) */
     }
 
     if (rd16(m, a2 + 0xA4u) != 0u || rd16(m, a2 + 0x9Au) != 0u) {  /* 0x00561A..0x005626 tst.w $a4(a2) / tst.w $9a(a2) ; bne.w $5854 */
@@ -93,7 +93,7 @@ static int sKk_005606(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005670 movea.l $78(a2), a0 */
-        return 0;                                                  /* 0x005674 jmp (a0) */
+        { r->pc = r->a[0]; return 0; }                                                  /* 0x005674 jmp (a0) */
     }
 
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0x96u));                      /* 0x005676 move.w $96(a2), $62(a2) */
@@ -107,7 +107,7 @@ static int sKk_005606(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x00568A movea.l $78(a2), a0 */
-    return 0;                                                      /* 0x00568E jmp (a0) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x00568E jmp (a0) */
 }
 
 int Kk_01543E(const f3mem_t *m, f3regs_t *r)

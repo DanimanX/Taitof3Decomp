@@ -7,6 +7,7 @@ int Kk_072BDC(const f3mem_t *m, f3regs_t *r)
     uint32_t a0 = r->a[0], a1 = r->a[1];
     uint32_t d2 = r->d[2], d3 = r->d[3], d4 = r->d[4], d5 = r->d[5];
     uint16_t d6, d0, d1;
+    uint32_t prod;
 
     /* 0x072BDC: clr.b (a1)+ */
     wr8(m, a1, 0);
@@ -78,8 +79,9 @@ int Kk_072BDC(const f3mem_t *m, f3regs_t *r)
     d1 >>= 1;
     /* 0x072C24: add.w d0, d1 */
     d1 = (uint16_t)(d0 + d1);
-    /* 0x072C26: mulu.w d2, d1 */
-    d1 = (uint16_t)((uint16_t)d1 * (uint16_t)d2);
+    /* 0x072C26: mulu.w d2, d1 (32-bit product: its high half stays in d1) */
+    prod = (uint32_t)d1 * (uint16_t)d2;
+    d1 = (uint16_t)prod;
     /* 0x072C28: add.w d5, d1 */
     d1 = (uint16_t)(d1 + (uint16_t)d5);
     /* 0x072C2A: lsr.w #$8, d1 */
@@ -92,7 +94,7 @@ int Kk_072BDC(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
     r->a[1] = a1;
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0;
-    r->d[1] = (uint32_t)d1;
+    r->d[1] = (prod & 0xFFFF0000u) | d1;
     r->d[6] = (r->d[6] & 0xFFFF0000u) | d6;
     r->a[7] = r->a[7] + 4u;
     return 0;

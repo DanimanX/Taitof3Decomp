@@ -226,7 +226,7 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
         wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x80u));                /* 0x005AF6 bclr.b #$7,$0(a2) */
         wr16(m, a2 + 0x5Eu, 0u);                                   /* 0x005AFC clr.w $5e(a2) */
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005B00 movea.l $78(a2),a0 */
-        return 0;                                                  /* 0x005B04 jmp (a0) (stack untouched) */
+        { r->pc = r->a[0]; return 0; }                                                  /* 0x005B04 jmp (a0) (stack untouched) */
     }
 
     /* 0x005B06 (no capture reaches it yet, not counted) */
@@ -279,5 +279,5 @@ int Kk_013BDC(const f3mem_t *m, f3regs_t *r)
     }
     wr16(m, a2 + 0xA2u, rd16(m, a2 + 0x62u));                      /* 0x00593A move.w $62(a2),$a2(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005940 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x005944 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                                                      /* 0x005944 jmp (a0) (stack untouched) */
 }

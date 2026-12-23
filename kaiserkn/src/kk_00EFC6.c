@@ -74,7 +74,7 @@ static int ground_attack(const f3mem_t *m, f3regs_t *r)
     wr16(m, self + 0x5Eu, 0u);                                   /* 0x005BCE */
     wr16(m, self + 0x9Au, (rd8(m, self) & 0x40u) ? 0x32u : 0u); /* 0x005BD2..0x005BDE */
     r->a[0] = rd32(m, self + 0x78u);                             /* 0x005BE4 */
-    return 0;                                                    /* 0x005BE8 jmp (a0) */
+    { r->pc = r->a[0]; return 0; }                            /* 0x005BE8 jmp (a0) */
 }
 
 /* ROM 0x005CA8: step the airborne attack until another move or landing. */
@@ -107,7 +107,7 @@ static int air_attack(const f3mem_t *m, f3regs_t *r)
     wr8(m, self + 1u, rd8(m, self + 1u) & ~0x20u);               /* 0x005D0C */
     wr16(m, self + 0x5Eu, 0u);                                   /* 0x005D12 */
     r->a[0] = rd32(m, self + 0x78u);                             /* 0x005D16 */
-    return 0;                                                    /* 0x005D1A jmp (a0) */
+    { r->pc = r->a[0]; return 0; }                            /* 0x005D1A jmp (a0) */
 }
 
 int Kk_00EFC6(const f3mem_t *m, f3regs_t *r)

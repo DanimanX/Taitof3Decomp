@@ -46,7 +46,7 @@ L_A4F6:
     wr16(m, r->a[7], (uint16_t)r->d[7]);                              /* 0x00A4FA move.w d7,(a7) */
 L_A4FC:
     r->a[0] = 0x0000A56Au;                                            /* 0x00A4FC lea $a56a(pc),a0 */
-    if (rd8(m, r->a[5] + 0x1399u) == 1u)                              /* 0x00A500 cmpi.b #$1,$1399(a5) ; bne.b $a50c */
+    if (rd8(m, r->a[5] + 0x1399u) == 1u)                              /* 0x00A500 cmpi.b #$1,$1399(a5) ; 0x00A506 bne.b $a50c */
         r->a[0] = 0x0000A582u;                                        /* 0x00A508 lea $a582(pc),a0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x00B4u;                      /* 0x00A50C move.w #$b4,d0 */
     for (;;) {
@@ -58,13 +58,13 @@ L_A518:
         r->a[7] += 2u;                                                /* 0x00A518 addq.l #2,a7 */
         push_long(m, r, 0x00A51Eu);                                   /* 0x00A51A jsr $a558(pc) */
         read_code_a558(m, r);
-        if ((uint16_t)r->d[7] != rd16(m, r->a[7])) {                  /* 0x00A51E cmp.w (a7),d7 ; beq.b $a52c */
+        if ((uint16_t)r->d[7] != rd16(m, r->a[7])) {                  /* 0x00A51E cmp.w (a7),d7 ; 0x00A520 beq.b $a52c */
             wr16(m, r->a[7], (uint16_t)r->d[7]);                      /* 0x00A522 move.w d7,(a7) */
             uint16_t want = rd16(m, r->a[0]);                         /* 0x00A524 cmp.w (a0)+,d7 */
             r->a[0] += 2u;
             if ((uint16_t)r->d[7] != want)                            /* 0x00A526 bne.b $a530 */
                 break;
-            if (rd16(m, r->a[0]) == 0u)                               /* 0x00A528 tst.w (a0) ; beq.b $a53a */
+            if (rd16(m, r->a[0]) == 0u)                               /* 0x00A528 tst.w (a0) ; 0x00A52A beq.b $a53a */
                 goto L_A53A;
         }
         uint16_t c = (uint16_t)(r->d[0] - 1u);                        /* 0x00A52C dbra d0,$a510 */

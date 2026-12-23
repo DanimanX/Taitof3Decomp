@@ -68,5 +68,5 @@ int Kk_00609C(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x88u, 0u);                                       /* 0x0060EE clr.w $88(a2) */
     wr16(m, a2 + 0x86u, 0u);                                       /* 0x0060F2 clr.w $86(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x0060F6 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x0060FA jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x0060FA jmp (a0) (stack untouched) */
 }

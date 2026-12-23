@@ -9,7 +9,7 @@ one() {
   python3 kaiserkn/work/tools/real_cov.py > /dev/null
   make -s coverage-kaiserkn >/dev/null 2>&1
   local p; p=$(grep '^validated' $N/.gaptest | grep -o '= [0-9.]*%' | tr -d '= ')
-  git add README.md kaiserkn/docs kaiserkn/src kaiserkn/tests kaiserkn/work/{gap_map,gap_recipes,real_gaps,exec_gaps,gcov_exec,seg_map,not_code,functions,extra_code}.tsv kaiserkn/work/tools/{gap,exec_cov,real_cov,outside,left,magic,islands,overlap,holes}.py kaiserkn/work/GAP_BRIEF.md $N/gap_commit.sh
+  git add README.md kaiserkn/docs kaiserkn/src kaiserkn/tests kaiserkn/work/{gap_map,gap_recipes,real_gaps,exec_gaps,gcov_exec,seg_map,not_code,functions,extra_code,holes_data}.tsv kaiserkn/work/tools/{gap,exec_cov,real_cov,outside,left,magic,islands,overlap,holes}.py kaiserkn/work/GAP_BRIEF.md $N/gap_commit.sh
   git -c user.name=DanimanX -c user.email=danimanx@protonmail.ch commit -qm "kaiserkn: validated instructions $p of all known code (run by a passing bit-exact capture)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" || return 1

@@ -1,3 +1,4 @@
+/* DATA 0x0000D4-0x0000E5: inline text "LEVEL 1 INTERRUPT\0", read by jsr $22b2 at 0x0000D0 */
 /* ROM 0x0000C2: IRQ1 handler; save D0-D1/D6/A0-A1, print "LEVEL 1 INTERRUPT" backwards into text VRAM at 0x61C63A with attribute 0x8300 via 0x0022B2, restore regs, and stop at RTE (0x0000EA). */
 #include "kk_auto.h"
 

@@ -88,7 +88,7 @@ static int sKk_096D76(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x096DE8 (no capture reaches it yet, not counted): sound script command type 1 (set channel & send 0x0381, 0x0486, 0x0488 packets). */
+/* 0x096DE8: sound script command type 1; no script of the ROM table 10D460 has it, the capture uses scripts in RAM (set channel & send 0x0381, 0x0486, 0x0488 packets). */
 static int sKk_096DE8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -212,7 +212,7 @@ int Kk_096D1A(const f3mem_t *m, f3regs_t *r)
         sKk_096EBC(m, r);
         break;
     case 4u:
-        /* 0x096ED2 (no capture reaches it yet, not counted) */
+        /* 0x096ED2 rts: command type 4, only with a script in RAM too */
         r->a[7] += 4u;
         break;
     default:

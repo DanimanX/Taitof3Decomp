@@ -1,0 +1,3 @@
+# START	END	reason: short holes between listed code that are data (holes.py)
+083542	0835F4	colour cycle record of handler 04DA0C, read at 04DA50/04DA58/04DA72
+0011B4	0011B6	probably the ROM checksum balance word (sum of words up to 1FFF8E is 0000), no reference

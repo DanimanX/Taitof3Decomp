@@ -647,6 +647,8 @@
 00A8FE	a	seg
 00A974	a	seg
 00AA08	a	seg
+00AA08	hgd	seg
+00AA08	hgl	seg
 00AA68	a	seg
 00AA68	b	seg
 00AA68	c	seg
@@ -1160,10 +1162,11 @@
 01551A	h1	seg
 015536	h1	seg
 015536	yld	seg
-015552	g0	seg
+015552	fj	seg
 015552	g1	seg
 015552	g2	seg
 015552	g3	seg
+015552	g4	seg
 015552	zk	seg
 01558E	g0	seg
 0155FA	h0	full
@@ -1769,6 +1772,8 @@
 0208A8	a	seg
 0208A8	b	seg
 0209B4	a	seg
+0209B4	hgd	seg
+0209B4	hgl	seg
 020A3A	a	seg
 020A3A	b	seg
 020AD4	a	seg
@@ -1832,6 +1837,7 @@
 0241DC	d	seg
 0241DC	e	seg
 0245CA	ovf	seg
+0245CA	turn	seg
 024780	a	full
 025238	a	seg
 02536E	a	full
@@ -2800,12 +2806,16 @@
 043D12	dnb	full
 043FA4	fill	full
 04412C	init	seg
+0441B4	hgd	seg
+0441B4	hgl	seg
 0441C4	bar	full
 0441C4	barb	full
 0441C4	over	full
 0442F2	end	full
 044304	end	full
 04435C	box0	seg
+04435C	box1	seg
+04435C	box2	seg
 04435C	dx0	seg
 04435C	dx1	seg
 04435C	fr	seg
@@ -3042,6 +3052,7 @@
 0512EA	g	seg
 0512EA	h	seg
 0512EA	i	seg
+0514E8	hgl	seg
 0515EE	a	seg
 0515EE	b	seg
 0515EE	c	seg
@@ -3252,6 +3263,7 @@
 0611D6	run	seg
 0611D6	ty0	seg
 0611D6	ty1	seg
+06184C	hgd	seg
 0618F6	done	seg
 0618F6	mark	seg
 0618F6	run	seg
@@ -3261,6 +3273,7 @@
 061ED6	run	seg
 061ED6	ty0	seg
 061ED6	ty1	seg
+062298	hgd	seg
 0622A8	n6end	seg
 0622A8	n6run	seg
 0622A8	tz0	seg
@@ -3518,6 +3531,7 @@
 084BEC	b	seg
 084BEC	c	seg
 084C98	fin	seg
+084C98	hgl	seg
 084C98	tim	seg
 084C98	tz0	seg
 084C98	tz1	seg
@@ -3533,6 +3547,7 @@
 0851E8	n08a0	seg
 08521E	n08a0	seg
 0853FA	n08a0	seg
+08544E	hgl	seg
 08544E	off	full
 08544E	quo	full
 085578	n08a0	seg
@@ -3648,7 +3663,7 @@
 08A758	one	seg
 08A758	run	seg
 096C9C	expire	full
-096D1A	ty	seg
+096D1A	typ	full
 096F16	zw	full
 096F16	zx	full
 097068	c	full

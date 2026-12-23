@@ -34,7 +34,7 @@ static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
         r->a[0] = rd32(m, r->a[7] + 0u);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;
-        r->d[1] = set_word(r->d[1], d1w);
+        r->d[1] = d1w;
         r->a[7] += 4u;
         return 0;
     }

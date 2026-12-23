@@ -12,7 +12,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     r->a[7] -= 4u;                                                 /* 0x002C94 movem.l a0-a1,-(a7) */
     wr32(m, r->a[7] + 0u, r->a[0]);
     wr32(m, r->a[7] + 4u, r->a[1]);
-    (void)ret;
+    push_long(m, r, ret);                                          /* 0x002C98 move.l d1,-(a7) */
 
     do {
         if (rd32(m, a0) == 0u) {                                   /* 0x002CA0 tst.l (a0) ; 0x002CA2 beq.b $2cac */
@@ -23,8 +23,9 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     } while (cnt-- != 0u);                                         /* 0x002CA8 dbra d1,$2ca0 */
 
     r->a[0] = a0;
-    r->d[1] = found ? cnt : ((r->d[1] & 0xFFFF0000u) | cnt);
-    return found ? 0 : 1;                                          /* 002CAC rts */
+    r->d[1] = cnt;                                                 /* moveq #$f,d1 cleared the high word */
+    r->a[7] += 4u;                                                 /* 0x002CAC rts */
+    return found ? 0 : 1;
 }
 
 /* ROM 0x002CAE: advance A0 by 4 and store next non-zero DMA sequence ID (A5-0x16C) at (A0). */
@@ -80,8 +81,7 @@ int Kk_0029FA(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = (r->d[0] & 0xFFFF0000u) | seq;
     if (seq == rd16(m, a2 + 0x16u)) {                              /* 0x002A00 cmp.w $16(a2),d0 ; 0x002A04 beq.b $29f8 */
-        /* 0x0029F8 (no capture reaches it yet, not counted) */
-        r->a[7] += 4u;
+        r->a[7] += 4u;                                             /* 0x0029F8 rts */
         return 0;
     }
 
@@ -147,7 +147,6 @@ int Kk_0029FA(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x16u, rd16(m, r->a[0]));                     /* 0x002A8E move.w (a0),$16(a2) */
         wr32(m, a2, 0x00002A9Au);                                  /* 0x002A92 move.l #$2a9a,(a2) */
     } else {
-        /* 0x002A7C (no capture reaches it yet, not counted) */
         int16_t cnt6 = (int16_t)rd16(m, a2 + 6u);
         if (cnt6 > 0) {                                            /* 0x002A7C tst.w $6(a2) ; 0x002A80 ble.b $2a88 */
             wr16(m, a2 + 6u, (uint16_t)(cnt6 - 0x10));             /* 0x002A82 subi.w #$10,$6(a2) */

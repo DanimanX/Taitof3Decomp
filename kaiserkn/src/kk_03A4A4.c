@@ -85,7 +85,7 @@ L_03A4BE:
     push_long(m, r, 0x03A4C4u);                                        /* 0x03A4BE jsr $39fc8.l */
     if (Kk_039FC8(m, r) < 0) return -1;
 L_03A4C4:
-    if ((r->sr & 4u) != 0u) return leave(r, 0x03A03Eu);                /* 0x03A4C4 beq.w $3a03e */
+    if ((uint16_t)r->d[0] == 0u) return leave(r, 0x03A03Eu);               /* 0x03A4C4 beq.w $3a03e */
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0xCu));           /* 0x03A4C8 andi.w #$c, d0 */
     return leave(r, 0x03A494u + (uint32_t)(int16_t)r->d[0]);           /* 0x03A4CC jmp $3a494(pc, d0.w) */
 L_03A4DA:

@@ -24,7 +24,7 @@ int Kk_04DAB2(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0 + 2u;
 
     /* 0x04DABE  addq.w #$2, d0 */
-    d0 += 2u;
+    d0 = set_word(d0, (uint16_t)(d0 + 2u));
 
     /* 0x04DAC0  move.w d0, $2(a2) */
     wr16(m, a2 + 2u, (uint16_t)d0);
@@ -32,7 +32,6 @@ int Kk_04DAB2(const f3mem_t *m, f3regs_t *r)
     /* 0x04DAC4  rts */
     r->a[7] = r->a[7] + 4u;
     
-    /* Update D0 to match expected output (add 2 to account for addq.w) */
     r->d[0] = d0;
     
     return 0;

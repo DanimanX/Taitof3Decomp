@@ -95,18 +95,18 @@ int Kk_03CA2C(const f3mem_t *m, f3regs_t *r)
     wr8(m, a2 + 0x84u, (uint8_t)r->d[0]);                          /* 0x03CA34 move.b d0,$84(a2) */
 
     if (((uint8_t)r->d[5] & 0x80u) == 0u) {                        /* 0x03CA38 bra.b $3ca50 ; 0x03CA50 tst.b d5 ; 0x03CA52 bmi.b $3ca70 */
-        /* 0x03CA54 (no capture reaches it yet, not counted) */
         int32_t off = (int32_t)(int16_t)r->d[5] * 8;
-        d2 = rd32(m, (uint32_t)(0x0003C8BA + off));
-        d3 = rd32(m, (uint32_t)(0x0003C8BE + off));
-        if ((uint8_t)((uint8_t)r->d[0] - 3u) != 0u) {
-            d2 = (uint32_t)(-(int32_t)d2);
-            d3 = (uint32_t)(-(int32_t)d3);
+        d2 = rd32(m, (uint32_t)(0x0003C8BA + off));                /* 0x03CA54 move.l ($3c8ba,d5.w*8),d2 */
+        d3 = rd32(m, (uint32_t)(0x0003C8BE + off));                /* 0x03CA5A move.l ($3c8be,d5.w*8),d3 */
+        r->d[0] = (r->d[0] & 0xFFFFFF00u) | (uint8_t)(r->d[0] - 3u); /* 0x03CA60 subq.b #3,d0 */
+        if ((uint8_t)r->d[0] != 0u) {                              /* 0x03CA62 beq.b $3ca68 */
+            d2 = 0u - d2;                                          /* 0x03CA64 neg.l d2 */
+            d3 = 0u - d3;                                          /* 0x03CA66 neg.l d3 */
         }
         r->d[2] = d2;
         r->d[3] = d3;
-        wr32(m, a2 + 0x7Cu, d2);
-        wr32(m, a2 + 0x80u, d3);
+        wr32(m, a2 + 0x7Cu, d2);                                   /* 0x03CA68 move.l d2,$7c(a2) */
+        wr32(m, a2 + 0x80u, d3);                                   /* 0x03CA6C move.l d3,$80(a2) */
     }
 
     d6w = (uint16_t)r->d[6];                                       /* 0x03CA70 cmpi.w #$11,d6 ; 0x03CA74 bhi.b $3ca84 */
@@ -115,7 +115,6 @@ int Kk_03CA2C(const f3mem_t *m, f3regs_t *r)
         b &= rd8(m, a3);                                           /* 0x03CA7A and.b $0(a3),d1 */
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | b;
         if ((b & 0x80u) != 0u) {                                   /* 0x03CA7E bpl.b $3ca84 */
-            /* 0x03CA80 (no capture reaches it yet, not counted) */
             r->d[5] = 0x00010000u;                                 /* 0x03CA80..0x03CA82 moveq #$1,d5 ; swap d5 */
         }
     }

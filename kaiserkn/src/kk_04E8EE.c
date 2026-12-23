@@ -136,6 +136,7 @@ int Kk_04E8EE(const f3mem_t *m, f3regs_t *r)
             wr16(m, a4 + 0x0Eu, 0x0F28u);                          /* 0x04E8AE */
             uint32_t sc = divs_w(0x00010000, (int16_t)d2w, 0x00010000u); /* 0x04E8B4..0x04E8BA */
             uint16_t scw = (uint16_t)(0u - (sc & 0xFFFFu) + 0x0100u); /* 0x04E8BE..0x04E8C0 */
+            r->d[0] = set_word(sc, scw);                           /* the remainder of the divs.w stays in the high word */
             wr8(m, a4 + 0x0Cu, (uint8_t)scw);                      /* 0x04E8C4 */
             wr8(m, a4 + 0x0Du, (uint8_t)scw);                      /* 0x04E8C8 */
         }

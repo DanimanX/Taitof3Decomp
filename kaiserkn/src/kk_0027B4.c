@@ -62,7 +62,7 @@ static int sKk_0027D8(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x002C92: save A0-A1 on caller stack and find a free DMA slot at A5-0x28C (16 slots, stride 0x12). */
+/* ROM 0x002C92: save A0-A1 on caller stack and find a free DMA slot at A5-0x28C. */
 static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t ret = rd32(m, r->a[7]);                               /* 0x002C92 move.l (a7)+,d1 */
@@ -73,8 +73,7 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     r->a[7] -= 4u;                                                 /* 0x002C94 movem.l a0-a1,-(a7) */
     wr32(m, r->a[7] + 0u, r->a[0]);
     wr32(m, r->a[7] + 4u, r->a[1]);
-    /* return address is popped by 002CAC rts */
-    (void)ret;
+    push_long(m, r, ret);                                          /* 0x002C98 move.l d1,-(a7) */
 
     do {
         if (rd32(m, a0) == 0u) {                                   /* 0x002CA0 tst.l (a0) ; 0x002CA2 beq.b $2cac */
@@ -85,8 +84,9 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     } while (cnt-- != 0u);                                         /* 0x002CA8 dbra d1,$2ca0 */
 
     r->a[0] = a0;
-    r->d[1] = found ? cnt : ((r->d[1] & 0xFFFF0000u) | cnt);
-    return found ? 0 : 1;                                          /* 002CAC rts */
+    r->d[1] = cnt;                                                 /* moveq #$f,d1 cleared the high word */
+    r->a[7] += 4u;                                                 /* 0x002CAC rts */
+    return found ? 0 : 1;
 }
 
 /* ROM 0x002CAE: advance A0 by 4 and store next non-zero DMA sequence ID (A5-0x16C) at (A0). */

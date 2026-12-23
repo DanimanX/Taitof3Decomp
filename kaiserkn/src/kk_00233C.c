@@ -1,42 +1,27 @@
-/* ROM 0x00233C: unsigned 16-bit divide D4/D7; if remainder is zero, copy low byte of D5 to D6 */
+/* ROM 0x00233C: divide D4 by D7.w and write one digit tile to -(A0): quotient + '0', or the fill byte D5.b while the quotient is 0. D4 = remainder. */
 #include "kk_auto.h"
 
 int Kk_00233C(const f3mem_t *m, f3regs_t *r)
 {
-    (void)m;
-    uint32_t d4 = r->d[4];
-    uint32_t d7 = r->d[7];
-    uint32_t d5 = r->d[5];
-    uint32_t d6 = r->d[6];
-    uint32_t a0 = r->a[0];
+    uint32_t div = (uint16_t)r->d[7], q = r->d[4] / (div ? div : 1u);
+    int zero = 0;                                                  /* on overflow D4 stays and Z is clear, as after the moveq #$64 / #$a of the callers */
 
-    /* 0x00233C  divu.w d7, d4 */
-    {
-        uint32_t dividend = d4;
-        uint32_t divisor  = d7 & 0xFFFFu;
-        if (divisor != 0u) {
-            uint32_t q = dividend / divisor;
-            uint32_t rem = dividend % divisor;
-            if (q <= 0xFFFFu) {
-                d4 = (rem << 16) | (q & 0xFFFFu);
-            }
-            /* overflow: D4 unchanged */
-        }
+    if (div == 0u) return -1;                                      /* zero divide exception */
+    if (q <= 0xFFFFu) {                                            /* 0x00233C divu.w d7,d4 */
+        r->d[4] = ((r->d[4] % div) << 16) | q;
+        zero = q == 0u;
     }
-
-    /* 0x00233E  bne.b $2344 — branch if remainder != 0 (Z flag from divu) */
-    if ((d4 & 0xFFFF0000u) != 0u) {
-        /* 0x002344  rts — skip the move.b */
+    if (!zero) {                                                   /* 0x00233E bne.b $2344 */
+        r->d[5] = set_word(r->d[5], 0x0030u);                      /* 0x002344 move.w #$30,d5 */
+        r->d[6] = (r->d[6] & 0xFFFFFF00u) | (uint8_t)r->d[4];      /* 0x002348 move.b d4,d6 */
+        r->d[6] = set_word(r->d[6], (uint16_t)(r->d[6] + r->d[5])); /* 0x00234A add.w d5,d6 */
     } else {
-        /* 0x002340  move.b d5, d6 — low byte only */
-        d6 = (d6 & 0xFFFFFF00u) | (d5 & 0xFFu);
-        /* 0x002342  bra.b $234C */
+        r->d[6] = (r->d[6] & 0xFFFFFF00u) | (uint8_t)r->d[5];      /* 0x002340 move.b d5,d6 ; 0x002342 bra.b $234c */
     }
-
-    /* 0x00234C  rts */
-    r->d[4] = d4;
-    r->d[6] = d6;
-    r->a[0] = a0 - 2u;
-    r->a[7] = r->a[7] + 4u;
+    r->a[0] -= 2u;
+    wr16(m, r->a[0], (uint16_t)r->d[6]);                           /* 0x00234C move.w d6,-(a0) */
+    r->d[4] = (r->d[4] << 16) | (r->d[4] >> 16);                   /* 0x00234E swap d4 */
+    r->d[4] = (uint32_t)(int32_t)(int16_t)r->d[4];                 /* 0x002350 ext.l d4 */
+    r->a[7] += 4u;                                                 /* 0x002352 rts */
     return 0;
 }

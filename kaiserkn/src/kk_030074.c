@@ -13,6 +13,8 @@ int Kk_030074(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x00030086u);                              /* 0x030080 jsr $2ac20.l */
         if (Kk_02AC20(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u)                                    /* the callee yields: the task goes on inside it */
+            return 0;
         if (r->d[0] == 0u) {                                       /* 0x030086 beq.w $2fdde */
             r->pc = 0x0002FDDEu;
             return 0;
@@ -22,6 +24,8 @@ int Kk_030074(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x0003009Eu);                              /* 0x030098 jsr $2ac2e.l */
         if (Kk_02AC2E(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u)                                    /* the callee yields: the task goes on inside it */
+            return 0;
         if (r->d[0] == 0u) {                                       /* 0x03009E beq.w $2fdde */
             r->pc = 0x0002FDDEu;
             return 0;

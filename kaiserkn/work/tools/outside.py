@@ -13,10 +13,11 @@ w = lambda a: int.from_bytes(R[a:a + 2], "big")
 L = lambda a: int.from_bytes(R[a:a + 4], "big")
 FRESH = "--fresh" in sys.argv                     # ignore extra_code.tsv: rebuild the whole list to compare
 if FRESH: gap.code_rows = lambda: list(open("kaiserkn/work/functions.tsv"))
+NC = {l[:6] for l in open("kaiserkn/work/not_code.tsv")}   # rows that start in data: what lies behind may be code
 base = gap.insns(); sp = bytearray(0x200000)         # 1 = listed span, 2 = DATA, 3 = first byte of a listed instruction
 for l in gap.code_rows():
     p = l.split("\t")
-    if re.fullmatch("[0-9A-F]{6}", p[0]): a = int(p[0], 16); sp[a:a + int(p[1])] = b"\1" * int(p[1])
+    if re.fullmatch("[0-9A-F]{6}", p[0]) and p[0] not in NC: a = int(p[0], 16); sp[a:a + int(p[1])] = b"\1" * int(p[1])
 for a in base: sp[a] = 3
 for f in glob.glob("kaiserkn/src/kk_*.c"):
     for s, e in re.findall(r"DATA 0x([0-9A-Fa-f]{6})-0x([0-9A-Fa-f]{6})", open(f).read()):

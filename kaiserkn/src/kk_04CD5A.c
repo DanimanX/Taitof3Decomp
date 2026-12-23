@@ -73,7 +73,7 @@ static int kk_0027fa_local(const f3mem_t *m, f3regs_t *r)
         a0 += 0x12u;                                               /* 0x002CA4 lea.l $12(a0),a0 */
     } while (cnt-- != 0u);                                         /* 0x002CA8 dbra d1,$2ca0 */
     r->a[0] = a0;
-    r->d[1] = found ? cnt : ((r->d[1] & 0xFFFF0000u) | cnt);
+    r->d[1] = cnt;
     r->a[7] += 4u;                                                 /* 0x002CAC rts */
 
     if (!found) {                                                  /* 0x002D7E bne.w $2c8c */

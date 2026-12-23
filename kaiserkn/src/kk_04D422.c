@@ -19,15 +19,13 @@ int Kk_04D422(const f3mem_t *m, f3regs_t *r)
 
     /* 0x04D42A  cmp.w d1, d0  — sets flags for (d0.w - d1.w) */
     {
-        int16_t diff = (int16_t)((uint16_t)d0 - (uint16_t)d1);
-        int gt = (diff > 0);
-        int lt = (diff < 0);
+        const int gt = (int16_t)(uint16_t)d0 > (int16_t)(uint16_t)d1;
 
         /* 0x04D42C  sgt.b $5e94(a5) */
-        wr8(m, a5 + 0x5E94u, (uint8_t)(gt ? 0xFF : 0x00));
+        wr8(m, a5 + 0x5E94u, (uint8_t)(gt ? 0xFFu : 0x00u));
 
-        /* 0x04D430  ble.b $4d434 — branch if !(gt || eq) i.e. lt */
-        if (!lt) {
+        /* 0x04D430  ble.b $4d434 */
+        if (gt) {
             /* 0x04D432  exg.l d0, d1 */
             uint32_t tmp = d0;
             d0 = d1;

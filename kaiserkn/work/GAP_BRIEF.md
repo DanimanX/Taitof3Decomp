@@ -125,3 +125,12 @@ It is a static finding: the first bytes of a row may be the tail of a table (the
 capture it by injecting PC at its start, and say so in a comment.
 - /tmp is a small RAM disk that has filled up (odd compile or capture failures): use kaiserkn/work/drafts/gaps/ or build/tmp (TMPDIR=$PWD/build/tmp), and delete
   only temporary files you created yourself.
+
+## Fourth batch (22:55): islands, code that no list had (about 7.3 KB)
+Found by two independent methods: kaiserkn/work/tools/islands.py (classifies every unlisted ROM word as code or data) and W1-3's scan.
+- Rows of a few bytes are usually a tail that branches of a known routine reach (`moveq #-1,d0 ; rts`), or the head of a row whose first word was an
+  operand: extend the existing C, or add the missing address comment if the line is already there.
+- `lea X(pc),a1 ; jsr $8676(pc) ; rts` is followed by data (menu item records), not by code.
+- 070000: small map readers `add.w d1,d1 ... rts` are entries of the jump tables at 06FF50, 0700E6 and 070280: capture them through the dispatcher.
+- If a row turns out to be data, do not translate it: report it with the instruction that reads it.
+- tools: left.py -l (open rows), overlap.py (instructions that overlap = a false start), outside.py, islands.py.

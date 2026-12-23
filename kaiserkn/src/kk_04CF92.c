@@ -73,7 +73,7 @@ static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
                 break;
         }
         r->a[0] = a0;
-        r->d[1] = (r->d[1] & 0xFFFF0000u) | d1w;
+        r->d[1] = d1w;
         r->a[7] += 4u;                                             /* 0x002CAC rts */
         if (!found) {                                              /* 0x002CC4 bne.b $2c8c */
             r->a[0] = rd32(m, r->a[7]);                            /* 0x002C8C movem.l (a7)+, a0-a1 */
@@ -123,8 +123,10 @@ static int sKk_04D060(const f3mem_t *m, f3regs_t *r)
         if (q < 0)
             return -1;
         if (q == 0) {
-            /* 0x04D1A8..0x04D1B2 yield loop when DMA table is full (no capture reaches it yet) */
-            return -1;
+            push_word(m, r, 0x0001u);                              /* 0x04D1A8 move.w #$1, -(a7) */
+            push_long(m, r, 0x0004D1B0u);                          /* 0x04D1AC jsr $a86.w: the task goes on in Kk_04D176 at 0x04D1B0 */
+            r->pc = 0x00000A86u;
+            return 1;
         }
     }
     r->a[7] += 4u;                                                 /* 0x04D1B4 rts */
@@ -139,6 +141,10 @@ int Kk_04CF92(const f3mem_t *m, f3regs_t *r)
     case 0x04CF92u: goto L_04CF92;
     case 0x04CFB8u: goto L_04CFB8;
     case 0x04CFE4u: goto L_04CFE4;
+    case 0x04CFACu: goto L_04CFAC;
+    case 0x04CFD8u: goto L_04CFD8;
+    case 0x04D004u: goto L_04D004;
+    case 0x04D022u: goto L_04D022;
     default: return -1;
     }
 
@@ -148,8 +154,11 @@ L_04CF92:
     r->a[2] = 0x0041AD50u;                                         /* 0x04CF9E lea.l $41ad50.l, a2 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x01FFu;                   /* 0x04CFA4 move.w #$1ff, d0 */
     push_long(m, r, 0x0004CFACu);                                  /* 0x04CFA8 jsr $4d060(pc) */
-    if (sKk_04D060(m, r) < 0)
-        return -1;
+    {
+        const int k = sKk_04D060(m, r);
+        if (k != 0) return k < 0 ? -1 : 0;                         /* 1: the DMA table is full, the task waits one frame */
+    }
+L_04CFAC:
     d0w = rd16(m, r->a[0]);                                        /* 0x04CFAC move.w (a0), d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
     if (d0w == 0u)                                                 /* 0x04CFAE beq.b $4cfbe */
@@ -172,8 +181,11 @@ L_04CFBE:
     r->a[2] = 0x0041B550u;                                         /* 0x04CFCA lea.l $41b550.l, a2 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x017Fu;                   /* 0x04CFD0 move.w #$17f, d0 */
     push_long(m, r, 0x0004CFD8u);                                  /* 0x04CFD4 jsr $4d060(pc) */
-    if (sKk_04D060(m, r) < 0)
-        return -1;
+    {
+        const int k = sKk_04D060(m, r);
+        if (k != 0) return k < 0 ? -1 : 0;                         /* 1: the DMA table is full, the task waits one frame */
+    }
+L_04CFD8:
     d0w = rd16(m, r->a[0]);                                        /* 0x04CFD8 move.w (a0), d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
     if (d0w == 0u)                                                 /* 0x04CFDA beq.b $4cfea */
@@ -196,8 +208,11 @@ L_04CFEA:
     r->a[2] = 0x0041BD50u;                                         /* 0x04CFF6 lea.l $41bd50.l, a2 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x00FFu;                   /* 0x04CFFC move.w #$ff, d0 */
     push_long(m, r, 0x0004D004u);                                  /* 0x04D000 jsr $4d060(pc) */
-    if (sKk_04D060(m, r) < 0)
-        return -1;
+    {
+        const int k = sKk_04D060(m, r);
+        if (k != 0) return k < 0 ? -1 : 0;                         /* 1: the DMA table is full, the task waits one frame */
+    }
+L_04D004:
     r->a[4] = r->a[0];                                             /* 0x04D004 lea.l (a0), a4 */
     r->d[7] = (r->d[7] & 0xFFFF0000u) | rd16(m, r->a[4]);          /* 0x04D006 move.w (a4), d7 */
     r->a[1] = 0x00447C00u;                                         /* 0x04D008 lea.l $447c00.l, a1 */
@@ -205,8 +220,11 @@ L_04CFEA:
     r->a[2] = 0x0041C150u;                                         /* 0x04D014 lea.l $41c150.l, a2 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x00FFu;                   /* 0x04D01A move.w #$ff, d0 */
     push_long(m, r, 0x0004D022u);                                  /* 0x04D01E jsr $4d060(pc) */
-    if (sKk_04D060(m, r) < 0)
-        return -1;
+    {
+        const int k = sKk_04D060(m, r);
+        if (k != 0) return k < 0 ? -1 : 0;                         /* 1: the DMA table is full, the task waits one frame */
+    }
+L_04D022:
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, r->a[0]);          /* 0x04D022 move.w (a0), d0 */
     r->pc = 0x04D024u;                                             /* fall through to FUN_0004d024 */
     return 0;

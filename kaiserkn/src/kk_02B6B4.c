@@ -87,14 +87,14 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
     case 0x0002B6E8u:                                              /* ROM 0x02B6E8 */
     case 0x0002B71Au:                                              /* ROM 0x02B71A */
         if ((int16_t)rd16(m, rd32(m, a3 + 0x2Cu) + 1u) < 0) {      /* 0x02B6E8/0x02B71A tst.w ([$2c,a3],$1) ; bmi */
-            /* 0x02B6FE/0x02B730 (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
-            return -1;
+            r->pc = a0; /* 0x02B6FE/0x02B730: the loop in the file of the handler */
+            return a0 == 0x0002B6E8u ? Kk_02B6E8(m, r) : Kk_02B71A(m, r);
         }
         if ((int16_t)rd16(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {     /* 0x02B6F2/0x02B724 tst.w ([$30,a3],$1) ; bpl.w $2ae64 */
             { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
-        /* 0x02B6FE/0x02B730 (no capture reaches it yet, not counted) -> 0x02A8A2 -> 0x000A86 */
-        return -1;
+        r->pc = a0; /* 0x02B6FE/0x02B730: the loop in the file of the handler */
+        return a0 == 0x0002B6E8u ? Kk_02B6E8(m, r) : Kk_02B71A(m, r);
 
     case 0x0002B74Cu:                                              /* ROM 0x02B74C */
         push_long(m, r, 0x0002B752u);                              /* 0x02B74C jsr $2add8.l */
@@ -104,14 +104,14 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
         r->d[4] = set_word(r->d[4], d4w);
         r->d[5] = set_word(r->d[5], d5w);
         if ((int8_t)rd8(m, rd32(m, a3 + 0x2Cu) + 1u) < 0) {        /* 0x02B75C..0x02B764 tst.b ([$2c,a3],$1) ; bmi.b $2b772 */
-            /* 0x02B772 (no capture reaches it yet, not counted) */
-            return -1;
+            r->pc = a0; /* 0x02B772: the loop in the file of the handler, which repeats the tests above */
+            return Kk_02B74C(m, r);
         }
         if ((int8_t)rd8(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {       /* 0x02B766..0x02B76E tst.b ([$30,a3],$1) ; bpl.w $2ae64 */
             { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
-        /* 0x02B772 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = a0; /* 0x02B772: the loop in the file of the handler, which repeats the tests above */
+        return Kk_02B74C(m, r);
 
     case 0x0002B7B6u:                                              /* ROM 0x02B7B6 */
         push_long(m, r, 0x0002B7BCu);                              /* 0x02B7B6 jsr $2add8.l */
@@ -121,28 +121,29 @@ int Kk_02B6B4(const f3mem_t *m, f3regs_t *r)
         r->d[4] = set_word(r->d[4], d4w);
         r->d[5] = set_word(r->d[5], d5w);
         if ((int8_t)rd8(m, rd32(m, a3 + 0x2Cu) + 1u) < 0) {        /* 0x02B7C6..0x02B7CE tst.b ([$2c,a3],$1) ; bmi.b $2b7dc */
-            /* 0x02B7DC (no capture reaches it yet, not counted) */
-            return -1;
+            r->pc = a0; /* 0x02B7DC: the loop in the file of the handler, which repeats the tests above */
+            return Kk_02B7B6(m, r);
         }
         if ((int8_t)rd8(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {       /* 0x02B7D0..0x02B7D8 tst.b ([$30,a3],$1) ; bpl.w $2ae64 */
             { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
-        /* 0x02B7DC (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = a0; /* 0x02B7DC: the loop in the file of the handler, which repeats the tests above */
+        return Kk_02B7B6(m, r);
 
     case 0x0002B81Eu:                                              /* ROM 0x02B81E */
         if ((int8_t)rd8(m, rd32(m, a3 + 0x2Cu) + 1u) < 0) {        /* 0x02B81E..0x02B826 tst.b ([$2c,a3],$1) ; bmi.b $2b834 */
-            /* 0x02B834 (no capture reaches it yet, not counted) */
-            return -1;
+            r->pc = a0; /* 0x02B834: the loop in the file of the handler, which repeats the tests above */
+            return Kk_02B81E(m, r);
         }
         if ((int8_t)rd8(m, rd32(m, a3 + 0x30u) + 1u) >= 0) {       /* 0x02B828..0x02B830 tst.b ([$30,a3],$1) ; bpl.w $2ae64 */
             { r->pc = 0x02AE64u; return 0; }                                              /* exits to 0x02AE64 (stack untouched) */
         }
-        /* 0x02B834 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = a0; /* 0x02B834: the loop in the file of the handler, which repeats the tests above */
+        return Kk_02B81E(m, r);
 
     default:
-        /* 0x02B850 (no capture reaches it yet, not counted) -> 0x02AA22 -> 0x02A8A2 -> 0x000A86 */
-        return -1;
+        if (a0 != 0x0002B850u) return -1;                          /* the table holds these six handlers only */
+        r->pc = a0;
+        return Kk_02B850(m, r);
     }
 }

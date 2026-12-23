@@ -65,8 +65,8 @@ int Kk_0155FA(const f3mem_t *m, f3regs_t *r)
     int16_t dist;
 
     if ((rd8(m, a2 + 0u) & 0x80u) != 0u) {                         /* 0x0155FA..0x015600 btst.b #$7,$0(a2) ; bne.w $158f6 */
-        /* 0x0158F6 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0158F6u;                                     /* goes on in the file of 0x0158F6 */
+        return 0;
     }
 
     push_long(m, r, 0x00015608u);                                  /* 0x015604 jsr $6a32.w */

@@ -301,7 +301,7 @@ L_084CE6:
 
 L_084D3E:;
     uint16_t idx = (uint16_t)(rd16(m, a2 + 0x0Cu) & 3u);           /* 0x084D3E moveq #$3,d0 / 0x084D40 and.w $c(a2),d0 */
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, 0x00084DC2u + (uint32_t)idx * 2u); /* 0x084D44 move.w $7c(a16,d0.w*2),d0 */
+    r->d[0] = rd16(m, 0x00084DC2u + (uint32_t)idx * 2u); /* 0x084D44 move.w $7c(a16,d0.w*2),d0 */
     uint16_t d2w = (uint16_t)(0x0150u - rd16(m, a5 - 0x7EC4u));    /* 0x084D4A move.w #$150,d2 / 0x084D4E sub.w -$7ec4(a5),d2 */
     uint16_t d3w = (uint16_t)(0x0100u - rd16(m, a5 - 0x7ECCu));    /* 0x084D52 move.w #$100,d3 / 0x084D56 sub.w -$7ecc(a5),d3 */
     r->d[2] = set_word(r->d[2], d2w);

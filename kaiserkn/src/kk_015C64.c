@@ -148,8 +148,8 @@ int Kk_015C64(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015C7A..0x015C7C tst.w d0 ; bpl.w $167da */
-        /* 0x0167DA (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0167DAu;                                     /* goes on in the file of 0x0167DA */
+        return 0;
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x015C80 movem.l d0,-(a7) */

@@ -388,11 +388,13 @@ int Kk_0104FA(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint8_t b;
 
-    if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x0104FA..0x010500 btst.b #$7,$0(a2) ; bne.b $10506 */
+    if (r->pc != 0x010506u &&                                      /* 0x010506: back from 0x010490 after its frame wait */
+        (rd8(m, a2) & 0x80u) == 0u) {                              /* 0x0104FA..0x010500 btst.b #$7,$0(a2) ; bne.b $10506 */
         push_long(m, r, 0x00010506u);                              /* 0x010502 jsr $10490(pc) */
         if (sKk_010490(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
     }
 
     b = (uint8_t)((uint8_t)~rd8(m, a2 + 0x66u) & 1u);              /* 0x010506..0x01050C move.b $66(a2),d0 ; not.b d0 ; andi.b #$1,d0 */

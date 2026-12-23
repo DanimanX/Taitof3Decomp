@@ -12,6 +12,8 @@ int Kk_0220B6(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x022142u:
         goto L_022142;
+    case 0x02214Cu:
+        goto L_02214C;
     case 0x0220B6u:
     default:
         goto L_0220B6;
@@ -90,6 +92,11 @@ L_022142:
     if ((rd8(m, r->a[5] + 0x13A9u) & 0x01u) != 0u) {    /* 0x022144 btst #0,$13a9(a5); bne */
         goto L_022122;                                  /* 0x02214A */
     }
-    r->pc = 0x02214Cu;                                  /* 0x02214C rts (exit PC for segment harness) */
+    r->pc = 0x02214Cu;                                  /* the segment stops here; its rts is the next entry */
+    return 0;
+
+L_02214C:
+    r->pc = rd32(m, r->a[7]);                           /* 0x02214C rts */
+    r->a[7] += 4u;
     return 0;
 }

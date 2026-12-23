@@ -66,8 +66,8 @@ int Kk_01081E(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x01081E..0x010824 btst.b #$7,$0(a2) ; bne.w $109fe */
-        /* 0x0109FE (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0109FEu;                                     /* goes on in the file of 0x0109FE */
+        return 0;
     }
 
     push_long(m, r, 0x0001082Cu);                                  /* 0x010828 jsr $6a32.w */

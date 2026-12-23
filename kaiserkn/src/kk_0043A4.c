@@ -316,8 +316,10 @@ static int sKk_0507C2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     if (rd16(m, a5 + 0x45ACu) == 2u && rd16(m, a5 + 0x13A4u) > 1u) { /* 0x0507C2..0x0507D0 */
-        /* 0x0507D2 (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x000507D8u);                              /* 0x0507D2 jsr $4ccc4.l */
+        r->pc = 0x0004CCC4u;
+        if (Kk_04CCC4(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* it waits; the rest is in 0x04CCC4 and 0x0507C2 */
     }
     push_word(m, r, 2u);                                           /* 0x0507D8 move.w #$2,-(a7) */
     push_long(m, r, 0x000507E0u);                                  /* 0x0507DC jsr $a86.w */

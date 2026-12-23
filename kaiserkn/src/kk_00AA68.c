@@ -103,6 +103,8 @@ int Kk_00AA68(const f3mem_t *m, f3regs_t *r)
     case 0x00AD36u: r->a[7] += 2u; goto L_AD38;                 /* 0x00AD36 */
     case 0x00AE82u: r->a[7] += 2u; goto L_AE84;                 /* 0x00AE82 */
     case 0x00AE98u: r->a[7] += 2u; goto L_AE9A;                 /* 0x00AE98 */
+    case 0x00ABAAu: goto L_ABAA;                                 /* 0x06E56A waited some frames and came back with its rts */
+    /* 0x00AEA2 never comes back once it waits: 0x00AEC4..0x00AF44 is an endless WAIT A MOMENT loop that another task ends */
     default:
         return -1;
     }
@@ -215,6 +217,7 @@ game_over:
     if (Kk_06E56A(m, r) < 0)
         return -1;
     if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
+L_ABAA:
     r->d[2] = rd32(m, r->a[7]);                                 /* 0x00ABAA */
     r->d[3] = rd32(m, r->a[7] + 4u);
     r->a[2] = rd32(m, r->a[7] + 8u);

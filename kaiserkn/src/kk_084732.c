@@ -32,6 +32,11 @@ int Kk_084732(const f3mem_t *m, f3regs_t *r)
     case 0x000848ACu: goto L0848AC;
     case 0x000848BCu: goto L0848BC;
     case 0x000848ECu: goto L0848EC;
+    case 0x00084794u: goto L084794;
+    case 0x000847FEu: goto L0847FE;
+    case 0x00084868u: goto L084868;
+    case 0x0008489Cu: goto L08489C;
+    case 0x0008490Eu: goto L08490E;
     default: return -1;
     }
 L084732:
@@ -51,6 +56,7 @@ L08473A:
     /* 0x08477C move.l #$b04000, -$7ec4(a5) */ wr32(m, r->a[5] - 0x7EC4u, 0x00B04000u);
     /* 0x084784 move.l #$8ac000, -$7ed4(a5) */ wr32(m, r->a[5] - 0x7ED4u, 0x008AC000u);
     /* 0x08478C move.l #$9f0000, -$7eb4(a5) */ wr32(m, r->a[5] - 0x7EB4u, 0x009F0000u);
+L084794:    /* handler stored in -$c(a2) */
     /* 0x084794 move.w $c(a2), d0 */ r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, r->a[2] + 0xCu));
     /* 0x084798 cmpi.w #$90, d0 */ take = (uint16_t)r->d[0] >= 0x90u;
     /* 0x08479C bcc.b $847ee */ if (take) goto L0847EE;
@@ -83,6 +89,7 @@ L0847EC:
 L0847EE:
     /* 0x0847EE move.l #$900000, $c(a2) */ wr32(m, r->a[2] + 0xCu, 0x00900000u);
     /* 0x0847F6 move.l #$847fe, -$c(a2) */ wr32(m, r->a[2] - 0xCu, 0x000847FEu);
+L0847FE:    /* handler stored in -$c(a2) */
     /* 0x0847FE jsr $84920(pc) */ push_long(m, r, 0x00084802u); r->pc = 0x00084920u; return 0;
 L084802:
     /* 0x084802 move.l $4(a2), d0 */ r->d[0] = rd32(m, r->a[2] + 0x4u);
@@ -121,6 +128,7 @@ L084856:
 L08485A:
     /* 0x08485A move.l #$84868, -$c(a2) */ wr32(m, r->a[2] - 0xCu, 0x00084868u);
     /* 0x084862 move.b #$ff, $75e7(a5) */ wr8(m, r->a[5] + 0x75E7u, 0xFFu);
+L084868:    /* handler stored in -$c(a2) */
     /* 0x084868 move.w $c(a2), d0 */ r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)(rd16(m, r->a[2] + 0xCu)); take = (int16_t)(uint16_t)r->d[0] < 0;
     /* 0x08486C bmi.b $84884 */ if (take) goto L084884;
     /* 0x08486E move.w d0, $6162(a5) */ wr16(m, r->a[5] + 0x6162u, (uint16_t)r->d[0]);
@@ -135,6 +143,7 @@ L08488C:
     /* 0x08488C addq.l #$2, a7 */ r->a[7] = r->a[7] + 0x2u;
     /* 0x08488E move.b #$ff, $75e8(a5) */ wr8(m, r->a[5] + 0x75E8u, 0xFFu);
     /* 0x084894 move.l #$8489c, -$c(a2) */ wr32(m, r->a[2] - 0xCu, 0x0008489Cu);
+L08489C:    /* handler stored in -$c(a2) */
     /* 0x08489C tst.b $75e6(a5) */ take = rd8(m, r->a[5] + 0x75E6u) != 0u;
     /* 0x0848A0 bne.b $848a4 */ if (take) goto L0848A4;
 L0848A2:
@@ -165,5 +174,6 @@ L084900:
     /* 0x084900 move.l d0, (a0)+ */ wr32(m, r->a[0], r->d[0]); r->a[0] += 4u;
     /* 0x084902 dbra d7, $84900 */ r->d[7] = (r->d[7] & 0xFFFF0000u) | (uint16_t)(r->d[7] - 1u); if ((uint16_t)r->d[7] != 0xFFFFu) goto L084900;
     /* 0x084906 move.l #$8490e, -$c(a2) */ wr32(m, r->a[2] - 0xCu, 0x0008490Eu);
+L08490E:    /* handler stored in -$c(a2) */
     /* 0x08490E jsr $84ba4(pc) */ push_long(m, r, 0x00084912u); r->pc = 0x00084BA4u; return 0;
 }

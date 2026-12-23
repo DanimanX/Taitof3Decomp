@@ -27,8 +27,10 @@ static int sKk_040E46(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x040E58 rts */
         return 0;
     }
-    /* 0x040E4C..0x040E56 (no capture reaches it yet, not counted) */
-    return -1;
+    push_word(m, r, 1u);                                           /* 0x040E4C move.w #$1,-(a7) */
+    push_long(m, r, 0x00040E54u);                                  /* 0x040E50 jsr $a86.w */
+    r->pc = 0x000A86u;
+    return 1;
 }
 
 /* ROM 0x00A8FE / 0x00A974: one pass of the line-RAM fade (darken / brighten) at 0x626200 + (A5-0x7EF8).
@@ -102,6 +104,9 @@ int Kk_0436B6(const f3mem_t *m, f3regs_t *r)
         goto L_00A964;
     case 0x00A9E2u:
         goto L_00A9E2;
+    case 0x040E54u:
+        r->a[7] += 2u;                                             /* 0x040E54 addq.l #$2,a7 ; 0x040E56 bra.b $40e46 */
+        goto L_040E46;
     default: return -1;
     }
 
@@ -113,8 +118,14 @@ L_0436B6:
     r->d[0] = 0x0C60001Fu;                                         /* 0x0436C0 move.l #$c60001f,d0 */
     r->a[0] = 0x0003EF6Cu;                                         /* 0x0436C6 lea.l $3ef6c(pc),a0 */
     push_long(m, r, 0x000436CEu);                                  /* 0x0436CA jsr $40e46(pc) */
-    if (sKk_040E46(m, r) < 0)
-        return -1;
+L_040E46:
+    ra = rd32(m, r->a[7]);
+    switch (sKk_040E46(m, r)) {
+    case 0: break;
+    case 1: return 0;                                              /* the queue is full: yielded, the task resumes at 0x040E54 */
+    default: return -1;
+    }
+    if (ra != 0x000436CEu) { r->pc = ra; return 0; }               /* called from elsewhere */
     push_long(m, r, 0x000436D2u);                                  /* 0x0436CE jsr $4395e(pc) */
     if (Kk_04395E(m, r) < 0)
         return -1;

@@ -278,9 +278,11 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
             }
         }
         push_long(m, r, 0x00005C72u);
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005C72 */
         if (rd8(m, a5 + 0x139Au) == 0u && rd8(m, r->a[4] + 6u) != 0u) {
             if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {
                 break;
@@ -320,9 +322,11 @@ static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         push_long(m, r, 0x00005D0Au);                              /* 0x005CEE..0x005D06 bra.b $5d06 ; jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005D0A */
         if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                     /* 0x005CF0..0x005CF6 btst.b #$5,$1(a2) ; bne.b $5d0c */
             wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));  /* 0x005D0C bclr.b #$5,$1(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x005D12 clr.w $5e(a2) */

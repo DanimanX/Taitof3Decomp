@@ -32,8 +32,7 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
             push_long(m, r, r->d[7]);                              /* 0x005BAA movem.l d7,-(a7) */
             push_long(m, r, 0x00005BB2u);                          /* 0x005BAE jsr $6a32(pc) */
             if (Kk_006A32(m, r) < 0) {
-                /* 0x01AF94 (no capture reaches it yet, not counted) */
-            return -1;
+                return -1;
             }
             r->d[7] = rd32(m, r->a[7]);                            /* 0x005BB2 movem.l (a7)+,d7 */
             r->a[7] += 4u;
@@ -52,12 +51,12 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
             { r->pc = r->a[0]; return 0; }                                              /* 0x005BE8 jmp (a0) (stack untouched) */
         }
 
-        /* 0x005BEA (no capture reaches it yet, not counted) */
         push_long(m, r, 0x00005BEEu);                              /* 0x005BEA jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
-            /* 0x01AF94 (no capture reaches it yet, not counted) */
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005BEE */
     }
 }
 
@@ -160,7 +159,6 @@ int Kk_01A6D2(const f3mem_t *m, f3regs_t *r)
         r->d[1] = 0u;                                              /* 0x01A6DE moveq #$0,d1 */
         push_long(m, r, 0x0001A6E4u);                              /* 0x01A6E0 jsr $7a58.w */
         if (sKk_007A58(m, r) < 0) {
-            /* 0x01AF94 (no capture reaches it yet, not counted) */
             return -1;
         }
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x01A6E4..0x01A6E6 tst.w d0 ; bpl.w $1ae40 */
@@ -181,15 +179,13 @@ int Kk_01A6D2(const f3mem_t *m, f3regs_t *r)
 
             push_long(m, r, 0x0001AF2Au);                          /* 0x01AE86..0x01AF26 bra.w $1af26 ; jsr $66d0.w */
             if (Kk_0066D0(m, r) < 0) {
-                /* 0x01AF94 (no capture reaches it yet, not counted) */
-            return -1;
+                return -1;
             }
             push_long(m, r, r->d[0]);                              /* 0x01AF2A movem.l d0,-(a7) */
             r->d[0] = set_word(r->d[0], rd16(m, a3 + 0x14u));      /* 0x01AF2E move.w $14(a3),d0 */
             push_long(m, r, 0x0001AF38u);                          /* 0x01AF32 jsr $7c2e.l */
             if (Kk_007C2E(m, r) < 0) {
-                /* 0x01AF94 (no capture reaches it yet, not counted) */
-            return -1;
+                return -1;
             }
             r->d[0] = rd32(m, r->a[7]);                            /* 0x01AF38 movem.l (a7)+,d0 */
             r->a[7] += 4u;
@@ -211,10 +207,10 @@ int Kk_01A6D2(const f3mem_t *m, f3regs_t *r)
                 wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x01u)); /* 0x01AF82 bclr.b #$0,$3(a2) */
                 wr16(m, a2 + 0x5Eu, 0u);                           /* 0x01AF88 clr.w $5e(a2) */
                 wr16(m, a2 + 0xA8u, 0u);                           /* 0x01AF8C clr.w $a8(a2) */
-                return 0;                                          /* 0x01AF90 bra.w $1a0ea (exits to dispatcher) */
+                { r->pc = 0x01A0EAu; return 0; }                                          /* 0x01AF90 bra.w $1a0ea (exits to dispatcher) */
             }
-            /* 0x01AF94 (no capture reaches it yet, not counted) */
-            return -1;
+            r->pc = 0x01AF7Cu;
+            return Kk_01B076(m, r);                                /* the throw loop goes on in its own file */
         }
     }
 

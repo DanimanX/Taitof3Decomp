@@ -114,9 +114,11 @@ static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
             }
         }
         push_long(m, r, 0x00005C72u);                              /* 0x005C6E jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005C72 */
         if (rd8(m, a5 + 0x139Au) == 0u && rd8(m, r->a[4] + 6u) != 0u) { /* 0x005C72..0x005C7C */
             if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                 /* 0x005C7E..0x005C84 */
                 break;

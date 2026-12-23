@@ -412,6 +412,6 @@ int Kk_0167C6(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;
     }
 
-    /* 0x016860 (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x016860u;                                             /* goes on in 0x0167DA */
+    return 0;
 }

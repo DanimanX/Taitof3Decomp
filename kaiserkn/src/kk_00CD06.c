@@ -70,5 +70,6 @@ int Kk_00CD06(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, (uint32_t)(0x0000CD98 + idx));                   /* 0x00CD90 move.w $cd98(pc, d0.w), d0 */
     r->d[0] = set_word(r->d[0], d0w);
 
-    return 0;                                                      /* 0x00CD94 jmp $cd98(pc, d0.w) (exits to dispatcher) */
+    r->pc = (uint32_t)(0x0000CD98 + (int32_t)(int16_t)d0w);        /* 0x00CD94 jmp $cd98(pc, d0.w) */
+    return 0;
 }

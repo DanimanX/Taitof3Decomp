@@ -59,8 +59,10 @@ int Kk_0201AE(const f3mem_t *m, f3regs_t *r)
 
         push_long(m, r, r->d[6]);                                /* 0x0202D4 */
         push_long(m, r, 0x0202DCu);                              /* 0x0202D8 */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x0202DC */
         r->d[6] = rd32(m, r->a[7]);                              /* 0x0202DC */
         r->a[7] += 4u;                                            /* 0x0202E0 */
     }

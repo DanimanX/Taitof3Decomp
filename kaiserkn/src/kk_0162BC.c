@@ -1,6 +1,20 @@
 /* ROM 0x0162BC: run the paired fighter animation for move 0x5B, ending at the jump state. */
 #include "kk_auto.h"
 
+/* jsr $66de.w: 0 = the step is done, 1 = the task waits for the next frame inside it, -1 = failure below it */
+static int step_0066DE(const f3mem_t *m, f3regs_t *r, uint32_t ret)
+{
+    uint32_t sp = r->a[7];
+
+    push_long(m, r, ret);
+    if (Kk_0066DE(m, r) >= 0) return 0;
+    if (r->a[7] != sp - 4u) return -1;
+    push_word(m, r, 1u);                                           /* 0x006902 move.w #$1, -(a7) */
+    push_long(m, r, 0x0000690Au);                                  /* 0x006906 jsr $a86.w */
+    r->pc = 0x000A86u;
+    return 1;
+}
+
 /* ROM 0x000C34: replace the opponent's task by ID, then allocate its slot. */
 static int replace_task(const f3mem_t *m, f3regs_t *r)
 {
@@ -115,15 +129,19 @@ update_pose:
             if (Kk_0075F8(m, r) != 0)
                 return -1;
             if (!(rd8(m, a2 + 3u) & 1u) && rd8(m, r->a[4] + 6u) == 2u) /* 0x01641C, 0x016422, 0x016424, 0x01642A */
-                return -1; /* 0x01642C (no capture reaches it yet, not counted) */
+                {
+                r->pc = 0x01642Cu;                          /* goes on in its own file */
+                return Kk_01642C(m, r);
+            }
         }
 
         push_long(m, r, a3);                               /* 0x016494 movem.l d6/a1/a3,-(sp) */
         push_long(m, r, r->a[1]);
         push_long(m, r, r->d[6]);
-        push_long(m, r, 0x01649Cu);                        /* 0x016498 */
-        if (Kk_0066DE(m, r) != 0)
-            return -1;
+        { /* 0x016498 */
+            int st = step_0066DE(m, r, 0x01649Cu);
+            if (st != 0) return st < 0 ? -1 : 0;
+        }
         r->d[6] = rd32(m, r->a[7]);                         /* 0x01649C */
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[3] = rd32(m, r->a[7] + 8u);

@@ -65,10 +65,12 @@ int Kk_01EB46(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, r->a[1]);
     push_long(m, r, r->d[6]);
     push_long(m, r, 0x0001EB72u);                                  /* 0x01EB6E jsr $66de.w */
+    r->pc = 0x0066DEu;
     rc = Kk_0066DE(m, r);
     if (rc < 0) {
         return rc;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded: the task resumes at 0x01EB72 */
     r->d[6] = rd32(m, r->a[7] + 0u);                               /* 0x01EB72 movem.l (a7)+,d6/a1/a3 */
     r->a[1] = rd32(m, r->a[7] + 4u);
     r->a[3] = rd32(m, r->a[7] + 8u);

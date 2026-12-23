@@ -24,11 +24,16 @@ int Kk_04D264(const f3mem_t *m, f3regs_t *r)
             if ((rd8(m, a5 + 0x13A9u) & 2u) == 0u) {      /* 0x04D26E..0x04D274 btst.b #1,$13a9(a5) ; bne.b $4d286 */
                 uint32_t fn = rd32(m, a6 + 4u);           /* 0x04D276 jsr ([$4,a6]) */
                 push_long(m, r, 0x0004D27Cu);
+                r->pc = fn;
                 if (fn == 0x0004D2A8u) {
                     rc = Kk_04D2A8(m, r);
                     if (rc < 0) {
                         return rc;
                     }
+                    if (r->pc == 0x04D29Eu) goto L_04D29E;    /* 0x04D2DA the particle is gone */
+                } else if (fn == 0x04D2DEu || fn == 0x04D2ECu) {
+                    if (Kk_04D2DE(m, r) < 0) return -1;
+                    if (r->pc != 0x04D27Cu) return 0;         /* the particle is gone and the rest of the loop is done */
                 } else {
                     return -1;
                 }
@@ -56,6 +61,7 @@ int Kk_04D264(const f3mem_t *m, f3regs_t *r)
             }
         }
 
+L_04D29E:
         r->a[6] += 0x40u;                                 /* 0x04D29E lea.l $40(a6),a6 */
         d7w = (uint16_t)(d7w - 1u);                       /* 0x04D2A2 dbra d7,$4d264 */
         if (d7w == 0xFFFFu) {
@@ -64,6 +70,7 @@ int Kk_04D264(const f3mem_t *m, f3regs_t *r)
     }
 
     r->d[7] = set_word(r->d[7], 0xFFFFu);
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                        /* 0x04D2A6 rts */
     return 0;
 }

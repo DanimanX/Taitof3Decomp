@@ -46,8 +46,10 @@ int Kk_00FB46(const f3mem_t *m, f3regs_t *r)
                     wr32(m, a2 + 0x34u, 0xFFFF6000u);          /* 0x00FBCA move.l #$ffff6000, $34(a2) */
             }
             push_long(m, r, 0x0000FBE0u);                      /* 0x00FBDC jsr $66de.w */
+            r->pc = 0x0066DEu;
             if (Kk_0066DE(m, r) < 0)
                 return -1;
+            if (r->pc == 0x000A86u) return 0;                  /* yielded: the task resumes at 0x00FBE0 */
         }
 
         wr16(m, a2 + 0x5Cu, 0u);                               /* 0x00FBE2 clr.w $5c(a2) */
@@ -67,7 +69,6 @@ int Kk_00FB46(const f3mem_t *m, f3regs_t *r)
             r->pc = 0x0000EE56u;
             return 0;
         }
-        /* 0x00FC0C bra.w $fb5c (no capture reaches it yet, not counted) */
-        return -1;
+                                                               /* 0x00FC0C bra.w $fb5c */
     }
 }

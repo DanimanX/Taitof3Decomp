@@ -44,8 +44,8 @@ static int sKk_005D7A(const f3mem_t *m, f3regs_t *r)
         { r->pc = r->a[0]; return 0; }                                                  /* 0x005DDA jmp (a0) (stack untouched) */
     }
 
-    /* 0x005DDC (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x005DC2u;                                             /* nothing changed since: the loop head of 0x005D7A */
+    return Kk_005D7A(m, r);
 }
 
 int Kk_016270(const f3mem_t *m, f3regs_t *r)

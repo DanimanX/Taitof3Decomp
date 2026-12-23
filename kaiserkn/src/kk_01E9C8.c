@@ -91,7 +91,6 @@ int Kk_01E9C8(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a3 = r->a[3];
     uint32_t a5 = r->a[5];
-    uint32_t sp;
 
     if (r->pc == 0x01EA80u || r->pc == 0x01EA8Au) {                /* back from 0x01EB46, a frame later ; 0x01EA8A bra.b $1ea80 */
         goto L_01EA80;
@@ -134,6 +133,7 @@ int Kk_01E9C8(const f3mem_t *m, f3regs_t *r)
         if (Kk_01EB46(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
     }
 
     wr32(m, a2 + 0x3Cu, 0x000A0000u);                              /* 0x01EA48 move.l #$a0000, $3c(a2) */
@@ -147,19 +147,14 @@ int Kk_01E9C8(const f3mem_t *m, f3regs_t *r)
     if (Kk_01EB46(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
 L_01EA80:
     while ((int32_t)rd32(m, a2 + 8u) > 0) {                        /* 0x01EA80..0x01EA8A tst.l $8(a2) ; ble.b $1ea8c */
         push_long(m, r, 0x0001EA8Au);                              /* 0x01EA86 jsr $1eb46(pc) */
-        sp = r->a[7] + 4u;
         if (Kk_01EB46(m, r) < 0) {
-            if (r->a[7] != sp - 20u) {                             /* not stopped at the frame wait of 0x0066DE */
-                return -1;
-            }
-            push_word(m, r, 1u);                                   /* 0x006902 move.w #$1, -(a7) */
-            push_long(m, r, 0x0000690Au);                          /* 0x006906 jsr $a86.w */
-            r->pc = 0x00000A86u;
-            return 0;
+            return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
     }
 
     push_long(m, r, r->a[1]);                                      /* 0x01EA8C move.l a1, -(a7) */
@@ -218,6 +213,7 @@ L_01EA80:
     if (Kk_01EB46(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
     push_long(m, r, 0x0001EB04u);                                  /* 0x01EB00 jsr $1e98c(pc) */
     if (Kk_01E98C(m, r) < 0) {
         return -1;
@@ -238,6 +234,7 @@ L_01EA80:
     if (Kk_01EB46(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
 
     wr16(m, a2 + 0x1Cu, (uint16_t)r->d[6]);                        /* 0x01EB24 move.w d6, $1c(a2) */
     wr8(m, a2 + 2u, rd8(m, a2 + 2u) & (uint8_t)~0x04u);            /* 0x01EB28 bclr.b #$2, $2(a2) */

@@ -20,9 +20,11 @@ int Kk_005854(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x1Eu, rd16(m, a2 + 0x20u));                       /* 0x005878 move.w $20(a2),$1e(a2) */
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA4u));                       /* 0x00587E move.w $a4(a2),$62(a2) */
     push_long(m, r, 0x00005888u);                                   /* 0x005884 jsr $66de(pc) */
+    r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005888 */
 
     wr16(m, a2 + 0xA4u, rd16(m, a2 + 0x62u));                       /* 0x005888 move.w $62(a2),$a4(a2) */
     if (rd16(m, a2 + 0x5Eu) != 0u) {                                /* 0x00588E..0x005892 tst.w $5e(a2) ; beq.b $589c */

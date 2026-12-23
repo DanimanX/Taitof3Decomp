@@ -8,6 +8,7 @@ int Kk_016CA6(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, a2) & 0x80u) != 0u) goto L_016CB8;                     /* 0x016CA6..0x016CAC btst.b #$7, $0(a2) ; bne.b $16cb8 */
     push_long(m, r, 0x016CB2u);                                        /* 0x016CAE jsr $16bea(pc) */
     if (Kk_016BEA(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
     wr16(m, a2 + 0x58u, 0x0006u);                                      /* 0x016CB2 move.w #$6, $58(a2) */
 L_016CB8:
     if ((int16_t)rd16(m, a2 + 0x08u) <= 0x48) goto L_016CDC;           /* 0x016CB8..0x016CBE cmpi.w #$48, $8(a2) ; ble.b $16cdc */

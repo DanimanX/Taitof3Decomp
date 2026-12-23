@@ -47,8 +47,11 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
         wr8(m, a2 + 0x1Du, 0u);                                    /* 0x04EECE sf.b $1d(a2) */
         wr32(m, a2 - 0x0Cu, 0x0004EEDAu);                          /* 0x04EED2 move.l #$4eeda,-$c(a2) */
         if (rd8(m, a5 + 0x5EA2u) != 0u) {                          /* 0x04EEDA..0x04EEDE tst.b $5ea2(a5) ; bne.w $4f026 */
-            /* 0x04F026 (no capture reaches it yet, not counted) */
-            return -1;
+            wr16(m, a2, 4u);                                       /* 0x04F026 move.w #$4,(a2) */
+            wr16(m, a2 + 2u, 3u);                                  /* 0x04F02A move.w #$3,$2(a2) */
+            wr32(m, a2 + 8u, 0x004B0000u);                         /* 0x04F030 move.l #$4b0000,$8(a2) */
+            wr32(m, a2 - 0x0Cu, 0x0004F040u);                      /* 0x04F038 move.l #$4f040,-$c(a2) */
+            return Kk_04F040(m, r);                                /* 0x04F040 */
         }
         if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                   /* 0x04EEE2..0x04EEE8 btst.b #$0,$13a9(a5) ; bne.w $4f0a0 */
             /* 0x04EEE2 taken (no capture reaches it yet, not counted) */
@@ -57,8 +60,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
         d0w = rd16(m, a2 + 2u) & 0x0380u;                          /* 0x04EEEC..0x04EEF0 move.w $2(a2),d0 ; andi.w #$380,d0 */
         r->d[0] = set_word(r->d[0], d0w);
         if (d0w == 0x0280u && (int16_t)rd16(m, a2 + 4u) >= 0x0260) { /* 0x04EEF4..0x04EF00 */
-            /* 0x04EFB2 (no capture reaches it yet, not counted) */
-            return -1;
+            return -1;                                             /* impossible: 0x04F006 has just cleared $2(a2) */
         }
         d0 = 0x0000E000u;                                          /* 0x04EF04 move.l #$e000,d0 */
     } else {
@@ -78,8 +80,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
         d0w = rd16(m, a2 + 2u) & 0x0380u;                          /* 0x04EF5E..0x04EF62 */
         r->d[0] = set_word(r->d[0], d0w);
         if (d0w == 0x0280u && (int16_t)rd16(m, a2 + 4u) <= 0x01C0) { /* 0x04EF66..0x04EF72 */
-            /* 0x04EFB2 (no capture reaches it yet, not counted) */
-            return -1;
+            return -1;                                             /* impossible: 0x04F006 has just cleared $2(a2) */
         }
         d0 = 0xFFFF2000u;                                          /* 0x04EF76 move.l #$ffff2000,d0 */
     }

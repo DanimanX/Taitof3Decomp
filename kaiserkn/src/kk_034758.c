@@ -72,6 +72,7 @@ static int after_wait(const f3mem_t *m, f3regs_t *r)
     if (Kk_02A770(m, r) < 0) return -1;
     push_long(m, r, 0x02A8B6u);                                    /* 0x02A8B2 jsr $2a618(pc) */
     if (Kk_02A618(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                              /* yielded inside the callee */
     r->d[7] = rd32(m, r->a[2]);                                    /* 0x02A8B6 move.l $0(a2), d7 */
     r->d[6] = rd32(m, r->a[3]);                                    /* 0x02A8BA move.l $0(a3), d6 */
     if ((r->d[6] & 0x400u) == 0u && (r->d[7] & 0x1000u) != 0u) return leave(r, 0x02A83Cu); /* 0x02A8BE, 0x02A8C2, 0x02A8C4, 0x02A8C8 */

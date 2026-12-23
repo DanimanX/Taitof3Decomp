@@ -92,9 +92,11 @@ L_57FC:
     wr16(m, a2 + 0x62u, rd16(m, a2 + 0x9Au));                      /* 0x00583A move.w $9a(a2),$62(a2) */
 
     push_long(m, r, 0x00005844u);                                  /* 0x005840 jsr $66de(pc) */
+    r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005844 */
 
     wr16(m, a2 + 0x9Au, rd16(m, a2 + 0x62u));                      /* 0x005844 move.w $62(a2),$9a(a2) */
     push_long(m, r, 0x0000584Eu);                                  /* 0x00584A jsr $765c(pc) */

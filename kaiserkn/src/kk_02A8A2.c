@@ -8,7 +8,7 @@
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* per-fighter AI callbacks (A2+0x100 range check, A2+0x104 per-frame hook) */
+/* per-fighter AI callbacks: A2+0x104 holds the per-frame hook that each fighter's AI stored there (move.l #x, $104(a2)) */
 static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
 {
     r->pc = fn;
@@ -17,7 +17,22 @@ static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
     case 0x02A518u: r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0;   /* 0x02A518 rts */
     case 0x02B3E6u: return Kk_02B3E6(m, r);
     case 0x02B3A0u: return Kk_02B3A0(m, r);
-    default: return -1;
+    case 0x02C5A8u: return Kk_02C5A8(m, r);
+    case 0x02DA8Au: return Kk_02DA8A(m, r);
+    case 0x02EEC6u: return Kk_02EEC6(m, r);
+    case 0x0302E0u:
+        if (Kk_0302E0(m, r) < 0) return -1;
+        if (r->pc == 0x030324u) { r->pc = rd32(m, r->a[7]); r->a[7] += 4u; } /* 0x030324 rts: Kk_0302E0 stops in front of it */
+        return 0;
+    case 0x031056u: return Kk_031056(m, r);
+    case 0x033872u: return Kk_033872(m, r);
+    case 0x036CFCu: return Kk_036CFC(m, r);
+    case 0x0380E2u: return Kk_0380E2(m, r);
+    case 0x0392DCu: return Kk_0392DC(m, r);
+    case 0x03A7AAu: return Kk_03A7AA(m, r);
+    case 0x03BB82u: return Kk_03BB82(m, r);
+    case 0x02A770u: return Kk_02A770(m, r);
+    default: return -1;             /* the ROM stores no other value there */
     }
 }
 
@@ -35,6 +50,7 @@ L_02A8AA:
     r->a[7] += 2u;                                                   /* 0x02A8AA addq.l #$2, a7 */
     push_long(m, r, 0x02A8B2u);                                      /* 0x02A8AC jsr ([$104, a2]) */
     if (callback(m, r, rd32(m, r->a[2] + 0x104u)) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                                /* the hook waits: the task goes on inside it */
     CALL(Kk_02A618, 0x02A618u, 0x02A8B6u);                           /* 0x02A8B2 jsr $2a618(pc) */
     r->d[7] = rd32(m, r->a[2]);                                      /* 0x02A8B6 move.l $0(a2), d7 */
     r->d[6] = rd32(m, r->a[3]);                                      /* 0x02A8BA move.l $0(a3), d6 */

@@ -33,6 +33,12 @@ static int sKk_dispatch_055318(const f3mem_t *m, f3regs_t *r, uint32_t target)
     case 0x000551F4u: return sKk_0551F4(m, r);
     case 0x0005517Cu: return Kk_05517C(m, r);
     case 0x0005519Au: return Kk_05519A(m, r);
+    case 0x0005515Eu: return Kk_05515E(m, r);
+    case 0x00055140u: return Kk_055140(m, r);
+    case 0x00055104u: return Kk_055104(m, r);
+    case 0x00055122u: return Kk_055122(m, r);
+    case 0x000551B8u: return Kk_0551B8(m, r);
+    case 0x000551D6u: return Kk_0551D6(m, r);
     default: return -1;
     }
 }

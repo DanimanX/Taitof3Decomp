@@ -23,6 +23,5 @@ int Kk_01895A(const f3mem_t *m, f3regs_t *r)
         return Kk_005B7A(m, r);                                    /* 0x005B6E moveq #$4, d7 ; bra.b $5b7c */
     }
 
-    /* 0x005CB2 (no capture reaches it yet, not counted) */
-    return -1;
+    return Kk_005CB4(m, r);                                        /* 0x005CB2 bra.b $5cd6, where 0x005CB4 goes with this bit set too */
 }

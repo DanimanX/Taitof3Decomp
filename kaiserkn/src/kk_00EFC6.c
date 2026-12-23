@@ -65,8 +65,10 @@ static int ground_attack(const f3mem_t *m, f3regs_t *r)
         if ((rd8(m, self + 1u) & 0x20u) || rd16(m, self + 0x5Eu)) /* 0x005BB6..0x005BC2 */
             break;
         push_long(m, r, 0x005BEEu);                             /* 0x005BEA..0x005BEE */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005BEE */
     }
 
     wr8(m, self + 1u, rd8(m, self + 1u) & ~0x20u);               /* 0x005BC4 */
@@ -94,8 +96,10 @@ static int air_attack(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         push_long(m, r, 0x005D0Au);                              /* 0x005CEE, 0x005D06 */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005D0A */
         if (rd8(m, self + 1u) & 0x20u)                           /* 0x005CF0..0x005CF6 */
             break;
         if ((int32_t)rd32(m, self + 8u) <= 0) {                  /* 0x005CF8..0x005CFC */
@@ -131,7 +135,7 @@ int Kk_00EFC6(const f3mem_t *m, f3regs_t *r)
         return -1;
     if (rd8(m, self + 1u) & 0x20u) {                             /* 0x00EFD4..0x00EFDA */
         wr8(m, self + 1u, rd8(m, self + 1u) & ~0x20u);           /* 0x00EFDC */
-        return 0;                                                /* 0x00EFE2 bra.w $ee56 */
+        { r->pc = 0x00EE56u; return 0; }                                                /* 0x00EFE2 bra.w $ee56 */
     }
 
     push_long(m, r, 0x00EFEAu);                                  /* 0x00EFE6 */

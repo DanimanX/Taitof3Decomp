@@ -243,7 +243,6 @@ int Kk_013BB0(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
-        if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
         wr16(m, a2 + 0x58u, 0x0004u);                              /* 0x013BBC move.w #$4,$58(a2) */
     }
 

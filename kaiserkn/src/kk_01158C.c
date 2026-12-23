@@ -9,9 +9,11 @@ int Kk_01158C(const f3mem_t *m, f3regs_t *r)
     wr8(m, a2 + 0x67u, 0xFFu);                                     /* 0x01158C move.b #$ff,$67(a2) */
     push_long(m, r, r->d[6]);                                      /* 0x011592 movem.l d6,-(a7) */
     push_long(m, r, 0x0001159Au);                                  /* 0x011596 jsr $66de.w */
+    r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x01159A */
 
     r->d[6] = rd32(m, r->a[7]);                                    /* 0x01159A movem.l (a7)+,d6 */
     r->a[7] += 4u;

@@ -7,7 +7,8 @@ int Kk_00F0CE(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x00F0CE..0x00F0D4 btst.b #$7,$0(a2) ; bne.w $f396 */
-        /* 0x00F396 (no capture reaches it yet, not counted) */
+        /* 0x00F396 takes over */
+        r->pc = 0x00F396u;
         return 0;
     }
 
@@ -18,6 +19,7 @@ int Kk_00F0CE(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x00F0DC..0x00F0E2 btst.b #$5,$1(a2) ; beq.b $f0ee */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x00F0E4 bclr.b #$5,$1(a2) */
+        r->pc = 0x00EE56u;
         return 0;                                                  /* 0x00F0EA bra.w $ee56 (exit) */
     }
 

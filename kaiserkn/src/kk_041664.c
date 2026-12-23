@@ -65,7 +65,12 @@ int Kk_041664(const f3mem_t *m, f3regs_t *r)
     case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
         r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
         if (queue_040E46(m, r) < 0) return -1;
-        return r->pc == 0x000A86u ? 0 : Kk_041664(m, r);
+        switch (r->pc) {
+        case 0x000416DAu:
+            return Kk_041664(m, r);
+        default:                                                        /* yielded, or $40e46 called from another place */
+            return 0;
+        }
     case 0x041664u: goto L_041664;
     case 0x0416DAu: goto L_0416DA;
     case 0x041714u: goto L_041714;

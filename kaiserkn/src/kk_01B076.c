@@ -55,7 +55,13 @@ int Kk_01B076(const f3mem_t *m, f3regs_t *r)
     default: goto L_01B076;
     }
 L_01AF7C:
-    if (rd16(m, a2 + 0x5Eu) == 0u) { return tail(m, r, Kk_01AF94, 0x01AF94u); } /* 0x01AF7C..0x01AF80 tst.w $5e(a2) ; beq.b $1af94 */
+    if (rd16(m, a2 + 0x5Eu) == 0u) {
+        r->pc = 0x01AF94u;                                             /* not an rts there: 0x01AFA2 takes a long off the stack */
+        if (Kk_01AF94(m, r) < 0) return -1;
+        if (r->pc == 0x01B0A2u) goto L_01B0A2;
+        if (r->pc == 0x01B102u) goto L_01B102;
+        return 0;
+    } /* 0x01AF7C..0x01AF80 tst.w $5e(a2) ; beq.b $1af94 */
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0xFEu));         /* 0x01AF82 bclr.b #$0, $3(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x01AF88 clr.w $5e(a2) */
     wr16(m, a2 + 0xA8u, 0u);                                           /* 0x01AF8C..0x01AF90 clr.w $a8(a2) ; bra.w $1a0ea */
@@ -76,6 +82,7 @@ L_01B076:
     wr16(m, a2 + 0x1Eu, rd16(m, a2 + 0x20u));                          /* 0x01B096 move.w $20(a2), $1e(a2) */
     r->d[7] = 0xFFFFFFFFu;                                             /* 0x01B09C moveq #$ff, d7 */
     wr8(m, r->a[5] + 0x3C25u, 0xFFu);                                  /* 0x01B09E st.b $3c25(a5) */
+L_01B0A2:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[4]));                     /* 0x01B0A2 move.w $0(a4), d0 */
     if ((uint16_t)r->d[0] != rd16(m, a2 + 0x62u)) goto L_01B0B0;       /* 0x01B0A6..0x01B0AA cmp.w $62(a2), d0 ; bne.b $1b0b0 */
     r->a[1] += 0x0Cu;                                                  /* 0x01B0AC lea.l $c(a1), a1 */

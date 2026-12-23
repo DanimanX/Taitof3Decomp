@@ -35,9 +35,11 @@ int Kk_013B44(const f3mem_t *m, f3regs_t *r)
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x013B90..0x013B94 tst.w $5e(a2) ; beq.b $13ba4 */
         wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu)); /* 0x013BA4 ori.b #$f,$67(a2) */
         push_long(m, r, 0x00013BAEu);                              /* 0x013BAA jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x013BAE */
     }                                                              /* 0x013BAE bra.b $13b90 */
 
     wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x80u));                    /* 0x013B96 bclr.b #$7,$0(a2) */

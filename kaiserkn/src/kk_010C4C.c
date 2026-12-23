@@ -53,9 +53,11 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
 
         /* 0x005BEA (no capture reaches it yet, not counted) */
         push_long(m, r, 0x00005BEEu);                              /* 0x005BEA jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005BEE */
     }
 }
 
@@ -85,9 +87,11 @@ static int sKk_010DA8(const f3mem_t *m, f3regs_t *r)
 
     do {
         push_long(m, r, 0x00010E00u);                              /* 0x010DFC jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x010E00 */
     } while ((int32_t)rd32(m, a2 + 8u) > 0);                       /* 0x010DDC..0x010DE0 tst.l $8(a2) ; bgt.b $10dfc */
 
     wr8(m, a2 + 0u, (uint8_t)(rd8(m, a2 + 0u) & ~0x80u));          /* 0x010DE2 bclr.b #$7,$0(a2) */

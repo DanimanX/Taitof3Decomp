@@ -41,7 +41,9 @@ int Kk_016BEA(const f3mem_t *m, f3regs_t *r)
         /* 0x016C4A ori.b #$f, $67(a2) */
         wr8(m, a2 + 0x67u, rd8(m, a2 + 0x67u) | 0x0Fu);
         push_long(m, r, 0x00016C54u);                              /* 0x016C50 jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x016C54 */
     }                                                              /* 0x016C54 bra.b $16c36 */
 }

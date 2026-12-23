@@ -105,7 +105,8 @@ int Kk_00F04A(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x00F04A..0x00F050 btst.b #$7, $0(a2) ; bne.w $f364 */
-        /* 0x00F364 (exit) */
+        /* 0x00F364 takes over */
+        r->pc = 0x00F364u;
         return 0;
     }
 
@@ -132,6 +133,7 @@ int Kk_00F04A(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if (((uint16_t)r->d[0] & 0x8000u) == 0u) {                 /* 0x00F07C..0x00F07E tst.w d0 ; bpl.w $f7a6 */
+            r->pc = 0x00F7A6u;
             return 0;                                              /* 0x00F7A6 (exit) */
         }
     }
@@ -149,6 +151,7 @@ int Kk_00F04A(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if (((uint16_t)r->d[0] & 0x8000u) == 0u) {                 /* 0x00F094..0x00F096 tst.w d0 ; bpl.w $f846 */
+            r->pc = 0x00F846u;
             return 0;                                              /* 0x00F846 (exit) */
         }
     }

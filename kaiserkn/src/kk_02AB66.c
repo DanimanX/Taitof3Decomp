@@ -8,7 +8,8 @@
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* per-fighter AI callbacks (A2+0x100 range check, A2+0x104 per-frame hook) */
+/* per-fighter AI callbacks: A2+0x100 holds the range check that each fighter's AI stored there (move.l #x, $100(a2)).
+ * No direct caller was found that gets here with 0x02DAD0, 0x03107A, 0x033896 or 0x03BBC8. */
 static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
 {
     r->pc = fn;
@@ -17,7 +18,19 @@ static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
     case 0x02A518u: r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0;   /* 0x02A518 rts */
     case 0x02B3E6u: return Kk_02B3E6(m, r);
     case 0x02B3A0u: return Kk_02B3A0(m, r);
-    default: return -1;
+    case 0x02C5EEu: return Kk_02C5EE(m, r);
+    case 0x02DAD0u: return Kk_02DAD0(m, r);
+    case 0x02EF0Cu: return Kk_02EF0C(m, r);
+    case 0x030326u: return Kk_030326(m, r);
+    case 0x03107Au: return Kk_03107A(m, r);
+    case 0x033896u: return Kk_033896(m, r);
+    case 0x036D42u: return Kk_036D42(m, r);
+    case 0x038128u: return Kk_038128(m, r);
+    case 0x039304u: return Kk_039304(m, r);
+    case 0x03A7F6u: return Kk_03A7F6(m, r);
+    case 0x03A9A0u: return Kk_03A9A0(m, r);
+    case 0x03BBC8u: return Kk_03BBC8(m, r);
+    default: return -1;             /* the ROM stores no other value there */
     }
 }
 

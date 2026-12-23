@@ -6,7 +6,8 @@ int Kk_0107A6(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x0107A6..0x0107AC btst.b #$7,$0(a2) ; bne.w $108ea */
-        /* 0x0108EA (no capture reaches it yet, not counted) */
+        /* 0x0108EA takes over */
+        r->pc = 0x0108EAu;
         return 0;
     }
 

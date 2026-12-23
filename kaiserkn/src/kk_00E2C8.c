@@ -29,9 +29,11 @@ int Kk_00E2C8(const f3mem_t *m, f3regs_t *r)
 
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x00E314..0x00E318 tst.w $5e(a2) ; bne.b $e320 */
         push_long(m, r, 0x0000E31Eu);                              /* 0x00E31A jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x00E31E */
     }
 
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x00E320 clr.w $5e(a2) */

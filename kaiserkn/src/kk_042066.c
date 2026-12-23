@@ -46,15 +46,25 @@ int Kk_042066(const f3mem_t *m, f3regs_t *r)
     case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
         r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
         if (queue_040E46(m, r) < 0) return -1;
-        return r->pc == 0x000A86u ? 0 : Kk_042066(m, r);
+        switch (r->pc) {
+        case 0x00042172u:
+            return Kk_042066(m, r);
+        default:                                                        /* yielded, or $40e46 called from another place */
+            return 0;
+        }
     case 0x00042066u:
         goto L_042066;
     case 0x000420A0u:
         goto L_0420A0;
+    case 0x000420D8u:                                                   /* the task of the other player (Kk_042018) joins here */
+        goto L_0420D8;
     case 0x00042172u:
         goto L_042172;
     case 0x000421B8u:
         goto L_0421B8;
+    case 0x000421BEu: goto L_0421BE;                                    /* the three returns of 0x042774 */
+    case 0x00042360u: goto L_042360;
+    case 0x0004272Au: goto L_04272A;
     case 0x0004235Au:
         goto L_04235A;
     case 0x000425C6u:
@@ -224,6 +234,8 @@ L_0421B8:
     push_long(m, r, 0x000421BEu);
     if (Kk_042774(m, r) < 0)
         return -1;
+    if (r->pc == 0x00000A86u) return 0;                                 /* no free DMA slot: it waits inside 0x040E46 */
+L_0421BE:
     /* 0x0421BE..0x0421E0 */
     r->d[0] = 0xFFFFDC00u;
     r->d[1] = rd32(m, r->a[6] - 0x10u);
@@ -364,6 +376,8 @@ L_042352:
 L_04235A:
     r->a[7] += 2u;                                                      /* 0x04235A addq.l #2,a7 */
     push_long(m, r, 0x00042360u); if (Kk_042774(m, r) < 0) return -1;   /* 0x04235C jsr $42774(pc) */
+    if (r->pc == 0x00000A86u) return 0;
+L_042360:
     if ((int8_t)rd8(m, r->a[6] - 0x33u) < 0) goto L_04236E;             /* 0x042360 tst.b -$33(a6); 0x042364 bmi $4236e */
     if (rd8(m, r->a[6] - 0x34u) != 0u) goto L_0424F0;                   /* 0x042366 tst.b -$34(a6); 0x04236A bne $424f0 */
 L_04236E:
@@ -651,6 +665,8 @@ L_042716:
     wr8(m, r->a[5] + 0x455Cu + (uint32_t)(int32_t)(int16_t)r->d[0], 0u); /* 0x04271C sf ($455c,a5,d0.w) */
     wr8(m, r->a[6] - 0x3Cu, 0xFFu);                                     /* 0x042722 st -$3c(a6) */
     push_long(m, r, 0x0004272Au); if (Kk_042774(m, r) < 0) return -1;   /* 0x042726 jsr $42774(pc) */
+    if (r->pc == 0x00000A86u) return 0;
+L_04272A:
     wr8(m, r->a[6] - 0x3Bu, 0xFFu);                                     /* 0x04272A st -$3b(a6) */
 L_04272E:
     wr32(m, r->a[6] - 0x10u, rd32(m, r->a[6] - 0x10u) - 0x00000800u);   /* 0x04272E subi.l #$800,-$10(a6) */

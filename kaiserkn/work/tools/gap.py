@@ -142,6 +142,14 @@ def objs(skip=None):
     with ThreadPoolExecutor(6) as ex: return list(ex.map(lambda f: sg.obj_of(G, f, IQ), fs))
 
 
+def make_ar(ar, o):
+    for k in range(5):      # another worker may replace an object while ar reads it: try again
+        if subprocess.run(["ar", "rcs", ar, *o], stderr=subprocess.DEVNULL if k < 4 else None).returncode == 0: return
+        if os.path.exists(ar): os.remove(ar)
+        time.sleep(1)
+    sys.exit("ar failed 5 times")
+
+
 def run_all(func, src, cov=True):
     """{prefix: (ok, n, undec, tail)}, executed-line map of src (or None), error"""
     c = subprocess.run(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", *IQ, "-c", src,
@@ -155,7 +163,7 @@ def run_all(func, src, cov=True):
                            capture_output=True, text=True)
         if c.returncode: return None, None, c.stderr[:3000]
         ar = f"{T}/others.a"
-        subprocess.run(["ar", "rcs", ar, *others], check=True)
+        make_ar(ar, others)
         res = {}
         for k, (pfx, mode) in enumerate(captures(func)):
             exe = f"{T}/t{k}"
@@ -374,7 +382,7 @@ def register(func, tag):
 def fulltest():
     o = objs()
     with tempfile.TemporaryDirectory(dir="build", prefix="gapfull_") as T:
-        subprocess.run(["ar", "rcs", f"{T}/a.a", *o], check=True)
+        make_ar(f"{T}/a.a", o)
         c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *IQ, *DEFS, '-DGAME_INC="../kaiserkn/tests/fn_auto.inc"',
                             '-DGAME_HDR="../kaiserkn/src/kk_auto.h"', "-o", f"{T}/t", "tests/test_fn.c", f"{T}/a.a", "build/libf3.a"],
                            capture_output=True, text=True)

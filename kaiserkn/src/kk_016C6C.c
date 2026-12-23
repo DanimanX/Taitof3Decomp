@@ -149,6 +149,7 @@ L_016C6C:
     if ((rd8(m, a2) & 0x80u) != 0u) goto L_016C7E;                     /* 0x016C6C..0x016C72 btst.b #$7, $0(a2) ; bne.b $16c7e */
     push_long(m, r, 0x016C78u);                                        /* 0x016C74 jsr $16bea(pc) */
     if (Kk_016BEA(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* yielded inside the callee */
     wr16(m, a2 + 0x58u, 0x0005u);                                      /* 0x016C78 move.w #$5, $58(a2) */
 L_016C7E:
     if ((int16_t)rd16(m, a2 + 0x08u) <= 0x48) goto L_016CA2;           /* 0x016C7E..0x016C84 cmpi.w #$48, $8(a2) ; ble.b $16ca2 */

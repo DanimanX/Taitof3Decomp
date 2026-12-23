@@ -24,7 +24,7 @@ static int entry_03740C(const f3mem_t *m, f3regs_t *r)
         }
         wr16(m, a2 + 0x58u, 0u);                                   /* 0x037432 clr.w $58(a2) */
         push_long(m, r, 0x0003743Cu);                              /* 0x037436 jsr $2a8a2.l */
-        return 0;                                                  /* exits at 0x02A8A2 (task yield) */
+        { r->pc = 0x02A8A2u; return 0; }                                                  /* exits at 0x02A8A2 (task yield) */
     }
 
     /* 0x03743E..0x037454 re-checks D6 >= 0 and A3+0x5C == 6/11 (unchanged since no yield occurred) */
@@ -36,7 +36,7 @@ static int entry_03740C(const f3mem_t *m, f3regs_t *r)
         }
         wr16(m, a2 + 0x58u, 0u);                                   /* 0x037464 clr.w $58(a2) */
         push_long(m, r, 0x0003746Eu);                              /* 0x037468 jsr $2a8a2.l */
-        return 0;                                                  /* exits at 0x02A8A2 (task yield) */
+        { r->pc = 0x02A8A2u; return 0; }                                                  /* exits at 0x02A8A2 (task yield) */
     }
 
     r->d[0] = set_word(r->d[0], 0x000Au);                          /* 0x037476 move.w #$a,d0 */
@@ -45,7 +45,7 @@ static int entry_03740C(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x58u, (uint16_t)r->d[0]);                        /* 0x02A96A move.w d0,$58(a2) */
     r->d[1] = 0x00000007u;                                         /* 0x02A96E..0x02A970 moveq #$8,d1 ; subq.w #$1,d1 */
     push_long(m, r, 0x0002A97Au);                                  /* 0x02A976 jsr $2a8a2(pc) */
-    return 0;                                                      /* exits at 0x02A8A2 (task yield) */
+    { r->pc = 0x02A8A2u; return 0; }                                                      /* exits at 0x02A8A2 (task yield) */
 }
 
 /* leave the segment at another ROM address (external branch, or a callee that can yield) */

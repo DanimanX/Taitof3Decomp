@@ -88,9 +88,11 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, r->a[1]);
     push_long(m, r, r->d[6]);
     push_long(m, r, 0x0001497Eu);                                  /* 0x01497A jsr $66de.w */
+    r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x01497E */
     r->d[6] = rd32(m, r->a[7]);                                    /* 0x01497E movem.l (a7)+, d6/a1/a3 */
     r->a[1] = rd32(m, r->a[7] + 4u);
     r->a[3] = rd32(m, r->a[7] + 8u);

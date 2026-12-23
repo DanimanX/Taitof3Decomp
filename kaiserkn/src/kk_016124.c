@@ -61,5 +61,6 @@ int Kk_016124(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+    r->pc = 0x0161C2u;
     return 0;                                                      /* 0x0161C2 exit PC before jsr $66de.w (stack untouched) */
 }

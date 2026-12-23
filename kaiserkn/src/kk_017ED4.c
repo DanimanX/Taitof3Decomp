@@ -47,9 +47,11 @@ int Kk_017ED4(const f3mem_t *m, f3regs_t *r)
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x017F2E..0x017F32 tst.w $5e(a2) ; bne.b $17f3a */
         /* 0x017F34 (no capture reaches it yet, not counted): jsr $66de.w yields inside 0066DE */
         push_long(m, r, 0x00017F38u);
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x017F38 */
     }
 
     wr16(m, a2 + 0x5Au, (uint16_t)r->d[7]);                        /* 0x017F3A move.w d7,$5a(a2) */

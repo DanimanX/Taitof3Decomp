@@ -54,9 +54,11 @@ int Kk_01C77C(const f3mem_t *m, f3regs_t *r)
 
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x01C7DC..0x01C7E0 tst.w $5e(a2) ; bne.b $1c7e8 */
         push_long(m, r, 0x0001C7E6u);                              /* 0x01C7E2 jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x01C7E6 */
     }
 
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x01C7E8 clr.w $5e(a2) */

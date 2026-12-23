@@ -11,8 +11,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x096D18 rts */
         return 0;
     }
-    /* 0x096D1A (no capture reaches it yet, not counted) */
-    return -1;
+    return Kk_096D1A(m, r);
 }
 
 int Kk_040E92(const f3mem_t *m, f3regs_t *r)

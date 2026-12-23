@@ -37,9 +37,11 @@ static int sKk_00605A(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         push_long(m, r, 0x00006090u);                              /* 0x00608C jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x006090 */
     }
 
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x006092 clr.w $5e(a2) */

@@ -22,9 +22,11 @@ int Kk_0062E4(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 8u, r->a[3]);
 
     push_long(m, r, 0x000062F4u);                                  /* 0x0062F0 jsr $66de(pc) */
+    r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x0062F4 */
 
     r->d[6] = rd32(m, r->a[7] + 0u);                               /* 0x0062F4 movem.l (a7)+, d6/a1/a3 */
     r->a[1] = rd32(m, r->a[7] + 4u);

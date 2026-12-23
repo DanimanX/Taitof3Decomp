@@ -44,9 +44,11 @@ int Kk_01C4EE(const f3mem_t *m, f3regs_t *r)
 
     while (rd8(m, r->a[4] + 6u) == 0u) {                           /* 0x01C564..0x01C568 tst.b $6(a4) ; bne.b $1c570 */
         push_long(m, r, 0x0001C56Eu);                              /* 0x01C56A jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x01C56E */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x01C570 movem.l d0,-(a7) */
@@ -90,9 +92,11 @@ int Kk_01C4EE(const f3mem_t *m, f3regs_t *r)
             r->a[7] += 6u;                                         /* 0x01C5D4 addq.l #$6,a7 */
         }
         push_long(m, r, 0x0001C5DAu);                              /* 0x01C5D6 jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x01C5DA */
     }
 
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x01C5DC clr.w $5e(a2) */

@@ -39,7 +39,9 @@ int Kk_016BF8(const f3mem_t *m, f3regs_t *r)
         /* 0x016C4A (no capture reaches it yet, not counted) */
         wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));
         push_long(m, r, 0x00016C54u);
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x016C54 */
     }
 }

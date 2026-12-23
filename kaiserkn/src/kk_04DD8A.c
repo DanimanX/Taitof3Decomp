@@ -136,6 +136,35 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     return Kk_003E3C(m, r);
 }
 
+/* jmp (a1): the next step of the script. Kk_04DCAA contains the starts 0x04DD50, 0x04DEAC, 0x04DECA and 0x04DF2C only behind its own
+ * jump, so a step without an entry of its own leaves with r->pc = its address */
+static int script_step(const f3mem_t *m, f3regs_t *r, uint32_t a1)
+{
+    const uint32_t sp = r->a[7];
+    int rc;
+
+    r->pc = a1;
+    switch (a1) {
+    case 0x04DCAAu: rc = Kk_04DCAA(m, r); break;
+    case 0x04DCD8u: rc = Kk_04DCD8(m, r); break;
+    case 0x04DCF0u: rc = Kk_04DCF0(m, r); break;
+    case 0x04DD08u: rc = Kk_04DD08(m, r); break;
+    case 0x04DD2Cu: rc = Kk_04DD2C(m, r); break;
+    case 0x04DD7Cu: rc = Kk_04DD7C(m, r); break;
+    case 0x04DDB0u: rc = Kk_04DDB0(m, r); break;
+    case 0x04DDD2u: rc = Kk_04DDD2(m, r); break;
+    case 0x04DE6Au: rc = Kk_04DE6A(m, r); break;
+    case 0x04DE88u: rc = Kk_04DE88(m, r); break;
+    case 0x04DEACu: rc = Kk_04DEAC(m, r); break;
+    case 0x04DF04u: rc = Kk_04DF04(m, r); break;
+    case 0x04DF2Cu: rc = Kk_04DF2C(m, r); break;
+    case 0x04DD50u: rc = Kk_04DD5E(m, r); break;
+    default: return 0;
+    }
+    if (rc == 0 && r->pc == a1 && r->a[7] == sp + 4u) r->pc = rd32(m, sp); /* that step ended with an rts */
+    return rc;
+}
+
 int Kk_04DD8A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -165,7 +194,9 @@ int Kk_04DD8A(const f3mem_t *m, f3regs_t *r)
             d0w = (uint16_t)(d0w + 4u);
             r->d[0] = set_word(r->d[0], d0w);
             wr16(m, a2 + 2u, d0w);
-            return -1;
+            push_long(m, r, 0x0004DD96u);                          /* 0x04DD92 jsr $4dc7c(pc): this return address ... */
+            r->a[7] += 4u;                                         /* 0x04DC94 addq.l #$4, a7: ... is dropped */
+            return script_step(m, r, a1);                          /* 0x04DCA2 jmp (a1) */
         }
     }
 

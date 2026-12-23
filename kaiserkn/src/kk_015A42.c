@@ -5,6 +5,11 @@
 static void sKk_007864(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
+    uint32_t a0;
+    uint32_t d3 = r->d[3];
+    uint32_t d4 = r->d[4];
+    uint16_t d0w = (uint16_t)r->d[0];
+    uint16_t d4w;
 
     r->d[1] = 1u;                                                  /* 0x007864 moveq #$1,d1 */
     r->d[2] = 0u;                                                  /* 0x007866 moveq #$0,d2 */
@@ -15,9 +20,52 @@ static void sKk_007864(const f3mem_t *m, f3regs_t *r)
         return;
     }
 
-    /* 0x00788A (no capture reaches it yet, not counted) */
-    r->d[0] = 0xFFFFFFFFu;
-    r->a[7] += 4u;
+    d4w = 7u;                                                      /* 0x00788A move.w #$7,d4 */
+    a0 = rd32(m, a2 + 0x70u);                                      /* 0x00788E movea.l $70(a2),a0 */
+
+    for (;;) {
+        uint8_t inv = (uint8_t)~rd8(m, a0);                        /* 0x007892..0x007894 move.b (a0),d3 ; not.b d3 */
+        d3 = (d3 & 0xFFFFFF00u) | inv;
+        if ((d3 & 1u) != 0u) {                                     /* 0x007896..0x007898 btst.l d2,d3 ; bne.b $78a2 */
+            break;
+        }
+        a0 += 1u;                                                  /* 0x00789A addq.w #$1,a0 */
+        d4w = (uint16_t)(d4w - 1u);                                /* 0x00789C dbra d4,$7892 */
+        if (d4w == 0xFFFFu) {
+            r->d[0] = 0xFFFFFFFFu;                                 /* 0x0078BC moveq #$ff,d0 */
+            r->d[3] = d3;
+            r->d[4] = set_word(d4, d4w);
+            r->a[0] = a0;
+            r->a[7] += 4u;                                         /* 0x0078BE rts */
+            return;
+        }
+    }
+
+    a0 += 0x0Au;                                                   /* 0x0078A2 adda.w #$a,a0 */
+    d0w = (uint16_t)(d0w - 0x0Au);                                 /* 0x0078A6 subi.w #$a,d0 */
+    for (;;) {
+        uint8_t inv = (uint8_t)~rd8(m, a0);                        /* 0x0078AA..0x0078AC move.b (a0),d3 ; not.b d3 */
+        d3 = (d3 & 0xFFFFFF00u) | inv;
+        if ((d3 & 2u) == 0u) {                                     /* 0x0078AE..0x0078B0 btst.l d1,d3 ; beq.b $78bc */
+            r->d[0] = 0xFFFFFFFFu;
+            r->d[3] = d3;
+            r->d[4] = set_word(d4, d4w);
+            r->a[0] = a0;
+            r->a[7] += 4u;
+            return;
+        }
+        a0 += 1u;                                                  /* 0x0078B2 addq.w #$1,a0 */
+        d0w = (uint16_t)(d0w - 1u);                                /* 0x0078B4 dbra d0,$78aa */
+        if (d0w == 0xFFFFu) {
+            break;
+        }
+    }
+
+    r->d[0] = 1u;                                                  /* 0x0078B8 moveq #$1,d0 */
+    r->d[3] = d3;
+    r->d[4] = set_word(d4, d4w);
+    r->a[0] = a0;
+    r->a[7] += 4u;                                                 /* 0x0078BA rts */
 }
 
 /* ROM 0x007A58: check throw eligibility against opponent A2+0x6C and directional input (D0=sound/throw ID, D1=mode). */
@@ -145,9 +193,11 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
         }
 
         push_long(m, r, 0x00005BEEu);                              /* 0x005BEA jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005BEE */
     }
 }
 
@@ -159,8 +209,8 @@ int Kk_015A42(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00015A4Au);                                  /* 0x015A46 jsr $7864.w */
     sKk_007864(m, r);
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015A4A..0x015A4C tst.w d0 ; bpl.w $1696a */
-        /* 0x01696A (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x01696Au;                                       /* goes on in its own file */
+        return Kk_01696A(m, r);
     }
 
     r->d[0] = set_word(r->d[0], 0x0050u);                          /* 0x015A50 move.w #$50,d0 */
@@ -169,8 +219,8 @@ int Kk_015A42(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015A58..0x015A5A tst.w d0 ; bpl.w $167c6 */
-        /* 0x0167C6 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0167C6u;                                       /* goes on in its own file */
+        return Kk_0167C6(m, r);
     }
 
     push_long(m, r, 0x00015A62u);                                  /* 0x015A5E jsr $7722.w */

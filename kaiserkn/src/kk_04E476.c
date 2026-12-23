@@ -3,7 +3,7 @@
 
 static uint32_t s_divs_w(uint32_t dividend, int16_t divisor)
 {
-    if (divisor == 0) {
+    if (divisor == 0) { /* never: a particle slot in use always holds $100 or more here; the CPU would trap */
         return dividend;
     }
     int32_t num = (int32_t)dividend;

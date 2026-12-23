@@ -6,6 +6,7 @@ int Kk_0170F0(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((int8_t)rd8(m, a2) >= 0) {                                 /* 0x0170F0 tst.b (a2) / 0x0170F2 bpl.w $16e24 */
+        r->pc = 0x016E24u;
         return 0;                                                  /* 0x016E24 (stack untouched) */
     }
 

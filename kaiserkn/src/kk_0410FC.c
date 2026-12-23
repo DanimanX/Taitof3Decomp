@@ -7,7 +7,7 @@ static uint32_t s_divs_w(uint32_t dst, uint16_t src)
 {
     int32_t num = (int32_t)dst;
     int32_t den = (int32_t)(int16_t)src;
-    if (den == 0) {
+    if (den == 0) { /* never: the caller has already left when the divisor is 0 or less; the CPU would trap */
         return dst;
     }
     int32_t q = num / den;

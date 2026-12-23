@@ -58,5 +58,5 @@ int Kk_01487E(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, r->a[3]);                                      /* 0x014976 movem.l d6/a1/a3,-(a7) */
     push_long(m, r, r->a[1]);
     push_long(m, r, r->d[6]);
-    return 0;                                                      /* 0x01497A jsr $66de.w (exit before frame-wait coroutine) */
+    { r->pc = 0x01497Au; return 0; }                                                      /* 0x01497A jsr $66de.w (exit before frame-wait coroutine) */
 }

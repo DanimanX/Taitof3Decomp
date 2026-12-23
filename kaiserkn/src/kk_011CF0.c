@@ -286,11 +286,17 @@ static int sKk_005A74(const f3mem_t *m, f3regs_t *r)
         wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x80u));                /* 0x005AF6 bclr.b #$7,$0(a2) */
         wr16(m, a2 + 0x5Eu, 0u);                                   /* 0x005AFC clr.w $5e(a2) */
         r->a[0] = rd32(m, a2 + 0x78u);                             /* 0x005B00 movea.l $78(a2),a0 */
-        return 0;                                                  /* 0x005B04 jmp (a0) (stack untouched) */
+        r->pc = 0x005B04u;                                         /* the jmp (a0) of the dispatcher is left to the caller */
+        return 0;
     }
 
-    /* 0x005B06 (no capture reaches it yet, not counted) */
-    return -1;
+    wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));     /* 0x005B06 ori.b #$f,$67(a2) */
+    push_long(m, r, 0x00005B10u);                                  /* 0x005B0C jsr $66de(pc) */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                              /* yielded: the task resumes at 0x005B10 */
+    r->pc = 0x005B10u;
+    return Kk_005A74(m, r);                                        /* its entry 0x005B10 */
 }
 
 int Kk_011CF0(const f3mem_t *m, f3regs_t *r)
@@ -329,11 +335,7 @@ int Kk_011CF0(const f3mem_t *m, f3regs_t *r)
 
     if (rd32(m, a2 + 8u) == 0u) {                                  /* 0x011D38..0x011D3C tst.l $8(a2) ; beq.w $11de2 */
         wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x08u));      /* 0x011DE2 bclr.b #$3,$2(a2) */
-        if (sKk_005A74(m, r) < 0) {                                /* 0x011DE8 jmp $5a74.w */
-            return -1;
-        }
-        r->pc = 0x005B04u;                                         /* the jmp (a0) of the dispatcher is left to the caller */
-        return 0;
+        return sKk_005A74(m, r);                                   /* 0x011DE8 jmp $5a74.w */
     }
 
     r->pc = 0x011D38u;                                             /* the loop head again, 0x8(a2) != 0 */

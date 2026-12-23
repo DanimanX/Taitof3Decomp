@@ -5,7 +5,7 @@ static uint32_t do_divs_w(uint32_t d, int16_t s)
 {
     int32_t n = (int32_t)d;
     int32_t div = (int32_t)s;
-    if (div == 0) {
+    if (div == 0) { /* never: a particle slot in use always holds $100 or more here (the lists in ROM too); the CPU would trap */
         return d;
     }
     int32_t q = n / div;

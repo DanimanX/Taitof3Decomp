@@ -15,10 +15,18 @@ int Kk_0161AA(const f3mem_t *m, f3regs_t *r)
     }
 
     for (;;) {
+        uint32_t sp;
+L_0161C2:
         /* 0x0161C2  jsr $66de.w */
+        sp = r->a[7];
         push_long(m, r, 0x000161C6u);
-        if (Kk_0066DE(m, r) != 0)
-            return -1;
+        if (Kk_0066DE(m, r) < 0) {
+            if (r->a[7] != sp - 4u) return -1;
+            push_word(m, r, 1u);                                   /* 0x006902 move.w #$1, -(a7) */
+            push_long(m, r, 0x0000690Au);                          /* 0x006906 jsr $a86.w */
+            r->pc = 0x000A86u;
+            return 0;
+        }
         /* 0x0161C6  bra.b $1615e */
         /* 0x01615E  tst.w $54(a2) */
         if (rd16(m, a2 + 0x54u) != 0u) {
@@ -38,7 +46,24 @@ int Kk_0161AA(const f3mem_t *m, f3regs_t *r)
             r->pc = 0x00005A70u;
             return 0;
         }
-        /* 0x01616A (no capture reaches it yet, not counted) */
-        return -1;
+        if (rd16(m, a2 + 0x3Cu) != 0u || rd8(m, r->a[4] + 6u) == 0u)   /* 0x01616A..0x016174 */
+            goto L_0161C2;
+        push_long(m, r, r->d[0]);                                  /* 0x016176 movem.l d0, -(a7) */
+        r->d[0] = set_word(r->d[0], 0x002Au);                      /* 0x01617A move.w #$2a, d0 */
+        push_long(m, r, 0x00016184u);                              /* 0x01617E jsr $7c16.l */
+        if (Kk_007C16(m, r) < 0) return -1;
+        r->d[0] = rd32(m, r->a[7]);                                /* 0x016184 movem.l (a7)+, d0 */
+        r->a[7] += 4u;
+        push_long(m, r, r->d[0]);                                  /* 0x016188 movem.l d0, -(a7) */
+        r->d[0] = set_word(r->d[0], 0x00AEu);                      /* 0x01618C move.w #$ae, d0 */
+        push_long(m, r, 0x00016196u);                              /* 0x016190 jsr $7c16.l */
+        if (Kk_007C16(m, r) < 0) return -1;
+        r->d[0] = rd32(m, r->a[7]);                                /* 0x016196 movem.l (a7)+, d0 */
+        r->a[7] += 4u;
+        wr32(m, a2 + 0x08u, 0x00600000u);                          /* 0x01619A move.l #$600000, $8(a2) */
+        wr32(m, a2 + 0x3Cu, 0xFFFB8000u);                          /* 0x0161A2 move.l #$fffb8000, $3c(a2) */
+        wr32(m, a2 + 0x34u, 0xFFFB8000u);                          /* 0x0161AA move.l #$fffb8000, $34(a2) */
+        if ((rd8(m, a2 + 0x0Cu) & 1u) == 0u)                       /* 0x0161B2..0x0161B8 */
+            wr32(m, a2 + 0x34u, 0x00048000u);                      /* 0x0161BA move.l #$48000, $34(a2) */
     }
 }

@@ -42,8 +42,10 @@ int Kk_014CEA(const f3mem_t *m, f3regs_t *r)
         wr32(m, fighter + 0x34u, 0u - rd32(m, fighter + 0x34u)); /* 0x014D6C */
 
     while (!rd16(m, fighter + 0x5Eu)) {                      /* 0x014D70..0x014D74 */
-        if (rd16(m, fighter + 0x54u))                        /* 0x014D78..0x014D7C */
-            return -1;                                      /* 0x014E3C (no capture reaches it yet, not counted) */
+        if (rd16(m, fighter + 0x54u)) {                      /* 0x014D78..0x014D7C */
+            r->pc = 0x014E3Cu;
+            return Kk_014E3C(m, r);
+        }
         if (rd8(m, r->a[5] + 0x6175u))                       /* 0x014D80..0x014D84 */
             break;
         uint8_t facing = rd8(m, fighter + 0xCu) & 1u;        /* 0x014D88..0x014D8C */
@@ -66,13 +68,15 @@ int Kk_014CEA(const f3mem_t *m, f3regs_t *r)
             tick = rd16(m, fighter + 0x62u);
         }
         if ((int16_t)tick >= 6) {                            /* 0x014DC2..0x014DC8 */
-            return -1;                                      /* 0x014DCA (no capture reaches it yet, not counted) */
+            return -1;                                      /* impossible here: $62(a2) was cleared at 0x014D42, and the loop leaves by the yield or, at the end of the script, by $5e(a2) */
         }
         push_long(m, r, r->d[6]);                            /* 0x014E2C */
         push_long(m, r, r->d[5]);
         push_long(m, r, 0x014E34u);                          /* 0x014E30 */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x014E34 */
         r->d[5] = rd32(m, r->a[7]);                          /* 0x014E34 */
         r->d[6] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;                                       /* 0x014E38 */
@@ -97,8 +101,10 @@ int Kk_014CEA(const f3mem_t *m, f3regs_t *r)
     wr16(m, fighter + 0x6Au, 0xC4u);                         /* 0x014ECC */
     do {                                                    /* 0x014ED2 */
         push_long(m, r, 0x014EDEu);                          /* 0x014EDA */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0)
             return -1;
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x014EDE */
     } while ((int32_t)rd32(m, fighter + 8u) > 0);            /* 0x014EDE, 0x014ED4..0x014ED8 */
     wr16(m, fighter + 0x5Cu, 0);                             /* 0x014EE0 */
     wr16(m, fighter + 0xA8u, 0);                             /* 0x014EE4 */

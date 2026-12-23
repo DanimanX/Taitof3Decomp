@@ -3,7 +3,7 @@
 
 static uint32_t divs_w(int32_t num, int16_t den, uint32_t orig)
 {
-    if (den == 0) {
+    if (den == 0) { /* never: a particle slot in use always holds $100 or more here; the CPU would trap */
         return orig;
     }
     int32_t q = num / (int32_t)den;

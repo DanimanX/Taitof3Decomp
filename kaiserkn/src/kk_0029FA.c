@@ -73,12 +73,15 @@ static int sKk_002D8A(const f3mem_t *m, f3regs_t *r)
 int Kk_0029FA(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
-    uint16_t seq = rd16(m, rd32(m, a2 + 0x12u));                   /* 0x0029FA move.w ([$12,a2]),d0 */
+    uint16_t seq;
     uint16_t d0_w, d1_w, d2_w, d3_w, d4_w;
     uint8_t d7_b;
     uint32_t a3;
     int z_neq;
 
+    if (r->pc == 0x002A68u) goto L_002A68;                         /* handler left in (A2) while no DMA slot was free */
+
+    seq = rd16(m, rd32(m, a2 + 0x12u));                            /* 0x0029FA move.w ([$12,a2]),d0 */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | seq;
     if (seq == rd16(m, a2 + 0x16u)) {                              /* 0x002A00 cmp.w $16(a2),d0 ; 0x002A04 beq.b $29f8 */
         r->a[7] += 4u;                                             /* 0x0029F8 rts */
@@ -135,6 +138,7 @@ int Kk_0029FA(const f3mem_t *m, f3regs_t *r)
     wr8(m, a2 + 0x18u, d7_b);                                      /* 0x002A5E move.b d7,$18(a2) */
     wr32(m, a2, 0x00002A68u);                                      /* 0x002A62 move.l #$2a68,(a2) */
 
+L_002A68:
     r->d[0] = (uint32_t)rd16(m, a2 + 8u);                          /* 0x002A68..0x002A6A moveq #0,d0 ; move.w $8(a2),d0 */
     r->a[0] = a2 + 0x1Au;                                          /* 0x002A6E lea.l $1a(a2),a0 */
     r->a[1] = rd32(m, a2 + 0xEu);                                  /* 0x002A72 movea.l $e(a2),a1 */
@@ -152,6 +156,7 @@ int Kk_0029FA(const f3mem_t *m, f3regs_t *r)
             wr16(m, a2 + 6u, (uint16_t)(cnt6 - 0x10));             /* 0x002A82 subi.w #$10,$6(a2) */
         }
     }
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x002A88 / 0x002A98 rts */
     return 0;
 }

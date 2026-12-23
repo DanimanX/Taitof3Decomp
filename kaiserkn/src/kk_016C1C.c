@@ -32,7 +32,9 @@ int Kk_016C1C(const f3mem_t *m, f3regs_t *r)
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x016C36..0x016C3A tst.w $5e(a2) ; beq.b $16c4a */
         wr8(m, a2 + 0x67u, rd8(m, a2 + 0x67u) | 0x0Fu);            /* 0x016C4A ori.b #$f, $67(a2) */
         push_long(m, r, 0x00016C54u);                              /* 0x016C50 jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) return -1;                        /* 0x016C54 bra.b $16c36 */
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x016C54 */
     }
     wr8(m, a2, rd8(m, a2) & 0x7Fu);                                /* 0x016C3C bclr.b #$7, $0(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x016C42 clr.w $5e(a2) */

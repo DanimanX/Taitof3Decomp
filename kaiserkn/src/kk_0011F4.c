@@ -6,8 +6,8 @@ int Kk_0011F4(const f3mem_t *m, f3regs_t *r)
     (void)m;
 
     if ((r->sr & 4u) == 0u) {                                      /* 0x0011F4 bne.w $125a */
-        /* 0x00125A (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x00125Au;                    /* continues at 0x00125A */
+        return Kk_00125A(m, r);
     }
 
     r->a[7] = 0x00417FFCu;                                         /* 0x0011F8 lea.l $417ffc.l,a7 */

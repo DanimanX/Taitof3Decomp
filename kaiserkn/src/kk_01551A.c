@@ -400,12 +400,13 @@ static int sKk_01544E(const f3mem_t *m, f3regs_t *r)
             r->a[7] += 4u;
             return 0;
         }
-        /* 0x0154D6 (no capture reaches it yet, not counted) */
-        wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));
-        push_long(m, r, 0x000154E0u);
+        wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu)); /* 0x0154D6 ori.b #$f,$67(a2) */
+        push_long(m, r, 0x000154E0u);                              /* 0x0154DC jsr $66de.w */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x0154E0 */
     }
 }
 
@@ -421,6 +422,7 @@ int Kk_01551A(const f3mem_t *m, f3regs_t *r)
         if (sKk_01544E(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded inside the callee */
 resume:
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x015526..0x015528 tst.w d0 ; bpl.w $153a4 */
             r->pc = 0x0153A4u;

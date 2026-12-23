@@ -7,7 +7,7 @@ static uint32_t kk_028176_divs_w(uint32_t num, int16_t den)
     int32_t d = (int32_t)den;
     int32_t q, rem;
 
-    if (d == 0) {
+    if (d == 0) { /* never: the caller stops below $80; the CPU would trap */
         return num;
     }
     q = n / d;

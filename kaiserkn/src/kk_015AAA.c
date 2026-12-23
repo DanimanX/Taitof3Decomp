@@ -5,18 +5,68 @@
 static void sKk_007864(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
+    uint32_t a0;
+    uint32_t d3 = r->d[3];
+    uint32_t d4 = r->d[4];
+    uint16_t d0w = (uint16_t)r->d[0];
+    uint16_t d4w;
 
     r->d[1] = 1u;                                                  /* 0x007864 moveq #$1,d1 */
     r->d[2] = 0u;                                                  /* 0x007866 moveq #$0,d2 */
 
     if ((rd8(m, a2 + 2u) & 0x80u) != 0u) {                         /* 0x007882..0x007888 btst.b #$7,$2(a2) ; bne.b $78bc */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078BC moveq #$ff,d0 */
-        r->a[7] += 4u;                                             /* 0x0078BE rts */
+        /* 0x0078BC (no capture reaches it yet, not counted) */
+        r->d[0] = 0xFFFFFFFFu;
+        r->a[7] += 4u;
         return;
     }
 
-    /* 0x00788A (no capture reaches it yet, not counted) */
-    r->d[0] = 0xFFFFFFFFu;
+    d4w = 7u;                                                      /* 0x00788A move.w #$7,d4 */
+    a0 = rd32(m, a2 + 0x70u);                                      /* 0x00788E movea.l $70(a2),a0 */
+
+    for (;;) {
+        uint8_t inv = (uint8_t)~rd8(m, a0);                        /* 0x007892..0x007894 move.b (a0),d3 ; not.b d3 */
+        d3 = (d3 & 0xFFFFFF00u) | inv;
+        if ((d3 & 1u) != 0u) {                                     /* 0x007896..0x007898 btst.l d2,d3 ; bne.b $78a2 */
+            break;
+        }
+        a0 += 1u;                                                  /* 0x00789A addq.w #$1,a0 */
+        d4w = (uint16_t)(d4w - 1u);                                /* 0x00789C dbra d4,$7892 */
+        if (d4w == 0xFFFFu) {
+            r->d[0] = 0xFFFFFFFFu;                                 /* 0x0078BC moveq #$ff,d0 */
+            r->d[3] = d3;
+            r->d[4] = set_word(d4, d4w);
+            r->a[0] = a0;
+            r->a[7] += 4u;                                         /* 0x0078BE rts */
+            return;
+        }
+    }
+
+    /* 0x0078A2 (no capture reaches it yet, not counted) */
+    a0 += 0x0Au;
+    d0w = (uint16_t)(d0w - 0x0Au);
+    for (;;) {
+        uint8_t inv = (uint8_t)~rd8(m, a0);
+        d3 = (d3 & 0xFFFFFF00u) | inv;
+        if ((d3 & 2u) == 0u) {
+            r->d[0] = 0xFFFFFFFFu;
+            r->d[3] = d3;
+            r->d[4] = set_word(d4, d4w);
+            r->a[0] = a0;
+            r->a[7] += 4u;
+            return;
+        }
+        a0 += 1u;
+        d0w = (uint16_t)(d0w - 1u);
+        if (d0w == 0xFFFFu) {
+            break;
+        }
+    }
+
+    r->d[0] = 1u;
+    r->d[3] = d3;
+    r->d[4] = set_word(d4, d4w);
+    r->a[0] = a0;
     r->a[7] += 4u;
 }
 
@@ -145,9 +195,11 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
         }
 
         push_long(m, r, 0x00005BEEu);                              /* 0x005BEA jsr $66de(pc) */
+        r->pc = 0x0066DEu;
         if (Kk_0066DE(m, r) < 0) {
             return -1;
         }
+        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005BEE */
     }
 }
 
@@ -159,8 +211,8 @@ int Kk_015AAA(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00015AB2u);                                  /* 0x015AAE jsr $7864.w */
     sKk_007864(m, r);
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015AB2..0x015AB4 tst.w d0 ; bpl.w $1697e */
-        /* 0x01697E (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x01697Eu;                                       /* goes on in its own file */
+        return Kk_01697E(m, r);
     }
 
     r->d[0] = set_word(r->d[0], 0x0064u);                          /* 0x015AB8 move.w #$64,d0 */
@@ -169,8 +221,8 @@ int Kk_015AAA(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015AC0..0x015AC2 tst.w d0 ; bpl.w $167da */
-        /* 0x0167DA (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0167DAu;                                       /* goes on in its own file */
+        return Kk_0167DA(m, r);
     }
 
     push_long(m, r, 0x00015ACAu);                                  /* 0x015AC6 jsr $7722.w */

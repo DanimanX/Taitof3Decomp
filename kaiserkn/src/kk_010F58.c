@@ -11,7 +11,7 @@ int Kk_010F58(const f3mem_t *m, f3regs_t *r)
         d0b &= 0x0Fu;                                              /* 0x010F60 andi.b #$f, d0 */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
         if ((d0b & 0x02u) != 0u) {                                 /* 0x010F64..0x010F68 btst #$1, d0 ; bne.w $11bf6 */
-            return 0;                                              /* 0x011BF6 (no stack change) */
+            { r->pc = 0x011BF6u; return 0; }                        /* 0x011BF6 (no stack change) */
         }
     }
 
@@ -26,9 +26,9 @@ int Kk_010F58(const f3mem_t *m, f3regs_t *r)
 
     if (rd32(m, a2 + 0x34u) == 0u) {                               /* 0x010F7E..0x010F82 tst.l $34(a2) ; bne.b $10f8e */
         wr16(m, a2 + 0x5Au, 0x003Cu);                              /* 0x010F84 move.w #$3c, $5a(a2) */
-        return 0;                                                  /* 0x010F8A jmp $5ccc.w */
+        { r->pc = 0x005CCCu; return 0; }                                                  /* 0x010F8A jmp $5ccc.w */
     }
 
     wr16(m, a2 + 0x5Au, 0x0046u);                                  /* 0x010F8E move.w #$46, $5a(a2) */
-    return 0;                                                      /* 0x010F94 jmp $5ccc.w */
+    { r->pc = 0x005CCCu; return 0; }                                                      /* 0x010F94 jmp $5ccc.w */
 }

@@ -1,50 +1,6 @@
 /* ROM 0x025B08: attract-mode demo fight setup and loop task (resets round state, clears/reloads gfx & tasks) */
 #include "kk_auto.h"
 
-/* 0x000B56 helper: kill all active tasks matching group word at SP+4 */
-static int helper_000B56(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d0w, neg_flag;
-    uint32_t a6;
-
-    /* 0x000B56 movem.l d0/a6, -(a7) */
-    push_long(m, r, r->a[6]);
-    push_long(m, r, r->d[0]);
-    /* 0x000B5A move.w $c(a7), d0 */
-    d0w = rd16(m, r->a[7] + 0x0Cu);
-    r->d[0] = set_word(r->d[0], d0w);
-    /* 0x000B5E lea.l $408162.l, a6 */
-    a6 = 0x00408162u;
-    do {
-        /* 0x000B64 tst.w (a6) ; 0x000B66 beq.b $b70 */
-        if (rd16(m, a6) != 0u) {
-            /* 0x000B68 cmp.w $6(a6), d0 ; 0x000B6C bne.b $b70 */
-            if (rd16(m, a6 + 6u) == d0w) {
-                /* 0x000B6E clr.w (a6) */
-                wr16(m, a6, 0u);
-            }
-        }
-        /* 0x000B70 lea.l $200(a6), a6 */
-        a6 += 0x200u;
-    } while (a6 < 0x0040E162u); /* 0x000B74 cmpa.l #$40e162, a6 ; 0x000B7A bcs.b $b64 */
-    /* 0x000B7C movea.l $40e162.l, a6 */
-    a6 = rd32(m, 0x0040E162u);
-    r->a[6] = a6;
-    /* 0x000B82 tst.w -$2(a6) */
-    neg_flag = rd16(m, a6 - 2u);
-    /* 0x000B86 movem.l (a7)+, d0/a6 */
-    r->d[0] = rd32(m, r->a[7]); r->a[7] += 4u;
-    r->a[6] = rd32(m, r->a[7]); r->a[7] += 4u;
-    /* 0x000B8A bpl.b $b8e */
-    if ((int16_t)neg_flag >= 0) {
-        /* 0x000B8E (no capture reaches it yet, not counted) */
-        return -1;
-    }
-    /* 0x000B8C rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* 0x000CBA helper: kill tasks of group arg, then fall through into Kk_000CC4 */
 static int helper_000CBA(const f3mem_t *m, f3regs_t *r)
 {
@@ -52,7 +8,9 @@ static int helper_000CBA(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, rd16(m, r->a[7] + 4u));
     /* 0x000CBE jsr $b56(pc) */
     push_long(m, r, 0x00000CC2u);
-    if (helper_000B56(m, r) != 0) return -1;
+    r->pc = 0x000B56u;
+    if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0; /* this task was in that group: it ends here */
     /* 0x000CC2 addq.l #$2, a7 */
     r->a[7] += 2u;
     /* 0x000CC4 fall through to Kk_000CC4 */
@@ -314,8 +272,10 @@ static int sKk_0507C2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     if (rd16(m, a5 + 0x45ACu) == 2u && rd16(m, a5 + 0x13A4u) > 1u) { /* 0x0507C2..0x0507D0 */
-        /* 0x0507D2 (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x000507D8u);                              /* 0x0507D2 jsr $4ccc4.l */
+        r->pc = 0x0004CCC4u;
+        if (Kk_04CCC4(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* it waits; the rest is in 0x04CCC4 and 0x0507C2 */
     }
     push_word(m, r, 2u);                                           /* 0x0507D8 move.w #$2,-(a7) */
     push_long(m, r, 0x000507E0u);                                  /* 0x0507DC jsr $a86.w */
@@ -385,6 +345,7 @@ L_025B08:
     /* 0x025B52 jsr $cba.w */
     push_long(m, r, 0x00025B56u);
     if (helper_000CBA(m, r) != 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
     /* 0x025B56 addq.l #$2, a7 */
     r->a[7] += 2u;
     /* 0x025B58 move.w #$5, -(a7) */
@@ -437,6 +398,7 @@ L_025B08:
     /* 0x025BA6 jsr $cba.w */
     push_long(m, r, 0x00025BAAu);
     if (helper_000CBA(m, r) != 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
     /* 0x025BAA addq.l #$2, a7 */
     r->a[7] += 2u;
     /* 0x025BAC move.w #$1, -(a7) */
@@ -582,6 +544,7 @@ L_025CD8:
         /* 0x025D04 jsr $cba.w */
         push_long(m, r, 0x00025D08u);
         if (helper_000CBA(m, r) != 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
         /* 0x025D08 addq.l #$2, a7 */
         r->a[7] += 2u;
     }

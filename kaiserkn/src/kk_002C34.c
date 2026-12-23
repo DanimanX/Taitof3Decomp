@@ -8,12 +8,22 @@ static int run_handler(const f3mem_t *m, f3regs_t *r, uint32_t fn)
         return Kk_002DAA(m, r);
     case 0x00002DB2u:
         return Kk_002DB2(m, r);
+    case 0x00002DBAu:
+        return Kk_002DBA(m, r);
+    case 0x00002DCEu:
+        return Kk_002DCE(m, r);
     case 0x00002DE2u:
         return Kk_002DE2(m, r);
     case 0x00002DECu:
         return Kk_002DEC(m, r);
+    case 0x00002DF6u:
+        return Kk_002DF6(m, r);
     case 0x00002E06u:
         return Kk_002E06(m, r);
+    case 0x00002E18u:
+        return Kk_002E18(m, r);
+    case 0x00002E28u:
+        return Kk_002E28(m, r);
     case 0x00002E3Au:
         return Kk_002E3A(m, r);
     case 0x00002E84u:

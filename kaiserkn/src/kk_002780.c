@@ -9,14 +9,14 @@ static int run_state(const f3mem_t *m, f3regs_t *r, uint32_t fn)
     r->pc = fn;
     switch (fn) {
     case 0x002992u: case 0x0029E4u: return Kk_002992(m, r);
-    case 0x0029FAu: return Kk_0029FA(m, r);
+    case 0x0029FAu: case 0x002A68u: return Kk_0029FA(m, r);
     case 0x002A9Au: return Kk_002A9A(m, r);
     case 0x002AC4u: return Kk_002AC4(m, r);
-    case 0x002ADCu: return Kk_002ADC(m, r);
+    case 0x002ADCu: case 0x002AF0u: return Kk_002ADC(m, r);
     case 0x002B12u: case 0x002B74u: return Kk_002B12(m, r);
     case 0x002BA4u: return Kk_002BA4(m, r);
     case 0x002BC8u: return Kk_002BC8(m, r);
-    default: return -1;                                            /* 0x002A68, 0x002AF0: no separate C */
+    default: return -1;                                            /* no other handler is ever stored */
     }
 }
 

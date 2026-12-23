@@ -136,18 +136,23 @@ static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
     sKk_002578(m, r);
     push_long(m, r, 0x0000263Eu);                                  /* 0x00263A jsr $25da(pc) */
     Kk_0025DA(m, r);
-    r->a[7] += 4u;                                                 /* 0x00263E..0x00265C bra.b $265c; rts */
+    r->a[7] += 4u;                                                 /* 0x00263E bra.b $265c ; 0x00265C rts */
     return 0;
 }
 
 int Kk_002640(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0000265Au) {                                    /* 0x00265A nop: padding, nothing goes there; then 0x00265C rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
+    }
     push_long(m, r, 0x00002644u);                                  /* 0x002640 jsr $262a(pc) */
     sKk_00262A(m, r);
     r->a[0] = 0x0061C000u;                                         /* 0x002644 lea.l $61c000.l,a0 */
     r->d[1] = 0x00002000u;                                         /* 0x00264A move.l #$2000,d1 */
     push_long(m, r, 0x00002656u);                                  /* 0x002650 jsr $1fc4.l */
     sKk_001FC4(m, r);
-    r->a[7] += 4u;                                                 /* 0x002656..0x00265C bra.w $265c; rts */
+    r->a[7] += 4u;                                                 /* 0x002656 bra.w $265c ; 0x00265C rts */
     return 0;
 }

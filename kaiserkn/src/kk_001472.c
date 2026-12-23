@@ -52,7 +52,14 @@ static int sub_stuck_timer(const f3mem_t *m, f3regs_t *r, uint32_t sw_off, uint3
         uint8_t t = (uint8_t)(rd8(m, a5 - tmr_off) + 1u);
         wr8(m, a5 - tmr_off, t);
         if (t == 0x1Eu)
-            return -1;                                             /* 0x001ABC / 0x001B24 (no capture reaches it yet, not counted) */
+        {
+            if (sw_off == 0x1E76u) {                               /* coin 1 jammed: never comes back */
+                r->pc = 0x001ABCu;
+                return Kk_001ABC(m, r) < 0 ? -1 : 1;
+            }
+            r->pc = 0x001B24u;                                     /* coin 2 jammed: never comes back */
+            return Kk_001B24(m, r) < 0 ? -1 : 1;
+        }
     } else {
         wr8(m, a5 - tmr_off, 0u);
     }
@@ -67,8 +74,10 @@ static int sub_coin_slot(const f3mem_t *m, f3regs_t *r, uint32_t sw_off, uint32_
     uint32_t a5 = r->a[5];
 
     push_long(m, r, ret_tmr);
-    if (sub_stuck_timer(m, r, sw_off, tmr_off) < 0)
-        return -1;
+    {
+        int rc = sub_stuck_timer(m, r, sw_off, tmr_off);
+        if (rc != 0) return rc;
+    }
 
     if (rd16(m, a5 - sw_off) == 0u) {
         wr8(m, a5 - pulse_off, (uint8_t)(rd8(m, a5 - pulse_off) + 1u));
@@ -162,27 +171,29 @@ int Kk_001472(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
+    int rc;
+
     r->a[2] = a5 - 0x1E8Cu;                                        /* 0x001472 lea.l -$1e8c(a5),a2 */
     r->a[3] = a5 - 0x1E68u;                                        /* 0x001476 lea.l -$1e68(a5),a3 */
     r->a[4] = a5 - 0x1E84u;                                        /* 0x00147A lea.l -$1e84(a5),a4 */
     push_long(m, r, 0x00001482u);                                  /* 0x00147E jsr $163a(pc) */
-    if (sub_coin_slot(m, r, 0x1E76u, 0x1E5Cu, 0x1E60u, 0x0000163Eu, 0x00001654u) < 0)
-        return -1;
+    rc = sub_coin_slot(m, r, 0x1E76u, 0x1E5Cu, 0x1E60u, 0x0000163Eu, 0x00001654u);
+    if (rc != 0) return rc < 0 ? -1 : 0;
 
     if (rd16(m, a5 - 0x1E48u) == 2u) {                             /* 0x001482 cmpi.w #$2,-$1e48(a5) ; 0x001488 beq.b $149c */
         r->a[2] = a5 - 0x1E8Cu;                                    /* 0x00149C lea.l -$1e8c(a5),a2 */
         r->a[3] = a5 - 0x1E68u;                                    /* 0x0014A0 lea.l -$1e68(a5),a3 */
         r->a[4] = a5 - 0x1E84u;                                    /* 0x0014A4 lea.l -$1e84(a5),a4 */
         push_long(m, r, 0x000014ACu);                              /* 0x0014A8 jsr $1672(pc) */
-        if (sub_coin_slot(m, r, 0x1E74u, 0x1E5Bu, 0x1E5Fu, 0x00001676u, 0x0000168Cu) < 0)
-            return -1;
+        rc = sub_coin_slot(m, r, 0x1E74u, 0x1E5Bu, 0x1E5Fu, 0x00001676u, 0x0000168Cu);
+        if (rc != 0) return rc < 0 ? -1 : 0;
     } else {
         r->a[2] = a5 - 0x1E8Cu;                                    /* 0x00148A lea.l -$1e8c(a5),a2 */
         r->a[3] = a5 - 0x1E66u;                                    /* 0x00148E lea.l -$1e66(a5),a3 */
         r->a[4] = a5 - 0x1E80u;                                    /* 0x001492 lea.l -$1e80(a5),a4 */
         push_long(m, r, 0x0000149Au);                              /* 0x001496 jsr $1672(pc) */
-        if (sub_coin_slot(m, r, 0x1E74u, 0x1E5Bu, 0x1E5Fu, 0x00001676u, 0x0000168Cu) < 0)
-            return -1;
+        rc = sub_coin_slot(m, r, 0x1E74u, 0x1E5Bu, 0x1E5Fu, 0x00001676u, 0x0000168Cu);
+        if (rc != 0) return rc < 0 ? -1 : 0;
         goto coin_done;                                            /* 0x00149A bra.b $14ac */
     }
 

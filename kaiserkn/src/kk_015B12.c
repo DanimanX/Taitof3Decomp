@@ -113,7 +113,7 @@ static int sKk_015E86(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x015ED0..0x015ED4 tst.w $5e(a2) ; bne.b $15f06 */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x015F06 clr.w $5e(a2) */
-            return 0;                                              /* 0x015F0A bra.w $153a4 (dispatcher, stack untouched) */
+            { r->pc = 0x0153A4u; return 0; }                                              /* 0x015F0A bra.w $153a4 (dispatcher, stack untouched) */
         }
         if (rd32(m, a2 + 0x34u) != 0u && rd8(m, r->a[4] + 6u) != 0u) { /* 0x015ED6..0x015EE0 */
             wr16(m, a2 + 0xA8u, 0u);                               /* 0x015EE2 clr.w $a8(a2) */

@@ -14,9 +14,12 @@ int Kk_00D432(const f3mem_t *m, f3regs_t *r)
     if (r->pc == 0x00690Au) {           /* resumed inside 0x0066DE: finish it, then go on after its jsr */
         if (Kk_0066DE(m, r) < 0) return -1;
         if (r->pc == 0x000A86u) return 0;
+        if (r->pc != 0x00D472u) return 0;   /* rts to another caller of 0x0066DE */
     }
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x00D472u: goto L_00D472;
+    case 0x00D46Cu: r->pc = r->a[0]; return 0;                       /* 0x00D46C jmp (a0): the handler in $78(a2) */
+    case 0x00D4A2u: r->pc = r->a[0]; return 0;                       /* 0x00D4A2 jmp (a0): the same, after an AI command */
     default: break;
     }
     wr8(m, r->a[2] + 3u, rd8(m, r->a[2] + 3u) & 0x7Fu);              /* 0x00D432 bclr.b #$7, $3(a2) */
@@ -34,7 +37,7 @@ L_00D45E:
     wr16(m, r->a[2] + 0x5Eu, 0u);                                    /* 0x00D45E clr.w $5e(a2) */
     wr16(m, r->a[2] + 0xA6u, 0x14u);                                 /* 0x00D462 move.w #$14, $a6(a2) */
     r->a[0] = rd32(m, r->a[2] + 0x78u);                              /* 0x00D468 movea.l $78(a2), a0 */
-    r->pc = 0x00D46Cu;                                               /* 0x00D46C jmp (a0) */
+    r->pc = 0x00D46Cu;                                               /* exit before the jmp */
     return 0;
 L_00D46E:
     CALL(Kk_0066DE, 0x0066DEu, 0x00D472u);                           /* 0x00D46E jsr $66de.w */
@@ -49,7 +52,7 @@ L_00D488:
     wr8(m, r->a[2] + 1u, rd8(m, r->a[2] + 1u) & 0xDFu);              /* 0x00D494 bclr.b #$5, $1(a2) */
     wr16(m, r->a[2] + 0xA6u, 0u);                                    /* 0x00D49A clr.w $a6(a2) */
     r->a[0] = rd32(m, r->a[2] + 0x78u);                              /* 0x00D49E movea.l $78(a2), a0 */
-    r->pc = 0x00D4A2u;                                               /* 0x00D4A2 jmp (a0) */
+    r->pc = 0x00D4A2u;                                               /* exit before the jmp */
     return 0;
 L_00D4A4:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x1Au));           /* 0x00D4A4 move.w $1a(a2), d0 */

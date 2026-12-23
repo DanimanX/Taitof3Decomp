@@ -11,11 +11,19 @@ int Kk_014B5E(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t sp;
 
+    if (r->pc == 0x00014B78u) {                                    /* second entry: same body from 0x014BC4 */
+        r->d[5] = 0x00020000u;                                     /* 0x014B78 move.l #$20000, d5 */
+        r->d[6] = 0xFFFFF000u;                                     /* 0x014B7E move.l #$fffff000, d6 */
+        r->d[7] = 0x00080000u;                                     /* 0x014B84 move.l #$80000, d7 */
+        wr16(m, a2 + 0x5Au, 0x0050u);                              /* 0x014B8A..0x014B90 move.w #$50, $5a(a2) ; bra.b $14bc4 */
+        goto L_014BC4;
+    }
     r->d[5] = 0x00020000u;                                         /* 0x014B5E move.l #$20000, d5 */
     r->d[6] = 0xFFFFF000u;                                         /* 0x014B64 move.l #$fffff000, d6 */
     r->d[7] = 0x00060000u;                                         /* 0x014B6A move.l #$60000, d7 */
     wr16(m, a2 + 0x5Au, 0x004Fu);                                  /* 0x014B70 move.w #$4f, $5a(a2) */
 
+L_014BC4:
     push_long(m, r, 0x00014BC8u);                                  /* 0x014B76..0x014BC4 bra.b $14bc4 ; jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
         return -1;
@@ -57,8 +65,8 @@ int Kk_014B5E(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         if (rd8(m, r->a[4] + 6u) != 0u) {                          /* 0x014C1E tst.b $6(a4) / 0x014C22 bne.b $14c32 */
-            /* 0x014C32..0x014CD6 (no capture reaches it yet, not counted) */
-            return -1;
+            r->pc = 0x014C32u;
+            return Kk_014C2C(m, r);                                /* its entry 0x014C32 */
         }
         push_long(m, r, r->d[6]);                                  /* 0x014C24 movem.l d5-d6, -(a7) */
         push_long(m, r, r->d[5]);

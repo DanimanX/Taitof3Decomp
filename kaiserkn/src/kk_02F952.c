@@ -3,6 +3,10 @@
 
 int Kk_02F952(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x02F956u) {                      /* 0x02F956 bra.w $2e88c: 0x02ED28 comes back here with its jmp (a4) */
+        r->pc = 0x02E88Cu;
+        return 0;
+    }
     if (r->pc != 0x02F952u) return -1;
 
     push_long(m, r, 0x02F956u);                    /* 0x02F952 jsr $2ed28(pc) */

@@ -73,6 +73,6 @@ open("kaiserkn/work/exec_good.txt.tmp", "w").write("\n".join(f"{x:06X}" for x in
 open("kaiserkn/work/exec_gaps.tsv", "w").writelines(f"{a}\t{g}\t{t}\t{f}\t{u}\n" for g, a, t, f, u in rows)
 open("kaiserkn/work/gcov_exec.tsv", "w").writelines(["# routine whose C ran in the passing full test (exec_cov.py)\n"] + [v + "\n" for v in ver])
 B1[1] -= B1[0]; xt, xk = len(B1[1]), len(B1[1] - OPEN); tot = len(B1[0]) + xt; ok = len(B1[0] - OPEN) + xk     # rows overlap: count each byte once
-print(f"code in Ghidra functions: {ok - xk}/{tot - xt} = {100 * (ok - xk) / (tot - xt):.2f}  code outside them: {xk}/{xt} validated")
-print(f"validated instruction bytes: {ok}/{tot} = {100 * ok / tot:.2f}%; {len(rows)} routines with gaps ({tot - ok} B), "
+print(f"code in Ghidra functions: {ok - xk}/{tot - xt} = {int(1e4 * (ok - xk) / (tot - xt)) / 100:.2f}  code outside them: {xk}/{xt} validated")
+print(f"validated instruction bytes: {ok}/{tot} = {int(1e4 * ok / tot) / 100:.2f}%; {len(rows)} routines with gaps ({tot - ok} B), "
       f"{sum(r[4] for r in rows)} B of them translated but never run; {len(skip)} test entries with undecompiled pairs left out; routines run: {len(ver)}")

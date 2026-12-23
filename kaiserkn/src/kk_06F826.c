@@ -99,8 +99,9 @@ static int initialize_scroll(const f3mem_t *m, f3regs_t *r)
     r->a[1] = 0x624780u + bank;                    /* 0x06FBFE / 0x06FC10 */
     r->a[2] = 0x628780u + bank;                    /* 0x06FC04 / 0x06FC14 */
     r->a[3] = 0x62A780u + bank;                    /* 0x06FC0A / 0x06FC18 */
-    r->d[0] = set_word(r->d[0], (int16_t)rd16(m, a5 - 0x7EFAu) < 0 ?
-                       0x10u : 0xFFF0u);          /* 0x06FC1C..0x06FC26 */
+    r->d[0] = set_word(r->d[0], 0x10u);           /* 0x06FC1C */
+    if ((int16_t)rd16(m, a5 - 0x7EFAu) >= 0)      /* 0x06FC20..0x06FC24 */
+        r->d[0] = set_word(r->d[0], (uint16_t)-r->d[0]); /* 0x06FC26 */
     r->d[6] = set_word(r->d[6], (rd16(m, r->a[1]) & 0xFC00u) | 0x200u); /* 0x06FC28..0x06FC2E */
     r->d[7] = 0xA0u;                              /* 0x06FC32..0x06FC3A */
     r->d[4] = set_word(r->d[4], 0x0540u);
@@ -384,6 +385,15 @@ static int fade(const f3mem_t *m, f3regs_t *r, int brighten, int resume)
 
 int Kk_06F826(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t ra;
+
+    if (r->pc == 0x06F962u) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x06F962 rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     const uint32_t a5 = r->a[5];
     switch (r->pc) {
     case 0x06F826u: goto L_F826;
@@ -462,8 +472,10 @@ L_F8D4:
     return fade(m, r, 0, 0);
 
 L_A964:
+    ra = rd32(m, r->a[7] + 2u);
     if (fade(m, r, 0, 1) == 0)
         return 0;
+    if (ra != 0x06F8E8u) { r->pc = ra; return 0; } /* fade called from elsewhere */
     for (unsigned reg = 3; reg < 8; reg++) {        /* 0x06F8E8 */
         r->d[reg] = rd32(m, r->a[7]);
         r->a[7] += 4u;
@@ -511,12 +523,14 @@ L_F950:
     return fade(m, r, 1, 0);
 
 L_A9E2:
+    ra = rd32(m, r->a[7] + 2u);
     if (fade(m, r, 1, 1) == 0)
         return 0;
+    if (ra != 0x06F958u) { r->pc = ra; return 0; } /* fade called from elsewhere */
     push_word(m, r, 3u);                           /* 0x06F958 */
     if (call(m, r, 0x06F960u, Kk_000B56) < 0)      /* 0x06F95C */
         return -1;
     r->a[7] += 2u;                                /* 0x06F960 */
-    r->pc = 0x06F962u;                            /* 0x06F962 rts boundary */
+    r->pc = 0x06F962u;                            /* Stop before the return instruction. */
     return 0;
 }

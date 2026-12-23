@@ -91,7 +91,11 @@ int Kk_01E9C8(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a3 = r->a[3];
     uint32_t a5 = r->a[5];
+    uint32_t sp;
 
+    if (r->pc == 0x01EA80u || r->pc == 0x01EA8Au) {                /* back from 0x01EB46, a frame later ; 0x01EA8A bra.b $1ea80 */
+        goto L_01EA80;
+    }
     push_long(m, r, r->d[0]);                                      /* 0x01E9C8 movem.l d0, -(a7) */
     r->d[0] = set_word(r->d[0], rd16(m, a3 + 0x14u));              /* 0x01E9CC move.w $14(a3), d0 */
     push_long(m, r, 0x0001E9D6u);                                  /* 0x01E9D0 jsr $7c2e.l */
@@ -143,10 +147,18 @@ int Kk_01E9C8(const f3mem_t *m, f3regs_t *r)
     if (Kk_01EB46(m, r) < 0) {
         return -1;
     }
+L_01EA80:
     while ((int32_t)rd32(m, a2 + 8u) > 0) {                        /* 0x01EA80..0x01EA8A tst.l $8(a2) ; ble.b $1ea8c */
         push_long(m, r, 0x0001EA8Au);                              /* 0x01EA86 jsr $1eb46(pc) */
+        sp = r->a[7] + 4u;
         if (Kk_01EB46(m, r) < 0) {
-            return -1;
+            if (r->a[7] != sp - 20u) {                             /* not stopped at the frame wait of 0x0066DE */
+                return -1;
+            }
+            push_word(m, r, 1u);                                   /* 0x006902 move.w #$1, -(a7) */
+            push_long(m, r, 0x0000690Au);                          /* 0x006906 jsr $a86.w */
+            r->pc = 0x00000A86u;
+            return 0;
         }
     }
 

@@ -18,6 +18,10 @@ int Kk_02FFF8(const f3mem_t *m, f3regs_t *r)
     case 0x030074u: goto L_030074;          /* entered by a branch from another fragment */
     case 0x030086u: goto L_030086;
     case 0x03009Eu: goto L_03009E;
+    case 0x02FFF4u:                         /* the real start of the block: the compare just before 0x02FFF8 */
+        r->sr = (uint16_t)((r->sr & ~0xFu) | (rd16(m, r->a[3] + 0x1Au) == 0u ? 4u : 0u)
+                           | ((rd16(m, r->a[3] + 0x1Au) & 0x8000u) ? 8u : 0u));   /* 0x02FFF4 tst.w $1a(a3) */
+        break;
     default: break;
     }
     if ((r->sr & 4u) == 0u) { r->pc = 0x02FF90u; return 0; }         /* 0x02FFF8 bne.b $2ff90 */

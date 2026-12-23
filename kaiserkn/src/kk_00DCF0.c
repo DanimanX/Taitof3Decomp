@@ -19,6 +19,6 @@ int Kk_00DCF0(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x00DD9E.. (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x00DD9Eu;                                             /* the common tail of the launches, in 0x00DD2C */
+    return 0;
 }

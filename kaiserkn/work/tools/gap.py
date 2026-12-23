@@ -166,7 +166,7 @@ def run_all(func, src, cov=True):
                 with open(f"{exe}.out", "wb") as fo:
                     subprocess.run([exe], stdout=fo, stderr=subprocess.STDOUT, timeout=180, preexec_fn=limits)
             except subprocess.TimeoutExpired:
-                return None, None, f"TIMEOUT on {pfx}: the C loops forever"
+                res[pfx] = (0, 1, 0, f"TIMEOUT on {pfx}: the C loops forever"); continue
             with open(f"{exe}.out", "rb") as fo:
                 fo.seek(0, 2); n = fo.tell(); fo.seek(max(0, n - 20000)); out = fo.read().decode("utf-8", "replace")
             out = "\n".join(l for l in out.splitlines() if not l.startswith("f3mem"))

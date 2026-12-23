@@ -75,7 +75,13 @@ int Kk_00AA68(const f3mem_t *m, f3regs_t *r)
     case 0x00AB06u:                                              /* 0x00AB06..0x00AB08 */
         r->a[7] += 2u;
         break;
+    case 0x00AA88u: goto short_count;                            /* behind the region test, which this ROM (region 3) never passes */
+    case 0x00AA38u: break;
     case 0x00AADAu: goto urge_continue;
+    case 0x00AEC2u:                                              /* end of the wait in continue_request */
+        r->a[7] += 2u;                                          /* 0x00AEC2 addq.l #$2, a7 */
+        r->pc = 0x00AEC4u;                                      /* (segment ends here) */
+        return 0;
     case 0x00AB86u: goto game_over;
     case 0x00ABFCu: r->a[7] += 2u; goto L_ABFE;                 /* 0x00ABFC */
     case 0x00AC06u: goto L_AC06;
@@ -130,7 +136,10 @@ countdown:
             return -1;
     }
 
-    if (rd16(m, 0x1FFFFEu) == 2u && (int16_t)r->d[7] <= 30) {   /* 0x00AA7E..0x00AA8C */
+    if (rd16(m, 0x1FFFFEu) != 2u)                               /* 0x00AA7E, 0x00AA86 */
+        goto ask;
+short_count:
+    if ((int16_t)r->d[7] <= 30) {                               /* 0x00AA88, 0x00AA8C */
 urge_continue:
         for (i = 8; i > 0; --i)                       /* 0x00AADA */
             push_long(m, r, r->d[i - 1u]);
@@ -154,6 +163,7 @@ urge_continue:
         return 0;
     }
 
+ask:
     r->d[0] = set_word(r->d[0], 0x1373u);                       /* 0x00AA8E */
     r->d[4] = set_word(r->d[4], 0xFFu);                         /* 0x00AA92 */
     r->d[5] = set_word(r->d[5], 0x340u);                        /* 0x00AA96 */

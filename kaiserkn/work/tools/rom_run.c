@@ -10,7 +10,12 @@
 #include <sys/time.h>
 #include "m68k.h"
 static const f3mem_t *MM;
-unsigned m68k_read_memory_8(unsigned a) { return rd8(MM, a); }
+unsigned m68k_read_memory_8(unsigned a)
+{
+    /* with the EEPROM model attached rd8 gives only its DO bit here: take the start / service inputs of the other bits from the port image */
+    if (a == 0x4A0001u && MM->eeprom) { f3mem_t p = *MM; p.eeprom = 0; return (rd8(&p, a) & 0xFEu) | (rd8(MM, a) & 1u); }
+    return rd8(MM, a);
+}
 unsigned m68k_read_memory_16(unsigned a) { return rd16(MM, a); }
 unsigned m68k_read_memory_32(unsigned a) { return rd32(MM, a); }
 /* outputs at 0x4A0000 (watchdog, EEPROM pins) do not change what the inputs read */

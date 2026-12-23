@@ -10,6 +10,11 @@ int Kk_0004C8(const f3mem_t *m, f3regs_t *r)
         r->pc = rd32(m, r->a[7] + 2u);
         r->a[7] += 8u;
         return 0;
+    case 0x00000544u:                                              /* 0x000544 rte, the end of the IRQ2 handler 0x0004E4 (kk_0004E4.c): format 0 frame, to supervisor mode (from user mode A7 would also change to the USP) */
+        r->sr = rd16(m, r->a[7]);
+        r->pc = rd32(m, r->a[7] + 2u);
+        r->a[7] += 8u;
+        return 0;
     case 0x000004C8u:
         goto L_0004C8;
     default:

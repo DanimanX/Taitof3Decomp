@@ -70,7 +70,7 @@ int Kk_012C4E(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x012C52..0x012C58 btst.b #$5,$1(a2) ; beq.b $12c64 */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x012C5A bclr.b #$5,$1(a2) */
-        return 0;                                                  /* 0x012C60 bra.w $12384 (dispatcher, stack untouched) */
+        { r->pc = 0x012384u; return 0; }                                                  /* 0x012C60 bra.w $12384 (dispatcher, stack untouched) */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x012C64 movem.l d0,-(a7) */

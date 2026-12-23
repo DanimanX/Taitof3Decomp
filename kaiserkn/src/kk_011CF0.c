@@ -336,6 +336,6 @@ int Kk_011CF0(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x011D40..0x011DDE (no capture reaches it yet, not counted) -> 0x000C3E / 0x0066DE -> 0x000A86 */
-    return -1;
+    r->pc = 0x011D38u;                                             /* the loop head again, 0x8(a2) != 0 */
+    return Kk_011D38(m, r);
 }

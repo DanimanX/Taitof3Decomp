@@ -18,6 +18,7 @@ instruction address (0xADDR comment) that sits on a line no passing capture exec
         kaiserkn/work/gaps_prev/). Creates the entry too when FUNC is a new file.
   gap.py fix FUNC draft.c      accept a BUG FIX that adds no bytes: a capture must fail with the
         installed C and pass with the draft
+  gap.py register FUNC TAG     make a capture a permanent test when the INSTALLED C passes it (C was right, only the capture was missing)
   gap.py drop FUNC TAG         delete one of YOUR gap captures that is not installed
   gap.py fulltest              (orchestrator) incremental full test"""
 import collections, fcntl, glob, os, re, shutil, subprocess, sys, tempfile, time, resource
@@ -61,13 +62,17 @@ def data_ranges():
     return sorted(out)
 
 
+FD = "kaiserkn/work/false_decode.tsv"     # addresses inside another instruction, which the ROM runs while it never runs these (overlap.py --write)
+FALSE = {int(l.split("\t")[0], 16) for l in open(FD) if l[0] != "#"} if os.path.exists(FD) else set()
+
+
 def walk(a, n, data):
     """instructions of a..a+n; decoding restarts right after each DATA range, so a table never misaligns the code behind it"""
     e = a + n
     for ds, de in [d for d in data if d[1] >= a and d[0] < e] + [(e, e)]:
         if a < ds:
             for i in md.disasm(G.rom[a:ds], a):
-                if not i.mnemonic.startswith("."): yield i
+                if not i.mnemonic.startswith(".") and i.address not in FALSE: yield i
         a = max(a, (de + 2) & ~1)
 
 
@@ -347,6 +352,21 @@ def callers_ok(func, src):
     return ok
 
 
+def register(func, tag):
+    """make a gap capture a permanent test when the INSTALLED C passes it (for captures that prove code already right)"""
+    src = f"kaiserkn/src/kk_{func}.c"; pfx = f"{RAM}/gap_{func}_{tag}"
+    mode = next((x[2] for x in rows(MAP) if x[:2] == [func, tag]), None)
+    if mode is None: print("no such capture in gap_map.tsv"); return 1
+    with Lock("kaiserkn/work/night/.vlock"):
+        res, _, err = run_all(func, src, cov=False)
+        r = next((v for p, v in (res or {}).items() if os.path.basename(p) == os.path.basename(pfx)), None)
+        if r is None or r[0] != r[1] or not r[1] or r[2]: print(f"REFUSED {func} {tag}: {r and r[:3]} {err[-300:] if err else ''}"); return 1
+        inc = open(INC).read()
+        if f'"{pfx}"' in inc: print("already registered"); return 0
+        put(INC, inc + f'    {{ "Kk 0x{func} {tag} gap", "{pfx}", Kk_{func}, {"SEGREGS" if mode == "seg" else "FULLREGS"} }},\n')
+    print(f"REGISTERED {func} {tag} {r[0]}/{r[1]}"); return 0
+
+
 def fulltest():
     o = objs()
     with tempfile.TemporaryDirectory(dir="build", prefix="gapfull_") as T:
@@ -373,5 +393,6 @@ if __name__ == "__main__":
     elif a[:1] == ["accept"] and len(a) == 3: sys.exit(accept(a[1], a[2]))
     elif a[:1] == ["fix"] and len(a) == 3: sys.exit(accept(a[1], a[2], fix=True))
     elif a[:1] == ["drop"] and len(a) == 3: drop(a[1], a[2])
+    elif a[:1] == ["register"] and len(a) == 3: sys.exit(register(a[1], a[2]))
     elif a == ["fulltest"]: sys.exit(fulltest())
     else: sys.exit(__doc__)

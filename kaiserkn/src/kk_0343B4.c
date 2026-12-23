@@ -17,6 +17,8 @@ int Kk_0343B4(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w;
 
+    if (r->pc == 0x000343C6u) goto L_0343C6;
+
     push_long(m, r, 0x000343B8u);                                  /* 0x0343B4 jsr $1ff4.w */
     if (sKk_001FF4(m, r) < 0) return -1;
 
@@ -26,5 +28,9 @@ int Kk_0343B4(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x000343C6u);                                  /* 0x0343C0 jsr $2a96a.l */
     r->pc = 0x0002A96Au;
-    return Kk_02A96A(m, r);                                        /* yields at 0x000A86; 0x0343C6 bra.w $337c8 (no capture reaches it yet, not counted) */
+    if (Kk_02A96A(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                              /* yielded: the task goes on below, at 0x0343C6 */
+L_0343C6:
+    r->pc = 0x000337C8u;                                           /* 0x0343C6 bra.w $337c8 */
+    return 0;
 }

@@ -3,6 +3,13 @@
 
 int Kk_064248(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x06426Au) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x06426A rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
@@ -30,7 +37,7 @@ L_064260:
     r->a[7] += 2u;                                                 /* 0x064260 addq.l #$2, a7 */
 L_064262:
     if ((rd8(m, a5 + 0x67C2u) & 0x20u) == 0u) {                    /* 0x064262..0x064268 btst.b #$5, $67c2(a5) ; bne.b $64258 */
-        r->pc = 0x0006426Au;                                       /* 0x06426A rts */
+        r->pc = 0x0006426Au;                                       /* Stop before the return instruction. */
         return 0;
     }
 

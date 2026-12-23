@@ -231,8 +231,13 @@ static int sKk_005A70(const f3mem_t *m, f3regs_t *r)
         { r->pc = r->a[0]; return 0; }                          /* 0x005B04 jmp (a0) (stack untouched) */
     }
 
-    /* 0x005B06 (no capture reaches it yet, not counted) */
-    return -1;
+    wr8(m, a2 + 0x67u, (uint8_t)(rd8(m, a2 + 0x67u) | 0x0Fu));     /* 0x005B06 ori.b #$f, $67(a2) */
+    push_long(m, r, 0x00005B10u);                                  /* 0x005B0C jsr $66de(pc) */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                              /* yielded: the task resumes at 0x005B10 */
+    r->pc = 0x005B10u;
+    return Kk_005A74(m, r);                                        /* its entry 0x005B10 */
 }
 
 /* ROM 0x010490: initialize crouch/landing pose 0x47 until A2+0x5E is set. */

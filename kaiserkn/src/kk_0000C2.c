@@ -37,6 +37,12 @@ static int Kk_0022B2_local(const f3mem_t *m, f3regs_t *r)
 
 int Kk_0000C2(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0000EAu) {                                     /* 0x0000EA rte: format 0 frame, to supervisor mode (from user mode A7 would also change to the USP) */
+        r->sr = rd16(m, r->a[7]);
+        r->pc = rd32(m, r->a[7] + 2u);
+        r->a[7] += 8u;
+        return 0;
+    }
     /* 0x0000C2  movem.l d0-d1/d6/a0-a1,-(a7) */
     push_long(m, r, r->a[1]);
     push_long(m, r, r->a[0]);
@@ -64,7 +70,7 @@ int Kk_0000C2(const f3mem_t *m, f3regs_t *r)
     r->a[1] = rd32(m, r->a[7]);
     r->a[7] += 4u;
 
-    /* 0x0000EA  rte (exit PC for capture) */
+    /* exit before the rte */
     r->pc = 0x000000EAu;
     return 0;
 }

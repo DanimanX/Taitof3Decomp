@@ -136,8 +136,8 @@ int Kk_015CE6(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00015CEEu);                                  /* 0x015CEA jsr $7864.w */
     sKk_007864(m, r);
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015CEE..0x015CF0 tst.w d0 ; bpl.w $169a6 */
-        /* 0x0169A6 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x000169A6u;
+        return Kk_01697E(m, r);                                    /* its entry 0x0169A6 */
     }
 
     r->d[0] = set_word(r->d[0], 0x0064u);                          /* 0x015CF4 move.w #$64,d0 */

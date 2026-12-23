@@ -37,6 +37,7 @@ int Kk_00A4F6(const f3mem_t *m, f3regs_t *r)
     case 0x00A4FCu: goto L_A4FC;
     case 0x00A518u: goto L_A518;
     case 0x00A550u: goto L_A550;
+    case 0x00A530u: goto L_A530;
     default: return -1;
     }
 
@@ -72,7 +73,20 @@ L_A518:
         if (c == 0xFFFFu)
             break;
     }
-    r->pc = 0x00A530u;                                                /* 0x00A530 trap #10 (exit; then reset, jmp $f2.l at 0x00A534) */
+    r->pc = 0x00A530u;                                                /* no code came: exit */
+    return 0;
+
+L_A530:
+    /* TRAP #10: format 0 frame on the supervisor stack, which is empty in user mode (reset SSP 0x417FFC); its handler
+     * 0x0000EC only replaces the stacked SR, so the RTE stays in supervisor mode and `reset` is allowed */
+    r->a[7] = rd32(m, 0x000000u) - 8u;                                /* 0x00A530 trap #$a */
+    wr32(m, r->a[7] + 2u, 0x00A532u);
+    wr16(m, r->a[7] + 6u, 0x00A8u);
+    if (Kk_0000EC(m, r) < 0) return -1;
+    r->sr = rd16(m, r->a[7]);
+    r->a[7] += 8u;
+    /* `reset` only pulses the RESET line of the external devices: no RAM or register changes */
+    r->pc = 0x0000F2u;                                                /* 0x00A532 reset ; 0x00A534 jmp $f2.l (cold boot) */
     return 0;
 
 L_A53A:

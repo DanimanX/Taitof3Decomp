@@ -108,6 +108,19 @@ static int kk_0507C2_yield(const f3mem_t *m, f3regs_t *r)
 
 int Kk_040026(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x04003Eu) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x04003E rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
+    if (r->pc == 0x04002Cu) {
+        push_long(m, r, 0x040030u);                               /* 0x04002C jsr $3f44c(pc) */
+        r->pc = 0x03F44Cu;
+        return 0;
+    }
+
     switch (r->pc) {
     case 0x040026u:
         /* 0x040026: jsr $507c2.l */

@@ -3,6 +3,13 @@
 
 int Kk_050682(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0507C0u) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x0507C0 rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
@@ -131,6 +138,6 @@ L_050702:
     push_long(m, r, 0x000507BEu);                                      /* 0x0507BA jsr $b98.w */
     if (Kk_000B98(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x0507BE addq.l #$2, a7 */
-    r->pc = 0x000507C0u;                                               /* 0x0507C0 rts: left to the caller */
+    r->pc = 0x000507C0u;                                               /* Stop before the return instruction. */
     return 0;
 }

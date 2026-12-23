@@ -116,7 +116,7 @@ int Kk_00F04A(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x00F058..0x00F05E btst.b #$5, $1(a2) ; beq.b $f06a */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x00F060 bclr.b #$5, $1(a2) */
-        return 0;                                                  /* 0x00F066 bra.w $ee56 (exit) */
+        { r->pc = 0x00EE56u; return 0; }                                                  /* 0x00F066 bra.w $ee56 (exit) */
     }
 
     push_long(m, r, 0x0000F06Eu);                                  /* 0x00F06A jsr $7722.w */

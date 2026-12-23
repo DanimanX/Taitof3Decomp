@@ -341,11 +341,19 @@ int Kk_014B92(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x014BACu) {                                      /* the strong version of the move */
+        r->d[5] = 0x00060000u;                                     /* 0x014BAC move.l #$60000,d5 */
+        r->d[6] = 0xFFFFE000u;                                     /* 0x014BB2 move.l #$ffffe000,d6 */
+        r->d[7] = 0x00080000u;                                     /* 0x014BB8 move.l #$80000,d7 */
+        wr16(m, a2 + 0x5Au, 0x0052u);                              /* 0x014BBE move.w #$52,$5a(a2) */
+        goto L_014BC4;
+    }
     r->d[5] = 0x00040000u;                                         /* 0x014B92 move.l #$40000,d5 */
     r->d[6] = 0xFFFFE000u;                                         /* 0x014B98 move.l #$ffffe000,d6 */
     r->d[7] = 0x00060000u;                                         /* 0x014B9E move.l #$60000,d7 */
     wr16(m, a2 + 0x5Au, 0x0051u);                                  /* 0x014BA4 move.w #$51,$5a(a2) ; 0x014BAA bra.b $14bc4 */
 
+L_014BC4:
     push_long(m, r, 0x00014BC8u);                                  /* 0x014BC4 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0)
         return -1;

@@ -344,6 +344,7 @@ int Kk_01FFF8(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2], a5 = r->a[5];
     uint16_t d0w, d1w;
 
+    if (r->pc == 0x00020038u) goto L_02002E;                       /* 0x020038 bra.b $2002e: 0x0066DE returns here */
     if (r->pc == 0x0002008Eu) goto L_020084;                       /* 0x02008E bra.b $20084: 0x0066DE returns here */
     wr16(m, a2 + 0x5Au, 0x004Cu);                                  /* 0x01FFF8 move.w #$4c,$5a(a2) */
     push_long(m, r, 0x00020002u);                                  /* 0x01FFFE jsr $66d0.w */
@@ -363,6 +364,7 @@ int Kk_01FFF8(const f3mem_t *m, f3regs_t *r)
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x02002A movem.l (a7)+,d0 */
     r->a[7] += 4u;
 
+L_02002E:
     if (rd16(m, a2 + 0x5Eu) == 0u) {                               /* 0x02002E tst.w $5e(a2) ; 0x020032 bne.b $2003a */
         push_long(m, r, 0x00020038u);                              /* 0x020034 jsr $66de.w (yields; the task resumes inside it) */
         return sKk_0066DE_yield(m, r);

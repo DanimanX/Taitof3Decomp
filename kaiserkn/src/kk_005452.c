@@ -38,6 +38,10 @@ int Kk_005452(const f3mem_t *m, f3regs_t *r)
         goto L_005452;
     case 0x0000545Au:
         goto L_00545A;
+    case 0x00005460u:
+        r->pc = rd32(m, r->a[7]);                                  /* 0x005460 rts: end of the message */
+        r->a[7] += 4u;
+        return 0;
     default:
         return -1;
     }
@@ -66,6 +70,6 @@ L_00545A:
         return 0;
     }
 
-    r->pc = 0x00005460u;                                           /* 0x005460 rts (exit boundary) */
+    r->pc = 0x00005460u;                                           /* exit boundary */
     return 0;
 }

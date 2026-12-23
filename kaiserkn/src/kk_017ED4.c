@@ -83,6 +83,7 @@ int Kk_017ED4(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;
     }
 
+    r->pc = 0x00017F7Eu;
     /* 0x017F7E jsr $66de.w yields inside 0066DE; capture exits here via F3_EXIT=017F7E.
      * 0x017F84..0x017FB4 (no capture reaches it yet, not counted) checks input tables at
      * 0x017FB6/0x017FBB via Kk_0078C0 after 0x0066DE returns with A2+0x5E != 0. */

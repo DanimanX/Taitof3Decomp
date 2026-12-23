@@ -100,7 +100,8 @@ static int air_attack(const f3mem_t *m, f3regs_t *r)
             break;
         if ((int32_t)rd32(m, self + 8u) <= 0) {                  /* 0x005CF8..0x005CFC */
             wr16(m, self + 0x5Cu, 0u);                           /* 0x005CFE */
-            return -1;                                           /* 0x005D02 (no capture reaches it yet, not counted) */
+            r->pc = 0x005A70u;                                   /* 0x005D02 bra.w $5a70 */
+            return 0;
         }
     }
 

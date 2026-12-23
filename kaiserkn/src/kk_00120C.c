@@ -39,8 +39,22 @@ static int ram_test_pass_00120C(const f3mem_t *m, f3regs_t *r, uint16_t pattern,
     return 1;                                                      /* 0x001258 jmp (a6) with Z=1 */
 }
 
+/* ROM 0x001200: the same RAM test as a subroutine (jsr, not the lea.l $11f4(pc),a1 of 0x0011EC), with the 0xFFFF pass first.
+ * No branch, jsr or pointer of the ROM goes to it (dead code, the capture enters there by injection). */
+static int sKk_001200(const f3mem_t *m, f3regs_t *r)
+{
+    r->a[1] = rd32(m, r->a[7]);                                    /* 0x001200 movea.l (a7)+, a1 */
+    r->a[7] += 4u;
+    r->pc = r->a[1];                                               /* every way out ends in 0x001236 jmp (a1) */
+    return ram_test_pass_00120C(m, r, 0xFFFFu, 0x0000120Cu);       /* 0x001202 move.w #$ffff, d1 ; 0x001206 lea.l $120c(pc), a6 ; 0x00120A bra.b $1238 */
+}
+
 int Kk_00120C(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x00001200u) {
+        if (!sKk_001200(m, r)) return 0;
+        r->sr |= 4u;                                               /* 0x001256 clr.b d5: Z set for the bne.w at 0x00120C */
+    }
     if ((r->sr & 4u) == 0u) {                                      /* 0x00120C bne.w $1236 */
         return 0;                                                  /* 0x001236 jmp (a1) (stack untouched) */
     }

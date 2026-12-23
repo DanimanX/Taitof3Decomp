@@ -209,6 +209,7 @@ L_061FA4:
     if (Kk_062284(m, r) < 0) return -1;
     push_long(m, r, 0x00061FBAu);                                  /* 0x061FB6 jsr $62298(pc) */
     if (Kk_062298(m, r) < 0) return -1;
+    if (r->pc == 0x003E26u || r->pc == 0x003E30u) return 0;        /* the sprite routine reported an error and hangs */
     return yield_061ED6(m, r, 0x0001u, 0x00061FC2u);               /* 0x061FBA..0x061FBE move.w #$1,-(a7) ; jsr $a86 */
 L_061FC2:
     r->a[7] += 2u;                                                 /* 0x061FC2 addq.l #$2,a7 */
@@ -270,6 +271,7 @@ L_062040:
     if (Kk_062284(m, r) < 0) return -1;
     push_long(m, r, 0x00062056u);                                  /* 0x062052 jsr $62298(pc) */
     if (Kk_062298(m, r) < 0) return -1;
+    if (r->pc == 0x003E26u || r->pc == 0x003E30u) return 0;        /* the sprite routine reported an error and hangs */
     return yield_061ED6(m, r, 0x0001u, 0x0006205Eu);               /* 0x062056..0x06205A move.w #$1,-(a7) ; jsr $a86 */
 L_06205E:
     r->a[7] += 2u;                                                 /* 0x06205E addq.l #$2,a7 */
@@ -282,6 +284,7 @@ L_062068:
     if (sKk_062264(m, r) < 0) return -1;
     push_long(m, r, 0x00062074u);                                  /* 0x062070 jsr $62298(pc) */
     if (Kk_062298(m, r) < 0) return -1;
+    if (r->pc == 0x003E26u || r->pc == 0x003E30u) return 0;        /* the sprite routine reported an error and hangs */
     push_long(m, r, 0x00062078u);                                  /* 0x062074 jsr $62274(pc) */
     if (sKk_062274(m, r) < 0) return -1;
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x062078 movem.l (a7)+,d0 */
@@ -337,6 +340,7 @@ L_0620F4:
     if (sKk_062264(m, r) < 0) return -1;
     push_long(m, r, 0x00062100u);                                  /* 0x0620FC jsr $62298(pc) */
     if (Kk_062298(m, r) < 0) return -1;
+    if (r->pc == 0x003E26u || r->pc == 0x003E30u) return 0;        /* the sprite routine reported an error and hangs */
     push_long(m, r, 0x00062104u);                                  /* 0x062100 jsr $62274(pc) */
     if (sKk_062274(m, r) < 0) return -1;
     r->d[1] = set_word(r->d[1], 0x0001u);                          /* 0x062104 move.w #$1,d1 */
@@ -359,6 +363,7 @@ L_06212E:
     if (sKk_062264(m, r) < 0) return -1;
     push_long(m, r, 0x00062136u);                                  /* 0x062132 jsr $62298(pc) */
     if (Kk_062298(m, r) < 0) return -1;
+    if (r->pc == 0x003E26u || r->pc == 0x003E30u) return 0;        /* the sprite routine reported an error and hangs */
     push_long(m, r, 0x0006213Au);                                  /* 0x062136 jsr $62274(pc) */
     if (sKk_062274(m, r) < 0) return -1;
     r->d[1] = set_word(r->d[1], 0x0001u);                          /* 0x06213A move.w #$1,d1 */
@@ -440,6 +445,7 @@ L_062216:
     if (sKk_062264(m, r) < 0) return -1;
     push_long(m, r, 0x00062222u);                                  /* 0x06221E jsr $62298(pc) */
     if (Kk_062298(m, r) < 0) return -1;
+    if (r->pc == 0x003E26u || r->pc == 0x003E30u) return 0;        /* the sprite routine reported an error and hangs */
     push_long(m, r, 0x00062226u);                                  /* 0x062222 jsr $62274(pc) */
     if (sKk_062274(m, r) < 0) return -1;
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x062226 movem.l (a7)+,d0 */

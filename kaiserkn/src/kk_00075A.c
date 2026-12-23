@@ -10,7 +10,7 @@
  *          EXIT=0007B6 F3_PORTS=1 F3_NOIRQ=1
  * Segment 0x00075A ends where the scheduler leaves (task entry or its rts at
  * 0x000B54); segment 0x00076A (return from the scheduler) ends at the rts
- * 0x0007B6 (not executed). */
+ * 0x0007B6; the rts itself is run from r->pc = 0x0007B6. */
 #include "kk_auto.h"
 
 /* ROM 0x0009D2: tilt switch: with bit 0 of 0x4A0002 clear (pressed)
@@ -36,6 +36,10 @@ int Kk_00075A(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x00075Au: goto L_75A;
     case 0x00076Au: goto L_76A;
+    case 0x0007B6u:
+        r->pc = rd32(m, r->a[7]);                                   /* 0x0007B6 rts: back to 0x00027C of the main loop */
+        r->a[7] += 4u;
+        return 0;
     default: return -1;
     }
 

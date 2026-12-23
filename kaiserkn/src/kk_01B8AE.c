@@ -61,7 +61,7 @@ int Kk_01B8AE(const f3mem_t *m, f3regs_t *r)
         /* 0x01B9F8 (no capture reaches it yet, not counted) */
         return Kk_01B9F8(m, r);
     default:
-        /* remaining 0x01B8C6 table entries (no capture reaches them yet, not counted) */
-        return -1;
+        r->pc = target;                                            /* the other actions are own routines */
+        return 0;
     }
 }

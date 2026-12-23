@@ -3,6 +3,13 @@
 
 int Kk_064098(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0640CCu) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x0640CC rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     uint32_t a0;
     uint16_t d0w, d1w;
 
@@ -29,7 +36,7 @@ L_064098:
     d1w &= 0x0F00u;                                                /* 0x0640AC andi.w #$f00, d1 */
     r->d[1] = set_word(r->d[1], d1w);
     if (d1w == 0x0F00u) {                                          /* 0x0640B0..0x0640B4 cmpi.w #$f00, d1 ; beq.b $640cc */
-        r->pc = 0x000640CCu;                                       /* 0x0640CC rts */
+        r->pc = 0x000640CCu;                                       /* Stop before the return instruction. */
         return 0;
     }
 

@@ -43,6 +43,24 @@ int Kk_0022DE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t d4 = r->d[4], d5 = r->d[5], d6 = r->d[6], d7 = r->d[7];
 
+    if (r->pc == 0x0000230Au) {                                    /* signed byte, with a blank or '-' as the last tile */
+        push_long(m, r, d7);                                       /* 0x00230A movem.l d4-d7,-(a7) */
+        push_long(m, r, d6);
+        push_long(m, r, d5);
+        push_long(m, r, d4);
+        r->pc = rd32(m, r->a[7] + 16u);                            /* the rts at the end goes here */
+        r->d[4] = r->d[0] & 0xFFu;                                 /* 0x00230E move.l d0,d4 ; 0x002310 andi.l #$ff,d4 */
+        r->a[0] -= 2u;
+        wr16(m, r->a[0], 0x8420u);                                 /* 0x002316 move.w #$8420,-(a0) */
+        if ((r->d[4] & 0x80u) != 0u) {                             /* 0x00231A tst.b d4 ; 0x00231C bpl.b $2328 */
+            r->d[4] = 0x100u - r->d[4];                            /* 0x00231E neg.b d4 */
+            r->a[0] += 2u;                                         /* 0x002320 lea.l $2(a0),a0 */
+            r->a[0] -= 2u;
+            wr16(m, r->a[0], 0x842Du);                             /* 0x002324 move.w #$842d,-(a0) */
+        }
+        r->d[5] = set_word(r->d[5], 0x0020u);                      /* 0x002328 move.w #$20,d5 */
+        goto L_00232C;
+    }
     push_long(m, r, d7);                                           /* 0x0022DE movem.l d4-d7,-(a7) */
     push_long(m, r, d6);
     push_long(m, r, d5);
@@ -58,7 +76,9 @@ int Kk_0022DE(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000022F6u);                                  /* 0x0022F4 bsr.b $233c */
     sKk_00233C(m, r);
 
-    r->d[7] = 0x00000064u;                                         /* 0x0022F6..0x00232C bra.b $232c; moveq #$64,d7 */
+    /* 0x0022F6 bra.b $232c */
+L_00232C:
+    r->d[7] = 0x00000064u;                                         /* 0x00232C moveq #$64,d7 */
     push_long(m, r, 0x00002330u);                                  /* 0x00232E bsr.b $233c */
     sKk_00233C(m, r);
 

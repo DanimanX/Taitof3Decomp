@@ -39,6 +39,22 @@ int Kk_0400D2(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d1w, d6w, d7w;
 
+    if (r->pc == 0x00040118u) {                                    /* the yield returns here */
+        r->a[7] += 2u;                                             /* 0x040118 addq.l #$2, a7 */
+        if ((uint16_t)r->d[4] != 0u) {                             /* 0x04011A tst.w d4 ; 0x04011C beq.b $40122 */
+            r->d[3] = set_word(r->d[3], (uint16_t)(r->d[3] + 1u)); /* 0x04011E addq.w #$1, d3 */
+            r->d[4] = set_word(r->d[4], (uint16_t)(r->d[4] - 1u)); /* 0x040120 subq.w #$1, d4 */
+        }
+        r->d[5] = set_word(r->d[5], (uint16_t)(r->d[5] - 1u));     /* 0x040122 dbra d5, $400b0 */
+        if ((uint16_t)r->d[5] != 0xFFFFu) {
+            r->a[0] = 0x00626200u;                                 /* 0x0400B0 lea.l $626200.l, a0 */
+            return Kk_0400B6(m, r);
+        }
+        wr8(m, r->a[5] + 0x45B7u, 0u);                             /* 0x040126 sf.b $45b7(a5) */
+        r->pc = 0x0003FA00u;                                       /* 0x04012A bra.w $3fa00 */
+        return 0;
+    }
+
     d1w = (uint16_t)r->d[1];
     goto L_0400D2;
 

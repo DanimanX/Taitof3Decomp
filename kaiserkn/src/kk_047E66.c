@@ -5,11 +5,25 @@ int Kk_047E66(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
     uint32_t a5 = r->a[5];
-    uint32_t a0 = 0x00047DCAu;                                     /* 0x047E66 lea.l $47dca(pc), a0 */
-    uint32_t a4 = rd32(m, a0);                                     /* 0x047E6A movea.l (a0)+, a4 */
+    uint32_t a0, a4;
     uint32_t a1;
     uint16_t d0w, d1w;
+    const uint32_t ret = r->pc == 0x00047E56u || r->pc == 0x00047E5Eu ? rd32(m, r->a[7]) : 0u;   /* where the dead entries return */
 
+    /* two more entries like 0x047E66, for the layers of the tables 0x047DAA and 0x047DBA: nothing in the ROM points or
+     * branches to them (dead code, the capture enters there by injection) */
+    switch (r->pc) {
+    case 0x00047E56u:
+        a0 = 0x00047DAAu;                                          /* 0x047E56 lea.l $47daa(pc), a0 */
+        break;                                                     /* 0x047E5A bra.w $47e6a */
+    case 0x00047E5Eu:
+        a0 = 0x00047DBAu;                                          /* 0x047E5E lea.l $47dba(pc), a0 */
+        break;                                                     /* 0x047E62 bra.w $47e6a */
+    default:
+        a0 = 0x00047DCAu;                                          /* 0x047E66 lea.l $47dca(pc), a0 */
+        break;
+    }
+    a4 = rd32(m, a0);                                              /* 0x047E6A movea.l (a0)+, a4 */
     a0 += 4u;
     wr32(m, a4 + 0x0Au, rd32(m, a0));                              /* 0x047E6C move.l (a0)+, $a(a4) */
     a0 += 4u;
@@ -48,5 +62,11 @@ int Kk_047E66(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0w);
     r->d[1] = set_word(r->d[1], d1w);
     r->a[0] = rd32(m, a4 + 0x0Au);                                 /* 0x047EC6 movea.l $a(a4), a0 */
-    return Kk_047F2A(m, r);                                        /* 0x047ECA bra.w $47f2a */
+    if (Kk_047F2A(m, r) < 0) {                                     /* 0x047ECA bra.w $47f2a */
+        return -1;
+    }
+    if (ret != 0u) {
+        r->pc = ret;
+    }
+    return 0;
 }

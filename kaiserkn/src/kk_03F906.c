@@ -102,6 +102,14 @@ static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
 }
 
 /* ROM 0x048196: set lower 4 bits of palette/prio words in 0x62B000 (+A5-0x7EF8) from nibbles of D0. */
+static void restore_priority_registers(const f3mem_t *m, f3regs_t *r)
+{
+    for (unsigned i = 2; i <= 4; ++i) {
+        r->d[i] = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+    }
+}
+
 static int sKk_048196(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0;
@@ -137,10 +145,14 @@ static int sKk_048196(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0w);
     r->d[1] = set_word(r->d[1], d1w);
     r->a[0] = a0;
-    r->d[2] = rd32(m, r->a[7] + 0u);                               /* 0x0481CA/0x0481D8 movem.l (a7)+,d2-d4 */
-    r->d[3] = rd32(m, r->a[7] + 4u);
-    r->d[4] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 16u;                                                /* 0x0481CE/0x0481DC rts */
+    /* The last nibble selects one of two identical ROM epilogues. */
+    if (d1w == 0u) {
+        restore_priority_registers(m, r);                          /* 0x0481D8 */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                  /* 0x0481DC rts */
+    } else {
+        restore_priority_registers(m, r);                          /* 0x0481CA */
+        r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                  /* 0x0481CE rts */
+    }
     return 0;
 }
 
@@ -200,6 +212,8 @@ int Kk_03F906(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     switch (r->pc) {
+    case 0x048196u: /* Direct invocation of the priority fill helper. */
+        return sKk_048196(m, r);
     case 0x03F906u: goto L_03F906;
     case 0x03F928u: goto L_03F928;
     case 0x03F9BEu: goto L_03F9BE;                                 /* 0x0436B6 yields inside itself and returns here */

@@ -82,7 +82,7 @@ int Kk_00C5E8(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x58u, 3u);                                   /* 0x00C702 move.w #$3, $58(a2) ; 0x00C708 bra.w $c4de */
         break;
     case 0x0000C70Cu:                                              /* ROM 0x00C70C */
-        wr16(m, a2 + 0x58u, sKk_00C6A0_dir(m, a2, &d0, 6u, 5u));
+        wr16(m, a2 + 0x58u, sKk_00C6A0_dir(m, a2, &d0, 6u, 5u));   /* 0x00C70C move.w ([$6c, a2], $4), d0 ; 0x00C714 sub.w $4(a2), d0 ; then the signs and the facing bit pick 6 or 5 */
         break;
     case 0x0000C738u:                                              /* ROM 0x00C738 */
         wr16(m, a2 + 0x58u, 3u);                                   /* 0x00C738 move.w #$3, $58(a2) ; 0x00C73E bra.w $c4de */
@@ -99,5 +99,6 @@ int Kk_00C5E8(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = d0;
     r->d[1] = d1;
-    return 0;                                                      /* bra.w $c4de (stack untouched) */
+    r->pc = 0x00C4DEu;                                             /* bra.w $c4de (stack untouched) */
+    return 0;
 }

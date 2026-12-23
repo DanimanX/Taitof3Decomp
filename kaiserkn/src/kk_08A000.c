@@ -63,7 +63,7 @@ L_08A016: {
     push_long(m, r, 0x0008A04Au);                                  /* 0x08A046 jsr $87514(pc) */
     sKk_087514(m, r);
     goto L_08A04A;
-}
+    }
 
 L_08A056:
     r->a[7] += 2u;                                                 /* 0x08A056 addq.l #$2,a7 */

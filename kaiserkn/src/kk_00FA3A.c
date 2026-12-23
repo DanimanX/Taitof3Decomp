@@ -28,9 +28,8 @@ int Kk_00FA3A(const f3mem_t *m, f3regs_t *r)
         uint32_t sp;
 
         if (rd16(m, a2 + 0x5Eu) != 0u) {                /* 0x00FA96..0x00FA9A tst.w $5e(a2) ; bne.w $fb24 */
-            /* 0x00FB24 (no capture reaches it yet, not counted) */
             r->pc = 0x0000FB24u;
-            return -1;
+            return Kk_00FB24(m, r);
         }
 
         if ((rd8(m, a2 + 2u) & 0x08u) == 0u &&          /* 0x00FA9E..0x00FAA4 btst.b #$3, $2(a2) ; bne.b $fafa */

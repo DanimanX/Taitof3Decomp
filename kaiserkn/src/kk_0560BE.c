@@ -121,6 +121,13 @@ static int sKk_048246(const f3mem_t *m, f3regs_t *r)
 
 int Kk_0560BE(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0560F6u) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x0560F6 rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
@@ -154,6 +161,6 @@ L_0560C8:
     if ((uint8_t)r->d[5] < 0x80u) {                             /* 0x0560F0 cmpi.b #$80, d5 ; 0x0560F4 bcs.b $560c0 */
         goto L_0560C0;
     }
-    r->pc = 0x000560F6u;                                        /* 0x0560F6 rts (exit PC) */
+    r->pc = 0x000560F6u;                                        /* Stop before the return instruction. */
     return 0;
 }

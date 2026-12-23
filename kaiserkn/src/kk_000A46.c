@@ -18,6 +18,13 @@ static int resume_task(const f3mem_t *m, f3regs_t *r, uint32_t exit_pc)
     return 0;
 }
 
+static int leave(const f3mem_t *m, f3regs_t *r)
+{
+    r->pc = rd32(m, r->a[7]);
+    r->a[7] += 4u;
+    return 0;
+}
+
 int Kk_000A46(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -36,6 +43,11 @@ int Kk_000A46(const f3mem_t *m, f3regs_t *r)
         wr32(m, a6, r->a[7]);                                         /* 0x000A90 */
         if (rd8(m, a5 - 0x1E92u) != 0u) goto slow_next;               /* 0x000A92, 0x000A96 */
         goto fast_next;
+    /* the rts that ends each segment, run on its own */
+    case 0x000A84u: return leave(m, r);                               /* 0x000A84 rts: into the task (first pass) */
+    case 0x000AE8u: return leave(m, r);                               /* 0x000AE8 rts: into the task (slow pass, delay over) */
+    case 0x000AFCu: return leave(m, r);                               /* 0x000AFC rts: into the task (slow pass) */
+    case 0x000B54u: return leave(m, r);                               /* 0x000B54 rts: no task left, back to 0x00076A */
     default: return -1;
     }
 

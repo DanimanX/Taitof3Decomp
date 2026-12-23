@@ -93,6 +93,13 @@ static void helper_00262A(const f3mem_t *m, f3regs_t *r)
 
 int Kk_0535D2(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x05360Eu) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x05360E rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
@@ -142,6 +149,6 @@ L_0535D2:
 
 L_05360C:
     r->a[7] += 2u;                                                 /* 0x05360C addq.l #$2, a7 */
-    r->pc = 0x0005360Eu;                                           /* 0x05360E rts */
+    r->pc = 0x0005360Eu;                                           /* Stop before the return instruction. */
     return 0;
 }

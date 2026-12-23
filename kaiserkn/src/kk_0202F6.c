@@ -132,6 +132,7 @@ L_0203D0:
         (int16_t)rd16(m, r->a[2] + 0x88u) > 0) {                   /* 0x0203E2..0x0203E6 tst.w $88(a2) ; bgt $2039c */
         goto L_02039C;
     }
-    /* 0x0203E8 (no capture reaches it yet, not counted) */
-    return -1;
+    push_long(m, r, 0x000203ECu);                                  /* 0x0203E8 jsr $cfe.w (the task ends) */
+    r->pc = 0x00000CFEu;
+    return 0;
 }

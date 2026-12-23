@@ -3,6 +3,13 @@
 
 int Kk_060CF2(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x060D1Cu) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x060D1C rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     switch (r->pc) {
     case 0x00060CF2u:
         goto L_060CF2;
@@ -33,6 +40,6 @@ L_060D0E:
         goto L_060D06;                                             /* 0x060D16 bne.b $60d06 */
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x060D18 movem.l (a7)+,d0 */
     r->a[7] += 4u;
-    r->pc = 0x00060D1Cu;                                           /* 0x060D1C rts (segment exit) */
+    r->pc = 0x00060D1Cu;                                           /* Stop before the return instruction. */
     return 0;
 }

@@ -3,6 +3,13 @@
 
 int Kk_035062(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x03508Cu) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x03508C rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     switch (r->pc) {
     case 0x00035062u:
         goto L_035062;
@@ -30,6 +37,6 @@ L_03506C:
             goto L_035062;                                         /* 0x035086 bne.w $35062 */
         r->d[0] = set_word(r->d[0], 0u);                           /* 0x03508A clr.w d0 */
     }
-    r->pc = 0x0003508Cu;                                           /* 0x03508C rts (segment exit) */
+    r->pc = 0x0003508Cu;                                           /* Stop before the return instruction. */
     return 0;
 }

@@ -14,7 +14,7 @@ static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x005CE0 clr.w $62(a2) */
     wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005CE4 move.w #$b, $10(a2) */
     wr16(m, a2 + 0x54u, 0u);                                       /* 0x005CEA clr.w $54(a2) */
-    return 0;                                                      /* 0x005CEE bra.b $5d06 (F3_EXIT=005D06, stack untouched) */
+    r->pc = 0x005D06u; return 0;                                                      /* 0x005CEE bra.b $5d06 (F3_EXIT=005D06, stack untouched) */
 }
 
 int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
@@ -22,8 +22,8 @@ int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((int8_t)rd8(m, a2) >= 0) {                                 /* 0x0109FE..0x010A00 tst.b (a2) ; bpl.w $106f2 */
-        /* 0x0106F2 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0106F2u;
+        return 0;
     }
 
     push_long(m, r, 0x00010A08u);                                  /* 0x010A04 jsr $74ee.w */
@@ -33,7 +33,7 @@ int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x010A08..0x010A0E btst.b #$5, $1(a2) ; beq.b $10a1a */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x010A10 bclr.b #$5, $1(a2) */
-        return 0;                                                  /* 0x010A16 bra.w $103d4 (F3_EXIT=0103D4, stack untouched) */
+        r->pc = 0x0103D4u; return 0;                                                  /* 0x010A16 bra.w $103d4 (F3_EXIT=0103D4, stack untouched) */
     }
 
     push_long(m, r, 0x00010A1Eu);                                  /* 0x010A1A jsr $7722.w */

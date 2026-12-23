@@ -39,6 +39,7 @@ int Kk_002230(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x00222Eu: goto L_00222E;          /* padding nop, nothing goes there */
+    case 0x00229Eu: return 0;       /* 0x00229E bra.b $229e: for ever, the state does not change */
     default: break;
     }
 L_002230:
@@ -62,7 +63,7 @@ L_002230:
     CALL(Kk_002370, 0x002370u, 0x002294u);                           /* 0x00228E jsr $2370.l */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[7] + 0xAu));            /* 0x002294 move.w $a(a7), d0 */
     CALL(Kk_002370, 0x002370u, 0x00229Eu);                           /* 0x002298 jsr $2370.l */
-    r->pc = 0x00229Eu;                                               /* 0x00229E bra.b $229e */
+    r->pc = 0x00229Eu;                                               /* the endless loop */
     return 0;
 L_00222E:
     goto L_002230;

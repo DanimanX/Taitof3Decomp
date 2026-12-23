@@ -42,32 +42,17 @@ static int sKk_03A9A4(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x0003B49Eu);                              /* 0x03B49A jsr $3a684(pc) */
         return sKk_03A684(m, r);
     }
-    /* 0x03A9B6 other targets (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = target;                                                /* 0x03A9B6 other targets: own routines */
+    return 0;
 }
 
-/* ROM 0x03A7F6: check reactive AI condition; on match rts directly into 0x03A9A4 pushed by pea. */
+/* ROM 0x03A7F6: action mapping; its rts goes to the 0x03A9A4 pushed by the pea. */
 static int sKk_03A7F6_cont(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a2 = r->a[2], a3 = r->a[3];
-    uint16_t d2w = (uint16_t)r->d[2];
-    int16_t v5c = (int16_t)rd16(m, a3 + 0x5Cu);
-
-    if (rd16(m, a2 + 0x11Eu) == 0u && v5c != 1 && v5c != 6 && v5c != 7 &&
-        v5c != 8 && v5c != 3 && v5c != 4 && v5c != 9 && v5c != 10 &&
-        v5c != 12 && v5c != 13 &&
-        !(v5c == 1 && (uint16_t)rd16(m, a3 + 0x62u) < 0x28u) &&
-        !((uint16_t)d2w <= 0xA0u &&
-          (int16_t)rd16(m, a3 + 0x58u) >= 0x1C &&
-          (int16_t)rd16(m, a3 + 0x58u) <= 0x1F) &&
-        (int16_t)d2w >= 0 && (uint16_t)d2w <= 0x44u) {
-        /* 0x03A8F6..0x03A906: tst.w d2 ; bmi ; cmpi.w #$44,d2 ; bhi ; move.w #$fff4,d1 ; moveq #$0,d0 ; rts -> 0x03A9A4 */
-        r->d[1] = set_word(r->d[1], 0xFFF4u);
-        r->d[0] = 0u;
-        return sKk_03A9A4(m, r);
-    }
-    /* 0x03A7F6 other branches (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x0003A7F6u;
+    if (Kk_03A7F6(m, r) < 0) return -1;
+    if (r->pc != 0x0003A9A4u) return 0;
+    return sKk_03A9A4(m, r);
 }
 
 static int entry_03A03E(const f3mem_t *m, f3regs_t *r)

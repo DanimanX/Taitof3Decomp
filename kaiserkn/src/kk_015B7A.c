@@ -89,12 +89,14 @@ int Kk_015B7A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x015E7Cu) goto L_015E42;                         /* back from the wait in 0x015E78 ; 0x015E7C bra.b $15e42 */
+
     r->d[0] = set_word(r->d[0], 0x0046u);                          /* 0x015B7A move.w #$46, d0 */
     push_long(m, r, 0x00015B82u);                                  /* 0x015B7E jsr $7864.w */
     sKk_007864(m, r);
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015B82..0x015B84 tst.w d0 ; bpl.w $169a6 */
-        /* 0x0169A6 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x0169A6u;
+        return 0;
     }
 
     r->d[0] = set_word(r->d[0], 0x0064u);                          /* 0x015B88 move.w #$64, d0 */
@@ -103,8 +105,8 @@ int Kk_015B7A(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015B90..0x015B92 tst.w d0 ; bpl.w $16802 */
-        /* 0x016802 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x016802u;
+        return 0;
     }
 
     if (s_play_sfx_015B7A(m, r, 0x00AEu, 0x00015BA4u) < 0) {       /* 0x015B96..0x015BA4 */
@@ -154,12 +156,27 @@ int Kk_015B7A(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
 
+L_015E42:
     if (rd16(m, a2 + 0x5Eu) != 0u) {                               /* 0x015E42..0x015E46 tst.w $5e(a2) ; bne.b $15e7e */
         wr16(m, a2 + 0x5Eu, 0u);                                   /* 0x015E7E clr.w $5e(a2) */
         r->pc = 0x000153A4u;                                       /* 0x015E82 bra.w $153a4 */
         return 0;
     }
 
-    /* 0x015E48 (no capture reaches it yet, not counted) */
-    return -1;
+    if ((int32_t)rd32(m, a2 + 8u) <= 0) {                          /* 0x015E48 tst.l $8(a2) ; 0x015E4C bgt.b $15e78 */
+        r->a[4] += 0x10u;                                          /* 0x015E4E lea.l $10(a4), a4 */
+        wr16(m, a2 + 0x62u, 0u);                                   /* 0x015E52 clr.w $62(a2) */
+        wr32(m, a2 + 0x34u, 0u);                                   /* 0x015E56 clr.l $34(a2) */
+        wr32(m, a2 + 0x3Cu, 0u);                                   /* 0x015E5A clr.l $3c(a2) */
+        wr32(m, a2 + 0x40u, 0u);                                   /* 0x015E5E clr.l $40(a2) */
+        wr16(m, a2 + 0xA8u, 0u);                                   /* 0x015E62 clr.w $a8(a2) */
+        if (s_play_sfx_015B7A(m, r, 0x0096u, 0x00015E74u) < 0) {   /* 0x015E66 movem.l d0, -(a7) ; 0x015E6A move.w #$96, d0 ; 0x015E6E jsr $7c16.l ; 0x015E74 movem.l (a7)+, d0 */
+            return -1;
+        }
+    }
+    push_long(m, r, 0x00015E7Cu);                                  /* 0x015E78 jsr $66de.w */
+    r->pc = 0x0066DEu;
+    if (Kk_0066DE(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;
+    goto L_015E42;
 }

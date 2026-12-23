@@ -8,7 +8,7 @@ int Kk_055606(const f3mem_t *m, f3regs_t *r)
     int16_t idx = (int16_t)rd16(m, a0 + 0x56u);                  /* 0x055608 move.w $56(a0),d1 */
     int32_t d1 = (int32_t)idx * 16;                                /* 0x05560C muls.w #$10,d1 */
     uint32_t a1 = 0x0005566Cu + (uint32_t)(int32_t)(int16_t)d1;    /* 0x055610 lea.l $5566c(pc,d1.w),a1 */
-    uint8_t d4b = 0u;                                              /* 0x055632 clr.b d4 */
+    uint8_t d4b = 0u;                                              /* 0x055606 clr.b d4 */
     uint8_t b0, b1;
     int16_t diff;
 
@@ -21,6 +21,7 @@ int Kk_055606(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, a0 + 0x0Cu) & 1u) != 0u) {                         /* 0x055626..0x05562C btst.b #$0,$c(a0) ; beq.w $55632 */
         a1 += 4u;                                                  /* 0x055630 addq.w #$4,a1 */
     }
+    d4b = 0u;                                                      /* 0x055632 clr.b d4 */
 
     b0 = rd8(m, a1);                                               /* 0x055634 move.b (a1),d2 */
     b1 = rd8(m, a1 + 1u);                                          /* 0x055652 move.b $1(a1),d3 */

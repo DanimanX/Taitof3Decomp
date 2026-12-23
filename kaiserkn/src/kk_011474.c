@@ -132,5 +132,5 @@ int Kk_011474(const f3mem_t *m, f3regs_t *r)
     a0 = rd32(m, a2 + 0xAAu);                                      /* 0x0115E4 movea.l $aa(a2), a0 */
     r->a[0] = a0;
     wr16(m, a0 + 0x0Au, 0u);                                       /* 0x0115E8 clr.w $a(a0) */
-    return 0;                                                      /* 0x0115EC bra.w $103d4 (dispatcher, stack untouched) */
+    { r->pc = 0x0103D4u; return 0; }                                                      /* 0x0115EC bra.w $103d4 (dispatcher, stack untouched) */
 }

@@ -3,6 +3,13 @@
 
 int Kk_087450(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x08746Cu) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x08746C rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     uint32_t a5 = r->a[5];
     uint16_t d0w;
 
@@ -23,7 +30,7 @@ L_087464:
     r->a[7] += 2u;                                                 /* 0x087464 addq.l #$2, a7 */
     d0w = (uint16_t)r->d[0];
     if (d0w == 0x07F7u) {                                          /* 0x087466..0x08746A cmpi.w #$7f7, d0 ; bne.b $87454 */
-        r->pc = 0x0008746Cu;                                       /* 0x08746C rts */
+        r->pc = 0x0008746Cu;                                       /* Stop before the return instruction. */
         return 0;
     }
 

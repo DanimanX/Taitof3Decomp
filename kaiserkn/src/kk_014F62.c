@@ -44,6 +44,6 @@ int Kk_014F62(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x014FC0..0x015054 (post-yield loop; no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x014FEEu;                                             /* back from the frame wait */
+    return Kk_014FEE(m, r);
 }

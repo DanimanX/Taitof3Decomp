@@ -20,6 +20,13 @@ static int kk_03f3b0_cba(const f3mem_t *m, f3regs_t *r)
 
 int Kk_03F3B0(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x03F44Au) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x03F44A rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     uint32_t a5 = r->a[5];
     uint16_t i;
     uint16_t d1w;
@@ -101,6 +108,6 @@ L_03F3F4:
     push_long(m, r, 0x0003F44Au);                                  /* 0x03F444 jsr $c90c.l */
     if (Kk_00C90C(m, r) < 0) return -1;
 
-    r->pc = 0x0003F44Au;                                           /* 0x03F44A rts (segment exit) */
+    r->pc = 0x0003F44Au;                                           /* Stop before the return instruction. */
     return 0;
 }

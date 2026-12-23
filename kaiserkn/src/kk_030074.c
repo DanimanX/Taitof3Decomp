@@ -7,6 +7,11 @@
 
 int Kk_030074(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0300B4u) {
+        r->pc = 0x02FDDEu;                                        /* 0x0300B4 bra.w */
+        return 0;
+    }
+
     uint16_t d2w = (uint16_t)r->d[2];
 
     if (d2w < 0x0074u) {                                           /* 0x030074 cmpi.w #$74,d2 ; 0x030078 bcc.b $3008c */
@@ -41,7 +46,7 @@ int Kk_030074(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
     r->d[0] = set_word(r->d[0], 0x000Bu);                          /* 0x0300AA move.w #$b,d0 */
-    push_long(m, r, 0x000300B4u);                                  /* 0x0300AE jsr $2a96a.l (yields; 0x0300B4 bra.w $2fdde follows) */
+    push_long(m, r, 0x000300B4u);                                  /* 0x0300AE jsr $2a96a.l (yields) */
     r->pc = 0x0002A96Au;
     return Kk_02A96A(m, r);
 }

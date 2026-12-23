@@ -22,7 +22,7 @@ int Kk_04EE2E(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2, (uint16_t)cnt);
         if (cnt < 0) {
             /* 0x04ECF2 */
-            uint16_t shift = rd16(m, a2 + 6u) & 7u;                /* 0x04ECF2..0x04ECF6 move.w $6(a2),d1 ; andi.w #$7,d1 */
+            uint16_t shift = rd16(m, a2 + 6u) & 7u;                /* 0x04EE46 bra.w $4ecf2 ; 0x04ECF2..0x04ECF6 move.w $6(a2),d1 ; andi.w #$7,d1 */
             uint8_t b0 = (uint8_t)rd16(m, a2 + 0x0Au);             /* 0x04ECFA move.w $a(a2),d0 */
             uint32_t d0, d1;
 

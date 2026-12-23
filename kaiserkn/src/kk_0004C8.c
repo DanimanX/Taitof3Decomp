@@ -5,6 +5,11 @@
 int Kk_0004C8(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x000004DCu:                                              /* 0x0004DC rte: format 0 frame, to supervisor mode (from user mode A7 would also change to the USP) */
+        r->sr = rd16(m, r->a[7]);
+        r->pc = rd32(m, r->a[7] + 2u);
+        r->a[7] += 8u;
+        return 0;
     case 0x000004C8u:
         goto L_0004C8;
     default:
@@ -22,7 +27,7 @@ L_0004C8:
     wr8(m, 0x00408113u, 0xFFu);
     /* 0x0004D6  clr.b $408112.l */
     wr8(m, 0x00408112u, 0x00u);
-    /* 0x0004DC  rte (exit PC for segment harness) */
+    /* rte (exit PC for segment harness) */
     r->pc = 0x000004DCu;
     return 0;
 }

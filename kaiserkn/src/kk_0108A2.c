@@ -14,7 +14,7 @@ static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x005CE0 clr.w $62(a2) */
     wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005CE4 move.w #$b, $10(a2) */
     wr16(m, a2 + 0x54u, 0u);                                       /* 0x005CEA clr.w $54(a2) */
-    return 0;                                                      /* 0x005CEE bra.b $5d06 (F3_EXIT=005D06, stack untouched) */
+    { r->pc = 0x005D06u; return 0; }                                                      /* 0x005CEE bra.b $5d06 (F3_EXIT=005D06, stack untouched) */
 }
 
 int Kk_0108A2(const f3mem_t *m, f3regs_t *r)
@@ -32,7 +32,7 @@ int Kk_0108A2(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x0108AC..0x0108B2 btst.b #$5, $1(a2) ; beq.b $108be */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x0108B4 bclr.b #$5, $1(a2) */
-        return 0;                                                  /* 0x0108BA bra.w $103d4 (F3_EXIT=0103D4, stack untouched) */
+        { r->pc = 0x0103D4u; return 0; }                                                  /* 0x0108BA bra.w $103d4 (F3_EXIT=0103D4, stack untouched) */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x0108BE movem.l d0, -(a7) */

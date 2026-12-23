@@ -52,8 +52,8 @@ static int sKk_017D9C(const f3mem_t *m, f3regs_t *r)
         return 0;                                                  /* 0x017E00 jsr $66de.w (exit before frame-wait coroutine) */
     }
 
-    /* 0x017E0A..0x017E62 (no capture reaches it yet, not counted) */
-    return -1;
+    r->pc = 0x017E0Au;
+    return Kk_017DF4(m, r);
 }
 
 int Kk_017D1C(const f3mem_t *m, f3regs_t *r)

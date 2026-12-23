@@ -7,6 +7,7 @@ int Kk_017A66(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x00017BAEu) goto L_017BAE;                       /* the task goes on here after the yield in 0x0066DE */
     switch (r->pc) {                                               /* one entry per strength; the default is the weakest */
     case 0x017A70u:
         r->d[6] = 1u;                                              /* 0x017A70 moveq #$1, d6 */
@@ -151,8 +152,10 @@ int Kk_017A66(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) {
             return 0;                                              /* yielded: the task resumes at the return address */
         }
+L_017BAE:
         r->d[6] = rd32(m, r->a[7]);                                /* 0x017BAE movem.l (a7)+, d6/a3 */
         r->a[3] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;
-    }                                                              /* 0x017BB2 bra.w $17aea */
+        continue;                                                  /* 0x017BB2 bra.w $17aea */
+    }
 }

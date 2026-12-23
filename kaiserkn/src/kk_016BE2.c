@@ -89,6 +89,7 @@ int Kk_016BE2(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t d0, d1;
 
+    r->pc = 0x0000569Cu;                                           /* 0x016BE2 jmp $569c.w */
     if ((rd8(m, a5 + 0x3161u) & 0x20u) != 0u) {                    /* 0x00569C..0x0056A2 btst.b #$5,$3161(a5) ; bne.b $56f6 */
         goto L_56F6;
     }

@@ -240,6 +240,10 @@ int Kk_00B2F4(const f3mem_t *m, f3regs_t *r)
         goto L_00B3CC;
     case 0x00B39Eu:
         goto L_00B39E;
+    case 0x00B3B2u:
+        goto L_00B3B2;
+    case 0x00B3CAu:
+        goto L_00B3CA;
     default:
         return -1;
     }
@@ -342,13 +346,27 @@ L_00B390:
     return 0;
 
 L_00B39E:
-    /* 0x00B39E..0x00B3D0 */
     r->a[7] += 2u;                                                 /* 0x00B39E addq.l #$2,a7 */
     sKk_00B2F4_sfx(m, r, 0x01E9u, 0x0000B3AAu);                    /* 0x00B3A0..0x00B3AA */
     push_long(m, r, 0x0000B3B0u);                                  /* 0x00B3AC jsr $b3d2(pc) ; 0x00B3B0 bra.b $b3cc */
     if (Kk_00B3D2(m, r) < 0) {
         return -1;
     }
+    goto L_00B3CC;
+
+L_00B3B2:   /* another ending, that nothing in the ROM jumps to (it lies behind the bra.b at 0x00B3B0) */
+    sKk_00B2F4_sfx(m, r, 0x01E9u, 0x0000B3BCu);                    /* 0x00B3B2 move.w #$1e9,-(a7) ; 0x00B3B6 jsr $96d0a.l ; 0x00B3BC addq.l #$2,a7 */
+    push_long(m, r, 0x0000B3C2u);                                  /* 0x00B3BE jsr $b3d2(pc) */
+    if (Kk_00B3D2(m, r) < 0) {
+        return -1;
+    }
+    push_word(m, r, 0x50u);                                        /* 0x00B3C2 move.w #$50,-(a7) */
+    push_long(m, r, 0x0000B3CAu);                                  /* 0x00B3C6 jsr $a86.w */
+    r->pc = 0x000A86u;
+    return 0;
+
+L_00B3CA:
+    r->a[7] += 2u;                                                 /* 0x00B3CA addq.l #$2,a7 */
 L_00B3CC:
     r->d[4] = rd32(m, r->a[7] + 0u);                               /* 0x00B3CC movem.l (a7)+,d4-d7/a4 */
     r->d[5] = rd32(m, r->a[7] + 4u);

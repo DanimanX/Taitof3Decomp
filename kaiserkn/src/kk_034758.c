@@ -1,115 +1,41 @@
 /* ROM 0x034758: set the defensive input and poll the opponent's state and range. */
 #include "kk_auto.h"
 
-/* ROM 0x000A86: save the current task and resume the next runnable task.
- * The captured scheduler path resumes this same stack via the next slot. */
-static int resume_task(const f3mem_t *m, f3regs_t *r)
+/* ROM 0x000A86..0x000A70: one round of the scheduler for a task that has just yielded (r->pc = 0x000A86). When every other task
+ * is still waiting and the task found first has this same stack, the ROM comes straight back to it: do that round and return 1 with
+ * r->pc = the address after the yield. Otherwise another task runs next: leave everything as it was at the yield and return 0. */
+static int same_task_again(const f3mem_t *m, f3regs_t *r)
 {
-    for (unsigned i = 7; i > 0; --i)         /* 0x000A86 movem.l d0-d7/a0-a6,-(sp) */
-        push_long(m, r, r->a[i - 1]);
-    for (unsigned i = 8; i > 0; --i)
-        push_long(m, r, r->d[i - 1]);
-    uint32_t saved_sp = r->a[7];
-    uint32_t slot = rd32(m, 0x40E162u);      /* 0x000A8A */
-    wr32(m, slot, saved_sp);                 /* 0x000A90 */
-    if (rd8(m, r->a[5] - 0x1E92u))         /* 0x000A92, 0x000A96 */
-        return -1;                          /* 0x000AFE (no capture reaches it yet, not counted) */
-    for (;;) {
-        slot += 0x1FEu;                     /* 0x000A9A */
-        if (slot >= 0x40E162u)              /* 0x000A9E, 0x000AA4 */
-            return -1;                      /* 0x000AA6 (no capture reaches it yet, not counted) */
-        uint16_t flags = rd16(m, slot);     /* 0x000A52 */
-        slot += 2u;
-        if (!(flags & 0x8000u))             /* 0x000A54 */
-            continue;
-        uint32_t next_sp = rd32(m, slot);    /* 0x000A58 */
-        if (flags != 0xFFFFu)               /* 0x000A5A, 0x000A5C */
-            return -1;                      /* 0x000A72 (no capture reaches it yet, not counted) */
-        uint16_t wait = (uint16_t)(rd16(m, next_sp + 0x40u) - 1u);
-        wr16(m, next_sp + 0x40u, wait);      /* 0x000A5E */
-        if (wait)                          /* 0x000A62 */
-            continue;
-        if (next_sp != saved_sp)
-            return -1;                      /* The resumed task has a different continuation. */
-        wr32(m, 0x40E162u, slot);           /* 0x000A66 */
-        r->a[7] = next_sp + 60u;            /* 0x000A6C movem restores the saved registers */
-        r->a[7] += 4u;                     /* 0x000A70 rts */
-        return 0;
+    uint32_t saved_sp = r->a[7] - 60u;
+    uint32_t cur = rd32(m, 0x40E162u);                             /* 0x000A8A */
+    uint32_t slot, next_sp = 0u, found = 0u;
+
+    if (rd8(m, r->a[5] - 0x1E92u) != 0u) return 0;                 /* 0x000A92, 0x000A96 */
+    for (slot = cur + 0x1FEu; slot < 0x40E162u; slot += 0x200u) {  /* 0x000A9A, 0x000A9E, 0x000AA4 */
+        uint16_t flags = rd16(m, slot);                            /* 0x000A52 */
+        if ((flags & 0x8000u) == 0u) continue;                     /* 0x000A54 */
+        if (flags != 0xFFFFu) return 0;                            /* 0x000A5A, 0x000A5C */
+        next_sp = rd32(m, slot + 2u);                              /* 0x000A58 */
+        if (rd16(m, next_sp + 0x40u) != 1u) continue;              /* 0x000A5E, 0x000A62 */
+        if (next_sp != saved_sp) return 0;
+        found = slot + 2u;
+        break;
     }
-}
+    if (found == 0u) return 0;
 
-/* ROM 0x02A8A2: run a fighter update and compute relative X and Y. */
-static int poll_fighters(const f3mem_t *m, f3regs_t *r)
-{
-    do {
-        push_word(m, r, 1u);                 /* 0x02A8A2 */
-        push_long(m, r, 0x02A8AAu);         /* 0x02A8A6 */
-        if (resume_task(m, r) != 0)
-            return -1;
-        r->a[7] += 2u;                     /* 0x02A8AA */
-        uint32_t update = rd32(m, r->a[2] + 0x104u);
-        push_long(m, r, 0x02A8B2u);         /* 0x02A8AC */
-        if (update != 0x02A770u || Kk_02A770(m, r) != 0)
-            return -1;
-        push_long(m, r, 0x02A8B6u);         /* 0x02A8B2 */
-        if (Kk_02A618(m, r) != 0)
-            return -1;
-        uint32_t a2 = r->a[2], a3 = r->a[3];
-        r->d[7] = rd32(m, a2);             /* 0x02A8B6 */
-        r->d[6] = rd32(m, a3);             /* 0x02A8BA */
-        if (!(r->d[6] & 0x400u) && (r->d[7] & 0x1000u))
-            return -1;                     /* 0x02A83C (no capture reaches it yet, not counted) */
-        if (r->d[7] & 0x40000u)
-            return -1;                     /* 0x02A7C4 / 0x02A7EE (no capture reaches them yet, not counted) */
-        uint16_t dx = (uint16_t)(rd16(m, a3 + 4u) - rd16(m, a2 + 4u)); /* 0x02A8DE, 0x02A8E2 */
-        if (rd8(m, a2 + 0xCu) & 1u)        /* 0x02A8E6, 0x02A8EC */
-            dx = (uint16_t)-dx;             /* 0x02A8EE */
-        r->d[2] = set_word(r->d[2], dx);
-        r->d[3] = set_word(r->d[3], (uint16_t)(rd16(m, a3 + 8u) - rd16(m, a2 + 8u))); /* 0x02A8F0, 0x02A8F4 */
-    } while (r->d[7] & 0x10u);              /* 0x02A8F8, 0x02A8FC */
-    r->d[0] = UINT32_MAX;                   /* 0x02A8FE */
-    r->a[7] += 4u;                         /* 0x02A900 */
-    return 0;
-}
-
-/* ROM 0x033A20: test for opponent states 6, 7, and 8. */
-static int opponent_recovering(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t state = rd16(m, r->a[3] + 0x5Cu);
-    r->a[7] += 4u;                         /* 0x033A38 */
-    return state == 6u || state == 7u || state == 8u; /* 0x033A20, 0x033A2A, 0x033A32 */
-}
-
-static int entry_034758(const f3mem_t *m, f3regs_t *r)
-{
-    wr32(m, r->a[2] + 0x134u, r->a[0]);      /* 0x034758 */
-    do {
-        push_long(m, r, 0x034762u);          /* 0x03475C */
-        if (Kk_02A770(m, r) != 0)
-            return -1;
-        wr16(m, r->a[2] + 0x58u, 0u);        /* 0x034762 */
-        push_long(m, r, 0x03476Cu);          /* 0x034766 */
-        if (poll_fighters(m, r) != 0)
-            return -1;
-        uint16_t state = rd16(m, r->a[3] + 0x5Cu);
-        if (rd16(m, r->a[3] + 0x5Au) == 0x37u || state == 0xBu) /* 0x03476C, 0x034772, 0x034780, 0x034786 */
-            return -1;                      /* 0x035B8C (no capture reaches it yet, not counted) */
-        if (state == 6u)                    /* 0x034776, 0x03477C */
-            return -1;                      /* 0x034FC6 (no capture reaches it yet, not counted) */
-        push_long(m, r, 0x034790u);          /* 0x03478A */
-        if (opponent_recovering(m, r) || !(r->d[6] & 0x80000000u)) /* 0x034790, 0x034792, 0x034796 */
-            break;
-        if (!(rd32(m, r->a[3] + 0x3Cu) & 0x80000000u)) /* 0x034798, 0x03479C */
-            continue;
-        r->a[0] = rd32(m, r->a[2] + 0x134u); /* 0x03479E */
-        if ((uint16_t)r->d[2] > rd16(m, r->a[0] + 2u) || /* 0x0347A2, 0x0347A6 */
-            (uint16_t)r->d[3] > rd16(m, r->a[0] + 4u))    /* 0x0347A8, 0x0347AC */
-            continue;
-        r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));    /* 0x0347AE, 0x0347B0 */
-        return -1;                                      /* 0x02A96A (no capture reaches it yet, not counted) */
-    } while (1);
-    r->a[7] += 4u;                         /* 0x0347B8 */
-    return 0;
+    for (unsigned i = 7; i > 0; --i) push_long(m, r, r->a[i - 1]); /* 0x000A86 movem.l d0-d7/a0-a6,-(sp) */
+    for (unsigned i = 8; i > 0; --i) push_long(m, r, r->d[i - 1]);
+    wr32(m, cur, saved_sp);                                        /* 0x000A90 */
+    for (slot = cur + 0x1FEu; slot < found; slot += 0x200u) {
+        if ((rd16(m, slot) & 0x8000u) == 0u) continue;
+        next_sp = rd32(m, slot + 2u);
+        wr16(m, next_sp + 0x40u, (uint16_t)(rd16(m, next_sp + 0x40u) - 1u)); /* 0x000A5E */
+    }
+    wr32(m, 0x40E162u, found);                                     /* 0x000A66 */
+    r->a[7] = saved_sp + 60u;                                      /* 0x000A6C movem restores the saved registers */
+    r->pc = rd32(m, r->a[7]);                                      /* 0x000A70 rts */
+    r->a[7] += 4u;
+    return 1;
 }
 
 /* leave the segment at another ROM address (external branch, or a callee that can yield) */
@@ -134,6 +60,32 @@ static int rts(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* 0x02A8AA..0x02A900 after the wait of Kk_02A8A2, for a per-frame hook ($104(A2)) that is 0x02A770 itself (Kk_02A8A2 has the hooks
+ * that the game installs). */
+static int after_wait(const f3mem_t *m, f3regs_t *r)
+{
+    uint16_t dx;
+
+    if (rd32(m, r->a[2] + 0x104u) != 0x02A770u) return Kk_02A8A2(m, r); /* goes on at 0x02A8AA */
+    r->a[7] += 2u;                                                 /* 0x02A8AA addq.l #$2, a7 */
+    push_long(m, r, 0x02A8B2u);                                    /* 0x02A8AC jsr ([$104, a2]) */
+    if (Kk_02A770(m, r) < 0) return -1;
+    push_long(m, r, 0x02A8B6u);                                    /* 0x02A8B2 jsr $2a618(pc) */
+    if (Kk_02A618(m, r) < 0) return -1;
+    r->d[7] = rd32(m, r->a[2]);                                    /* 0x02A8B6 move.l $0(a2), d7 */
+    r->d[6] = rd32(m, r->a[3]);                                    /* 0x02A8BA move.l $0(a3), d6 */
+    if ((r->d[6] & 0x400u) == 0u && (r->d[7] & 0x1000u) != 0u) return leave(r, 0x02A83Cu); /* 0x02A8BE, 0x02A8C2, 0x02A8C4, 0x02A8C8 */
+    if ((r->d[7] & 0x40000u) != 0u)                                /* 0x02A8CC, 0x02A8D0 */
+        return leave(r, (r->d[7] & 0x10000000u) != 0u ? 0x02A7C4u : 0x02A7EEu); /* 0x02A8D2, 0x02A8D6, 0x02A8DA */
+    dx = (uint16_t)(rd16(m, r->a[3] + 4u) - rd16(m, r->a[2] + 4u)); /* 0x02A8DE, 0x02A8E2 */
+    if ((rd8(m, r->a[2] + 0xCu) & 1u) != 0u) dx = (uint16_t)-dx;   /* 0x02A8E6, 0x02A8EC, 0x02A8EE */
+    r->d[2] = set_word(r->d[2], dx);
+    r->d[3] = set_word(r->d[3], (uint16_t)(rd16(m, r->a[3] + 8u) - rd16(m, r->a[2] + 8u))); /* 0x02A8F0, 0x02A8F4 */
+    if ((r->d[7] & 0x10u) != 0u) return yield_02A8A2(m, r);        /* 0x02A8F8, 0x02A8FC */
+    r->d[0] = 0xFFFFFFFFu;                                         /* 0x02A8FE moveq #$ff, d0 */
+    return rts(m, r);                                              /* 0x02A900 rts */
+}
+
 /* ROM 0x033A20: Z set when the opponent state A3+0x5C is 6, 7 or 8. */
 static int s_033A20(const f3mem_t *m, f3regs_t *r)
 {
@@ -142,7 +94,7 @@ static int s_033A20(const f3mem_t *m, f3regs_t *r)
     return st == 6u || st == 7u || st == 8u;                       /* 0x033A20..0x033A32 */
 }
 
-int Kk_034758(const f3mem_t *m, f3regs_t *r)
+static int span(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x03476Cu: goto L_03476C;
@@ -151,9 +103,10 @@ int Kk_034758(const f3mem_t *m, f3regs_t *r)
     case 0x034900u: goto L_034900;   /* other entry of this span */
     case 0x0347B8u: goto L_0347B8;
     case 0x0347FAu: goto L_0347FA;
-    default: return entry_034758(m, r);
+    default: break;
     }
 
+    wr32(m, r->a[2] + 0x134u, r->a[0]);                                /* 0x034758 move.l a0, $134(a2) */
 L_03475C:
     push_long(m, r, 0x034762u);                                        /* 0x03475C jsr $2a770.l */
     if (Kk_02A770(m, r) < 0) return -1;
@@ -233,4 +186,18 @@ L_03492E:
 L_034936:
     r->a[0] = 0x034AEEu;                                               /* 0x034936 lea.l $34aee(pc), a0 */
     return leave(r, 0x0341F4u);                                        /* 0x03493A bra.w $341f4 */
+}
+
+int Kk_034758(const f3mem_t *m, f3regs_t *r)
+{
+    int resumed = r->pc == 0x03476Cu || r->pc == 0x0347CCu || r->pc == 0x03481Cu || r->pc == 0x034900u || r->pc == 0x0347B8u ||
+                  r->pc == 0x0347FAu;
+
+    if (span(m, r) < 0) return -1;
+    if (resumed) return 0;
+    while (r->pc == 0x000A86u && rd32(m, r->a[7]) == 0x02A8AAu && same_task_again(m, r)) {
+        if (after_wait(m, r) < 0) return -1;
+        if (r->pc == 0x03476Cu && span(m, r) < 0) return -1;
+    }
+    return 0;
 }

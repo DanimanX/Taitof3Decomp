@@ -91,7 +91,7 @@ static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x04D060: scale (D0.w + 1) palette longs from A2 into A0 using level D6.w (0..5), then queue DMA to A1 via sKk_002CC2. */
 static int sKk_04D060(const f3mem_t *m, f3regs_t *r)
 {
-    int level = (int)(int16_t)(uint16_t)r->d[6];
+    int level = (int)(int16_t)(uint16_t)r->d[6];                   /* 0x04D060 jmp ([$4d068, pc, d6.w*4]): one loop per level, see fade_long */
     uint32_t a3 = r->a[0];                                         /* lea.l (a0), a3 */
     uint32_t a2 = r->a[2];
     uint16_t d3w = (uint16_t)r->d[0];                              /* move.w d0, d3 */

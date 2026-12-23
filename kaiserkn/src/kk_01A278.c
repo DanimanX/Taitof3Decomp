@@ -80,6 +80,7 @@ int Kk_01A278(const f3mem_t *m, f3regs_t *r)
     case 0x01A2B4u: goto L_01A2B4;
     case 0x01A320u: goto L_01A320;
     case 0x01A38Cu: goto L_01A38C;
+    case 0x01AECEu: goto L_01AECE;
     default: goto L_01A278;
     }
 L_01A278:
@@ -136,7 +137,7 @@ L_01A340:
     r->d[1] = 0x0u;                                                    /* 0x01A34C moveq #$0, d1 */
     push_long(m, r, 0x01A352u);                                        /* 0x01A34E jsr $7a58.w */
     if (check_ground_throw(m, r) < 0) return -1;
-    if ((int16_t)(uint16_t)r->d[0] >= 0) { r->pc = 0x01AECEu; return 0; } /* 0x01A352..0x01A354 tst.w d0 ; bpl.w $1aece */
+    if ((int16_t)(uint16_t)r->d[0] >= 0) goto L_01AECE; /* 0x01A352..0x01A354 tst.w d0 ; bpl.w $1aece */
 L_01A358:
     if (play_sound(m, r, 0xB1u, 0x01A366u) < 0) return -1;             /* 0x01A358..0x01A366 jsr $7c16.l, sound 0xB1 */
     push_long(m, r, 0x01A36Eu);                                        /* 0x01A36A jsr $76f0.w */
@@ -161,4 +162,25 @@ L_01A3AC:
     if (play_sound(m, r, 0x40u, 0x01A3CCu) < 0) return -1;             /* 0x01A3BE..0x01A3CC jsr $7c16.l, sound 0x40 */
     wr16(m, a2 + 0x5Au, 0x0018u);                                      /* 0x01A3D0..0x01A3D6 move.w #$18, $5a(a2) ; jmp $5b76.w */
     r->pc = 0x005B76u; return 0;
+
+L_01AECE: {     /* the throw succeeded: A3 = the opponent, A1 = its thrown script */
+    const uint32_t a3 = r->a[3];
+    push_long(m, r, a2);                                               /* 0x01AECE move.l a2, -(a7) */
+    push_word(m, r, 0x0022u);                                          /* 0x01AED0 move.w #$22, -(a7) */
+    push_long(m, r, 0x01AED8u);                                        /* 0x01AED4 jsr $c3e.w: start task 0x22 for A2 */
+    if (Kk_000C3E(m, r) < 0) return -1;
+    r->a[7] += 6u;                                                     /* 0x01AED8 addq.l #$6, a7 */
+    wr16(m, a3 + 0x0Cu, rd16(m, a2 + 0x0Cu));                          /* 0x01AEDA move.w $c(a2), $c(a3) */
+    wr16(m, a3 + 0x0Cu, rd16(m, a3 + 0x0Cu) ^ 0x0100u);                /* 0x01AEE0 eori.w #$100, $c(a3) */
+    wr16(m, a3 + 0x84u, rd16(m, a3 + 0x0Cu));                          /* 0x01AEE6 move.w $c(a3), $84(a3) */
+    wr16(m, a3 + 0x1Au, 0x0029u);                                      /* 0x01AEEC move.w #$29, $1a(a3) */
+    wr16(m, a2 + 0x5Au, 0x004Cu);                                      /* 0x01AEF2 move.w #$4c, $5a(a2) */
+    wr16(m, a3 + 0x5Au, 0u);                                           /* 0x01AEF8 clr.w $5a(a3) */
+    wr16(m, a2 + 0x10u, 0x000Bu);                                      /* 0x01AEFC move.w #$b, $10(a2) */
+    wr16(m, a3 + 0x10u, 0x000Au);                                      /* 0x01AF02 move.w #$a, $10(a3) */
+    wr16(m, a2 + 0xB0u, 0u);                                           /* 0x01AF08 clr.w $b0(a2) */
+    wr16(m, a2 + 0xB2u, 0u);                                           /* 0x01AF0C clr.w $b2(a2) */
+    wr32(m, a2 + 0xB8u, 0x01AF1Cu);                                    /* 0x01AF10 move.l #$1af1c, $b8(a2) ; DATA 0x01AF1C-0x01AF25: word table that $b8(a2) points to */
+    r->pc = 0x005D7Au; return 0;                                       /* 0x01AF18 jmp $5d7a.w */
+    }
 }

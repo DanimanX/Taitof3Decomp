@@ -17,6 +17,13 @@ static int sKk_000C34(const f3mem_t *m, f3regs_t *r)
 
 int Kk_03F44C(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x03F4AAu) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x03F4AA rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     uint8_t b;
 
     switch (r->pc) {
@@ -78,6 +85,6 @@ int Kk_03F44C(const f3mem_t *m, f3regs_t *r)
     }
     r->a[7] += 6u;                                                 /* 0x03F4A8 addq.l #$6, a7 */
 
-    r->pc = 0x0003F4AAu;                                           /* 0x03F4AA rts */
+    r->pc = 0x0003F4AAu;                                           /* Stop before the return instruction. */
     return 0;
 }

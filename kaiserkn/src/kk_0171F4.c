@@ -49,34 +49,14 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
                 wr16(m, a2 + 0x9Au, 0x0032u);                      /* 0x005BDE move.w #$32,$9a(a2) */
             }
             r->a[0] = rd32(m, a2 + 0x78u);                         /* 0x005BE4 movea.l $78(a2),a0 */
-            return 0;                                              /* 0x005BE8 jmp (a0) (stack untouched) */
+            r->pc = r->a[0]; return 0;                                              /* 0x005BE8 jmp (a0) (stack untouched) */
         }
 
-        /* 0x005BEA (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x005BEEu);                                /* 0x005BEA jsr $66de(pc) */
+        r->pc = 0x0066DEu;
+        if (Kk_0066DE(m, r) < 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                          /* the task goes on at 0x005BEE (bra.b $5ba2) */
     }
-}
-
-/* ROM 0x007A58: check throw eligibility against opponent A2+0x6C and directional input (D0=sound/throw ID, D1=mode). */
-static int sKk_007A58(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a3 = rd32(m, a2 + 0x6Cu);                             /* 0x007A58 movea.l $6c(a2),a3 */
-    uint8_t f0 = rd8(m, a3);
-
-    r->a[3] = a3;
-    if ((f0 & 0x80u) != 0u ||                                      /* 0x007A5C btst.b #$7,$0(a3) */
-        ((f0 & 0x10u) != 0u && rd16(m, a3 + 0x1Au) != 0u) ||       /* 0x007A64..0x007A70 */
-        ((uint16_t)r->d[1] != 3u && (rd8(m, a3 + 1u) & 0x04u) != 0u) || /* 0x007A72..0x007A7E */
-        (f0 & 0x04u) != 0u ||                                      /* 0x007A80 btst.b #$2,$0(a3) */
-        rd16(m, a3 + 0xA6u) != 0u) {                               /* 0x007A88 tst.w $a6(a3) */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x007A54 moveq #$ff,d0 */
-        r->a[7] += 4u;                                             /* 0x007A56 rts */
-        return 0;
-    }
-
-    /* 0x007A8E..0x007B88 (no capture reaches it yet, not counted) */
-    return -1;
 }
 
 int Kk_0171F4(const f3mem_t *m, f3regs_t *r)
@@ -90,7 +70,7 @@ int Kk_0171F4(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x0171F8..0x0171FE btst.b #$5,$1(a2) ; beq.b $1720a */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x017200 bclr.b #$5,$1(a2) */
-        return 0;                                                  /* 0x017206 bra.w $16b3e (dispatcher, stack untouched) */
+        r->pc = 0x016B3Eu; return 0;                                                  /* 0x017206 bra.w $16b3e (dispatcher, stack untouched) */
     }
 
     push_long(m, r, 0x0001720Eu);                                  /* 0x01720A jsr $7722.w */
@@ -102,12 +82,12 @@ int Kk_0171F4(const f3mem_t *m, f3regs_t *r)
         r->d[0] = 0x00000013u;                                     /* 0x017214 moveq #$13,d0 */
         r->d[1] = 0x00000001u;                                     /* 0x017216 moveq #$1,d1 */
         push_long(m, r, 0x0001721Cu);                              /* 0x017218 jsr $7a58.w */
-        if (sKk_007A58(m, r) < 0) {
+        if (Kk_007A58(m, r) < 0) {
             return -1;
         }
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x01721C..0x01721E tst.w d0 ; bpl.w $17a00 */
-            /* 0x017A00 (no capture reaches it yet, not counted) */
-            return -1;
+            r->pc = 0x017A00u;
+            return 0;
         }
     }
 

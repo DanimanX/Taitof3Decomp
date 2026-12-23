@@ -19,8 +19,10 @@ loop_body:
     if ((int16_t)r->d[7] >= (int16_t)r->d[6])
         goto do_subq;
 
-    /* 0x06F9F2  jsr $6F9FE(pc) — helper at 0x06F9FE not available */
-    return -1;
+    /* 0x06F9F2  jsr $6F9FE(pc) */
+    push_long(m, r, 0x0006F9F6u);
+    r->pc = 0x0006F9FEu;
+    if (Kk_06F9FE(m, r) < 0) return -1;
 
 do_subq:
     /* 0x06F9F6  subq.w #$1, d7 */

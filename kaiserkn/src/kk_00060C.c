@@ -17,12 +17,9 @@ static void process_start(const f3mem_t *m, f3regs_t *r, uint32_t a5,
     uint16_t credits = rd16(m, credit_addr);            /* 0x00061A / 0x000668 / 0x0006C6 / 0x000714 */
 
     if (continue_mode) {
-        /* 0x0006C6 (no capture reaches it yet, not counted): P2 uses the
-         * ordinary credit path in this ROM's cabinet mode. */
         uint16_t price = rd16(m, a5 - 0x1E4Cu);
         uint16_t fraction = rd16(m, fraction_addr);
         if (credits == 0u) {                           /* 0x00061E / 0x0006CA */
-            /* 0x000620 (no capture reaches it yet, not counted) */
             r->d[0] = set_word(r->d[0], fraction);      /* 0x000620 / 0x0006CC */
             if ((int16_t)fraction < (int16_t)price)     /* 0x000624..0x000628 / 0x0006D0..0x0006D4 */
                 return;
@@ -56,6 +53,16 @@ int Kk_00060C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
+    if (r->pc == 0x0006BAu) {                          /* behind the region test, which this ROM (region 3) never passes */
+        process_start(m, r, a5,
+                      rd8(m, a5 + 0x13A0u) != 0u &&    /* 0x0006BA, 0x0006BE */
+                      rd16(m, a5 - 0x1E4Cu) != 0u,     /* 0x0006C0, 0x0006C4 */
+                      0x138Cu, 0x13A0u, 0x13A1u, 0x45B2u);
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;                                 /* 0x000744 rts */
+        return 0;
+    }
+
     int p1_continue = (r->sr & 4u) != 0u &&            /* 0x00060C bne.b $668 */
                       rd8(m, a5 + 0x139Eu) != 0u &&    /* 0x00060E..0x000612 */
                       rd16(m, a5 - 0x1E4Cu) != 0u;    /* 0x000614..0x000618 */
@@ -65,8 +72,8 @@ int Kk_00060C(const f3mem_t *m, f3regs_t *r)
         rd8(m, a5 + 0x139Cu) == 0u &&                 /* 0x0006A0..0x0006A4 */
         rd8(m, a5 + 0x13A1u) == 0u) {                 /* 0x0006A8..0x0006AC */
         int p2_continue = rd16(m, 0x001FFFFEu) == 2u && /* 0x0006B0..0x0006B8 */
-                          rd8(m, a5 + 0x13A0u) != 0u && /* 0x0006BA..0x0006BE */
-                          rd16(m, a5 - 0x1E4Cu) != 0u; /* 0x0006C0..0x0006C4 */
+                          rd8(m, a5 + 0x13A0u) != 0u &&
+                          rd16(m, a5 - 0x1E4Cu) != 0u;
         process_start(m, r, a5, p2_continue, 0x138Cu, 0x13A0u, 0x13A1u, 0x45B2u);
     }
 

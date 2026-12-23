@@ -436,7 +436,7 @@ int Kk_01252C(const f3mem_t *m, f3regs_t *r)
             return -1;
         }
         if ((int16_t)(uint16_t)r->d[0] >= 0) {                     /* 0x012538..0x01253A tst.w d0 ; bpl.w $12384 */
-            return 0;                                              /* exits to 0x012384 (stack untouched) */
+            { r->pc = 0x012384u; return 0; }                                              /* exits to 0x012384 (stack untouched) */
         }
         wr16(m, a2 + 0x58u, 6u);                                   /* 0x01253E move.w #$6,$58(a2) */
     }

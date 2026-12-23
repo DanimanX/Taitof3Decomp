@@ -22,8 +22,22 @@ static int helper_04813E(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+static uint16_t letter_tile(uint16_t ch)
+{
+    ch = (uint16_t)(ch + 0x1345u);                                 /* 0x06EFDC */
+    return (uint16_t)(ch - 0x0041u);                               /* 0x06EFE0 */
+}
+
 int Kk_06EEDE(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x06EFC0u) {
+        /* Inject after the repeated space test. The first already skips spaces. */
+        r->d[0] = set_word(r->d[0], 0x0040u);                      /* 0x06EFC0 */
+        r->d[0] = set_word(r->d[0], letter_tile((uint16_t)r->d[0])); /* 0x06EFC4 bra */
+        r->pc = 0x06EFE4u;
+        return 0;
+    }
+
     uint32_t a5 = r->a[5];
     uint32_t regs[13];
     uint32_t sv[7];
@@ -72,15 +86,14 @@ int Kk_06EEDE(const f3mem_t *m, f3regs_t *r)
             if (rd8(m, a3) == 0x2Eu) {                             /* 0x06EFAE..0x06EFB8 */
                 d0w = 0x142Bu;
             } else {
-                if (rd8(m, a3) == 0x20u) {                         /* 0x06EFBA..0x06EFC4 */
+                if (rd8(m, a3) == 0x20u) {                         /* 0x06EFBA..0x06EFBE */
                     d0w = 0x0040u;
                 } else if (rd8(m, a3) == 0x23u) {                  /* 0x06EFC6..0x06EFD0 */
                     d0w = 0x005Cu;
                 } else if (rd8(m, a3) == 0x2Fu) {                  /* 0x06EFD2..0x06EFD8 */
                     d0w = 0x005Du;
                 }
-                d0w = (uint16_t)(d0w + 0x1345u);                   /* 0x06EFDC addi.w #$1345,d0 */
-                d0w = (uint16_t)(d0w - 0x0041u);                   /* 0x06EFE0 subi.w #$41,d0 */
+                d0w = letter_tile(d0w);
             }
             r->d[0] = set_word(r->d[0], d0w);
             r->d[4] = 0x000000FFu;                                 /* 0x06EFE4 move.l #$ff,d4 */

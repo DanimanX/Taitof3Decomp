@@ -35,9 +35,11 @@ int Kk_01113E(const f3mem_t *m, f3regs_t *r)
         uint32_t sp;
 
         if (rd16(m, a2 + 0x5Eu) != 0u) {                /* 0x0111AC..0x0111B0 tst.w $5e(a2) ; bne.w $1123a */
-            /* 0x01123A (no capture reaches it yet, not counted) */
-            r->pc = 0x0001123Au;
-            return -1;
+            wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x08u)); /* 0x01123A bclr.b #$3,$2(a2) */
+            wr16(m, a2 + 0x5Cu, 0u);                    /* 0x011240 clr.w $5c(a2) */
+            wr16(m, a2 + 0x5Eu, 0u);                    /* 0x011244 clr.w $5e(a2) */
+            r->pc = 0x000103D4u;                        /* 0x011248 bra.w $103d4 */
+            return 0;
         }
 
         if ((rd8(m, a2 + 2u) & 0x08u) == 0u &&          /* 0x0111B4..0x0111BA btst.b #$3, $2(a2) ; bne.b $11210 */

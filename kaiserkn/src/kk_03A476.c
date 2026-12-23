@@ -28,6 +28,13 @@ static int approach(const f3mem_t *m, f3regs_t *r)
 
 int Kk_03A476(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x03A492u) {
+        /* Resume at the return instruction where the preceding segment stops. */
+        r->pc = rd32(m, r->a[7]);                                  /* 0x03A492 rts */
+        r->a[7] += 4u;
+        return 0;
+    }
+
     if (r->pc != 0x03A476u) return -1;
 
     push_long(m, r, 0x03A47Au);                             /* 0x03A476 jsr $1ffa.w */
@@ -38,7 +45,7 @@ int Kk_03A476(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x03A48Eu);                             /* 0x03A488 jsr $2ac2e.l */
     if (approach(m, r)) return 0;
 
-    /* 0x03A48E bne $3a668: D0 = -1 here. The beq side (0x03A492 rts) is only
+    /* 0x03A48E bne $3a668: D0 = -1 here. The beq side is only
      * reached after the approach loop resumes in 0x02ABFA. */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0xFBu;              /* 0x03A668 move.b #$fb,d0 */
     if (rd8(m, r->a[2] + 0x0Cu) & 1u)                       /* 0x03A66C btst #0,$c(a2) ; 0x03A672 beq */

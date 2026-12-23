@@ -14,7 +14,7 @@ static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x62u, 0u);                                       /* 0x005CE0 clr.w $62(a2) */
     wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005CE4 move.w #$b, $10(a2) */
     wr16(m, a2 + 0x54u, 0u);                                       /* 0x005CEA clr.w $54(a2) */
-    return 0;                                                      /* 0x005CEE bra.b $5d06 (F3_EXIT=005D06, stack untouched) */
+    r->pc = 0x005D06u; return 0;                                                      /* 0x005CEE bra.b $5d06 (F3_EXIT=005D06, stack untouched) */
 }
 
 int Kk_013F2C(const f3mem_t *m, f3regs_t *r)
@@ -22,8 +22,8 @@ int Kk_013F2C(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     if ((int8_t)rd8(m, a2) >= 0) {                                 /* 0x013F2C..0x013F2E tst.b (a2) ; bpl.w $13bf2 */
-        /* 0x013BF2 (no capture reaches it yet, not counted) */
-        return -1;
+        r->pc = 0x013BF2u;
+        return 0;
     }
 
     push_long(m, r, 0x00013F36u);                                  /* 0x013F32 jsr $74ee.w */
@@ -33,7 +33,7 @@ int Kk_013F2C(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {                         /* 0x013F36..0x013F3C btst.b #$5, $1(a2) ; beq.b $13f48 */
         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));      /* 0x013F3E bclr.b #$5, $1(a2) */
-        return 0;                                                  /* 0x013F44 bra.w $13a98 (F3_EXIT=013A98, stack untouched) */
+        r->pc = 0x013A98u; return 0;                                                  /* 0x013F44 bra.w $13a98 (F3_EXIT=013A98, stack untouched) */
     }
 
     push_long(m, r, r->d[0]);                                      /* 0x013F48 movem.l d0, -(a7) */

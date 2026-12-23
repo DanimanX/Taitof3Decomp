@@ -62,6 +62,11 @@ static int init_line_ram(const f3mem_t *m, f3regs_t *r)
 
 int Kk_0009D2(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x000A34u) {
+        r->d[0] = 0x007A1200u;                    /* 0x000A34 move.l #$7a1200, d0: length of the delay */
+        r->pc = 0x000A3Au;
+        return 0;
+    }
     if (r->pc == 0x000A3Au) {
         do {
             r->d[0] -= 1u;                        /* 0x000A3A subq.l #$1, d0 */

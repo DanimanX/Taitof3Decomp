@@ -35,8 +35,8 @@ int Kk_0008C0(const f3mem_t *m, f3regs_t *r)
     setb(&r->d[0], b0);
     setb(&r->d[1], b1);
 
-    if (rd8(m, a5 + 0x1398u) != 0u &&                         /* 0x000914 tst.b $1398(a5) ; beq */
-        rd8(m, a5 - 0x7EF5u) != 0u)                           /* 0x00091A tst.b -$7ef5(a5) ; bne $8b8 */
+    if (rd8(m, a5 + 0x1398u) != 0u &&                         /* 0x000914 tst.b $1398(a5) ; 0x000918 beq.b $920 */
+        rd8(m, a5 - 0x7EF5u) != 0u)                           /* 0x00091A tst.b -$7ef5(a5) ; 0x00091E bne.b $8b8 */
         goto L_8B8;
 
     wr8(m, r->a[1], rd8(m, r->a[1] + 1u));                    /* 0x000920 move.b 1(a1),(a1) */
@@ -55,7 +55,7 @@ int Kk_0008C0(const f3mem_t *m, f3regs_t *r)
 
     r->a[1] = a5 + 0x1392u;                                   /* 0x000964 lea $1392(a5),a1 */
     r->a[3] = a5 + 0x1394u;                                   /* 0x000968 lea $1394(a5),a3 */
-    if (rd8(m, a5 + 0x1398u) != 0u)                           /* 0x00096C tst.b ; bne.w $8b8 */
+    if (rd8(m, a5 + 0x1398u) != 0u)                           /* 0x00096C tst.b $1398(a5) ; 0x000970 bne.w $8b8 */
         goto L_8B8;
 
     wr8(m, r->a[1], rd8(m, r->a[1] + 1u));                    /* 0x000974 move.b 1(a1),(a1) */
@@ -80,9 +80,7 @@ int Kk_0008C0(const f3mem_t *m, f3regs_t *r)
     return 0;
 
 L_8B8:
-    /* 0x0008B8 (no capture reaches it yet, not counted): mark the unused
-     * input pairs (A1),(A3) as 0xFFFF. Verified by the earlier unpoked
-     * capture (1398=0xFF path, 20/20 bit-exact). */
+    /* mark the unused input pairs (A1),(A3) as 0xFFFF */
     r->d[0] = 0xFFFFFFFFu;                                    /* 0x0008B8 moveq #-1,d0 */
     wr16(m, r->a[1], 0xFFFFu);                                /* 0x0008BA move.w d0,(a1) */
     wr16(m, r->a[3], 0xFFFFu);                                /* 0x0008BC move.w d0,(a3) */

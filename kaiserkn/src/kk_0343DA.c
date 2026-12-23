@@ -5,9 +5,9 @@ int Kk_0343DA(const f3mem_t *m, f3regs_t *r)
 {
     r->a[0] = 0x000345BCu;                                         /* 0x0343DA lea.l $345bc.l, a0 */
     push_long(m, r, 0x000343E6u);                                  /* 0x0343E0 jsr $34758.l */
-    if (Kk_034758(m, r) < 0) {
-        return -1;
-    }
+    r->pc = 0x034758u;
+    if (Kk_034758(m, r) < 0) return -1;
+    if (r->pc != 0x0343E6u) return 0;                              /* waiting (0x000A86), or gone to another routine */
     r->pc = 0x000337C8u;                                           /* 0x0343E6 bra.w $337c8 */
     return 0;
 }

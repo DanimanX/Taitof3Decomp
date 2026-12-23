@@ -13,6 +13,19 @@ static int alarm_sound(const f3mem_t *m, f3regs_t *r, uint8_t id, uint32_t ret)
     return 0;
 }
 
+/* TRAP #10: format 0 frame on the supervisor stack (its handler 0x0000EC only replaces the stacked SR, so the
+ * RTE stays in supervisor mode). `reset` only pulses the RESET line of the external devices. */
+static int trap10(const f3mem_t *m, f3regs_t *r, uint32_t next)
+{
+    r->a[7] = rd32(m, 0x000000u) - 8u;
+    wr32(m, r->a[7] + 2u, next);
+    wr16(m, r->a[7] + 6u, 0x00A8u);
+    if (Kk_0000EC(m, r) < 0) return -1;
+    r->sr = rd16(m, r->a[7]);
+    r->a[7] += 8u;
+    return 0;
+}
+
 int Kk_00A43E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1;
@@ -23,6 +36,7 @@ int Kk_00A43E(const f3mem_t *m, f3regs_t *r)
     case 0x00A44Eu: goto L_A44E;
     case 0x00A48Cu: goto L_A48C;
     case 0x00A4E6u: goto L_A4E6;
+    case 0x00A4ECu: goto L_A4EC;
     default: return -1;
     }
 
@@ -82,7 +96,12 @@ L_A4E6:
     r->d[0] = set_word(r->d[0], r->d[0] - 1u);                  /* 0x00A4E8 */
     if ((uint16_t)r->d[0] != 0xFFFFu)
         goto L_A4DE;
-    r->pc = 0x00A4ECu;                                          /* trap #10, reset, jmp $f2: hardware restart (no capture reaches it yet, not counted) */
+    r->pc = 0x00A4ECu;                                          /* the restart below is a step of its own */
+    return 0;
+L_A4EC:
+    if (trap10(m, r, 0x00A4EEu) < 0)                            /* 0x00A4EC trap #$a */
+        return -1;
+    r->pc = 0x0000F2u;                                          /* 0x00A4EE reset ; 0x00A4F0 jmp $f2.l */
     return 0;
 
 done:

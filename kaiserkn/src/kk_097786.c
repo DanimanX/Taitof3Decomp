@@ -14,7 +14,7 @@ int Kk_097786(const f3mem_t *m, f3regs_t *r)
     d0 = rd16(m, a5 + 0x30B0u);                    /* 0x09778A move.w $30b0(a5),d0 */
     r->d[0] = d0;
 
-    wr8(m, (r->a[0] + d0) & 0xFFFFFFFFu, rd8(m, sp + 4u)); /* 0x09778E move.b $4(a7),(a0,d0.w) */
+    wr8(m, r->a[0] + (uint32_t)(int32_t)(int16_t)d0, rd8(m, sp + 4u)); /* 0x09778E move.b $4(a7),(a0,d0.w) */
 
     d0 = (d0 + 1u) & 0xFFFFu;                      /* 0x097794 addq.w #$1,d0 */
     r->d[0] = d0;

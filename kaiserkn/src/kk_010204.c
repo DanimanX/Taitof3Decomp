@@ -38,11 +38,9 @@ static int spark(const f3mem_t *m, f3regs_t *r)
 
 int Kk_010204(const f3mem_t *m, f3regs_t *r)
 {
-    const uint32_t a2 = r->a[2];
-
     r->a[0] = r->a[4];                                                 /* 0x010204 movea.l a4, a0 */
     push_long(m, r, r->a[1]);                                          /* 0x010206 movem.l a1, -(a7) */
-    r->a[1] = rd32(m, a2 + 0x6Cu);                                     /* 0x01020A movea.l $6c(a2), a1 */
+    r->a[1] = rd32(m, r->a[2] + 0x6Cu);                                     /* 0x01020A movea.l $6c(a2), a1 */
     push_long(m, r, 0x010214u);                                        /* 0x01020E jsr $3cf3e.l */
     if (Kk_03CF3E(m, r) < 0) return -1;
     r->a[1] = rd32(m, r->a[7]);                                        /* 0x010214 movem.l (a7)+, a1 */
@@ -58,15 +56,15 @@ int Kk_010204(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x010232u);                                        /* 0x01022E jsr $c34.w */
     if (restart_task(m, r) < 0) return -1;
     r->a[7] += 0x6u;                                                   /* 0x010232 addq.l #$6, a7 */
-    wr16(m, a2 + 0x1Eu, rd16(m, a2 + 0x20u));                          /* 0x010234 move.w $20(a2), $1e(a2) */
+    wr16(m, r->a[2] + 0x1Eu, rd16(m, r->a[2] + 0x20u));                          /* 0x010234 move.w $20(a2), $1e(a2) */
     r->d[7] = 0xFFFFFFFFu;                                             /* 0x01023A moveq #$ff, d7 */
     wr8(m, r->a[5] + 0x3C25u, 0xFFu);                                  /* 0x01023C st.b $3c25(a5) */
     r->d[0] = 0x0u;                                                    /* 0x010240 moveq #$0, d0 */
     r->d[1] = set_word(r->d[1], 0x0010u);                              /* 0x010242 move.w #$10, d1 */
-    if ((rd8(m, a2 + 0x0Cu) & 0x01u) == 0u) goto L_010250;             /* 0x010246..0x01024C btst.b #$0, $c(a2) ; beq.b $10250 */
+    if ((rd8(m, r->a[2] + 0x0Cu) & 0x01u) == 0u) goto L_010250;             /* 0x010246..0x01024C btst.b #$0, $c(a2) ; beq.b $10250 */
     r->d[1] = set_word(r->d[1], (uint16_t)(0u - (uint16_t)r->d[1]));   /* 0x01024E neg.w d1 */
 L_010250:
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + rd16(m, a2 + 0x04u))); /* 0x010250 add.w $4(a2), d1 */
+    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + rd16(m, r->a[2] + 0x04u))); /* 0x010250 add.w $4(a2), d1 */
     push_long(m, r, r->a[1]);                                          /* 0x010254 movem.l a1, -(a7) */
     push_long(m, r, 0x01025Eu);                                        /* 0x010258 jsr $4d7d6.l */
     if (spark(m, r) < 0) return -1;

@@ -197,6 +197,7 @@ game_over:
     push_long(m, r, 0x00ABAAu);                                 /* 0x00ABA4 */
     if (Kk_06E56A(m, r) < 0)
         return -1;
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     r->d[2] = rd32(m, r->a[7]);                                 /* 0x00ABAA */
     r->d[3] = rd32(m, r->a[7] + 4u);
     r->a[2] = rd32(m, r->a[7] + 8u);

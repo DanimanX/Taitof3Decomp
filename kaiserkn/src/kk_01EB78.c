@@ -1,3 +1,4 @@
+/* ROM 0x01EB6A: also translated in this file (lines with its addresses) */
 /* ROM 0x01EB78: run the fighter's throw, reposition the defender, and reset the attacker on landing. */
 #include "kk_auto.h"
 

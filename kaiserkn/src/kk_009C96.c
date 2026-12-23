@@ -1,3 +1,4 @@
+/* ROM 0x009CB8: also translated in this file (lines with its addresses) */
 /* ROM 0x009C96, 0x009CB8: move the text-layer cursor marker: if A5+0x27F8 != A5+0x27FA, clear the old
    marker tile (index A5+0x27FA) and draw tile 0x462A at the new one (A5+0x27F8), two rows apart
    (0x009CB8 is Ghidra's bogus entry in the middle of the move.w at 0x009CB2, covered here). */

@@ -1,3 +1,4 @@
+/* ROM 0x00F274: also translated in this file (lines with its addresses) */
 /* ROM 0x00F278, 0x00F276: fighter attack state (entry 15 of the move table 0x00EE64; Ghidra's FUN_0000f276
  * starts 2 bytes early, on the $5b72 address word of the jmp at 0x00F274 ending 0x00F216): run the AI
  * check, cancel to the dispatcher 0x00EE56 if A2+1 bit 5 is set, else play sounds 0xAE and 0x83, select

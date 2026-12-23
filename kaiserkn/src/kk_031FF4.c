@@ -1,3 +1,4 @@
+/* ROM 0x031FFC: also translated in this file (lines with its addresses) */
 /* ROM 0x031FF4, 0x031FFC: CPU AI helper (called from 0x031D6E / 0x031DCA with A0 = command script, A1 = range
    pair): remember A0/A1 in A2+0x134/0x12E, then each frame (0x02A8A2) refresh the status byte (0x02A770) and
    return D0.b = 0 when the fighter state forbids it (0x03124A) or the opponent is grounded (D6 bit 31 clear);

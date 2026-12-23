@@ -462,6 +462,7 @@ L_05395E:
     push_long(m, r, 0x00053968u);                                      /* 0x053964 jsr $5581c(pc) */
     r->pc = 0x0005581Cu;
     if (Kk_05581C(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     push_word(m, r, 0x0003u);                                          /* 0x053968 move.w #$3, -(a7) */
     push_long(m, r, 0x00053970u);                                      /* 0x05396C jsr $b56.w */
     if (Kk_000B56(m, r) < 0) return -1;

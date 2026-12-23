@@ -1,3 +1,4 @@
+/* ROM 0x036600: also translated in this file (lines with its addresses) */
 /* ROM 0x0365E8, 0x036600: CPU AI behaviour (pointer table 0x0362FA): leave to 0x034F9E when 0x0347FC reports
    an incoming projectile (negative D0), else run one of two random command scripts from the table at 0x036632
    via 0x02AA50 (yields); afterwards, unless the opponent is airborne (D6 bit 31) or the distance D2 is > 0x50,

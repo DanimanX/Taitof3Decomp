@@ -28,5 +28,5 @@ int Kk_006016(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x006054 movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x006058 jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x006058 jmp (a0) (stack untouched) */
 }

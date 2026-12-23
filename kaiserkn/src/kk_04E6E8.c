@@ -171,7 +171,7 @@ L_04E640:
     /* 0x04E640 (no capture reaches it yet, not counted) */
     a4 = a2 + 4u;
     for (i = 6; i >= 0; i--) {
-        r->d[0] = set_word(r->d[0], (uint16_t)i);
+        r->d[0] = (uint32_t)i;                                     /* 0x04E640 moveq #$6, d0 clears the high word */
         if ((int16_t)rd16(m, a4) < 0) {
             break;
         }
@@ -179,7 +179,7 @@ L_04E640:
     }
     r->a[4] = a4;
     if (i < 0) {
-        r->d[0] = set_word(r->d[0], 0xFFFFu);
+        r->d[0] = 0x0000FFFFu;
     } else {
         uint16_t sh = (uint16_t)(r->d[7] & 15u);
         uint32_t d0l, d1l;
@@ -206,6 +206,7 @@ L_04E640:
         wr16(m, a4 + 0x10u, 0xFB40u);
         wr16(m, a4 + 0x12u, (uint16_t)((rd16(m, a5 + 0x5E9Au) & 0xFFu) + 0x0080u));
 
+        r->d[0] = (uint32_t)(0x0001C000 % (int32_t)d2s) << 16;      /* 0x04E6B6 divs.w: remainder in the high word */
         q = (int16_t)(0x0001C000 / (int32_t)d2s);
         q = (uint16_t)(-(int16_t)q + 0x0100);
         r->d[0] = set_word(r->d[0], (uint16_t)q);

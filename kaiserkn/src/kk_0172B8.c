@@ -1,3 +1,4 @@
+/* ROM 0x0172B6: also translated in this file (lines with its addresses) */
 /* ROM 0x0172B8, 0x0172B6: fighter command check: check AI via Kk_006A32, cancel to 0x016B3E if bit 5 of A2+1 is set, else play sounds 0xAE and 0x5B via Kk_007C16, update state via Kk_0076F0, then by distance (Kk_007722) set animation 0x27 (> 0x47) and tail-jump to 0x005B76, or set animation 0x1D and branch to 0x017490. Ghidra's entry 0x0172B6 is the address word of the preceding jmp $5b72.w at 0x0172B4. */
 #include "kk_auto.h"
 

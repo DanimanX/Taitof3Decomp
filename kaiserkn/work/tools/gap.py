@@ -320,7 +320,7 @@ def callers_ok(func, src):
     calls = {}
     for f in glob.glob("kaiserkn/src/kk_*.c"):
         me = os.path.basename(f)[3:-2]
-        for x in set(re.findall(r"\bKk_([0-9A-F]{6})\(", open(f).read())) - {me}: calls.setdefault(x, set()).add(me)
+        for x in set(re.findall(r"\bKk_([0-9A-F]{6})\b", open(f).read())) - {me}: calls.setdefault(x, set()).add(me)
     todo, aff = [func], set()
     while todo:
         for c in calls.get(todo.pop(), ()):

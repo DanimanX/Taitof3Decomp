@@ -1,3 +1,4 @@
+/* ROM 0x043E3C: also translated in this file (lines with its addresses) */
 /* ROM 0x043D12, 0x043E3C: build one stage line-scroll band table (A4 header: word mode, word row base d6, word
    count-1 d7, then entries {long position, word divisor, word index}): each entry's screen row
    (pos - camera A5+0x45C4) / div + 0x70 is clamped to 0..0xDF and the rows between consecutive entries are

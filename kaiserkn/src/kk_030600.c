@@ -1,3 +1,4 @@
+/* ROM 0x030606: also translated in this file (lines with its addresses) */
 /* ROM 0x030600, 0x030606: CPU AI behaviour (pointer tables 0x030514, 0x0BE0EA..): while one of the opponent's
    projectiles (A3+0x2C / A3+0x30, word at +1 negative) is active, hold still (clear A2+0x58 when A2+1 has
    bits 0-1 set, A2+0x67 = 0xFF) and wait a frame in 0x02A8A2; when none is active go back to the AI

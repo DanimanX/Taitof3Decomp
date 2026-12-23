@@ -1,3 +1,4 @@
+/* ROM 0x01597C: also translated in this file (lines with its addresses) */
 /* ROM 0x015666: run fighter AI check, cancel to 0x0153A4 if A2+1 bit 5 is set, else play sounds 0xAE and 0x2A, face opponent (0x0076F0), pick animation 0x22 or 0x18 by forward distance > 0x4D (0x007722), and tail-jump to 0x005B76. */
 #include "kk_auto.h"
 

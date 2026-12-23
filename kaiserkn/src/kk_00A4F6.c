@@ -1,3 +1,4 @@
+/* ROM 0x00A536: also translated in this file (lines with its addresses) */
 /* ROM 0x00A4F6, 0x00A536: unreferenced task-body fragment next to the service-switch check 0x00A43E
  * (no jsr/jmp/pointer to 0x00A4F6 exists in the ROM). It uses the word at (A7) as scratch (its
  * caller would have reserved it, as 0x00A48A does with subq.l #2,a7), samples D7 = $138B(A5):port

@@ -1,3 +1,4 @@
+/* ROM 0x010704: also translated in this file (lines with its addresses) */
 /* ROM 0x0106F2, 0x010704: fighter command check (mirror of 0x010680 for sound 0xB2): if bit 7 of A2+0 is set, branch to the airborne variant 0x0109FE; else check AI via Kk_006A32, cancel to 0x0103D4 if bit 5 of A2+1 is set, otherwise fall through into 0x010712 (sound 0xB2, animation 0x18, tail-jump to 0x005B76). Ghidra's entry 0x010704 is the displacement word of the btst at 0x010700. */
 #include "kk_auto.h"
 

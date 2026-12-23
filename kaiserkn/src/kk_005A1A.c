@@ -35,5 +35,5 @@ int Kk_005A1A(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005A6A movea.l $78(a2), a0 */
-    return 0;                                                      /* 0x005A6E jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x005A6E jmp (a0) (stack untouched) */
 }

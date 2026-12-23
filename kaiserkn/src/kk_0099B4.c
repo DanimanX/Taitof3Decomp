@@ -1,3 +1,4 @@
+/* ROM 0x0099D2: also translated in this file (lines with its addresses) */
 /* ROM 0x0099B4, 0x0099D2: search the 0x30 task slots at A5-0x7E9E (0x408162, stride 0x200) for an
  * active one (word < 0) whose ID word at +6 is 0x39 (the debug COLOR EDIT task): D0 = 0 and A0 =
  * that slot when found, else D0 = -1 (A0 = end of the table). Called from the debug-menu entry

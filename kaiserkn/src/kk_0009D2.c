@@ -2,6 +2,7 @@
  * check (0x411398), stop the game: TRAP #10 (supervisor mode, interrupts off), silence and clear
  * everything, print "TILT" and fall into the delay + RESET at 0x000A34.
  * Entries: 0x0009D2, and 0x0009DC (after the port test, used to capture the tilt path).
+ * Also 0x000A3A: the end of the delay, then RESET and cold boot (exit r->pc = 0x0000F2).
  * Exits: rts, or r->pc = 0x000A34 (never returns). */
 #include "kk_auto.h"
 
@@ -26,7 +27,8 @@ static void print_inline(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x00041A: line RAM setup (same routine as init_line_ram in kk_0001C8.c). */
 static int init_line_ram(const f3mem_t *m, f3regs_t *r)
 {
-    r->a[0] = 0x000488u;
+    r->a[0] = 0x000488u;                          /* 0x00041A lea.l $488(pc), a0 */
+    /* DATA 0x000488-0x0004C7: line RAM table, 8 rows of 4 words read by the four move.w (a0)+, d0 at 0x000436-0x000442 */
     r->a[1] = 0x624000u;
     r->d[3] = 7u;
     r->d[0] = rd8(m, r->a[5] - 0x7EFAu) ? 2u : 0x3Eu;
@@ -60,6 +62,14 @@ static int init_line_ram(const f3mem_t *m, f3regs_t *r)
 
 int Kk_0009D2(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x000A3Au) {
+        do {
+            r->d[0] -= 1u;                        /* 0x000A3A subq.l #$1, d0 */
+        } while (r->d[0] != 0u);                  /* 0x000A3C bne.b $a3a */
+        /* `reset` only pulses the RESET line of the external devices: no RAM or register changes */
+        r->pc = 0x0000F2u;                        /* 0x000A3E reset ; 0x000A40 jmp $f2.l */
+        return 0;
+    }
     if (r->pc != 0x0009DCu) {
         if ((rd8(m, 0x4A0002u) & 1u) != 0u) {     /* 0x0009D2 btst.b #0,$4a0002 */
             r->a[7] += 4u;                        /* 0x0009DA bne $9d0 ; 0x0009D0 rts */

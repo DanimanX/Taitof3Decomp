@@ -1,3 +1,4 @@
+/* ROM 0x03CD12: also translated in this file (lines with its addresses) */
 /* ROM 0x0211F6: enqueue scrolling score/effect popup entry into A5+0x3FEE table. */
 #include "kk_auto.h"
 

@@ -1,3 +1,4 @@
+/* ROM 0x03009A: also translated in this file (lines with its addresses) */
 /* ROM 0x030074, 0x03009A: CPU AI behaviour (pointer table 0x02FF0E): by distance D2 first make sure the
    range is right (0x02AC20 approach when < 0x74, 0x02AC2E back off when > 0xCC; both yield), then on a
    random draw issue command 0x0B via 0x02A96A (yields) or go back to the AI dispatcher 0x02FDDE.

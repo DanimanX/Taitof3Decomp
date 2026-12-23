@@ -1,3 +1,4 @@
+/* ROM 0x04DD50: also translated in this file (lines with its addresses) */
 /* ROM 0x04DD5E: scenery object with one frame, drawn always; init 0x04DD50. 0x04DD08 / 0x04DD16: only with A5+0x13A5 bit 0 set; 0x04DD2C / 0x04DD3A: only with it clear */
 #include "kk_auto.h"
 

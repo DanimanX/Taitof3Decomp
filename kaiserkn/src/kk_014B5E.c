@@ -1,3 +1,4 @@
+/* ROM 0x014BA2: also translated in this file (lines with its addresses) */
 /* ROM 0x014B5E: start fighter state 0x4F (D5=0x20000, D6=0xFFFFF000,
  * D7=0x60000, A2+0x5A=0x4F), load animation script via Kk_0066D0, play SFX
  * 0x15 and 0xAD, clear bit 2 of A2+0x03 and velocities/timers, set

@@ -1,3 +1,4 @@
+/* ROM 0x00FD5A: also translated in this file (lines with its addresses) */
 /* ROM 0x00FD4E: per-frame part of a command throw: release the opponent A3 on script flag 1, hit it on flag 2, then draw through 0x0066DE; ends in 0x005D4A. */
 #include "kk_auto.h"
 

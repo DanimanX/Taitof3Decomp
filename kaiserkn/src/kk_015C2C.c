@@ -1,3 +1,4 @@
+/* ROM 0x015C36: also translated in this file (lines with its addresses) */
 /* ROM 0x015C2C: check charge/dash inputs via 0x007864 and Kk_00786A, else play sound 0xAC via Kk_007C16, set animation index 0x2F on fighter A2, and tail-jump to 0x005B6E.
  * ROM 0x015C38: Ghidra's separate entry for the displacement word of bpl.w $1696a at 0x015C36 (mid-instruction, covered by this translation). */
 #include "kk_auto.h"

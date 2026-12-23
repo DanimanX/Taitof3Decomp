@@ -4,6 +4,10 @@
 int Kk_063FAA(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x063F9Au:
+        r->d[0] = set_word(r->d[0], 0); /* 0x063F9A */
+        r->a[0] = 0x00440000u + 0xE80u + 0x68u; /* 0x063F9C..0x063FA6 */
+        goto L_063FAA;
     case 0x063FAAu: goto L_063FAA;
     case 0x063FC2u: goto L_063FC2;
     default: return -1;

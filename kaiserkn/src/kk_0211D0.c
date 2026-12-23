@@ -1,3 +1,4 @@
+/* ROM 0x0211E4: also translated in this file (lines with its addresses) */
 /* ROM 0x0211D0, 0x0211E4: draw one debris particle record (A3): sprite 0x1288 + frame/4 (A3+2), X = A3+4,
    Y = A3+8, size 8, attribute 0x30E (X-flipped when the velocity A3+0xC is >= 0), tail-jump to 0x003E34.
    0x0211E4 is Ghidra's bogus entry on the move.w #$30e,d5 of this block (called from 0x02112E / 0x0211C0). */

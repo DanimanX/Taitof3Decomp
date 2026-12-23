@@ -1,3 +1,4 @@
+/* ROM 0x016DF6: also translated in this file (lines with its addresses) */
 /* ROM 0x016DB8, 0x016DF6: fighter move handler (pointer table at 0x102CB0): unless busy (bit 7 of (a2)) or
    interrupted (bit 5 of 1(a2) -> 0x016B3E), when close (forward distance <= 0x42) try the 0x007A58 throw check,
    else play sound 0xAC, pick animation 0x16 (distance <= 0x46) or 0x20 and tail-jump to 0x005B6E

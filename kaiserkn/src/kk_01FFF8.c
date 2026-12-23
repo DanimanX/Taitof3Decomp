@@ -1,3 +1,4 @@
+/* ROM 0x020000: also translated in this file (lines with its addresses) */
 /* ROM 0x01FFF8, 0x020000: fighter teleport move task (entry segment up to the first yield): animation 0x4C, sound 0xB7;
    once $5e(a2) is set pick a random X within 0x80 of the opponent and inside the screen bounds A5+0x6156/0x6158,
    animation 0x4D, then wait in 0x0066DE (yields at 0x006906 to 0x000A86). 0x020000 is Ghidra's bogus entry in the

@@ -1,3 +1,4 @@
+/* ROM 0x00D0FE: also translated in this file (lines with its addresses) */
 /* ROM 0x00D0DC, 0x00D100: fighter state handler (A2 = fighter, A4 = its animation script): knock-down (vx 4, vy 6); on a K.O. (negative energy) both fighters freeze for 0x1E frames. Lands in action 0x1E.
  * ROM 0x00D100: Ghidra's entry on an operand word.
  * It yields in 0x0066DE every frame and ends by loading a new action through 0x00CD80 or by going back to the control routine A2+0x78. */

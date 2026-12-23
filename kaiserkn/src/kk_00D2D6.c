@@ -1,3 +1,4 @@
+/* ROM 0x00E696: also translated in this file (lines with its addresses) */
 /* ROM 0x00D2D6: fighter state handler (A2 = fighter, A4 = its animation script): first bounce on the ground: shake, voice, dust at three places, then a small hop unless bit 7 of A2+3 is set.
  * It yields in 0x0066DE every frame and ends by loading a new action through 0x00CD80 or by going back to the control routine A2+0x78. */
 #include "kk_auto.h"

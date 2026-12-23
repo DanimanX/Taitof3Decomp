@@ -1,3 +1,4 @@
+/* ROM 0x000BDC: also translated in this file (lines with its addresses) */
 /* ROM 0x000BC0, 0x000BDC: bump the lock byte of every active task slot (0x408162..0x40E161, stride 0x200)
  * and mark the current task (pointer at 0x40E162) with 0xFFFF at its -2 word.
  * 0x000BDC is Ghidra's separate entry in the middle of the movea.l $40e162.l,a6 at 0x000BDA.

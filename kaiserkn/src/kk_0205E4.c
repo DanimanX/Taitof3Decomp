@@ -1,3 +1,4 @@
+/* ROM 0x020640: also translated in this file (lines with its addresses) */
 /* ROM 0x0205E4, 0x020640: step one falling debris particle A3 of the fighter-effect task 0x020556 (A2 = owner fighter): kill the task via jsr 0x000CFE once timer A3+0x17 reaches 0x3C, advance the timer once started, start it (and set y velocity 0x20000) when y A3+0xA <= 0, animate frame A3+0 from counter A3+0x16, integrate x/y/vy, then rts on odd timer (0x020640, Ghidra's separate entry) or draw sprite 0xD6+frame at (A2+4 + x, y) via Kk_003E34. */
 #include "kk_auto.h"
 

@@ -37,5 +37,5 @@ int Kk_00E2C8(const f3mem_t *m, f3regs_t *r)
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x00E320 clr.w $5e(a2) */
     wr16(m, a2 + 0xA6u, 0x0014u);                                  /* 0x00E324 move.w #$14,$a6(a2) */
     r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x00E32A movea.l $78(a2),a0 */
-    return 0;                                                      /* 0x00E32E jmp (a0) (stack untouched) */
+    { r->pc = r->a[0]; return 0; }                              /* 0x00E32E jmp (a0) (stack untouched) */
 }

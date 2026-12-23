@@ -1,49 +1,6 @@
 /* ROM 0x048626: draw HUD foreground/background gauge piece for A4/A2 via 0x04DBB6 and tail into Kk_048690. */
 #include "kk_auto.h"
 
-/* ROM 0x04DBB6: look up sprite entry D0.w in 0x0A3FC4 table (stride 8), clip against horizontal bounds [D2.w], and tail-call Kk_003E3C if visible. */
-static int sKk_04DBB6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a0 = 0x000A3FC4u;                                     /* 0x04DBB8 lea.l $a3fc4.l,a0 */
-    uint16_t saved_d0w = (uint16_t)r->d[0];                        /* 0x04DBB6 move.w d0,-(a7) */
-    int32_t idx = (int32_t)(int16_t)saved_d0w;
-    uint16_t d1w = rd16(m, a0 + (uint32_t)(idx * 8 + 4));          /* 0x04DBBE move.w $4(a0,d0.w*8),d1 */
-    uint16_t d0w = (uint16_t)(int16_t)(int8_t)rd8(m, rd32(m, a0 + (uint32_t)(idx * 8))); /* 0x04DBC2..0x04DBC6 move.b ([a0,d0.w*8]),d0 ; ext.w d0 */
-    int16_t d2s = (int16_t)(uint16_t)r->d[2];
-
-    r->a[0] = a0;
-    r->d[1] = set_word(r->d[1], d1w);
-    d0w = (uint16_t)(d0w + 1u);                                    /* 0x04DBC8 addq.w #$1,d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w != 0u) {                                               /* 0x04DBCA beq.b $4dc02 */
-        if ((r->d[5] & 0x0100u) != 0u) {                           /* 0x04DBCC..0x04DBD0 btst #$8,d5 ; beq.b $4dbec */
-            d0w = (uint16_t)(-((int16_t)((uint16_t)(d0w << 4) + d1w))); /* 0x04DBD2..0x04DBD6 lsl.w #4,d0 ; add.w d1,d0 ; neg.w d0 */
-            r->d[0] = set_word(r->d[0], d0w);
-            if (d2s > (int16_t)d0w) {                              /* 0x04DBD8..0x04DBDA cmp.w d0,d2 ; ble.b $4dc02 */
-                d1w = (uint16_t)((-(int16_t)d1w) + 0x0140);        /* 0x04DBDC..0x04DBDE neg.w d1 ; addi.w #$140,d1 */
-                r->d[1] = set_word(r->d[1], d1w);
-                if (d2s < (int16_t)d1w) {                          /* 0x04DBE2..0x04DBE4 cmp.w d1,d2 ; bge.b $4dc02 */
-                    r->d[0] = set_word(r->d[0], saved_d0w);        /* 0x04DBE6 move.w (a7)+,d0 */
-                    return Kk_003E3C(m, r);                        /* 0x04DBE8 jmp $3e3c.w */
-                }
-            }
-        } else {
-            if (d2s > (int16_t)d1w) {                              /* 0x04DBEC..0x04DBEE cmp.w d1,d2 ; ble.b $4dc02 */
-                d0w = (uint16_t)((d0w << 4) + d1w + 0x0140u);
-                r->d[0] = set_word(r->d[0], d0w);
-                if (d2s < (int16_t)d0w) {
-                    r->d[0] = set_word(r->d[0], saved_d0w);
-                    return Kk_003E3C(m, r);
-                }
-            }
-        }
-    }
-
-    r->d[0] = set_word(r->d[0], saved_d0w);                        /* 0x04DC02 move.w (a7)+,d0 */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_048626(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -77,7 +34,7 @@ int Kk_048626(const f3mem_t *m, f3regs_t *r)
         d2w = (uint16_t)(d2w + rd16(m, a2 + 4u));                  /* 0x048658 add.w $4(a2),d2 */
         r->d[2] = set_word(r->d[2], d2w);
         push_long(m, r, 0x00048662u);                              /* 0x04865C jsr $4dbb6.l */
-        if (sKk_04DBB6(m, r) < 0) {
+        if (Kk_04DBB6(m, r) < 0) {
             return -1;
         }
         d2w = (uint16_t)(r->d[2] - rd16(m, a2 + 4u));              /* 0x048662 sub.w $4(a2),d2 */
@@ -140,5 +97,5 @@ L_0486A0:
     r->d[5] = set_word(r->d[5], rd16(m, a4 + 0x10u));
     d2w = (uint16_t)(d2w - 8u + rd16(m, a2 + 4u));
     r->d[2] = set_word(r->d[2], d2w);
-    return sKk_04DBB6(m, r);
+    return Kk_04DBB6(m, r);
 }

@@ -29,7 +29,7 @@ int Kk_005CC0(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));  /* 0x005D0C bclr.b #$5, $1(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x005D12 clr.w $5e(a2) */
             r->a[0] = rd32(m, a2 + 0x78u);                         /* 0x005D16 movea.l $78(a2), a0 */
-            return 0;                                              /* 0x005D1A jmp (a0) */
+            { r->pc = r->a[0]; return 0; }                      /* 0x005D1A jmp (a0) */
         }
         if ((int32_t)rd32(m, a2 + 8u) <= 0) {                      /* 0x005CF8..0x005CFC tst.l $8(a2) ; bgt.b $5d06 */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x005CFE clr.w $5c(a2) */

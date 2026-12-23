@@ -18,30 +18,28 @@ static int spark(const f3mem_t *m, f3regs_t *r)
 
 int Kk_01176E(const f3mem_t *m, f3regs_t *r)
 {
-    const uint32_t a2 = r->a[2];
-
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a2 + 0x0Cu);            /* 0x01176E move.b $c(a2), d0 */
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[2] + 0x0Cu);            /* 0x01176E move.b $c(a2), d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] & 0x0001u)); /* 0x011772 andi.w #$1, d0 */
     r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                       /* 0x011776 swap d0 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[3] + 0x14u));             /* 0x011778 move.w $14(a3), d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - 0x0006u)); /* 0x01177C subq.w #$6, d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x000Eu)); /* 0x01177E addi.w #$e, d0 */
-    r->d[2] = set_word(r->d[2], rd16(m, a2 + 0xAEu));                  /* 0x011782 move.w $ae(a2), d2 */
+    r->d[2] = set_word(r->d[2], rd16(m, r->a[2] + 0xAEu));                  /* 0x011782 move.w $ae(a2), d2 */
     r->d[3] = 0x0u;                                                    /* 0x011786 moveq #$0, d3 */
     push_long(m, r, r->a[1]);                                          /* 0x011788 movem.l a1, -(a7) */
     push_long(m, r, 0x011792u);                                        /* 0x01178C jsr $3d3ee.l */
     if (Kk_03D3EE(m, r) < 0) return -1;
     r->a[1] = rd32(m, r->a[7]);                                        /* 0x011792 movem.l (a7)+, a1 */
     r->a[7] += 4u;
-    wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) | 0x01u));         /* 0x011796 bset.b #$0, $3(a2) */
+    wr8(m, r->a[2] + 0x03u, (uint8_t)(rd8(m, r->a[2] + 0x03u) | 0x01u));         /* 0x011796 bset.b #$0, $3(a2) */
     wr16(m, r->a[5] + 0x6166u, 0x0020u);                               /* 0x01179C move.w #$20, $6166(a5) */
     r->d[0] = 0x0u;                                                    /* 0x0117A2 moveq #$0, d0 */
-    r->d[1] = set_word(r->d[1], rd16(m, a2 + 0xAEu));                  /* 0x0117A4 move.w $ae(a2), d1 */
+    r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 0xAEu));                  /* 0x0117A4 move.w $ae(a2), d1 */
     push_long(m, r, r->a[1]);                                          /* 0x0117A8 movem.l a1, -(a7) */
     push_long(m, r, 0x0117B2u);                                        /* 0x0117AC jsr $4d7d6.l */
     if (spark(m, r) < 0) return -1;
     r->a[0] = r->a[4];                                                 /* 0x0117B2 movea.l a4, a0 */
-    r->a[1] = rd32(m, a2 + 0x6Cu);                                     /* 0x0117B4 movea.l $6c(a2), a1 */
+    r->a[1] = rd32(m, r->a[2] + 0x6Cu);                                     /* 0x0117B4 movea.l $6c(a2), a1 */
     push_long(m, r, 0x0117BEu);                                        /* 0x0117B8 jsr $3cf3e.l */
     if (Kk_03CF3E(m, r) < 0) return -1;
     r->a[1] = rd32(m, r->a[7]);                                        /* 0x0117BE movem.l (a7)+, a1 */
@@ -49,7 +47,7 @@ int Kk_01176E(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0117C6u);                                        /* 0x0117C2 jsr $7bc2.w */
     if (Kk_007BC2(m, r) < 0) return -1;
     if ((int16_t)rd16(m, r->a[3] + 0x60u) >= 0) { r->pc = 0x0117D6u; return 0; } /* 0x0117C6..0x0117CA tst.w $60(a3) ; bpl.b $117d6 */
-    wr16(m, a2 + 0x64u, 0x001Eu);                                      /* 0x0117CC move.w #$1e, $64(a2) */
+    wr16(m, r->a[2] + 0x64u, 0x001Eu);                                      /* 0x0117CC move.w #$1e, $64(a2) */
     wr8(m, r->a[5] + 0x139Au, 0xFFu);                                  /* 0x0117D2 st.b $139a(a5) */
     r->pc = 0x0117D6u; return 0;
 }

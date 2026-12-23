@@ -1,3 +1,4 @@
+/* ROM 0x001718: also translated in this file (lines with its addresses) */
 /* ROM 0x0016E2, 0x001718: coin-slot 4 credit pulse and coin-to-credit award into (a2) (4-slot coin mode;
    0x001718 is Ghidra's bogus entry on the final rts, covered here). */
 #include "kk_auto.h"

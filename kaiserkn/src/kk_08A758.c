@@ -75,11 +75,13 @@ L_08A764:
     if (Kk_0874A6(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     r->d[0] = 0x0120000Fu;                                         /* 0x08A792 move.l #$120000f, d0 */
     push_long(m, r, 0x0008A79Cu);                                  /* 0x08A798 jsr $874a6(pc) */
     if (Kk_0874A6(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     push_long(m, r, 0x0008A7A0u);                                  /* 0x08A79C jsr $8a932(pc) */
     if (Kk_08A932(m, r) < 0) {
         return -1;
@@ -139,12 +141,14 @@ L_08A7F0:
     if (Kk_087492(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     r->d[0] = 0x0120000Fu;                                         /* 0x08A806 move.l #$120000f, d0 */
     r->a[0] = 0x000869CEu;                                         /* 0x08A80C lea.l $869ce(pc), a0 */
     push_long(m, r, 0x0008A814u);                                  /* 0x08A810 jsr $87492(pc) */
     if (Kk_087492(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     yield_frames(m, r, 0x0001u, 0x0008A81Cu);                      /* 0x08A814..0x08A818 */
     return 0;
 
@@ -226,11 +230,13 @@ L_08A8A4:
     if (Kk_0874A6(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     r->d[0] = 0x0120000Fu;                                         /* 0x08A8C6 move.l #$120000f, d0 */
     push_long(m, r, 0x0008A8D0u);                                  /* 0x08A8CC jsr $874a6(pc) */
     if (Kk_0874A6(m, r) < 0) {
         return -1;
     }
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     yield_frames(m, r, 0x0001u, 0x0008A8D8u);                      /* 0x08A8D0..0x08A8D4 */
     return 0;
 

@@ -139,6 +139,7 @@ L_01A240:
     if ((rd8(m, a2) & 0x80u) != 0u) goto L_01A258;                     /* 0x01A240..0x01A246 btst.b #$7, $0(a2) ; bne.b $1a258 */
     push_long(m, r, 0x01A24Cu);                                        /* 0x01A248 jsr $1a196(pc) */
     if (Kk_01A196(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                             /* yielded inside the callee: the task goes on there */
     if ((int16_t)(uint16_t)r->d[0] >= 0) { r->pc = 0x01A0EAu; return 0; } /* 0x01A24C..0x01A24E tst.w d0 ; bpl.w $1a0ea */
     wr16(m, a2 + 0x58u, 0x0005u);                                      /* 0x01A252 move.w #$5, $58(a2) */
 L_01A258:

@@ -1,3 +1,4 @@
+/* ROM 0x0611E8: also translated in this file (lines with its addresses) */
 /* ROM 0x0611D6, 0x0611E8: cutscene/demo task body (pointer at 0x0608DC), entry segment up to the first
    yield: line-RAM priority fill 0x1356 (0x048196), mode 3 (0x05FD28), line fill 0x40E2 (0x04817C), two
    palette/object loads from 0x06538E (0x065640), A5-0x7ED4 = 0x78, seven sprite-group setups (0x05FB48),

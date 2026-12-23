@@ -1,3 +1,4 @@
+/* ROM 0x00DF7C: also translated in this file (lines with its addresses) */
 /* ROM 0x00DF64, 0x00DF82: fighter state handler (A2 = fighter, A4 = its animation script): straight-up knock (vy 4), then action 0x1B.
  * ROM 0x00DF82: Ghidra's separate entry for a displacement word.
  * It yields in 0x0066DE every frame and ends by loading a new action through 0x00CD80 or by going back to the control routine A2+0x78. */

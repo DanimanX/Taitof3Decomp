@@ -1,4 +1,4 @@
-/* ROM 0x0541EA: call Kk_09752A with a zero byte argument, discard result, return 1 */
+/* ROM 0x0541EA: call Kk_09752A with a zero byte argument, return its result (D0 = 0 when the ring buffer is full, else 1) */
 #include "kk_auto.h"
 
 int Kk_0541EA(const f3mem_t *m, f3regs_t *r)
@@ -11,13 +11,12 @@ int Kk_0541EA(const f3mem_t *m, f3regs_t *r)
 
     /* 0x0541EE: jsr $9752A */
     push_long(m, r, 0x0541F4u);
-    Kk_09752A(m, r);
+    if (Kk_09752A(m, r) < 0) return -1;   /* leaves D0 = 1, or 0 when the ring buffer is full */
 
     /* 0x0541F4: addq.l #$2, a7 */
     r->a[7] += 2u;
 
     /* 0x0541F6: rts */
-    r->d[0] = 1u;
     r->a[7] = sp + 4u;
     return 0;
 }

@@ -1,4 +1,4 @@
-/* ROM 0x05C3F8: curtain: move the counter A5+0x672A by one step and show it; negative = finished; 0x05C360: the same for the other regions */
+/* ROM 0x05C3F8: curtain: move the counter A5+0x672A by one step and show it; negative = finished; ROM 0x05C360: the same for the other regions */
 #include "kk_auto.h"
 
 int Kk_05C3F8(const f3mem_t *m, f3regs_t *r)

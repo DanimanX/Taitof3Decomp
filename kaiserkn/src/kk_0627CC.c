@@ -6,7 +6,7 @@ int Kk_0627CC(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, r->d[0]);                                   /* 0x0627CC movem.l d0,-(a7) */
     r->d[0] = set_word(r->d[0], 0u);                            /* 0x0627D0 move.w #$0,d0 */
     push_long(m, r, 0x000627DAu);                               /* 0x0627D4 jsr $5e6fa.l */
-    if (Kk_05E67C(m, r) < 0) {                                  /* 0x05E6FA bra.w $5e67c */
+    if (Kk_05E67C(m, r) < 0) {                                  /* ROM 0x05E6FA: bra.w $5e67c */
         return -1;
     }
 

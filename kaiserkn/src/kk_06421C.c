@@ -10,7 +10,7 @@ static int sKk_0028A2(const f3mem_t *m, f3regs_t *r)
         r->pc = 0x00000A86u;
         return 1;
     }
-    r->a[7] += 4u;                                                 /* 0x0028A8 rts (not run in this copy, not counted here: validated in another file) */
+    r->a[7] += 4u;                                                 /* 0x0028A8 rts */
     return 0;
 }
 

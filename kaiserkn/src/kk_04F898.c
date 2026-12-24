@@ -26,9 +26,8 @@ static int wait_for_palette(const f3mem_t *m, f3regs_t *r, uint32_t ret)
     r->d[3] = set_word(r->d[3], 0xF0u);
     r->d[2] = set_word(r->d[2], id);
     if (id == 0) {
-        /* 0x04F896 */
-        r->a[7] += 4u;
-        return 0;
+        /* 0x04F896 not counted: impossible, A1 points to the id that 0x0028F6 has just stored, which is never 0 */
+        r->a[7] += 4u; return 0;
     }
     /* 0x04F884, 0x04F888 */
     yield_frames(m, r, 1u, 0x04F88Cu);
@@ -170,6 +169,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
             return yield_frames(m, r, 1u, 0x04F988u); /* 0x04F980, 0x04F984 */
         if (wait_for_palette(m, r, 0x04F994u))
             return 0;
+        /* not counted: impossible, wait_for_palette always waits */
         goto fade_in;
 
     case 0x04F9A8u:
@@ -184,6 +184,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
             return yield_frames(m, r, 1u, 0x04F9A8u); /* 0x04F9A0, 0x04F9A4 */
         if (wait_for_palette(m, r, 0x04F9BAu))
             return 0;
+        /* not counted: impossible, wait_for_palette always waits */
         goto fade_out;
 
     case 0x04F9CEu:
@@ -198,6 +199,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
             return yield_frames(m, r, 1u, 0x04F9CEu); /* 0x04F9C6, 0x04F9CA */
         if (wait_for_palette(m, r, 0x04F9E0u))
             return 0;
+        /* not counted: impossible, wait_for_palette always waits */
         goto fade_in;
 
     case 0x04F9F4u:
@@ -210,6 +212,7 @@ int Kk_04F898(const f3mem_t *m, f3regs_t *r)
             return yield_frames(m, r, 1u, 0x04F9F4u); /* 0x04F9EC, 0x04F9F0 */
         if (wait_for_palette(m, r, 0x04FA00u))
             return 0;
+        /* not counted: impossible, wait_for_palette always waits */
         goto clear_background;
 
     case 0x04F88Cu: {

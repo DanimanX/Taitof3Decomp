@@ -22,6 +22,7 @@ int Kk_04EE16(const f3mem_t *m, f3regs_t *r)
             if ((rd8(m, a5 + 0x13A9u) & 1u) == 0u) {
                 d0w = (uint16_t)(rd16(m, a2) + 1u);
                 if (d0w >= 0x00A0u) {
+                    /* 0x04EE76 not counted: impossible, (A2) was just cleared (0x04EE4A), so D0 = 1; run in kk_04EE62.c */
                     d0w = 0u;
                 }
                 wr16(m, a2, d0w);

@@ -69,14 +69,9 @@ int Kk_00BED0(const f3mem_t *m, f3regs_t *r)
     }
 
     d1_w = (uint16_t)(d2_w + 0x0B00u);
-    if (d1_w >= 0x1600u) {
-        d1_w = (uint16_t)(d1_w - 0x1600u);
-        r->d[1] = (r->d[1] & 0xFFFF0000u) | d1_w;
-        wr8(m, a1 + 2u, (uint8_t)(rd8(m, a1 + 2u) + 1u));
-        r->d[6] = (r->d[6] & 0xFFFF0000u) | (uint16_t)(r->d[6] - 1u);
-        r->a[7] += 4u;
-        return 0;
-    }
+    /* not counted: impossible here, D2 is 0x0010 or 0xFFF0 (0x00BF24, 0x00BF2C), so D1 is 0x0B10 or 0x0AF0 and the bcc.b $bf46
+     * at 0x00BF38 is not taken; state 4 enters at 0x00BF2E with D2 from RAM: kk_00BE16.c */
+    if (d1_w >= 0x1600u) return -1;
     d1_w = (uint16_t)((int16_t)d2_w >> 2);
     r->d[1] = (r->d[1] & 0xFFFF0000u) | d1_w;
     d2_w = (uint16_t)(d2_w + d1_w);

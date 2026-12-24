@@ -154,8 +154,8 @@ int Kk_01AA34(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x5Au, 0x0044u);                                  /* 0x01AA9E..0x01AAA4 move.w #$44,$5a(a2) ; jmp $5cb4.w */
     }
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x005CB4..0x005CBA btst.b #$7,$0(a2) ; beq.w $5b72 */
-        r->d[7] = 4u;
-        return sKk_005B7C(m, r);
+        /* not counted: impossible, 0x01AA34 found bit 7 of (A2) set, and 0x007722, 0x007B0C and 0x007C16, the only calls since, never write that byte */
+        return (r->d[7] = 4u, sKk_005B7C(m, r));
     }
     return (r->pc = 0x005CD6u, Kk_005CD6(m, r));                                       /* 0x005CBE bra.b $5cd6 */
 }

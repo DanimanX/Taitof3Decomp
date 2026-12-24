@@ -39,8 +39,8 @@ int Kk_0296C2(const f3mem_t *m, f3regs_t *r)
     r->d[6] = set_word(r->d[6], 0xA300u);                          /* 0x0296C2 move.w #$a300,d6 */
     d0w = rd16(m, 0x001FFFFEu);                                    /* 0x0296C6 move.w $1ffffe.l,d0 */
     if (d0w == 0u) {                                               /* 0x0296CC beq.b $296e8 */
-        r->d[0] = set_word(r->d[0], d0w);
-        goto L_0296E8;
+        /* not counted: impossible, 0x1FFFFE is the region word of this ROM and holds 3 */
+        { r->d[0] = set_word(r->d[0], d0w); goto L_0296E8; }
     }
 
     d0w = (uint16_t)(d0w - 1u) & 3u;                               /* 0x0296CE..0x0296D0 subq.w #1,d0 ; andi.w #3,d0 */

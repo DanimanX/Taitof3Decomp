@@ -38,6 +38,7 @@ L_030244:
     push_long(m, r, 0x03025Eu);                                        /* 0x030258 jsr $2ac2e.l */
     if ((r->pc = 0x02AC2Eu, Kk_02AC2E(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
+    /* not counted: impossible, D2 is 0x49..0x80 here, farther than the 0x48 asked, so the callee always waits: 0x02ABB0 reaches jsr $2a8a2 */
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_03025E:
     goto L_03026E;                                                     /* 0x03025E bra.w $3026e */
@@ -46,6 +47,7 @@ L_030262:
     push_long(m, r, 0x03026Eu);                                        /* 0x030268 jsr $2ac20.l */
     if ((r->pc = 0x02AC20u, Kk_02AC20(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
+    /* not counted: impossible, D2 is 0..0x47 here (0x030244 left when it is above 0x80 unsigned), nearer than the 0x48 asked, so the callee always waits: 0x02ABB0 reaches jsr $2a8a2 */
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_03026E:
     if (rd16(m, r->a[3] + 0x5Au) != 0xFu) return leave(r, 0x02FDDEu);  /* 0x03026E cmpi.w #$f, $5a(a3); 0x030274 bne.w $2fdde */
@@ -81,6 +83,7 @@ L_0302AA:
     push_long(m, r, 0x0302BCu);                                        /* 0x0302B6 jsr $2ac20.l */
     if ((r->pc = 0x02AC20u, Kk_02AC20(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
+    /* not counted: impossible, D2 is 0x81..0xAF here, nearer than the 0xB0 asked, so the callee always waits: 0x02ABB0 reaches jsr $2a8a2 */
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_0302BC:
     goto L_0302D2;                                                     /* 0x0302BC bra.w $302d2 */

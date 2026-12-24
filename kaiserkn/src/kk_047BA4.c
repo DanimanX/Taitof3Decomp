@@ -177,15 +177,13 @@ int Kk_047BA4(const f3mem_t *m, f3regs_t *r)
     /* the signed branches below test N^V (compare the operands), not the sign of the result */
     d4w = (uint16_t)(d4w - d6w);                                   /* 0x047CC0 */
     if ((int16_t)(d4w + d6w) < (int16_t)d6w) {                                        /* 0x047CC2 */
-        /* 0x047CC4 (not run in this copy, not counted here: validated in another file) */
-        d2w = (uint16_t)(d2w + d4w);
-        d6w = (uint16_t)(d6w + d4w);
+        /* 0x047CC4..0x047CC6 not counted: impossible at this entry, 0x047C9A has just copied D6 to D4, so the bge.b is taken; run in kk_047CA0.c */
+        d2w = (uint16_t)(d2w + d4w); d6w = (uint16_t)(d6w + d4w);
     }
     d5w = (uint16_t)(d5w - d7w);                                   /* 0x047CC8 */
     if ((int16_t)(d5w + d7w) > (int16_t)d7w) {                                        /* 0x047CCA */
-        /* 0x047CCC (not run in this copy, not counted here: validated in another file) */
-        d3w = (uint16_t)(d3w + d5w);
-        d7w = (uint16_t)(d7w + d5w);
+        /* 0x047CCC..0x047CCE not counted: impossible at this entry, 0x047C9C has just copied D7 to D5, so the ble.b is taken; run in kk_047CA0.c */
+        d3w = (uint16_t)(d3w + d5w); d7w = (uint16_t)(d7w + d5w);
     }
 
     d4w = (uint16_t)(d6w - 0x0010u);                               /* 0x047CD0..0x047CD2 */

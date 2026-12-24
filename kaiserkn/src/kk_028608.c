@@ -5,7 +5,6 @@
 int Kk_028608(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
-    case 0x00028608u: goto L_028608;
     case 0x00028614u: goto L_028614;
     case 0x0002862Au: goto L_02862A;
     case 0x00028666u: goto L_028666;

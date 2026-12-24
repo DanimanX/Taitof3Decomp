@@ -10,8 +10,8 @@ static void sKk_04EC28(const f3mem_t *m, f3regs_t *r)
 
     a0 += 2u;
     if (a0 >= 0x0004EA4Eu) {                                       /* 0x04EC2E..0x04EC34 cmpa.l #$4ea4e,a0 ; bcs.b $4ec3a */
-        /* 0x04EC36 (not run in this copy, not counted here: validated in another file) */
-        a0 = 0x0004EA3Eu;                                          /* 0x04EC36 lea.l $4ea3e(pc),a0 */
+        /* 0x04EC36 not counted: impossible in the first step, $c(a2) was just set to 0x04EA3E or 0x04EA46 (0x04EA7E, 0x04EA8A); run in kk_04EB6E.c */
+        a0 = 0x0004EA3Eu;
     }
     r->a[0] = a0;
     wr32(m, a2 + 0x0Cu, a0);                                       /* 0x04EC3A move.l a0,$c(a2) */

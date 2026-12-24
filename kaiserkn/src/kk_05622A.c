@@ -17,9 +17,13 @@ static void sKk_0561B8(const f3mem_t *m, f3regs_t *r)
     uint16_t d1w = (uint16_t)r->d[1];
 
     if ((int32_t)r->d[0] < 0) {                                    /* 0x0561B8..0x0561BA */
+        /* not counted: impossible, 0x05622A moveq #$0,d0 ; move.w: D0 is never negative here */
         d0w = (uint16_t)((uint16_t)r->d[0] + 0x0058u);
+        /* not counted: impossible, 0x05622A moveq #$0,d0 ; move.w: D0 is never negative here */
         r->d[0] = set_word(r->d[0], d0w);
+        /* not counted: impossible, 0x05622A moveq #$0,d0 ; move.w: D0 is never negative here */
         r->a[7] += 4u;
+        /* not counted: impossible, 0x05622A moveq #$0,d0 ; move.w: D0 is never negative here */
         return;
     }
 

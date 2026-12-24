@@ -36,8 +36,7 @@ L_00C4E6:
     if (rd8(m, a5 + 0x13A2u) != 0u) {                                /* 0x00C4F2 tst.b $13a2(a5) ; 0x00C4F6 bne.b $c53c */
         r->pc = 0x00C53Cu;
         if (Kk_00C51C(m, r) < 0) return -1;
-        if (r->pc == 0x00C4DEu) goto L_00C4DE;                       /* nothing starts: back to the frame wait */
-        return 0;
+        goto L_00C4DE;                                               /* every way out of 0x00C53C (0x00C774, 0x00C778 too) is a branch to 0x00C4DE */
     }
     if ((int16_t)rd16(m, r->a[2] + 0x58u) < 0x002D) {                /* 0x00C4F8 cmpi.w #$2d,$58(a2) ; 0x00C4FE bge.b $c4de */
         wr16(m, r->a[2] + 0x58u, 0u);                                /* 0x00C500 clr.w $58(a2) */

@@ -8,7 +8,6 @@ int Kk_04E612(const f3mem_t *m, f3regs_t *r)
     uint32_t a4;
     uint16_t cnt, d0w, d1w, d7w;
     int16_t i;
-    int8_t b;
 
     wr16(m, a2 - 4u, 0x0090u);                                     /* 0x04E612 move.w #$90, -$4(a2) */
     wr16(m, a2, 0u);                                               /* 0x04E618 clr.w (a2) */
@@ -26,18 +25,18 @@ int Kk_04E612(const f3mem_t *m, f3regs_t *r)
     r->a[4] = a4;
     wr8(m, a2 + 2u, 0x0Bu);                                        /* 0x04E63A move.b #$b, $2(a2) */
 
-L_04E640:
     a4 = a2 + 4u;                                                  /* 0x04E642 lea.l $4(a2), a4 */
     for (i = 6; i >= 0; i--) {                                     /* 0x04E640..0x04E64E */
         r->d[0] = set_word(r->d[0], (uint16_t)i);
         if ((int16_t)rd16(m, a4) < 0) {                            /* 0x04E646..0x04E648 tst.w (a4) ; bmi $4e656 */
             break;
         }
-        a4 += 0x14u;                                               /* 0x04E64A lea.l $14(a4), a4 */
+        /* 0x04E64A not counted: impossible, 0x04E62A has just freed all the slots, so the first one is taken; run in kk_04E6FE.c */
+        a4 += 0x14u;
     }
     r->a[4] = a4;
     if (i < 0) {
-        /* 0x04E652 (not run in this copy, not counted here: validated in another file) */
+        /* 0x04E652 not counted: impossible, the first slot is free (0x04E62A); run in kk_04E6FE.c */
         r->d[0] = set_word(r->d[0], 0xFFFFu);
     } else {
         uint16_t sh = (uint16_t)(r->d[7] & 15u);
@@ -88,14 +87,7 @@ L_04E640:
     if ((int16_t)cnt >= 0) {                                       /* 0x04E6EA bpl.w $4e7ae */
         goto L_04E7AE;
     }
-    /* 0x04E6EE (not run in this copy, not counted here: validated in another file) */
-    b = (int8_t)(rd8(m, a2 + 2u) - 1u);
-    wr8(m, a2 + 2u, (uint8_t)b);
-    if (b >= 0) {
-        goto L_04E640;
-    }
-    wr32(m, a2 - 0x0Cu, 0x0004E6FEu);
-    return -1; /* not counted: impossible, the counter was just set to 8 or more */
+    return -1; /* 0x04E6EE..0x04E6FC not counted: impossible, the counter was just set to 8 or more (0x04E6DC); run in kk_04E6E8.c */
 
 L_04E7AE:
     r->d[7] = 6u;                                                  /* 0x04E7AE moveq #6, d7 */

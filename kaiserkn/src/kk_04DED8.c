@@ -58,16 +58,9 @@ int Kk_04DED8(const f3mem_t *m, f3regs_t *r)
             d0w = (uint16_t)(d0w + 4u);
             r->d[0] = set_word(r->d[0], d0w);
             wr16(m, a2 + 2u, d0w);
-            switch (a1) {
-            case 0x0004DCAAu:
-                return Kk_04DCAA(m, r);
-            case 0x0004DEACu:
-                return Kk_04DEAC(m, r);
-            default:
-                push_long(m, r, 0x0004DEE4u);                      /* 0x04DEE0 jsr $4dc7c(pc): this return address ... */
-                r->a[7] += 4u;                                     /* 0x04DC94 addq.l #$4, a7: ... is dropped */
-                return script_step(m, r, a1);
-            }
+            push_long(m, r, 0x0004DEE4u);                          /* 0x04DEE0 jsr $4dc7c(pc): this return address ... */
+            r->a[7] += 4u;                                         /* 0x04DC94 addq.l #$4, a7: ... is dropped */
+            return script_step(m, r, a1);
         }
     }
 

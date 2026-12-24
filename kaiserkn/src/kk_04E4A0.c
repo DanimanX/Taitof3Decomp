@@ -3,7 +3,8 @@
 
 static uint32_t s_divs_w(uint32_t dividend, int16_t divisor)
 {
-    if (divisor == 0) { /* never: a particle slot in use always holds $100 or more here; the CPU would trap */
+    if (divisor == 0) { /* the CPU would trap */
+        /* not counted: impossible, every writer of $2(a4) stores $100 or more (0x04E530, 0x04E66E, 0x04E73C from the list 0x04E768, 0x04E86C) */
         return dividend;
     }
     int32_t num = (int32_t)dividend;
@@ -87,31 +88,22 @@ int Kk_04E4A0(const f3mem_t *m, f3regs_t *r)
     uint16_t d7w;
 
     if (rd8(m, a5 + 0x5EA2u) != 0u) {                              /* 0x04E4A0..0x04E4A4 tst.b $5ea2(a5) ; bne.b $4e4aa */
-        for (;;) {
-            uint16_t d0w, timer;
-            int8_t cnt;
+        uint16_t d0w, timer;
 
-            wr8(m, a2 + 3u, 0x0Fu);                                /* 0x04E4AA move.b #$f,$3(a2) */
-            wr8(m, a2 + 2u, (rd16(m, a5 - 0x7EC4u) >= 0x0170u) ? 0xFFu : 0x00u); /* 0x04E4B0..0x04E4B6 cmpi.w #$170,-$7ec4(a5) ; scc.b $2(a2) */
-            push_long(m, r, 0x0004E4BEu);                          /* 0x04E4BA jsr $4e4e0(pc) */
-            if (Kk_04E4E0(m, r) < 0) return -1;
+        wr8(m, a2 + 3u, 0x0Fu);                                /* 0x04E4AA move.b #$f,$3(a2) */
+        wr8(m, a2 + 2u, (rd16(m, a5 - 0x7EC4u) >= 0x0170u) ? 0xFFu : 0x00u); /* 0x04E4B0..0x04E4B6 cmpi.w #$170,-$7ec4(a5) ; scc.b $2(a2) */
+        push_long(m, r, 0x0004E4BEu);                          /* 0x04E4BA jsr $4e4e0(pc) */
+        if (Kk_04E4E0(m, r) < 0) return -1;
 
-            d0w = (uint16_t)((rd16(m, a5 + 0x5E9Bu) & 0x0007u) + 3u); /* 0x04E4BE..0x04E4C6 */
-            r->d[0] = set_word(r->d[0], d0w);
-            wr16(m, a2, d0w);                                      /* 0x04E4C8 move.w d0,(a2) */
-            wr32(m, a2 - 0x0Cu, 0x0004E4D2u);                      /* 0x04E4CA move.l #$4e4d2,-$c(a2) */
+        d0w = (uint16_t)((rd16(m, a5 + 0x5E9Bu) & 0x0007u) + 3u); /* 0x04E4BE..0x04E4C6 */
+        r->d[0] = set_word(r->d[0], d0w);
+        wr16(m, a2, d0w);                                      /* 0x04E4C8 move.w d0,(a2) */
+        wr32(m, a2 - 0x0Cu, 0x0004E4D2u);                      /* 0x04E4CA move.l #$4e4d2,-$c(a2) */
 
-            timer = (uint16_t)(rd16(m, a2) - 1u);                  /* 0x04E4D2 subq.w #$1,(a2) */
-            wr16(m, a2, timer);
-            if ((int16_t)timer >= 0) {                             /* 0x04E4D4 bpl.w $4e57e */
-                break;
-            }
-            /* 0x04E4D8..0x04E4DC (not run in this copy, not counted here: validated in another file) */
-            cnt = (int8_t)(rd8(m, a2 + 3u) - 1u);
-            wr8(m, a2 + 3u, (uint8_t)cnt);
-            if (cnt < 0) {
-                break;
-            }
+        timer = (uint16_t)(rd16(m, a2) - 1u);                  /* 0x04E4D2 subq.w #$1,(a2) */
+        wr16(m, a2, timer);
+        if ((int16_t)timer < 0) {                              /* 0x04E4D4 bpl.w $4e57e */
+            return -1; /* 0x04E4D8..0x04E4DE not counted: impossible, the timer was just set to 3..10 (0x04E4C2..0x04E4C8); run in kk_04E4D2.c */
         }
     }
 

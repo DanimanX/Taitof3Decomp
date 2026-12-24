@@ -203,10 +203,8 @@ L_025EF4:
     push_word(m, r, 0x0005u);                                      /* 0x025F02 move.w #$5,-(a7) */
     push_long(m, r, 0x00025F0Au);                                  /* 0x025F06 jsr $b56.w */
     r->pc = 0x00000B56u;
-    if (Kk_000B56(m, r) < 0) {                                     /* the task killed itself: it leaves through 0x000A86 */
-        r->pc = 0x00000A86u;
-        return 0;
-    }
+    if (Kk_000B56(m, r) < 0) return -1;
+    if (r->pc == 0x000A86u) return 0;                          /* this task was in that group: it ends here */
     r->pc = 0x00025F0Au;                                           /* back at 0x025F0A, translated in kk_025F0A.c */
     return 0;
 }

@@ -48,6 +48,7 @@ int Kk_0164E2(const f3mem_t *m, f3regs_t *r)
     uint32_t a4;
 
     if (r->pc == 0x01652Au) goto L_01652A;
+    if (r->pc == 0x01661Au) goto L_01661A;                         /* back from the frame wait inside 0x0066DE */
     if (r->pc != 0x0164E2u)
         return -1;
 
@@ -107,6 +108,7 @@ L_01652A:
             if (rc > 0)
                 return 0;
         }
+L_01661A:
         r->d[6] = rd32(m, r->a[7]);                                /* 0x01661A movem.l (a7)+, d6 */
         r->a[7] += 4u;
     }

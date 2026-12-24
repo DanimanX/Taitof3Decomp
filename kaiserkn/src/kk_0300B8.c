@@ -23,6 +23,7 @@ L_0300B8:
     push_long(m, r, 0x0300CAu);                                        /* 0x0300C4 jsr $2ac20.l */
     if ((r->pc = 0x02AC20u, Kk_02AC20(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
+    /* not counted: impossible, D2 is 0..0x4D here, nearer than the 0x4E asked, so the callee always waits: 0x02ABB0 reaches jsr $2a8a2 */
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_0300CA:
     if ((r->sr & 4u) != 0u) return leave(r, 0x02FDDEu);                /* 0x0300CA beq.w $2fdde */

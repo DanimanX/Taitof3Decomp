@@ -1,117 +1,6 @@
 /* ROM 0x001472: shared-credit coin handler (update coin 1/2, service credit, meter pulses, lockout). */
 #include "kk_auto.h"
 
-/* 0x097672 / 0x097688 (not run in this copy, not counted here: validated in another file) */
-static int sub_097672_cmd(const f3mem_t *m, f3regs_t *r, uint8_t cmd, uint32_t ret1, uint32_t ret2)
-{
-    r->a[7] -= 2u;                                                 /* move.b #cmd,-(a7) */
-    wr8(m, r->a[7], cmd);
-    push_long(m, r, ret1);                                         /* bsr.w $97786 */
-    if (Kk_097786(m, r) < 0)
-        return -1;
-    r->a[7] += 2u;                                                 /* addq.l #$2,a7 */
-
-    r->a[7] -= 2u;                                                 /* move.b #$ff,-(a7) */
-    wr8(m, r->a[7], 0xFFu);
-    push_long(m, r, ret2);                                         /* bsr.w $97786 */
-    if (Kk_097786(m, r) < 0)
-        return -1;
-    r->a[7] += 2u;                                                 /* addq.l #$2,a7 */
-    r->a[7] += 4u;                                                 /* rts */
-    return 0;
-}
-
-/* ROM 0x001A3C / 0x001A5A: coin stuck-switch timer. */
-static int sub_stuck_timer(const f3mem_t *m, f3regs_t *r, uint32_t sw_off, uint32_t tmr_off)
-{
-    uint32_t a5 = r->a[5];
-
-    if (rd16(m, a5 - sw_off) == 2u) {
-        uint8_t t = (uint8_t)(rd8(m, a5 - tmr_off) + 1u);
-        wr8(m, a5 - tmr_off, t);
-        if (t == 0x1Eu)
-        {
-            if (sw_off == 0x1E76u) {                               /* coin 1 jammed: never comes back */
-                r->pc = 0x001ABCu;
-                return Kk_001ABC(m, r) < 0 ? -1 : 1;
-            }
-            r->pc = 0x001B24u;                                     /* coin 2 jammed: never comes back */
-            return Kk_001B24(m, r) < 0 ? -1 : 1;
-        }
-    } else {
-        wr8(m, a5 - tmr_off, 0u);
-    }
-    r->a[7] += 4u;
-    return 0;
-}
-
-/* ROM 0x00163A / 0x001672: coin-slot credit pulse and coin-to-credit award into (a2). */
-static int sub_coin_slot(const f3mem_t *m, f3regs_t *r, uint32_t sw_off, uint32_t pulse_off,
-                         uint32_t tmr_off, uint32_t ret_tmr, uint32_t ret_snd)
-{
-    uint32_t a5 = r->a[5];
-
-    push_long(m, r, ret_tmr);
-    {
-        int rc = sub_stuck_timer(m, r, sw_off, tmr_off);
-        if (rc != 0) return rc;
-    }
-
-    if (rd16(m, a5 - sw_off) == 0u) {
-        wr8(m, a5 - pulse_off, (uint8_t)(rd8(m, a5 - pulse_off) + 1u));
-        wr8(m, a5 - 0x1E50u, (uint8_t)(rd8(m, a5 - 0x1E50u) + 1u));
-        push_long(m, r, ret_snd);
-        if (sub_097672_cmd(m, r, 0xE4u, 0x0009767Au, 0x00097684u) < 0)
-            return -1;
-
-        wr16(m, r->a[3], (uint16_t)(rd16(m, r->a[3]) + 1u));
-        uint16_t d0_w = rd16(m, r->a[4]);
-        r->d[0] = (r->d[0] & 0xFFFF0000u) | d0_w;
-        if (rd16(m, r->a[3]) == d0_w) {
-            wr16(m, r->a[3], 0u);
-            int16_t sum = (int16_t)(rd16(m, r->a[2]) + rd16(m, r->a[4] + 2u));
-            if (sum > 9)
-                sum = 9;
-            r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)sum;
-            wr16(m, r->a[2], (uint16_t)sum);
-        }
-    }
-    r->a[7] += 4u;
-    return 0;
-}
-
-/* ROM 0x0017BC / 0x001808: drive 4-frame coin-meter pulse on A5-0x1E7A bit. */
-static int sub_meter_pulse(const f3mem_t *m, f3regs_t *r, uint32_t cnt_off, uint32_t phase_off,
-                           uint32_t timer_off, uint8_t bit_mask)
-{
-    uint32_t a5 = r->a[5];
-
-    if (rd8(m, a5 - cnt_off) != 0u) {
-        if (rd8(m, a5 - phase_off) == 0u) {
-            uint8_t t = (uint8_t)(rd8(m, a5 - timer_off) + 1u);
-            wr8(m, a5 - timer_off, t);
-            if (t != 4u) {
-                wr8(m, a5 - 0x1E7Au, (uint8_t)(rd8(m, a5 - 0x1E7Au) | bit_mask));
-                r->a[7] += 4u;
-                return 0;
-            }
-            wr8(m, a5 - phase_off, 1u);
-            wr8(m, a5 - timer_off, 0u);
-        }
-        uint8_t t = (uint8_t)(rd8(m, a5 - timer_off) + 1u);
-        wr8(m, a5 - timer_off, t);
-        if (t != 4u) {
-            wr8(m, a5 - 0x1E7Au, (uint8_t)(rd8(m, a5 - 0x1E7Au) & (uint8_t)~bit_mask));
-        } else {
-            wr8(m, a5 - phase_off, 0u);
-            wr8(m, a5 - timer_off, 0u);
-            wr8(m, a5 - cnt_off, (uint8_t)(rd8(m, a5 - cnt_off) - 1u));
-        }
-    }
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* ROM 0x0018EC: set/clear coin lockout bits 0..1 in A5-0x1E7A based on (a2) >= 9. */
 static int sub_0018EC(const f3mem_t *m, f3regs_t *r)
 {
@@ -131,29 +20,33 @@ int Kk_001472(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
-    int rc;
-
     r->a[2] = a5 - 0x1E8Cu;                                        /* 0x001472 lea.l -$1e8c(a5),a2 */
     r->a[3] = a5 - 0x1E68u;                                        /* 0x001476 lea.l -$1e68(a5),a3 */
     r->a[4] = a5 - 0x1E84u;                                        /* 0x00147A lea.l -$1e84(a5),a4 */
     push_long(m, r, 0x00001482u);                                  /* 0x00147E jsr $163a(pc) */
-    rc = sub_coin_slot(m, r, 0x1E76u, 0x1E5Cu, 0x1E60u, 0x0000163Eu, 0x00001654u);
-    if (rc != 0) return rc < 0 ? -1 : 0;
+    r->pc = 0x00163Au;
+    if (Kk_00163A(m, r) < 0)
+        return -1;
+    if (r->pc != 0x00163Au) return 0;                              /* coin 1 jammed: it waits for ever */
 
     if (rd16(m, a5 - 0x1E48u) == 2u) {                             /* 0x001482 cmpi.w #$2,-$1e48(a5) ; 0x001488 beq.b $149c */
         r->a[2] = a5 - 0x1E8Cu;                                    /* 0x00149C lea.l -$1e8c(a5),a2 */
         r->a[3] = a5 - 0x1E68u;                                    /* 0x0014A0 lea.l -$1e68(a5),a3 */
         r->a[4] = a5 - 0x1E84u;                                    /* 0x0014A4 lea.l -$1e84(a5),a4 */
         push_long(m, r, 0x000014ACu);                              /* 0x0014A8 jsr $1672(pc) */
-        rc = sub_coin_slot(m, r, 0x1E74u, 0x1E5Bu, 0x1E5Fu, 0x00001676u, 0x0000168Cu);
-        if (rc != 0) return rc < 0 ? -1 : 0;
+        r->pc = 0x001672u;
+        if (Kk_001672(m, r) < 0)
+            return -1;
+        if (r->pc != 0x001672u) return 0;                          /* coin 2 jammed: it waits for ever */
     } else {
         r->a[2] = a5 - 0x1E8Cu;                                    /* 0x00148A lea.l -$1e8c(a5),a2 */
         r->a[3] = a5 - 0x1E66u;                                    /* 0x00148E lea.l -$1e66(a5),a3 */
         r->a[4] = a5 - 0x1E80u;                                    /* 0x001492 lea.l -$1e80(a5),a4 */
         push_long(m, r, 0x0000149Au);                              /* 0x001496 jsr $1672(pc) */
-        rc = sub_coin_slot(m, r, 0x1E74u, 0x1E5Bu, 0x1E5Fu, 0x00001676u, 0x0000168Cu);
-        if (rc != 0) return rc < 0 ? -1 : 0;
+        r->pc = 0x001672u;
+        if (Kk_001672(m, r) < 0)
+            return -1;
+        if (r->pc != 0x001672u) return 0;                          /* coin 2 jammed: it waits for ever */
         goto coin_done;                                            /* 0x00149A bra.b $14ac */
     }
 
@@ -163,11 +56,11 @@ coin_done:
         return -1;
 
     push_long(m, r, 0x000014B4u);                                  /* 0x0014B0 jsr $17bc(pc) */
-    if (sub_meter_pulse(m, r, 0x1E5Cu, 0x1E58u, 0x1E54u, 0x04u) < 0)
+    if (Kk_0017BC(m, r) < 0)
         return -1;
 
     push_long(m, r, 0x000014B8u);                                  /* 0x0014B4 jsr $1808(pc) */
-    if (sub_meter_pulse(m, r, 0x1E5Bu, 0x1E57u, 0x1E53u, 0x08u) < 0)
+    if (Kk_001808(m, r) < 0)
         return -1;
 
     r->a[2] = a5 - 0x1E8Cu;                                        /* 0x0014B8 lea.l -$1e8c(a5),a2 */

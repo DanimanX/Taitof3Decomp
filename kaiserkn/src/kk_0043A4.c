@@ -28,10 +28,8 @@ static int sKk_00A8FE(const f3mem_t *m, f3regs_t *r)
                 d1w = rd16(m, a0);                                 /* 0x00A918 move.w (a0),d1 */
                 if (d1w != 0u) {                                   /* 0x00A91A beq.b $a93c */
                     if (d6w == 6u && (int16_t)d7w > 7) {           /* 0x00A91C..0x00A926 */
-                        if (d1w != 0x00F0u) {                      /* 0x00A928..0x00A92C */
-                            d1w = (uint16_t)(d1w - 0x0101u);       /* 0x00A92E subi.w #$101,d1 */
-                            wr16(m, a0, d1w);                      /* 0x00A932 move.w d1,(a0) */
-                        }
+                        /* not counted: impossible up to the first yield: D3 = 0 (0x00A8FE), so only D7 = 0 gets past 0x00A916 */
+                        if (d1w != 0x00F0u) wr16(m, a0, d1w = (uint16_t)(d1w - 0x0101u)); /* 0x00A928..0x00A932 */
                     } else {
                         d1w = (uint16_t)(d1w - 0x1111u);           /* 0x00A936 subi.w #$1111,d1 */
                         wr16(m, a0, d1w);                          /* 0x00A93A move.w d1,(a0) */

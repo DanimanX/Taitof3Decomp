@@ -58,9 +58,8 @@ L_01AF7C:
     if (rd16(m, a2 + 0x5Eu) == 0u) {
         r->pc = 0x01AF94u;                                             /* not an rts there: 0x01AFA2 takes a long off the stack */
         if (Kk_01AF94(m, r) < 0) return -1;
-        if (r->pc == 0x01B0A2u) goto L_01B0A2;
         if (r->pc == 0x01B102u) goto L_01B102;
-        return 0;
+        goto L_01B0A2;                                                 /* its only other exit */
     } /* 0x01AF7C..0x01AF80 tst.w $5e(a2) ; beq.b $1af94 */
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0xFEu));         /* 0x01AF82 bclr.b #$0, $3(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                           /* 0x01AF88 clr.w $5e(a2) */

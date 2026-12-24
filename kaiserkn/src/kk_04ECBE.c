@@ -62,8 +62,8 @@ int Kk_04ECBE(const f3mem_t *m, f3regs_t *r)
             if ((rd8(m, a5 + 0x13A9u) & 1u) == 0u) {
                 d0w = (uint16_t)(rd16(m, a2) + 1u);
                 if (d0w >= 0x00E0u) {
-                    r->d[0] = 0u;
-                    d0w = 0u;
+                    /* 0x04F054 not counted: impossible, (A2) was just set to 4 (0x04F026), so D0 = 5; run in kk_04F040.c */
+                    r->d[0] = 0u; d0w = 0u;
                 } else {
                     r->d[0] = set_word(r->d[0], d0w);
                 }
@@ -104,6 +104,7 @@ int Kk_04ECBE(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, a2 + 0x0Au);                                     /* 0x04ECFA move.w $a(a2),d0 */
     rot = (uint8_t)d0w;                                            /* 0x04ECFE ror.b d1,d0 */
     if (d1w != 0u) {
+        /* not counted: impossible, $6(a2) was just cleared (0x04ECE4), so D1 = 0 */
         rot = (uint8_t)((rot >> d1w) | (rot << (8u - d1w)));
     }
     d0w = (uint16_t)(rot & 0x0Fu);                                 /* 0x04ED00 andi.w #$f,d0 */
@@ -130,8 +131,8 @@ int Kk_04ECBE(const f3mem_t *m, f3regs_t *r)
         if ((rd8(m, a5 + 0x13A9u) & 1u) == 0u) {
             d0w = (uint16_t)(rd16(m, a2) + 1u);
             if (d0w >= 0x00A0u) {
-                r->d[0] = 0u;
-                d0w = 0u;
+                /* 0x04EE76 not counted: impossible, (A2) was just cleared (0x04EE4A), so D0 = 1; run in kk_04EE62.c */
+                r->d[0] = 0u; d0w = 0u;
             } else {
                 r->d[0] = set_word(r->d[0], d0w);
             }

@@ -157,3 +157,18 @@ installs, leave the capture, and list it as "capture only: FUNC TAG" in the repo
 ## Machine load (24-12 00:20)
 8 cores, load 40: everybody slows everybody. Start every bulk run (long runs, sweeps, fuzzing, closure runs) with `nice -n 15`, and at most 3 of them
 at a time per worker. Captures, gap.py and the full test stay at normal priority.
+
+## Seventh batch (24-12 19:55): open LINES (1243 left), after 1082 private copies became calls of the shared routine
+All instructions are validated; what is open now is C lines that no passing capture has run. Lists night/lists/L1..L5.tsv
+(FILE, FUNCTION, kind, dead, open lines, line numbers; line numbers as of 24-12 19:50). For each line, in this order:
+1. A private copy of a routine that has a shared `Kk_`: call the shared one (drafts/gaps/z4/dd.py OUT ADDR; its SKIP reasons say what needs a hand).
+   A copy can differ only in setting r->pc at its rts (04ED00/04F0A0): that is a convention, keep it right for both kinds of capture.
+2. Automatic search: `nice -n 15 python3 kaiserkn/work/drafts/gaps/mg/lf/lf.py FILE.. +st -s 25` finds inputs that reach open lines and compares them with
+   the ROM in an emulator; then `python3 kaiserkn/work/drafts/gaps/mg/lf/capl.py FILE..` captures them in MAME and registers what passes.
+   Results: build/mglf/FILE.out (P = equal, D = C differs from the ROM = a possible real bug, U = only reached with a failure), lf/cap/FILE.txt.
+   Never pass `-mk`: it rebuilds an archive that all workers share.
+3. By hand: read the ROM, choose inputs, `gap.py cap`, then `gap.py register FUNC TAG` (or `fix` when the C is wrong).
+4. Lines that cannot run (a condition the ROM's own code excludes): a comment `not counted: <reason>` just above, with the evidence, by `gap.py safe`.
+   Only with a proof from the ROM (value ranges, callers, tables). "I could not reach it" is no proof: report it as open.
+   C code that does no ROM instruction and cannot run may be removed instead.
+Files are private to the worker whose list names them. No git, no full test, no line_cov.py / exec_cov.py: the orchestrator runs them.

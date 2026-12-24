@@ -282,24 +282,20 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
     r->d[4] = (r->d[4] & 0xFFFF0000u) | d4w;
     /* 0x047CC2 bge.b $47cc8 */
     if ((int16_t)(d4w + d6w) < (int16_t)d6w) {
-        /* 0x047CC4 add.w d4, d2 */
-        d2w = (uint16_t)(d2w + d4w);
-        r->d[2] = (r->d[2] & 0xFFFF0000u) | d2w;
-        /* 0x047CC6 add.w d4, d6 */
-        d6w = (uint16_t)(d6w + d4w);
-        r->d[6] = (r->d[6] & 0xFFFF0000u) | d6w;
+        /* 0x047CC4 add.w d4, d2 (not counted: impossible at this entry, 0x047C9A has just copied D6 to D4, so the bge.b is taken; run in kk_047CA0.c) */
+        d2w = (uint16_t)(d2w + d4w); r->d[2] = (r->d[2] & 0xFFFF0000u) | d2w;
+        /* 0x047CC6 add.w d4, d6 (not counted: impossible, as the line above) */
+        d6w = (uint16_t)(d6w + d4w); r->d[6] = (r->d[6] & 0xFFFF0000u) | d6w;
     }
     /* 0x047CC8 sub.w d7, d5 */
     d5w = (uint16_t)(d5w - d7w);
     r->d[5] = (r->d[5] & 0xFFFF0000u) | d5w;
     /* 0x047CCA ble.b $47cd0 */
     if ((int16_t)(d5w + d7w) > (int16_t)d7w) {
-        /* 0x047CCC add.w d5, d3 */
-        d3w = (uint16_t)(d3w + d5w);
-        r->d[3] = (r->d[3] & 0xFFFF0000u) | d3w;
-        /* 0x047CCE add.w d5, d7 */
-        d7w = (uint16_t)(d7w + d5w);
-        r->d[7] = (r->d[7] & 0xFFFF0000u) | d7w;
+        /* 0x047CCC add.w d5, d3 (not counted: impossible at this entry, 0x047C9C has just copied D7 to D5, so the ble.b is taken; run in kk_047CA0.c) */
+        d3w = (uint16_t)(d3w + d5w); r->d[3] = (r->d[3] & 0xFFFF0000u) | d3w;
+        /* 0x047CCE add.w d5, d7 (not counted: impossible, as the line above) */
+        d7w = (uint16_t)(d7w + d5w); r->d[7] = (r->d[7] & 0xFFFF0000u) | d7w;
     }
     /* 0x047CD0 move.w d6, d4 */
     d4w = d6w;

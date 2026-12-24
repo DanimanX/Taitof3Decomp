@@ -53,11 +53,9 @@ int Kk_03119A(const f3mem_t *m, f3regs_t *r)
                 }
                 continue;
             }
-            /* 0x0310B4 other table handler (not run in this copy, not counted here: validated in another file) */
-            r->a[1] = a1;
-            r->a[0] = 0x000310F8u;
-            r->d[0] = d0;
-            return -1; /* not counted: impossible, only the 0311CA entry follows in the table */
+            /* not counted: impossible, 0x03119A is entered only by the entry FFFF00A2 at 0x031138 of the table 0x0310F8,
+             * and the only handler entry between it and the end FFFFFFFF (0x031144) is FFFF00D2 at 0x03113C */
+            return -1;
         }
         d0w = rd16(m, a1);                                         /* 0x0310C0 move.w (a1),d0 */
         d0 = (d0 & 0xFFFF0000u) | d0w;

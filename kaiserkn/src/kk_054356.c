@@ -2,75 +2,14 @@
  * goes on at 0x05452E */
 #include "kk_auto.h"
 
-/* ROM 0x05C3F8: dispatch the curtain animation according to the ROM region. */
-/* ROM 0x05C360: update the international curtain and report its completion. */
+/* ROM 0x05C3F8: move the curtain one step; the result is the N flag at its rts: the counter had already ended (0x05C38E) or it ends now (0x05C3E0) */
 static int update_curtain(const f3mem_t *m, f3regs_t *r)
 {
-    /* 0x05C3F8, 0x05C400 */
-    const int japanese = rd16(m, 0x1FFFFEu) == 1u;
-    const uint32_t curtain = r->a[5] + 0x672Au;
-    const unsigned address_regs = japanese ? 4u : 3u;
-    const unsigned last_row = japanese ? 10u : 5u;
-    const unsigned columns = japanese ? 20u : 40u;
-    const unsigned column_step = japanese ? 4u : 2u;
-    const uint16_t draw_frame = japanese ? 2u : 4u;
-    uint32_t tilemap = 0x61C442u;
+    const int ended = (int16_t)r->d[0] >= 0 && (int32_t)rd32(m, r->a[5] + 0x672Au) < 0;
 
-    /* 0x05C360 / 0x05C404 */
-    for (unsigned i = address_regs; i > 0; --i)
-        push_long(m, r, r->a[i - 1]);
-    push_long(m, r, r->d[2]);
-    push_long(m, r, r->d[1]);
-
-    /* 0x05C364, 0x05C366, 0x05C36A / 0x05C408, 0x05C40A, 0x05C40E */
-    if ((int16_t)r->d[0] < 0) {
-        /* 0x05C374, 0x05C378, 0x05C37C, 0x05C380, 0x05C384 /
-           0x05C418, 0x05C41C, 0x05C420, 0x05C424, 0x05C428 */
-        wr16(m, curtain, 0u);
-        wr32(m, curtain + 4u, japanese ? 0x05C66Bu : 0x05C67Fu);
-    }
-    if (japanese) {
-        /* 0x05C42C, 0x05C430, 0x05C432, 0x05C434 */
-        uint16_t offset = (r->d[0] & 0xFFu) * 4u;
-        r->d[0] = set_word(r->d[0], offset);
-        tilemap = rd32(m, 0x05C3E8u + offset) + 1u;
-    }
-    /* 0x05C388, 0x05C38C, 0x05C38E / 0x05C438, 0x05C43C, 0x05C43E */
-    int negative = (int32_t)rd32(m, curtain) < 0;
-    if (!negative) {
-        /* 0x05C390, 0x05C392, 0x05C396 / 0x05C440, 0x05C442, 0x05C446 */
-        uint16_t frame = rd16(m, curtain);
-        if (frame == draw_frame) {
-            /* 0x05C39A..0x05C3BC / 0x05C44A..0x05C46A */
-            uint32_t pattern = rd32(m, curtain + 4u);
-            for (unsigned row = 0; row <= last_row; ++row) {
-                const uint32_t first = tilemap - row * 0x80u;
-                for (unsigned col = 0; col < columns; ++col)
-                    wr8(m, first - col * column_step, rd8(m, pattern));
-            }
-            /* 0x05C3C0, 0x05C3C4, 0x05C3C6, 0x05C3C8 /
-               0x05C46E, 0x05C472, 0x05C474, 0x05C476 */
-            frame = 0;
-            negative = rd8(m, ++pattern) == 0;
-            if (!negative) {
-                /* 0x05C3CC / 0x05C47A */
-                wr32(m, curtain + 4u, pattern);
-            }
-        }
-        if (negative) {
-            /* 0x05C3DA, 0x05C3E0, 0x05C3E4 / 0x05C488, 0x05C48E, 0x05C492 */
-            wr32(m, curtain, 0xFFFFFFFFu);
-            r->d[0] = set_word(r->d[0], 0xFFFFu);
-        } else {
-            /* 0x05C3D0, 0x05C3D2, 0x05C3D6 / 0x05C47E, 0x05C480, 0x05C484 */
-            wr16(m, curtain, frame + 1u);
-            r->d[0] = set_word(r->d[0], 0u);
-        }
-    }
-
-    /* 0x05C36E, 0x05C372 / 0x05C412, 0x05C416 */
-    r->a[7] += (address_regs + 3u) * 4u;
-    return negative;
+    r->pc = 0x05C3F8u;
+    Kk_05C3F8(m, r);
+    return ended || (int16_t)r->d[0] < 0;
 }
 
 int Kk_054356(const f3mem_t *m, f3regs_t *r)

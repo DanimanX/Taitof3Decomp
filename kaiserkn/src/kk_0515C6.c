@@ -23,7 +23,7 @@ int Kk_0515C6(const f3mem_t *m, f3regs_t *r)
         wr8(m, a5 + 0x6312u, 4u);                                  /* 0x051836 */
         r->a[0] = rd32(m, r->a[1] + 4u);                           /* 0x05183C */
         push_long(m, r, 0x00051846u);                              /* 0x051840 jsr $51984 */
-        if (sub_051984(m, r)) {
+        if (sub_051984(m, r)) {                                    /* only in an injected capture (stack over A5+0x6310): the game has just cleared the delay */
             return 0;
         }
 L_051846:

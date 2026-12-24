@@ -79,11 +79,8 @@ L_00D72C:
     idx = (int32_t)(int16_t)d0w * 8;
     d6w = rd16(m, 0x0000D6B6u + (uint32_t)idx);                    /* 0x00D7FC move.w (0xD6B6,d0.w*8),d6 */
     d7w = rd16(m, 0x0000D6B8u + (uint32_t)idx);                    /* 0x00D802 move.w (0xD6B8,d0.w*8),d7 */
-    if ((int16_t)rd16(m, a2 + 0x62u) >= 4) {                       /* 0x00D808..0x00D80E cmpi.w #$4,$62(a2) ; blt.b $d81c */
-        /* 0x00D810..0x00D816 (not run in this copy, not counted here: validated in another file) */
-        d6w = rd16(m, 0x0000D6BAu + (uint32_t)idx);
-        d7w = rd16(m, 0x0000D6BCu + (uint32_t)idx);
-    }
+    if ((int16_t)rd16(m, a2 + 0x62u) >= 4)                         /* 0x00D808..0x00D80E cmpi.w #$4,$62(a2) ; blt.b $d81c */
+        return -1;   /* 0x00D810..0x00D816 (not counted: impossible here, $62(a2) was cleared at 0x00D7AE; the loop of kk_00D7BC.c runs them) */
     if ((rd8(m, a2 + 0x0Cu) & 1u) == 0u) {                         /* 0x00D81C..0x00D822 btst.b #$0,$c(a2) ; bne.b $d826 */
         d6w = (uint16_t)(-(int16_t)d6w);                           /* 0x00D824 neg.w d6 */
     }

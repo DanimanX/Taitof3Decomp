@@ -22,7 +22,7 @@ static void sKk_09772C(const f3mem_t *m, f3regs_t *r)
 
     r->a[0] = r->a[5] + 0x30B4u;                                   /* 0x097750 lea.l $30b4(a5), a0 */
     d2w = (uint16_t)(rd16(m, r->a[6] + 0x0Cu) - 1u);               /* 0x097754..0x097758 move.w $c(a6), d2 ; subq.w #$1, d2 */
-    for (;;) {
+    do {
         uint8_t d0b = (uint8_t)((uint8_t)(rd8(m, r->a[0]++) - 0x30u) << 4); /* 0x09775A..0x097760 */
         uint8_t d1b = (uint8_t)(rd8(m, r->a[0]++) - 0x30u);        /* 0x097762..0x097764 */
         d0b |= d1b;                                                /* 0x097768 or.b d1, d0 */
@@ -37,11 +37,7 @@ static void sKk_09772C(const f3mem_t *m, f3regs_t *r)
         r->a[0] = rd32(m, r->a[7]);                                /* 0x097776 movem.l (a7)+, a0 */
         r->a[7] += 4u;
         d2w = (uint16_t)(d2w - 1u);                                /* 0x09777A dbra d2, $9775a */
-        if (d2w == 0xFFFFu) {
-            r->d[2] = set_word(r->d[2], d2w);
-            break;
-        }
-    }
+    } while (d2w != 0xFFFFu);
 
     r->d[2] = rd32(m, r->a[7]);                                    /* 0x09777E movem.l (a7)+, d2 */
     r->a[7] += 4u;

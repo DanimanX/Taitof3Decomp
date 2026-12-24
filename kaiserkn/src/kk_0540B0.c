@@ -98,9 +98,8 @@ L_0540B0:
     push_long(m, r, 0x000540B8u);                                   /* 0x0540B2 jsr $55b2.l */
     Kk_0055B2(m, r);
     push_long(m, r, 0x000540BEu);                                   /* 0x0540B8 jsr $a974.l */
-    if (Kk_00A974(m, r, 0))
-        return 0;                                                   /* 0x00A9DE jsr $a86.w: yield */
-    goto L_0540BE;
+    Kk_00A974(m, r, 0);                                             /* 0x00A9DE jsr $a86.w: its first pass always yields */
+    return 0;
 
 L_A9E2:
     ra = rd32(m, r->a[7] + 2u);

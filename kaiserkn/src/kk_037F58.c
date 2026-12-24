@@ -119,6 +119,7 @@ L_03803C:
     push_long(m, r, 0x038058u);                                        /* 0x038052 jsr $2ac2e.l */
     if ((r->pc = 0x02AC2Eu, Kk_02AC2E(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
+    /* not counted: impossible, D2 is 0x79..0x7FFF here, farther than the 0x78 asked, so the callee always waits: 0x02ABB0 reaches jsr $2a8a2 */
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_038058:
     goto L_038068;                                                     /* 0x038058 bra.w $38068 */

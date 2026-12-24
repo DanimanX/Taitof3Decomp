@@ -6,9 +6,7 @@ static uint32_t divs_w(uint32_t dividend, int16_t divisor)
     int32_t num = (int32_t)dividend;
     int32_t quo;
     int16_t rem;
-    if (divisor == 0) { /* never: the caller stops below $80; the CPU would trap */
-        return dividend;
-    }
+    /* no test for 0, never: the caller stops below $80; the CPU would trap */
     quo = num / divisor;
     if (quo < -32768 || quo > 32767) {
         return dividend;

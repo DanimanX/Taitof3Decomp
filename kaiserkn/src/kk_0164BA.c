@@ -1,4 +1,4 @@
-/* ROM 0x0164BA: fighter projectile move state (D6=0, move 0x49): initialize move via Kk_0066D0/Kk_007C16/Kk_0076F0, spawn projectile tasks via Kk_000C3E, step 0x0066DE until A2+0x5E is non-zero or yield via 0x000A86, then branch to 0x0110DC. */
+/* ROM 0x0164BA: fighter projectile move state (D6=0, move 0x49): initialize move via Kk_0066D0/Kk_007C16/Kk_0076F0, spawn projectile tasks via Kk_000C3E, step 0x0066DE until A2+0x5E is non-zero or yield via 0x000A86, then branch to 0x0153A4. */
 #include "kk_auto.h"
 
 /* 0x0066DE: local copy using fixed sKk_03C558 and yielding to 0x000A86 at 0x006902. */
@@ -9,7 +9,6 @@ static int sKk_0066DE_yield(const f3mem_t *m, f3regs_t *r)
     return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
-/* (not run in this copy, not counted here) */
 static int spawn_proj(const f3mem_t *m, f3regs_t *r, uint32_t ptr_off, uint32_t ret_c3e, uint32_t ret_7c16)
 {
     uint32_t a2 = r->a[2];
@@ -48,6 +47,7 @@ int Kk_0164BA(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a4;
 
+    if (r->pc == 0x01661Au) goto L_01661A;                         /* back from the frame wait inside 0x0066DE */
     if (r->pc != 0x0164BAu)
         return -1;
 
@@ -81,22 +81,19 @@ int Kk_0164BA(const f3mem_t *m, f3regs_t *r)
 
     for (;;) {
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x01652A..0x01652E tst.w $5e(a2) ; bne.w $16622 */
-            /* 0x016622 (not run in this copy, not counted here: validated in another file) */
             wr8(m, a2 + 2u, rd8(m, a2 + 2u) & (uint8_t)~8u);       /* 0x016622 bclr.b #$3, $2(a2) */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x016628 clr.w $5c(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x01662C clr.w $5e(a2) */
-            r->pc = 0x000110DCu;                                   /* 0x016630 bra.w $110dc */
+            r->pc = 0x000153A4u;                                   /* 0x016630 bra.w $153a4 */
             return 0;
         }
         a4 = r->a[4];
         if ((rd8(m, a2 + 2u) & 8u) == 0u) {                        /* 0x016532..0x016538 btst.b #$3, $2(a2) ; bne.b $165a4 */
             if (rd8(m, a4 + 6u) != 0u) {                           /* 0x01653A..0x01653E tst.b $6(a4) ; beq.w $16612 */
-                /* 0x016542 (not run in this copy, not counted here: validated in another file) */
                 if (spawn_proj(m, r, 0x2Cu, 0x00016588u, 0x0001659Eu) < 0)
                     return -1;
             }
         } else if ((uint16_t)r->d[7] == 0u && rd8(m, a4 + 6u) == 2u) { /* 0x0165A4..0x0165AE */
-            /* 0x0165B0 (not run in this copy, not counted here: validated in another file) */
             if (spawn_proj(m, r, 0x30u, 0x000165F6u, 0x0001660Cu) < 0)
                 return -1;
             r->d[7] = 0xFFFFFFFFu;                                 /* 0x016610 moveq #$ff, d7 */
@@ -110,6 +107,7 @@ int Kk_0164BA(const f3mem_t *m, f3regs_t *r)
             if (rc > 0)
                 return 0;
         }
+L_01661A:
         r->d[6] = rd32(m, r->a[7]);                                /* 0x01661A movem.l (a7)+, d6 */
         r->a[7] += 4u;
     }

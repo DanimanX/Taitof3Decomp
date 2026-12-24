@@ -18,8 +18,7 @@ static int next_action(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], rd16(m, 0x00CD98u + (uint32_t)(int32_t)(int16_t)r->d[0] * 2u));
     r->pc = 0x00CD98u + (uint32_t)(int32_t)(int16_t)r->d[0];
     if (r->pc == 0x00D558u) return Kk_00D558(m, r);
-    if (r->pc == 0x00D4D8u) return Kk_00D4D8(m, r);
-    return 0;
+    return Kk_00D4D8(m, r);                                          /* D0 is only 0x1B (table: 0x00D558) or 0x3D (0x00D4D8) here */
 }
 
 int Kk_00D332(const f3mem_t *m, f3regs_t *r)

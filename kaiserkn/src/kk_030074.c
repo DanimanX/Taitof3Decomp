@@ -7,6 +7,8 @@
 
 int Kk_030074(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x030086u) goto L_030086;                        /* back from 0x02AC20 / 0x02AC2E, which wait several frames */
+    if (r->pc == 0x03009Eu) goto L_03009E;
     if (r->pc == 0x0300A2u) goto L_0300A2;
     if (r->pc == 0x0300B4u) {
         r->pc = 0x02FDDEu;                                        /* 0x0300B4 bra.w */
@@ -22,7 +24,8 @@ int Kk_030074(const f3mem_t *m, f3regs_t *r)
             return -1;
         if (r->pc == 0x000A86u)                                    /* the callee yields: the task goes on inside it */
             return 0;
-        if (r->d[0] == 0u) {                                       /* 0x030086 beq.w $2fdde */
+L_030086:
+        if ((r->sr & 4u) != 0u) {                                  /* 0x030086 beq.w $2fdde */
             r->pc = 0x0002FDDEu;
             return 0;
         }
@@ -33,7 +36,8 @@ int Kk_030074(const f3mem_t *m, f3regs_t *r)
             return -1;
         if (r->pc == 0x000A86u)                                    /* the callee yields: the task goes on inside it */
             return 0;
-        if (r->d[0] == 0u) {                                       /* 0x03009E beq.w $2fdde */
+L_03009E:
+        if ((r->sr & 4u) != 0u) {                                  /* 0x03009E beq.w $2fdde */
             r->pc = 0x0002FDDEu;
             return 0;
         }

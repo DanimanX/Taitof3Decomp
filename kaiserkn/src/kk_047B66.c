@@ -180,15 +180,13 @@ int Kk_047B66(const f3mem_t *m, f3regs_t *r)
     /* 0x047C9E bra.b $47cc0 */
     d4w = (uint16_t)(d4w - d6w);                                   /* 0x047CC0 sub.w d6,d4 */
     if ((int16_t)(d4w + d6w) < (int16_t)d6w) {                                        /* 0x047CC2 bge.b $47cc8 */
-        /* 0x047CC4 (not run in this copy, not counted here: validated in another file) */
-        d2w = (uint16_t)(d2w + d4w);
-        d6w = (uint16_t)(d6w + d4w);
+        /* 0x047CC4..0x047CC6 not counted: impossible at this entry, 0x047C9A has just copied D6 to D4, so the bge.b is taken; run in kk_047CA0.c */
+        d2w = (uint16_t)(d2w + d4w); d6w = (uint16_t)(d6w + d4w);
     }
     d5w = (uint16_t)(d5w - d7w);                                   /* 0x047CC8 sub.w d7,d5 */
     if ((int16_t)(d5w + d7w) > (int16_t)d7w) {                                        /* 0x047CCA ble.b $47cd0 */
-        /* 0x047CCC (not run in this copy, not counted here: validated in another file) */
-        d3w = (uint16_t)(d3w + d5w);
-        d7w = (uint16_t)(d7w + d5w);
+        /* 0x047CCC..0x047CCE not counted: impossible at this entry, 0x047C9C has just copied D7 to D5, so the ble.b is taken; run in kk_047CA0.c */
+        d3w = (uint16_t)(d3w + d5w); d7w = (uint16_t)(d7w + d5w);
     }
 
     d4w = (uint16_t)(d6w - 0x0010u);                               /* 0x047CD0..0x047CD2 move.w d6,d4 ; subi.w #$10,d4 */

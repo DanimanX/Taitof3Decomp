@@ -10,8 +10,8 @@ static void sKk_0211F6(const f3mem_t *m, f3regs_t *r)
     int16_t d3w;
 
     if ((rd8(m, a5 + 0x3161u) & 0x04u) == 0u) {                    /* 0x0211F6..0x0211FC */
-        r->a[7] += 4u;                                         /* the caller tested the same bit (not counted) */
-        return;
+        /* not counted: impossible, the only call (0x03D408) comes after the test of the same bit at 0x03D3EE, with nothing written in between but the stack */
+        { r->a[7] += 4u; return; }
     }
 
     a0 = a5 + 0x3FEEu;                                             /* 0x0211FE */

@@ -142,8 +142,7 @@ L_05106A:
     push_long(m, r, 0x0005108Eu);                                      /* 0x05108A jsr $50682(pc) */
     r->pc = 0x00050682u;
     if (Kk_050682(m, r) < 0) return -1;
-    if (r->pc == 0x00000A86u) return 0;
-    r->a[7] += 4u;                                                     /* its rts (Kk_050682 stops at 0x0507C0) */
+    return 0;                                                          /* always the yield at 0x0506FE; the task comes back at 0x05108E */
 L_05108E:
     push_long(m, r, 0x00051092u);                                      /* 0x05108E jsr $507c2(pc) */
     r->pc = 0x000507C2u;

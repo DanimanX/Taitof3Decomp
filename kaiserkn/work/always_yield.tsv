@@ -1,0 +1,79 @@
+# always_yield.py: routines that never return before a yield (jsr $a86) or the end of the task ($cfe), when called at this address
+# ADDRESS	why it cannot return: every path meets one of these calls (at>target)	calls seen: ROM run from the captures (yielded)	calls seen: MAME play (yielded)	proof
+00891A	00891E>000A86	3 (3)	0 (0)	path check + run
+009264	009280>000A86	4 (1)	0 (0)	path check + run
+00A8FE	00A960>000A86	32 (10)	0 (0)	path check + run
+00A974	00A9DE>000A86	85 (35)	0 (0)	path check + run
+00C51C	00C534>000A86	5 (5)	0 (0)	path check + run
+01F126	01F13C>000A86	1 (1)	0 (0)	path check + run
+0220B6	02213E>000A86 022152>000CFE	121 (121)	0 (0)	path check + run
+0241DC		18 (18)	0 (0)	path check + run
+024688	024744>000A86	299 (265)	0 (0)	path check + run
+025A2A	025AA0>000A86	870 (870)	0 (0)	path check + run
+029BAE	029BCA>000A86	2 (2)	0 (0)	path check + run
+02A596	02A596>02A8A2	50 (39)	0 (0)	path check + run
+02A7AC	02A7B0>000A86	0 (0)	0 (0)	path check only, no run shows its yield
+02A82C	02A830>000A86	0 (0)	0 (0)	path check only, no run shows its yield
+02A8A2	02A8A6>000A86	9158 (8994)	0 (0)	path check + run
+02A902	02A90E>02A8A2 02A92A>02A8A2	204 (179)	0 (0)	path check + run
+02A96A	02A976>02A8A2	1238 (1128)	0 (0)	path check + run
+02A998	02A9A4>02A8A2	13 (13)	0 (0)	path check + run
+02A9E0	02A9EA>02A8A2 02A9F6>02A8A2	73 (36)	0 (0)	path check + run
+02AA22	02AA2E>02A8A2	489 (476)	0 (0)	path check + run
+02AA3C	02AA3C>02AA22	48 (22)	0 (0)	path check + run
+02AA50	02AA56>02AA22	166 (155)	0 (0)	path check + run
+02AAB8	02AAC0>02AA22	134 (120)	0 (0)	path check + run
+02AB16	02AB4A>02A8A2	25 (25)	0 (0)	path check + run
+02AB1E	02AB4A>02A8A2	96 (91)	0 (0)	path check + run
+02AB66	02AB78>02A8A2	22 (17)	0 (0)	path check + run
+02AB9A	02AB78>02A8A2	2 (2)	0 (0)	path check + run
+02B174	02B1B0>02A96A 02B1CA>02A96A 02B1D6>02A96A	4 (4)	0 (0)	path check + run
+02B1E0	02B1F6>02A96A	3 (3)	0 (0)	path check + run
+02B1FE	02B214>02A96A	1 (1)	0 (0)	path check + run
+02C378	02C3A2>02A96A 02C3AC>02A96A	3 (3)	0 (0)	path check + run
+02C3B6	02C3DE>02A96A 02C3F8>02A96A	8 (8)	0 (0)	path check + run
+02C400	02C416>02A96A	1 (1)	0 (0)	path check + run
+02D832	02D858>02A96A 02D862>02A96A	1 (1)	0 (0)	path check + run
+02D86C	02D87E>02A96A 02D88A>02A96A	2 (2)	0 (0)	path check + run
+02D8D0	02D8F8>02A96A 02D912>02A96A	2 (2)	0 (0)	path check + run
+02DF26	02DF30>02AA22	13 (13)	0 (0)	path check + run
+02EC32	02EC52>02A96A 02EC5C>02A96A	1 (1)	0 (0)	path check + run
+02ECB8	02ECC8>02A9E0	3 (3)	0 (0)	path check + run
+02ED28	02ED38>02A8A2	52 (47)	0 (0)	path check + run
+02F512	02F51C>02AA22	13 (13)	0 (0)	path check + run
+02F844	02F856>02A8A2 02F8E4>02A8A2	26 (26)	0 (0)	path check + run
+02F952	02F952>02ED28	20 (20)	0 (0)	path check + run
+030100	030120>02A96A 03012A>02A96A	2 (1)	0 (0)	path check + run
+031B9C	031BA0>02AA22	9 (9)	0 (0)	path check + run
+031C14	031C18>02A96A	8 (8)	0 (0)	path check + run
+031C26	031C2C>031FAC	1 (0)	0 (0)	path check only, no run shows its yield
+031C64	031C6A>031FAC	11 (11)	0 (0)	path check + run
+031CCE	031CD4>031FAC	1 (0)	0 (0)	path check only, no run shows its yield
+031D36	031D3C>031FAC	11 (11)	0 (0)	path check + run
+031FAC	031FB4>02A8A2	27 (23)	0 (0)	path check + run
+0327A4	0327A8>02A96A	8 (8)	0 (0)	path check + run
+032AAC	032AB6>02A8A2	0 (0)	0 (0)	path check only, no run shows its yield
+032EB6	032EC4>02A96A	17 (17)	0 (0)	path check + run
+03332C	03335A>02A8A2	17 (17)	0 (0)	path check + run
+0336D0	03374E>02A96A	1 (0)	0 (0)	path check only, no run shows its yield
+0336E4	03374E>02A96A	1 (0)	0 (0)	path check only, no run shows its yield
+033722	033730>02A8A2	0 (0)	0 (0)	path check only, no run shows its yield
+033776	033780>02AA50	13 (12)	0 (0)	path check + run
+033AE4	033B18>02A902	14 (14)	0 (0)	path check + run
+034758	034766>02A8A2	33 (32)	0 (0)	path check + run
+034FB6	034FBE>02AA50	16 (13)	0 (0)	path check + run
+037F1C	037F32>02A96A	4 (4)	0 (0)	path check + run
+043434	043440>000A86	18 (11)	0 (0)	path check + run
+0505AE	0505C4>000A86 050618>000A86	3 (3)	0 (0)	path check + run
+050682	0506FE>000A86	16 (16)	0 (0)	path check + run
+0507C2	0507DC>000A86	10 (10)	0 (0)	path check + run
+050DF0	050DF8>000A86	1 (1)	0 (0)	path check + run
+0553B6	0553EE>000A86	8 (6)	0 (0)	path check + run
+0553F6	055406>000A86	8 (6)	0 (0)	path check + run
+05540E	055426>000A86	6 (6)	0 (0)	path check + run
+0557DA	0557FA>000A86	9 (9)	0 (0)	path check + run
+055870	05589C>000A86	15 (15)	0 (0)	path check + run
+0559F8	055A24>000A86	5 (2)	0 (0)	path check + run
+0560BE	0560C4>000A86	3 (3)	0 (0)	path check + run
+056324	056342>05C570	14 (11)	0 (0)	path check + run
+05C570	05C5B0>000A86	17 (16)	0 (0)	path check + run

@@ -30,6 +30,7 @@ static int sKk_005606(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x10u));            /* 0x00603C bclr.b #$4,$0(a2) */
             wr16(m, a2 + 0x5Eu, 0u);                               /* 0x006042 clr.w $5e(a2) */
             if ((rd8(m, a2 + 0x67u) & 0x02u) == 0u) {              /* 0x006046..0x00604C btst.b #$1,$67(a2) ; bne.b $6054 */
+                /* not counted: impossible, 0x00600E found this bit set, and 0x0066D0 and the way through 0x0066DE without a wait (0x0066F6) never write $67(a2) */
                 wr16(m, a2 + 0x9Au, 0x0032u);                      /* 0x00604E move.w #$32,$9a(a2) */
             }
         }

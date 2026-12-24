@@ -75,31 +75,14 @@ static void sKk_00C3EE(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = 0u;                                                  /* 0x00C42C..0x00C42E */
     push_long(m, r, 0x0000C432u); sKk_00C45A(m, r);
-    if ((uint16_t)r->d[0] == 0u) {                                 /* 0x00C432..0x00C434 */
-        /* 0x00C436 (not run in this copy, not counted here: validated in another file) */
-        wr8(m, a5 + 0x3149u, 0xFFu);
-    }
-
-    r->d[0] = 0u;                                                  /* 0x00C43A..0x00C43C */
-    push_long(m, r, 0x0000C440u); sKk_00C45A(m, r);
-
-    ctrl = (uint8_t)(rd8(m, a5 + 0x3148u) & ~0x10u);               /* 0x00C440 bclr.b #$4,$3148(a5) */
-    wr8(m, a5 + 0x3148u, ctrl);
-    wr8(m, 0x004A0013u, ctrl);                                     /* 0x00C446 move.b $3148(a5),$4a0013.l */
-
-    r->d[0] = 0u;                                                  /* 0x00C44E..0x00C450 */
-    push_long(m, r, 0x0000C454u); sKk_00C45A(m, r);
-
-    r->d[0] = rd32(m, r->a[7]);                                    /* 0x00C454 movem.l (a7)+,d0-d1 */
-    r->d[1] = rd32(m, r->a[7] + 4u);
-    r->a[7] += 8u;
-    r->a[7] += 4u;                                                 /* 0x00C458 rts */
+    r->pc = 0x00C432u;                                             /* the end, time-out test included, is shared: 0x00C432..0x00C458 */
+    Kk_00C116(m, r);
 }
 
 int Kk_00C260(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    uint32_t sp = r->a[7];
+    uint32_t sp = r->a[7], pc = r->pc;
     uint16_t d7w = 0x4800u;
     uint16_t d1w = 0x000Au;
     uint8_t ctrl;
@@ -130,6 +113,7 @@ int Kk_00C260(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0000C28Cu);                                  /* 0x00C288 jsr $c3ee(pc) */
     sKk_00C3EE(m, r);
+    r->pc = pc;
 
     r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x00C28C movem.l (a7)+,d0-d1/d7 */
     r->d[1] = rd32(m, r->a[7] + 4u);

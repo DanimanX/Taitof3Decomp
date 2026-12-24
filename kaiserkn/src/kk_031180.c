@@ -5,6 +5,7 @@ int Kk_031180(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t target;
 
+L_031180:
     /* 0x031180: cmpi.w #$1, $58(a3) ; bne.w $310d2 */
     if (rd16(m, r->a[3] + 0x58u) != 1u) {
         goto L_0310D2;
@@ -42,11 +43,7 @@ L_0310AC:
             r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0001u;
             goto L_0310EC;
         case 0x031180u:
-            if (rd16(m, r->a[3] + 0x58u) != 1u || (r->d[2] & 0xFFFFu) > 0x0072u) {
-                goto L_0310D2;
-            }
-            r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x0011u;
-            goto L_0310EC;
+            goto L_031180;
         case 0x03119Au: {
             uint16_t s5a = rd16(m, r->a[3] + 0x5Au);
             if (s5a == 0x2Fu || s5a == 0x30u || s5a == 0x31u || s5a == 0x32u) {

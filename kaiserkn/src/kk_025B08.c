@@ -169,9 +169,13 @@ L_00A914:
     if ((uint16_t)r->d[1] == 0u) goto L_00A93C;
     if ((uint16_t)r->d[6] != 0x0006u) goto L_00A936;                   /* 0x00A91C..0x00A920 cmpi.w #$6, d6 ; bne.b $a936 */
     if ((int16_t)r->d[7] <= 7) goto L_00A936;                          /* 0x00A922..0x00A926 cmpi.w #$7, d7 ; ble.b $a936 */
+    /* not counted: impossible, 0x00A914 passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     if ((uint16_t)r->d[1] == 0x00F0u) goto L_00A93C;                   /* 0x00A928..0x00A92C cmpi.w #$f0, d1 ; beq.b $a93c */
+    /* not counted: impossible, 0x00A914 passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - 0x0101u)); /* 0x00A92E subi.w #$101, d1 */
+    /* not counted: impossible, 0x00A914 passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     wr16(m, r->a[0], (uint16_t)r->d[1]);                               /* 0x00A932 move.w d1, (a0) */
+    /* not counted: impossible, 0x00A914 passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     goto L_00A93C;                                                     /* 0x00A934 bra.b $a93c */
 L_00A936:
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - 0x1111u)); /* 0x00A936 subi.w #$1111, d1 */
@@ -218,9 +222,13 @@ L_00A98A:
     if ((uint16_t)r->d[1] == 0xFFFFu) goto L_00A9B6;                   /* 0x00A990..0x00A994 cmpi.w #$ffff, d1 ; beq.b $a9b6 */
     if ((uint16_t)r->d[6] != 0x0006u) goto L_00A9B0;                   /* 0x00A996..0x00A99A cmpi.w #$6, d6 ; bne.b $a9b0 */
     if ((int16_t)r->d[7] <= 7) goto L_00A9B0;                          /* 0x00A99C..0x00A9A0 cmpi.w #$7, d7 ; ble.b $a9b0 */
+    /* not counted: impossible, 0x00A98A passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     if ((uint16_t)r->d[1] == 0x0FFFu) goto L_00A9B6;                   /* 0x00A9A2..0x00A9A6 cmpi.w #$fff, d1 ; beq.b $a9b6 */
+    /* not counted: impossible, 0x00A98A passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + 0x0101u)); /* 0x00A9A8 addi.w #$101, d1 */
+    /* not counted: impossible, 0x00A98A passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     wr16(m, r->a[0], (uint16_t)r->d[1]);                               /* 0x00A9AC move.w d1, (a0) */
+    /* not counted: impossible, 0x00A98A passes only for D7 <= D3 = 0, so D7 is never above 7 here */
     goto L_00A9B6;                                                     /* 0x00A9AE bra.b $a9b6 */
 L_00A9B0:
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + 0x1111u)); /* 0x00A9B0 addi.w #$1111, d1 */

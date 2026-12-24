@@ -207,8 +207,7 @@ L_019BA6:
     r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] + 0x0001u)); /* 0x019BE8 addq.w #$1, d6 */
     r->pc = rd32(m, r->a[7]);                                          /* 0x019BEA rts */
     r->a[7] += 4u;
-    if (r->pc == 0x019A9Au) goto L_019A9A;
-    return 0;
+    goto L_019A9A;                                                     /* its only caller is the jsr at 0x019A96 above */
 L_019BEC:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[4] + 0x02u));             /* 0x019BEC move.w $2(a4), d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + rd16(m, a2 + 0x16u))); /* 0x019BF0 add.w $16(a2), d0 */
@@ -228,8 +227,7 @@ L_019BEC:
     r->d[6] = set_word(r->d[6], (uint16_t)((uint16_t)r->d[6] + 0x0001u)); /* 0x019C20 addq.w #$1, d6 */
     r->pc = rd32(m, r->a[7]);                                          /* 0x019C22 rts */
     r->a[7] += 4u;
-    if (r->pc == 0x019A9Au) goto L_019A9A;
-    return 0;
+    goto L_019A9A;                                                     /* its only caller is the jsr at 0x019A96 above */
 L_019C24:
     wr16(m, a2 + 0x5Au, 0x0065u);                                      /* 0x019C24 move.w #$65, $5a(a2) */
     push_long(m, r, 0x019C2Eu);                                        /* 0x019C2A jsr $66d0.w */

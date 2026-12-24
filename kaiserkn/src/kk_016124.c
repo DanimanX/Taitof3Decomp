@@ -5,6 +5,7 @@ int Kk_016124(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x0161C6u) goto L_0161C6;                         /* back from the frame wait inside 0x0066DE */
     wr16(m, a2 + 0x5Au, 0x0048u);                                  /* 0x016124 move.w #$48, $5a(a2) */
     push_long(m, r, 0x0001612Eu);                                  /* 0x01612A jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
@@ -62,5 +63,6 @@ L_01615E:
     r->pc = 0x0066DEu;
     if (Kk_0066DE(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x0161C6 */
+L_0161C6:
     goto L_01615E;                                                 /* 0x0161C6 bra.b $1615e */
 }

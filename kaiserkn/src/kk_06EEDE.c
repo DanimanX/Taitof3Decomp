@@ -89,7 +89,7 @@ int Kk_06EEDE(const f3mem_t *m, f3regs_t *r)
                 d0w = 0x142Bu;
             } else {
                 if (rd8(m, a3) == 0x20u) {                         /* 0x06EFBA..0x06EFBE */
-                    d0w = 0x0040u;
+                    d0w = 0x0040u;                                 /* not counted: impossible, 0x06EFA8 has already skipped a space at the same (a3) */
                 } else if (rd8(m, a3) == 0x23u) {                  /* 0x06EFC6..0x06EFD0 */
                     d0w = 0x005Cu;
                 } else if (rd8(m, a3) == 0x2Fu) {                  /* 0x06EFD2..0x06EFD8 */

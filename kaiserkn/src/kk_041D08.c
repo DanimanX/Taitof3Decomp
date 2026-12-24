@@ -51,8 +51,8 @@ int Kk_041D08(const f3mem_t *m, f3regs_t *r)
     d0 = asr32(d0, 4u);
     d1 = (uint32_t)(d1 + d0);
     if ((int32_t)d1 >= 0) {
-        d1 = 0u;
-        r->d[6] &= ~0x00000001u;
+        /* 0x041D8E..0x041D90 not counted: impossible in the first step, D1 = 0xFE000000 + 0x250000 (0x041D64) is negative; the later steps are in kk_041D22.c */
+        d1 = 0u; r->d[6] &= ~0x00000001u;
     }
     wr32(m, a6 - 0x20u, d1);
     r->d[0] = d0;
@@ -65,8 +65,8 @@ int Kk_041D08(const f3mem_t *m, f3regs_t *r)
     d0_w = asr16(d0_w, 3u);
     d1_w = (uint16_t)(d1_w + d0_w);
     if ((int16_t)d1_w <= 0x0100) {
-        d1_w = 0x0100u;
-        r->d[6] &= ~0x00000002u;
+        /* 0x041DAC..0x041DB0 not counted: impossible in the first step, D1.w = 0x1000 - 0x1E3 (0x041D6C) */
+        d1_w = 0x0100u; r->d[6] &= ~0x00000002u;
     }
     wr16(m, a6 - 0x1Cu, d1_w);
     r->d[0] = set_word(r->d[0], d0_w);
@@ -79,8 +79,8 @@ int Kk_041D08(const f3mem_t *m, f3regs_t *r)
     d0 = asr32(d0, 4u);
     d1 = (uint32_t)(d1 + d0);
     if ((int32_t)d1 >= 0x00D00000) {
-        d1 = 0x00D00000u;
-        r->d[6] &= ~0x00000004u;
+        /* 0x041DD0..0x041DD6 not counted: impossible in the first step, D1 = 0xA80000 + 0x30000 (0x041D72) */
+        d1 = 0x00D00000u; r->d[6] &= ~0x00000004u;
     }
     wr32(m, a6 - 0x18u, d1);
     r->d[0] = d0;

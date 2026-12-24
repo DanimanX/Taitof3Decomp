@@ -14,7 +14,6 @@ static int sKk_000CFE(const f3mem_t *m, f3regs_t *r)
 int Kk_027370(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
-    case 0x00027370u: goto L_027370;
     case 0x000273A8u: goto L_0273A8;
     case 0x000273BCu: goto L_0273BC;
     case 0x000273F6u: goto L_0273F6;

@@ -15,7 +15,7 @@ int Kk_002354(const f3mem_t *m, f3regs_t *r)
 
     d4 = (d4 >> 4) | (d4 << 28);                   /* 0x00235E ror.l #$4,d4 ; 0x002360 bra.b $237a */
 
-    for (;;) {                                     /* 0x002360 bra.b $237a */
+    {
         uint16_t d4w = (uint16_t)(d4 & 0xFFFFu);
         uint8_t ch;
 
@@ -28,12 +28,8 @@ int Kk_002354(const f3mem_t *m, f3regs_t *r)
         d6 = (d6 & 0xFFFFFF00u) | ch;
         a0 -= 2u;                                  /* 0x00238E move.w d6,-(a0) */
         wr16(m, a0, (uint16_t)(d6 & 0xFFFFu));
-
-        d5w = (uint16_t)(d5w - 1u);                /* 0x002390 dbra d5,$237a */
-        if (d5w == 0xFFFFu) {
-            break;
-        }
     }
+    if ((uint16_t)(d5w - 1u) != 0xFFFFu) return -1; /* 0x002390 dbra d5,$237a: D5 is 0 here (0x002358), so one digit */
 
     r->d[6] = d6;
     r->a[0] = a0;

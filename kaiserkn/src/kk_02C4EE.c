@@ -41,6 +41,7 @@ L_02C502:
     r->pc = 0x02AC2Eu;
     if (Kk_02AC2E(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
+    /* not counted: impossible, D2 is 0x89..0x7FFF here, farther than the 0x80 asked, so the callee always waits: 0x02ABB0 reaches jsr $2a8a2 */
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_02C51E:
     goto L_02C52E;                                                     /* 0x02C51E bra.w $2c52e */

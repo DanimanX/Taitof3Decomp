@@ -18,6 +18,7 @@ int Kk_016956(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x016A42u) goto L_016A24;                         /* 0x016A42 bra.b $16a24: back from the frame wait inside 0x0066DE */
     r->d[6] = 0x00010000u;                                         /* 0x016956 move.l #$10000, d6 */
     r->d[7] = 0x00070000u;                                         /* 0x01695C move.l #$70000, d7 */
     wr16(m, a2 + 0x5Au, 0x005Fu);                                  /* 0x016962 move.w #$5f, $5a(a2) */
@@ -51,17 +52,16 @@ int Kk_016956(const f3mem_t *m, f3regs_t *r)
     }
 
     for (;;) {
+L_016A24:
         if (rd32(m, a2 + 0x08u) == 0u) {                           /* 0x016A24..0x016A28 tst.l $8(a2) ; beq.b $16a44 */
-            /* 0x016A44 (not run in this copy, not counted here: validated in another file) */
-            wr16(m, a2 + 0x5Cu, 0u);                               /* clr.w $5c(a2) */
+            wr16(m, a2 + 0x5Cu, 0u);                               /* 0x016A44 clr.w $5c(a2) */
             r->pc = 0x00005A74u;
-            return 0;                                              /* jmp $5a74.w */
+            return 0;                                              /* 0x016A48 jmp $5a74.w */
         }
         if ((uint16_t)r->d[7] == 0u &&                             /* 0x016A2A..0x016A2C tst.w d7 ; bne.b $16a3e */
             (int32_t)rd32(m, a2 + 0x3Cu) < 0) {                    /* 0x016A2E..0x016A32 tst.l $3c(a2) ; bpl.b $16a3e */
-            /* 0x016A34 (not run in this copy, not counted here: validated in another file) */
-            wr32(m, a2 + 0x40u, 0xFFFF8000u);                      /* move.l #$ffff8000, $40(a2) */
-            r->d[7] = 0xFFFFFFFFu;                                 /* moveq #$ff, d7 */
+            wr32(m, a2 + 0x40u, 0xFFFF8000u);                      /* 0x016A34 move.l #$ffff8000, $40(a2) */
+            r->d[7] = 0xFFFFFFFFu;                                 /* 0x016A3C moveq #$ff, d7 */
         }
         push_long(m, r, 0x00016A42u);                              /* 0x016A3E jsr $66de.w */
         r->pc = 0x0066DEu;

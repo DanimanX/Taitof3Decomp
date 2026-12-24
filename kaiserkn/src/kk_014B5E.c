@@ -63,26 +63,23 @@ L_014BC4:
         return -1;
     }
 
-    for (;;) {
-        if (rd8(m, r->a[4] + 6u) != 0u) {                          /* 0x014C1E tst.b $6(a4) / 0x014C22 bne.b $14c32 */
-            r->pc = 0x014C32u;
-            return Kk_014C2C(m, r);                                /* its entry 0x014C32 */
-        }
-        push_long(m, r, r->d[6]);                                  /* 0x014C24 movem.l d5-d6, -(a7) */
-        push_long(m, r, r->d[5]);
-        sp = r->a[7];
-        push_long(m, r, 0x00014C2Cu);                              /* 0x014C28 jsr $66de.w */
-        if (Kk_0066DE(m, r) < 0) {
-            if (r->a[7] != sp - 4u) {
-                return -1;
-            }
-            push_word(m, r, 1u);                                   /* 0x006902 move.w #$1, -(a7) */
-            push_long(m, r, 0x0000690Au);                          /* 0x006906 jsr $a86.w */
-            r->pc = 0x00000A86u;
-            return 0;
-        }
-        r->d[5] = rd32(m, r->a[7]);                                /* 0x014C2C movem.l (a7)+, d5-d6 */
-        r->d[6] = rd32(m, r->a[7] + 4u);
-        r->a[7] += 8u;
+    if (rd8(m, r->a[4] + 6u) != 0u) {                          /* 0x014C1E tst.b $6(a4) / 0x014C22 bne.b $14c32 */
+        r->pc = 0x014C32u;
+        return Kk_014C2C(m, r);                                /* its entry 0x014C32 */
     }
+    push_long(m, r, r->d[6]);                                  /* 0x014C24 movem.l d5-d6, -(a7) */
+    push_long(m, r, r->d[5]);
+    sp = r->a[7];
+    push_long(m, r, 0x00014C2Cu);                              /* 0x014C28 jsr $66de.w */
+    if (Kk_0066DE(m, r) < 0) {
+        if (r->a[7] != sp - 4u) {
+            return -1;
+        }
+        push_word(m, r, 1u);                                   /* 0x006902 move.w #$1, -(a7) */
+        push_long(m, r, 0x0000690Au);                          /* 0x006906 jsr $a86.w */
+        r->pc = 0x00000A86u;
+        return 0;
+    }
+    r->pc = 0x014C2Cu;                                             /* no wait: goes on at 0x014C2C (Kk_014C2C) */
+    return 0;
 }

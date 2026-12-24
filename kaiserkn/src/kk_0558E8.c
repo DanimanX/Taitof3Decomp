@@ -9,67 +9,11 @@ static int yield_0558E8(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t
     return 0;
 }
 
-/* ROM 0x05EDCE: load screen layout entry D0 from table 0x05E70E into plane VRAM. */
+/* ROM 0x05EDCE: load the screen layout D0 (table 0x05E70E): the shared code is in kk_05DBD6.c */
 static int sKk_05EDCE(const f3mem_t *m, f3regs_t *r)
 {
-    uint16_t d0w, mode;
-    uint32_t d1, a0;
-
-    r->a[7] -= 12u;                                                /* 0x05EDCE movem.l d0-d1/a0,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->d[1]);
-    wr32(m, r->a[7] + 8u, r->a[0]);
-    d1 = r->d[0];                                                  /* 0x05EDD2 move.l d0,d1 */
-    r->d[1] = d1;
-    d0w = (uint16_t)((uint16_t)r->d[0] << 4);                      /* 0x05EDD4 lsl.w #$4,d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    a0 = 0x0005E70Eu + (uint32_t)(int32_t)(int16_t)d0w;            /* 0x05EDD6 lea.l $5e70e(pc,d0.w),a0 */
-    r->a[0] = a0;
-    mode = rd16(m, a0);                                            /* 0x05EDDC..0x05EDF4 */
-    if (mode == 0u) {
-        /* 0x05EE08 (not run in this copy, not counted here: validated in another file) */
-        r->a[1] = 0x00610000u;
-        r->a[2] = 0x000024D6u;
-    } else if (mode == 1u) {
-        /* 0x05EE18 (not run in this copy, not counted here: validated in another file) */
-        r->a[1] = 0x00611000u;
-        r->a[2] = 0x000024FEu;
-    } else if (mode == 2u) {
-        r->a[1] = 0x00612000u;                                     /* 0x05EE28 lea.l $612000.l,a1 */
-        r->a[2] = 0x00002526u;                                     /* 0x05EE2E lea.l $2526.l,a2 */
-    } else {
-        /* 0x05EDF8 (not run in this copy, not counted here: validated in another file) */
-        r->a[1] = 0x00613000u;
-        r->a[2] = 0x00002578u;
-    }
-    d1 = (d1 << 16) | (d1 >> 16);                                  /* 0x05EE34 swap d1 */
-    r->d[1] = d1;
-    if ((d1 & 0x8000u) == 0u) {                                    /* 0x05EE36..0x05EE38 tst.w d1 ; bmi.w $5ee46 */
-        /* 0x05EE3C (not counted: impossible, D0 is a constant whose sign does not lead here) */
-        return -1;
-    }
-    push_word(m, r, rd16(m, a0 + 2u));                             /* 0x05EE46..0x05EE4A */
-    r->d[0] = (uint32_t)rd16(m, a0 + 4u);                          /* 0x05EE4C..0x05EE4E */
-    r->a[1] += (uint32_t)(int32_t)(int16_t)r->d[0];                /* 0x05EE52 adda.w d0,a1 */
-    push_long(m, r, r->a[1]);                                      /* 0x05EE54 move.l a1,-(a7) */
-    r->d[0] = rd32(m, a0 + 6u);                                    /* 0x05EE56 move.l $6(a0),d0 */
-    push_long(m, r, r->d[0]);                                      /* 0x05EE5A move.l d0,-(a7) */
-    if ((int32_t)rd32(m, a0 + 0x0Au) < 0) {                        /* 0x05EE5C..0x05EE60 */
-        /* 0x05EE74 (not run in this copy, not counted here: validated in another file) */
-        push_long(m, r, 0x0005EE7Au);
-        if (Kk_003F94(m, r) < 0)
-            return -1;
-    } else {
-        push_long(m, r, 0x0005EE6Au);                              /* 0x05EE64 jsr $3fbe.l */
-        if (Kk_003FBE(m, r) < 0)
-            return -1;
-    }
-    r->a[7] += 10u;                                                /* 0x05EE6A lea.l $a(a7),a7 */
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x05EE6E movem.l (a7)+,d0-d1/a0 */
-    r->d[1] = rd32(m, r->a[7] + 4u);
-    r->a[0] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 16u;                                                /* 0x05EE72 rts */
-    return 0;
+    r->pc = 0x05EDCEu;
+    return Kk_05DBD6(m, r);
 }
 
 /* ROM 0x0028A2: yield while fade/transition counter at A5-0x48E is non-zero. */

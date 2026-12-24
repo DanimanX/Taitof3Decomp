@@ -1,7 +1,7 @@
 /* ROM 0x055C24: stage/title screen transition task (handles side A/B scroll-in, background load, and yield loops) */
 #include "kk_auto.h"
 
-/* 0x0024FE helper (used by 0x05EDCE when entry word == 1) */
+/* 0x0024FE helper */
 static int helper_0024FE(const f3mem_t *m, f3regs_t *r)
 {
     /* 0x0024FE lea.l $611000.l, a0 */
@@ -21,98 +21,11 @@ static int helper_0024FE(const f3mem_t *m, f3regs_t *r)
     return Kk_001FC6(m, r);
 }
 
-/* 0x05EDCE helper: load BG layer graphics from table at 0x05E70E + (d0.w << 4) */
+/* ROM 0x05EDCE: load the screen layout D0 (table 0x05E70E): the shared code is in kk_05DBD6.c */
 static int helper_05EDCE(const f3mem_t *m, f3regs_t *r)
 {
-    uint16_t d0w, type, arg_w, off_w;
-    uint32_t src_addr;
-    int16_t d1hi;
-
-    /* 0x05EDCE movem.l d0-d1/a0, -(a7) */
-    push_long(m, r, r->a[0]);
-    push_long(m, r, r->d[1]);
-    push_long(m, r, r->d[0]);
-    /* 0x05EDD2 move.l d0, d1 */
-    r->d[1] = r->d[0];
-    /* 0x05EDD4 lsl.w #$4, d0 */
-    d0w = (uint16_t)((r->d[0] & 0xFFFFu) << 4);
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | d0w;
-    /* 0x05EDD6 lea.l (0x05E70E, d0.w), a0 (PC full: base=0x05EDD8-0x06CA=0x05E70E + (int16_t)d0.w) */
-    r->a[0] = (uint32_t)((int32_t)0x0005E70Eu + (int16_t)d0w);
-    /* 0x05EDDC..0x05EDF4 dispatch on (a0) */
-    type = rd16(m, r->a[0]);
-    if (type == 0u) {
-        /* 0x05EE08 (not counted: impossible, all the pictures used here are of type 1) */
-        return -1;
-    } else if (type == 1u) {
-        /* 0x05EE18 lea.l $611000.l, a1 */
-        r->a[1] = 0x00611000u;
-        /* 0x05EE1E lea.l $24fe.l, a2 */
-        r->a[2] = 0x000024FEu;
-    } else if (type == 2u) {
-        /* 0x05EE28 (not counted: impossible, all the pictures used here are of type 1) */
-        return -1;
-    } else {
-        /* 0x05EDF8 (not counted: impossible, all the pictures used here are of type 1) */
-        return -1;
-    }
-    /* 0x05EE34 swap d1 */
-    r->d[1] = (r->d[1] << 16) | (r->d[1] >> 16);
-    /* 0x05EE36 tst.w d1 ; 0x05EE38 bmi.w $5ee46 */
-    d1hi = (int16_t)(r->d[1] & 0xFFFFu);
-    if (d1hi >= 0) {
-        /* 0x05EE3C movem.l a0-a1, -(a7) */
-        push_long(m, r, r->a[1]);
-        push_long(m, r, r->a[0]);
-        /* 0x05EE40 jsr (a2) */
-        push_long(m, r, 0x0005EE42u);
-        if (r->a[2] == 0x000024FEu) {
-            if (helper_0024FE(m, r) != 0) return -1;
-        } else {
-            return -1; /* not counted: impossible, all the pictures used here are of type 1 */
-        }
-        /* 0x05EE42 movem.l (a7)+, a0-a1 */
-        r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;
-        r->a[1] = rd32(m, r->a[7]); r->a[7] += 4u;
-    }
-    /* 0x05EE46 move.w $2(a0), d0 */
-    arg_w = rd16(m, r->a[0] + 2u);
-    r->d[0] = (r->d[0] & 0xFFFF0000u) | arg_w;
-    /* 0x05EE4A move.w d0, -(a7) */
-    push_word(m, r, arg_w);
-    /* 0x05EE4C moveq #$0, d0 */
-    r->d[0] = 0u;
-    /* 0x05EE4E move.w $4(a0), d0 */
-    off_w = rd16(m, r->a[0] + 4u);
-    r->d[0] = off_w;
-    /* 0x05EE52 adda.w d0, a1 */
-    r->a[1] = (uint32_t)((int32_t)r->a[1] + (int16_t)off_w);
-    /* 0x05EE54 move.l a1, -(a7) */
-    push_long(m, r, r->a[1]);
-    /* 0x05EE56 move.l $6(a0), d0 */
-    src_addr = rd32(m, r->a[0] + 6u);
-    r->d[0] = src_addr;
-    /* 0x05EE5A move.l d0, -(a7) */
-    push_long(m, r, src_addr);
-    /* 0x05EE5C tst.l $a(a0) ; 0x05EE60 bmi.w $5ee74 */
-    if ((int32_t)rd32(m, r->a[0] + 10u) >= 0) {
-        /* 0x05EE64 jsr $3fbe.l */
-        push_long(m, r, 0x0005EE6Au);
-        if (Kk_003FBE(m, r) != 0) return -1;
-    } else {
-        /* 0x05EE74 jsr $3f94.l */
-        push_long(m, r, 0x0005EE7Au);
-        if (Kk_003F94(m, r) != 0) return -1;
-    }
-    /* 0x05EE6A/0x05EE7A lea.l $a(a7), a7 */
-    r->a[7] += 10u;
-    /* 0x05EE6E/0x05EE7E movem.l (a7)+, d0-d1/a0 */
-    r->d[0] = rd32(m, r->a[7]); r->a[7] += 4u;
-    r->d[1] = rd32(m, r->a[7]); r->a[7] += 4u;
-    r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;
-    /* 0x05EE72/0x05EE82 rts */
-    r->a[7] += 4u;
-    return 0;
+    r->pc = 0x05EDCEu;
+    return Kk_05DBD6(m, r);
 }
 
 /* ROM 0x054D84: clear the 10 x 20 tile block that ends at 0x611750. */

@@ -490,7 +490,7 @@ L_069388:
     r->d[0] = r->d[0] - 0x00008000u;                                /* 0x06938A subi.l #$8000, d0 */
     if (r->d[0] == 0u) goto L_0693A6;                               /* 0x069390 beq.b $693a6 */
     wr32(m, a5 + 0x6782u, r->d[1]);                                 /* 0x069392 move.l d1, $6782(a5) */
-    if (call(m, r, 0x00069398u, r->a[0] == 0x0694F4u ? Kk_0694F4 : Kk_069530) < 0) return -1; /* 0x069396 jsr (a0)  <'NoneType' object is not subscriptable> */
+    if (call(m, r, 0x00069398u, r->a[0] == 0x0694F4u ? Kk_0694F4 : Kk_069530) < 0) return -1; /* 0x069396 jsr (a0) */
     return yield(m, r, 0x0001u, 0x000693A0u);                       /* 0x069398..0x06939C move.w #$1, -(a7) ; jsr $a86.w */
 L_0693A0:
     r->a[7] += 2u; goto L_069388;                                   /* 0x0693A0 addq.l #$2, a7 ; 0x0693A2 bra.w $69388 */
@@ -499,7 +499,7 @@ L_0693A6:
     r->d[0] = r->d[0] + 0x00008000u;                                /* 0x0693A8 addi.l #$8000, d0 */
     if (r->d[0] == 0x00030000u) goto L_0693CA;                      /* 0x0693AE..0x0693B4 cmpi.l #$30000, d0 ; beq.b $693ca */
     wr32(m, a5 + 0x6782u, r->d[1]);                                 /* 0x0693B6 move.l d1, $6782(a5) */
-    if (call(m, r, 0x000693BCu, r->a[0] == 0x0694F4u ? Kk_0694F4 : Kk_069530) < 0) return -1; /* 0x0693BA jsr (a0)  <'NoneType' object is not subscriptable> */
+    if (call(m, r, 0x000693BCu, r->a[0] == 0x0694F4u ? Kk_0694F4 : Kk_069530) < 0) return -1; /* 0x0693BA jsr (a0) */
     return yield(m, r, 0x0001u, 0x000693C4u);                       /* 0x0693BC..0x0693C0 move.w #$1, -(a7) ; jsr $a86.w */
 L_0693C4:
     r->a[7] += 2u; goto L_0693A6;                                   /* 0x0693C4 addq.l #$2, a7 ; 0x0693C6 bra.w $693a6 */

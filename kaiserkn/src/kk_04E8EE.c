@@ -3,12 +3,14 @@
 
 static uint32_t divs_w(int32_t num, int16_t den, uint32_t orig)
 {
-    if (den == 0) { /* never: a particle slot in use always holds $100 or more here; the CPU would trap */
+    if (den == 0) { /* the CPU would trap */
+        /* not counted: impossible, the only call divides by 0x100..0x17F (0x04E858..0x04E868) */
         return orig;
     }
     int32_t q = num / (int32_t)den;
     int32_t rem = num % (int32_t)den;
     if (q < -32768 || q > 32767) {
+        /* not counted: impossible, 0x10000 / 0x100 is the largest quotient */
         return orig;
     }
     return ((uint32_t)(uint16_t)(int16_t)rem << 16) | (uint16_t)(int16_t)q;

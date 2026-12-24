@@ -50,6 +50,7 @@ L_02EE40:
     r->pc = 0x02AC20u;
     if (Kk_02AC20(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
+    /* not counted: impossible, D2 is 0..0x87 here, nearer than the 0x96 asked, so the callee always waits: 0x02ABB0 reaches jsr $2a8a2 */
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_02EE4C:
     if (rd16(m, r->a[3] + 0x5Au) != 0xFu) return leave(r, 0x02E88Cu);  /* 0x02EE4C cmpi.w #$f, $5a(a3); 0x02EE52 bne.w $2e88c */

@@ -21,8 +21,8 @@ int Kk_04EF4C(const f3mem_t *m, f3regs_t *r)
         if ((rd8(m, a5 + 0x13A9u) & 1u) == 0u) {                   /* 0x04F040..0x04F046 btst.b #0,$13a9(a5) ; bne.w $4f104 */
             d0w = (uint16_t)(rd16(m, a2) + 1u);                    /* 0x04F04A..0x04F04C move.w (a2),d0 ; addq.w #1,d0 */
             if (d0w >= 0x00E0u) {                                  /* 0x04F04E..0x04F054 cmpi.w #$e0,d0 ; bcs.b $4f056 ; moveq #0,d0 */
-                d0 = 0u;
-                d0w = 0u;
+                /* 0x04F054 not counted: impossible, (A2) was just set to 4 (0x04F026), so D0 = 5; run in kk_04F040.c */
+                d0 = 0u; d0w = 0u;
             } else {
                 d0 = set_word(d0, d0w);
             }
@@ -74,18 +74,11 @@ int Kk_04EF4C(const f3mem_t *m, f3regs_t *r)
             wr32(m, a2 + 4u, rd32(m, a2 + 4u) + d1);               /* 0x04EFE2 add.l d1,$4(a2) */
             wr32(m, a2 + 8u, rd32(m, a2 + 8u) - 0x00002000u);      /* 0x04EFE6 subi.l #$2000,$8(a2) */
             if (rd32(m, a2 + 8u) == 0x00618000u) {                 /* 0x04EFEE..0x04EFF6 */
-                wr8(m, a2 + 0x1Du, (uint8_t)~rd8(m, a2 + 0x1Du));  /* 0x04EFF8 */
+                /* 0x04EFF8 not counted: impossible, $8(a2) was just set to 0x630000 (0x04EFB2) - 0x2000; run in kk_04EFC2.c */
+                wr8(m, a2 + 0x1Du, (uint8_t)~rd8(m, a2 + 0x1Du));
             }
             if ((int16_t)rd16(m, a2 + 8u) < 0x0060) {              /* 0x04EFFC..0x04F002 */
-                wr16(m, a2 + 2u, 0u);                              /* 0x04F006 */
-                if (rd8(m, a2 + 0x1Du) == 0u) {                    /* 0x04F00A..0x04F00E */
-                    wr8(m, a2 + 0x1Du, 0u);                        /* 0x04EECE */
-                    wr32(m, a2 - 0x0Cu, 0x0004EEDAu);              /* 0x04EED2 */
-                } else {
-                    wr8(m, a2 + 0x1Du, 0xFFu);                     /* 0x04EF40 */
-                    wr32(m, a2 - 0x0Cu, 0x0004EF4Cu);              /* 0x04EF44 */
-                }
-                return -1;                                         /* 0x04EEDA / 0x04EF4C (not counted: impossible, $8(a2) was just set to 0x630000 - 0x2000) */
+                return -1; /* 0x04F006..0x04F012 not counted: impossible, $8(a2) was just set to 0x630000 (0x04EFB2) - 0x2000, not below 0x600000; run in kk_04EFC2.c */
             }
         } else {
             d0 = 0xFFFF2000u;                                      /* 0x04EF76 move.l #$ffff2000,d0 */

@@ -6,10 +6,12 @@ int Kk_0208A8(const f3mem_t *m, f3regs_t *r)
     uint32_t a2;
     uint16_t v;
 
+    if (r->pc == 0x0208ACu) goto L_0208AC;
     if (r->pc == 0x0208E6u) goto L_0208E6;
     if (r->pc != 0x0208A8u) return -1;
 
     r->a[3] = 0x0002095Au;                             /* 0x0208A8 */
+L_0208AC:
     r->a[2] = rd32(m, r->a[7]);                        /* 0x0208AC */
     r->a[7] += 4u;
     a2 = r->a[2];

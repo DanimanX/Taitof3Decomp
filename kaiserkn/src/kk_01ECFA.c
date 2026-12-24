@@ -20,6 +20,7 @@ int Kk_01ECFA(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x01ED3Au: goto L_01ED3A;
     case 0x01EDA8u: goto L_01EDA8;
+    case 0x01EDBAu: r->pc = 0x005D4Au; return 0;                       /* 0x01EDBA jmp $5d4a.w */
     default: goto L_01ECFA;
     }
 L_01ECFA:

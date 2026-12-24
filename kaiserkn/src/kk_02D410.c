@@ -10,7 +10,8 @@
 
 int Kk_02D410(const f3mem_t *m, f3regs_t *r)
 {
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x02D48Au: goto L_02D48A;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02D432u: goto L_02D432;
     case 0x02D43Eu: goto L_02D43E;
     case 0x02D442u: goto L_02D442;          /* entered by a branch from another fragment */

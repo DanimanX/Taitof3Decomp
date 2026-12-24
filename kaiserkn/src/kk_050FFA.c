@@ -71,6 +71,7 @@ int Kk_050FFA(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0510A2u: goto L_0510A2;
     case 0x00050FFAu: goto L_050FFA;
     case 0x00051010u: goto L_051010;
     case 0x00051032u: goto L_051032;

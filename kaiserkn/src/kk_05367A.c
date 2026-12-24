@@ -177,6 +177,8 @@ int Kk_05367A(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0536ACu: goto L_0536AC;
+    case 0x053698u: goto L_053698;
     case 0x0005395Eu: goto L_05395E;
     case 0x0005367Au: goto L_05367A;
     case 0x0005376Cu: goto L_05376C;

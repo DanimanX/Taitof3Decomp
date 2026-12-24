@@ -42,7 +42,8 @@ static int s_03A526(const f3mem_t *m, f3regs_t *r)
 
 int Kk_03A2C4(const f3mem_t *m, f3regs_t *r)
 {
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x03A526u: return s_03A526(m, r);                          /* it always ends with a yield */
     case 0x03A2EEu: goto L_03A2EE;
     case 0x03A2F2u: goto L_03A2F2;
     case 0x03A304u: goto L_03A304;

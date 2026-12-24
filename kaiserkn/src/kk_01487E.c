@@ -8,6 +8,7 @@ int Kk_01487E(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint16_t d0w;
 
+    if (r->pc == 0x014836u) goto L_014836;
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x01487E movem.l (a7)+,d0 */
     r->a[7] += 4u;
     push_long(m, r, r->d[0]);                                      /* 0x014882 movem.l d0,-(a7) */
@@ -70,6 +71,7 @@ int Kk_01487E(const f3mem_t *m, f3regs_t *r)
         r->d[7] = 0xFFFFFFFEu;                                     /* 0x01498A moveq #$fe,d7 */
         wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x04u));      /* 0x01498C bclr.b #$2,$2(a2) ; 0x014992 bra.w $14836 */
     }
+L_014836:
     if (rd16(m, a2 + 0x5Eu) == 0u) {                               /* 0x014836..0x01483A tst.w $5e(a2) ; beq.b $14850 */
         r->pc = 0x014850u;
         return Kk_0147B8(m, r);                                    /* its entry 0x014850 */

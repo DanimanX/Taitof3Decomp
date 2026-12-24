@@ -29,6 +29,7 @@ int Kk_026818(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x026BB4u: goto L_026BB4;
     case 0x00026818u:
         goto L_026818;
     case 0x0002685Cu:
@@ -393,6 +394,7 @@ L_026BB2:
     /* DATA 0x026B7E-0x026BB1: step lengths in frames, FFFF-terminated, read at 0x026A36/0x026B2C */
     r->a[7] = r->a[6];                                                 /* 0x026BB2 unlk a6 */
     r->a[6] = rd32(m, r->a[7]); r->a[7] += 4u;
+L_026BB4:
     wr16(m, a5 + 0x40E4u, 0x5002u);                                    /* 0x026BB4 move.w #$5002, $40e4(a5) */
     wr16(m, a5 + 0x40E6u, 0x5005u);                                    /* 0x026BBA move.w #$5005, $40e6(a5) */
     wr16(m, a5 + 0x40E8u, 0x5008u);                                    /* 0x026BC0 move.w #$5008, $40e8(a5) */

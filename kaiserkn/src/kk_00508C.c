@@ -33,8 +33,18 @@ int Kk_00508C(const f3mem_t *m, f3regs_t *r)
         {0x6Bu, 0x005212u, Kk_000B56}, {0x6Cu, 0x00521Cu, Kk_000B56}, /* 0x00520A, 0x005214 */
     };
 
-    r->a[7] += 2u;                                                    /* 0x00508C */
-    for (unsigned i = 0; i < sizeof(cmd) / sizeof(cmd[0]); ++i) {
+    unsigned i = r->pc == 0x0050FAu ? 11u : 0u;                       /* 0x0050FA: after the call for slot 0x2D */
+
+    if (r->pc == 0x005082u) {
+        r->a[7] += 2u;                                                /* 0x005082 addq.l #$2, a7 */
+        push_word(m, r, 8u);                                          /* 0x005084 move.w #$8, -(a7) */
+        push_long(m, r, 0x00508Cu);                                   /* 0x005088 jsr $b56.w */
+        r->pc = 0x000B56u;
+        if (Kk_000B56(m, r) != 0) return -1;
+        if (r->pc == 0x000A86u) return 0;                             /* this task stopped its own group */
+    }
+    r->a[7] += 2u;                                                    /* 0x00508C ; 0x0050FA addq.l #$2, a7 */
+    for (; i < sizeof(cmd) / sizeof(cmd[0]); ++i) {
         push_word(m, r, cmd[i].slot);
         push_long(m, r, cmd[i].next);
         if (cmd[i].routine(m, r) != 0) return -1;

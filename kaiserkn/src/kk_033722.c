@@ -19,6 +19,7 @@ static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
 int Kk_033722(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x03374Cu: goto L_03374C;
     case 0x0336B6u: goto L_0336B6;   /* other entry of this span */
     case 0x033736u: goto L_033736;
     case 0x033754u: goto L_033754;
@@ -41,6 +42,7 @@ L_033736:
     if ((uint16_t)r->d[4] == 0u) return leave(r, 0x030FBCu);           /* 0x033738 beq.w $30fbc */
     if ((uint16_t)r->d[2] > rd16(m, r->a[0] + 2u)) goto L_033726;      /* 0x03373C cmp.w $2(a0), d2; 0x033740 bhi.w $33726 */
     if ((uint16_t)r->d[3] > rd16(m, r->a[0] + 4u)) goto L_033726;      /* 0x033744 cmp.w $4(a0), d3; 0x033748 bhi.w $33726 */
+L_03374C:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));                     /* 0x03374C move.w (a0), d0 */
     push_long(m, r, 0x033754u);                                        /* 0x03374E jsr $2a96a.l */
     r->pc = 0x02A96Au;

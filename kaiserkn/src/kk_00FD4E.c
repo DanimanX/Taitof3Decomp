@@ -33,6 +33,7 @@ int Kk_00FD4E(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x00FE6Cu: goto L_00FE6C;
+    case 0x007C68u: return sub_007C68(m, r);
     default: break;
     }
 L_00FD4E:

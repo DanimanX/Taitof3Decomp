@@ -5,6 +5,7 @@ int Kk_014898(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x0148B2u) goto L_0148B2;
     if ((int32_t)rd32(m, a2 + 0x08u) > 0) goto L_0148B2;               /* 0x014898..0x01489C tst.l $8(a2) ; bgt.b $148b2 */
     wr32(m, a2 + 0x3Cu, 0u);                                           /* 0x01489E clr.l $3c(a2) */
     wr32(m, a2 + 0x40u, 0u);                                           /* 0x0148A2 clr.l $40(a2) */

@@ -71,6 +71,7 @@ int Kk_023A9E(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x023D52u: goto L_023D52;
     case 0x00023A9Eu: goto L_023A9E;
     case 0x00024688u: return sKk_024688(m, r) < 0 ? -1 : 0;           /* the shared animation step itself */
     case 0x00023ADCu: goto L_023ADC;

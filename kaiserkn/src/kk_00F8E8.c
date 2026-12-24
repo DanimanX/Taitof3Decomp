@@ -54,6 +54,7 @@ int Kk_00F8E8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x00605Au) return sKk_00605A(m, r);
     wr32(m, a2 + 0xB8u, 0x0000F940u);                              /* 0x00F8E8 move.l #$f940,$b8(a2) */
     wr16(m, a2 + 0x5Au, 0x0010u);                                  /* 0x00F8F0 move.w #$10,$5a(a2) */
     wr16(m, a2 + 0x10u, 0x000Cu);                                  /* 0x00F8F6 move.w #$c,$10(a2) */

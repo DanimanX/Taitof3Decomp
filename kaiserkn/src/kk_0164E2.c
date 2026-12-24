@@ -372,6 +372,7 @@ int Kk_0164E2(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a4;
 
+    if (r->pc == 0x01652Au) goto L_01652A;
     if (r->pc != 0x0164E2u)
         return -1;
 
@@ -403,6 +404,7 @@ int Kk_0164E2(const f3mem_t *m, f3regs_t *r)
     r->d[7] = 0u;                                                  /* 0x016528 moveq #$0, d7 */
 
     for (;;) {
+L_01652A:
         if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x01652A..0x01652E tst.w $5e(a2) ; bne.w $16622 */
             wr8(m, a2 + 2u, rd8(m, a2 + 2u) & (uint8_t)~8u);       /* 0x016622 bclr.b #$3, $2(a2) */
             wr16(m, a2 + 0x5Cu, 0u);                               /* 0x016628 clr.w $5c(a2) */

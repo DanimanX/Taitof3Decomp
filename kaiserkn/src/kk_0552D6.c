@@ -49,6 +49,7 @@ int Kk_0552D6(const f3mem_t *m, f3regs_t *r)
     uint32_t target;
 
     switch (r->pc) {
+    case 0x055310u: goto L_055310;
     case 0x000552D6u: goto L_0552D6;
     case 0x000552DEu: goto L_0552DE;
     case 0x00055304u: goto L_055304;

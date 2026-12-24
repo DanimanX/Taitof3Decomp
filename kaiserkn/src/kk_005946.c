@@ -15,7 +15,8 @@ int Kk_005946(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) return 0;
         if (r->pc != 0x005960u && r->pc != 0x00597Au && r->pc != 0x005A02u) return 0;   /* rts to another caller of 0x0066DE */
     }
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x005A0Cu: goto L_005A0C;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x005960u: goto L_005960;          /* forward and back */
     case 0x00597Au: goto L_00597A;          /* forward and back */
     case 0x005A02u: goto L_005A02;
@@ -70,6 +71,7 @@ L_0059F8:
 L_005A02:
     wr16(m, r->a[2] + 0xA2u, rd16(m, r->a[2] + 0x62u));              /* 0x005A02 move.w $62(a2), $a2(a2) */
     r->a[0] = rd32(m, r->a[2] + 0x78u);                              /* 0x005A08 movea.l $78(a2), a0 */
+L_005A0C:
     r->pc = r->a[0];                                                 /* 0x005A0C jmp (a0) */
     return 0;
 }

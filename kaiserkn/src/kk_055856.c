@@ -49,6 +49,11 @@ int Kk_055856(const f3mem_t *m, f3regs_t *r)
 {
     int y;
 
+    if (r->pc == 0x05586Eu) {                               /* 0x05586E rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
+    }
     if (r->pc != 0x00055856u)
         return -1;
 

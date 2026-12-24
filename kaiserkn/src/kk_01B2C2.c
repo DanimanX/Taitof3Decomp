@@ -6,7 +6,9 @@ int Kk_01B2C2(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint16_t d0w;
 
-    switch (r->pc) {                                               /* five strengths, one entry each */
+    switch (r->pc) {
+    case 0x01B452u: goto L_01B452;
+    case 0x01B370u: goto L_01B370;                                               /* five strengths, one entry each */
     case 0x01B2CEu:
         wr16(m, a2 + 0x5Au, 0x0054u);                              /* 0x01B2CE move.w #$54,$5a(a2) */
         r->d[6] = set_word(r->d[6], 0x0033u);                      /* 0x01B2D4..0x01B2D8 move.w #$33,d6 ; bra.b $1b2fc */
@@ -78,11 +80,13 @@ L_01B2FC:
     r->d[7] = 0u;                                                  /* 0x01B368 moveq #$0,d7 */
     wr16(m, a2 + 0x6Au, 0x00A3u);                                  /* 0x01B36A move.w #$a3,$6a(a2) */
 
+L_01B370:
     if (rd16(m, a2 + 0x5Eu) == 0u) {                               /* 0x01B370..0x01B374 tst.w $5e(a2) ; bne.w $1b452 */
         r->pc = 0x0001B378u;
         return Kk_01B378(m, r);                                    /* frame loop body (own file, own captures) */
     }
 
+L_01B452:
     wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x08u));          /* 0x01B452 bclr.b #$3,$3(a2) */
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x01B458 clr.w $5e(a2) */
     wr16(m, a2 + 0x5Cu, 0u);                                       /* 0x01B45C clr.w $5c(a2) */

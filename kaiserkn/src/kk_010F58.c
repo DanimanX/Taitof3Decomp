@@ -5,7 +5,10 @@ int Kk_010F58(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x010F6Cu) goto L_010F6C;
+    if (r->pc == 0x010F5Au) goto L_010F5A;
     if ((r->sr & 0x0004u) != 0u) {                                 /* 0x010F58 bne.b $10f6c */
+L_010F5A:;
         uint8_t d0b = rd8(m, a2 + 0x67u);                          /* 0x010F5A move.b $67(a2), d0 */
         d0b = (uint8_t)(~d0b);                                     /* 0x010F5E not.b d0 */
         d0b &= 0x0Fu;                                              /* 0x010F60 andi.b #$f, d0 */
@@ -15,6 +18,7 @@ int Kk_010F58(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+L_010F6C:
     push_long(m, r, r->d[0]);                                      /* 0x010F6C movem.l d0, -(a7) */
     r->d[0] = set_word(r->d[0], 0x00B2u);                          /* 0x010F70 move.w #$b2, d0 */
     push_long(m, r, 0x00010F7Au);                                  /* 0x010F74 jsr $7c16.l */

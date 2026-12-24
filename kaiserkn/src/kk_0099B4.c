@@ -14,6 +14,11 @@
 int Kk_0099B4(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x0099D2u:                                                    /* 0x0099D2 rts */
+    case 0x0099D6u:                                                    /* 0x0099D6 rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
     case 0x0099B4u:
         r->a[0] = r->a[5] - 0x7E9Eu;                                   /* 0x0099B4 lea.l -$7e9e(a5),a0 */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | 0x002Fu;                   /* 0x0099B8 move.w #$2f,d0 */

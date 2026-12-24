@@ -33,12 +33,16 @@ int Kk_014CFA(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x014E7Au: goto L_014E7A;
+    case 0x014E54u: goto L_014E54;
+    case 0x014D00u: goto L_014D00;
     case 0x014E34u: goto L_014E34;
     case 0x014EDEu: goto L_014EDE;
     default: goto L_014CFA;
     }
 L_014CFA:
     wr16(m, a2 + 0x5Au, 0x005Au);                                      /* 0x014CFA move.w #$5a, $5a(a2) */
+L_014D00:
     push_long(m, r, 0x014D04u);                                        /* 0x014D00 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
     if (play_sound(m, r, 0x1Du, 0x014D12u) < 0) return -1;             /* 0x014D04..0x014D12 jsr $7c16.l, sound 0x1D */

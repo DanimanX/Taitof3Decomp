@@ -19,6 +19,7 @@ int Kk_017DF4(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x017E0Au: goto L_017E0A;
     case 0x017E04u: goto L_017E04;
     case 0x017E66u: goto L_017E66;
     case 0x017EAEu: goto L_017EAE;

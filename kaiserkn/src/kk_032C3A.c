@@ -48,6 +48,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_032C3A(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x032C46u: goto L_032C46;
     case 0x032C5Au: goto L_032C5A;
     case 0x032C80u: goto L_032C80;
     case 0x032C98u: goto L_032C98;
@@ -59,6 +60,7 @@ L_032C3A:
     push_long(m, r, 0x032C3Eu);                                        /* 0x032C3A jsr $1ff4.w */
     if (s_001FF4(m, r) < 0) return -1;
     if ((r->d[0] & 0x1u) == 0u) goto L_032C84;                         /* 0x032C3E btst.b #$0, d0; 0x032C42 beq.w $32c84 */
+L_032C46:
     if ((uint16_t)r->d[2] > 0x64u) return leave(r, 0x030FBCu);         /* 0x032C46 cmpi.w #$64, d2; 0x032C4A bhi.w $30fbc */
 L_032C4E:
     r->d[0] = 0xC00042u;                                               /* 0x032C4E move.l #$c00042, d0 */

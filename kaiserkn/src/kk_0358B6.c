@@ -19,6 +19,7 @@ static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
 int Kk_0358B6(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x0358E2u: goto L_0358E2;
     case 0x0358DAu: goto L_0358DA;
     case 0x0358EEu: goto L_0358EE;
     case 0x03590Cu: goto L_03590C;

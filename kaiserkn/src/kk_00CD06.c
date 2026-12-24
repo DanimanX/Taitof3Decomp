@@ -9,6 +9,8 @@ int Kk_00CD06(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
     int32_t idx;
 
+    if (r->pc == 0x00CD80u) { d0w = (uint16_t)r->d[0]; goto L_00CD80; }
+
     wr16(m, a2 + 0x5Au, 0u);                                       /* 0x00CD06 clr.w $5a(a2) */
     wr16(m, a2 + 0x5Cu, 0u);                                       /* 0x00CD0A clr.w $5c(a2) */
     wr16(m, a2 + 0x10u, 0x0009u);                                  /* 0x00CD0E move.w #$9, $10(a2) */
@@ -56,6 +58,7 @@ int Kk_00CD06(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x12u, (uint16_t)(rd16(m, a2 + 0x12u) + 2u)); /* 0x00CD7C addq.w #$2, $12(a2) */
     }
 
+L_00CD80:
     wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x00CD80 clr.w $5e(a2) */
     d0w = (uint16_t)(d0w - 1u);                                    /* 0x00CD84 subq.w #$1, d0 */
     r->d[0] = set_word(r->d[0], d0w);

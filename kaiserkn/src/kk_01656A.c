@@ -18,6 +18,7 @@ int Kk_01656A(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x016610u: goto L_016610;
     case 0x0165A4u: goto L_0165A4;
     case 0x01661Au: goto L_01661A;
     default: goto L_01656A;
@@ -57,6 +58,7 @@ L_0165CC:
     r->a[7] += 0x6u;                                                   /* 0x0165F6 addq.l #$6, a7 */
     wr8(m, a2 + 0x02u, (uint8_t)(rd8(m, a2 + 0x02u) | 0x08u));         /* 0x0165F8 bset.b #$3, $2(a2) */
     if (play_sound(m, r, 0x8Eu, 0x01660Cu) < 0) return -1;             /* 0x0165FE..0x01660C jsr $7c16.l, sound 0x8E */
+L_016610:
     r->d[7] = 0xFFFFFFFFu;                                             /* 0x016610 moveq #$ff, d7 */
 L_016612:
     push_long(m, r, r->d[6]);                                          /* 0x016612 movem.l d6, -(a7) */

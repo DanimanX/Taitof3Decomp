@@ -91,6 +91,7 @@ int Kk_04D8C4(const f3mem_t *m, f3regs_t *r)
     uint32_t a0;
     uint16_t val;
 
+    if (r->pc == 0x002D2Cu) { if (sKk_002D2C(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     wr16(m, a2 - 4u, 0x0002u);                                     /* 0x04D8C4 move.w #$2,-$4(a2) */
     wr32(m, a2 - 0x0Cu, 0x0004D8ECu);                              /* 0x04D8CA move.l #$4d8ec,-$c(a2) */
     a0 = rd32(m, a2 - 8u);                                         /* 0x04D8D2 movea.l -$8(a2),a0 */

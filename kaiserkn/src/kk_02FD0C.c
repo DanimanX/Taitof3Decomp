@@ -12,7 +12,8 @@ static inline uint32_t set_byte(uint32_t reg, uint8_t b) { return (reg & 0xFFFFF
 
 int Kk_02FD0C(const f3mem_t *m, f3regs_t *r)
 {
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x02FD90u: goto L_02FD90;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02FD52u: goto L_02FD52;
     case 0x02FD72u: goto L_02FD72;
     case 0x02FD7Au: goto L_02FD7A;

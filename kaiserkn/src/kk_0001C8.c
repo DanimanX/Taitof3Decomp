@@ -54,6 +54,7 @@ int Kk_0001C8(const f3mem_t *m, f3regs_t *r)
     f3mem_t inputs = *m;
 
     switch (r->pc) {
+    case 0x000238u: goto L_000238;
     case 0x000234u: goto L_000234;
     case 0x000252u: goto L_000252;
     case 0x000258u: goto L_000258;
@@ -107,6 +108,7 @@ int Kk_0001C8(const f3mem_t *m, f3regs_t *r)
 
 L_000234:
     r->a[0] = a5 - 0x7F00u;                      /* 0x000234 lea -$7f00(a5),a0 */
+L_000238:
     r->a[7] = r->a[0];                           /* 0x000238 move a0,usp ; 0x00023A move #0,sr: A7 is the user stack now */
     /* 0x00023E, 0x000240, 0x000242: nop */
     push_word(m, r, 0u);                         /* 0x000244 move.w #0,-(a7) */

@@ -42,6 +42,7 @@ int Kk_087604(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x087514u: { if (sKk_087514(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0x087604u: goto L_087604;
     case 0x08761Au: goto L_08761A;
     case 0x087628u: goto L_087628;

@@ -274,6 +274,7 @@ int Kk_04D7E2(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w, d1w, d2w, d3w, d4w;
     uint32_t d0, d1, a0, target1, target2;
 
+    if (r->pc == 0x04D564u) { if (sKk_04D564(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     if (r->pc == 0x0004D51Au) {                                    /* the callback that no table refers to, called alone */
         const uint32_t ret = rd32(m, sp);
         if (sKk_04D45C(m, r, 0x0004D51Au) < 0) return -1;

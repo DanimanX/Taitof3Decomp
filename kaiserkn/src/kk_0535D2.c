@@ -103,6 +103,7 @@ int Kk_0535D2(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0535DAu: goto L_0535DA;
     case 0x000535D2u: goto L_0535D2;
     case 0x0005360Cu: goto L_05360C;
     default: return -1;
@@ -111,6 +112,7 @@ int Kk_0535D2(const f3mem_t *m, f3regs_t *r)
 L_0535D2:
     r->a[7] += 2u;                                                 /* 0x0535D2 addq.l #$2, a7 */
     wr8(m, a5 + 0x6316u, (uint8_t)(rd8(m, a5 + 0x6316u) | 0x02u)); /* 0x0535D4 bset.b #$1, $6316(a5) */
+L_0535DA:
     wr16(m, a5 - 0x1E96u, 0x0000u);                                /* 0x0535DA clr.w -$1e96(a5) */
 
     push_long(m, r, 0x000535E4u);                                  /* 0x0535DE jsr $262a.l */

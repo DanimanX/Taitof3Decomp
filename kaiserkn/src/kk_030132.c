@@ -11,6 +11,7 @@ static int leave(f3regs_t *r, uint32_t pc)
 int Kk_030132(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x030166u: goto L_030166;
     case 0x030196u: goto L_030196;
     default: goto L_030132;
     }
@@ -28,6 +29,7 @@ L_030132:
     if ((int16_t)r->d[0] <= 0xA0) {                                    /* 0x03015A cmpi.w #$a0, d0; 0x03015E bgt.b $30166 */
         if ((int16_t)r->d[0] >= 0) return leave(r, 0x02FDDEu);         /* 0x030160 tst.w d0; 0x030162 bpl.w $2fdde */
     }
+L_030166:
     if ((int32_t)r->d[6] < 0) return leave(r, 0x03019Au);              /* 0x030166 tst.l d6; 0x030168 bmi.b $3019a */
     if ((r->d[6] & 0x4000000u) != 0u) return leave(r, 0x02FDDEu);      /* 0x03016A btst.b #$1a, d6; 0x03016E bne.w $2fdde */
     if ((uint16_t)r->d[2] > 0x48u) return leave(r, 0x02FDDEu);         /* 0x030172 cmpi.w #$48, d2; 0x030176 bhi.w $2fdde */

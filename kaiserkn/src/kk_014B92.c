@@ -23,6 +23,8 @@ int Kk_014B92(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x014C1Eu) goto L_014C1E;
+    if (r->pc == 0x014BC4u) goto L_014BC4;
     if (r->pc == 0x014BACu) {                                      /* the strong version of the move */
         r->d[5] = 0x00060000u;                                     /* 0x014BAC move.l #$60000,d5 */
         r->d[6] = 0xFFFFE000u;                                     /* 0x014BB2 move.l #$ffffe000,d6 */
@@ -68,6 +70,7 @@ L_014BC4:
     if (Kk_0076F0(m, r) < 0)
         return -1;
 
+L_014C1E:
     if (rd8(m, r->a[4] + 6u) == 0u) {                              /* 0x014C1E tst.b $6(a4) ; 0x014C22 bne.b $14c32 */
         push_long(m, r, r->d[6]);                                  /* 0x014C24 movem.l d5-d6,-(a7) */
         push_long(m, r, r->d[5]);

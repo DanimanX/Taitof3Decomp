@@ -19,5 +19,6 @@ static int sKk_009424(const f3mem_t *m, f3regs_t *r)
 
 int Kk_00873E(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x009424u) { if (sKk_009424(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     return sKk_009424(m, r);                                    /* 0x00873E jmp $9424(pc) */
 }

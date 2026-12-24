@@ -14,6 +14,7 @@ static int kill_04D2D4(const f3mem_t *m, f3regs_t *r)
 
 int Kk_04D2DE(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0004D2D4u) return kill_04D2D4(m, r);
     if (r->pc == 0x0004D2ECu) goto L_04D2EC;
     r->d[1] = r->d[1] - 0x00006000u;                                    /* 0x04D2DE subi.l #$6000,d1 */
     r->d[2] = r->d[2] + r->d[0];                                        /* 0x04D2E4 add.l d0,d2 */

@@ -92,6 +92,8 @@ int Kk_054356(const f3mem_t *m, f3regs_t *r)
     int negative;
 
     switch (r->pc) {
+    case 0x054514u: goto L_054514;
+    case 0x0544F4u: goto L_0544F4;
     case 0x0544E6u: goto L_0544E6;
     case 0x0544C4u: goto L_0544C4;
     case 0x054408u: goto L_054408;
@@ -291,6 +293,7 @@ L_0544E6:
 L_0544EE:
     r->a[7] += 2u;                                                     /* 0x0544EE addq.l #$2, a7 */
     if ((int16_t)r->d[0] >= 0) goto L_0544DC;                          /* 0x0544F0..0x0544F2 tst.w d0 ; bpl.b $544dc */
+L_0544F4:
     wr8(m, a5 + 0x6316u, (uint8_t)(rd8(m, a5 + 0x6316u) | 0x80u));     /* 0x0544F4 bset.b #$7, $6316(a5) */
 L_0544FA:
     push_word(m, r, 0x0001u);                                          /* 0x0544FA move.w #$1, -(a7) */

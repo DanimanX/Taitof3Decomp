@@ -118,6 +118,7 @@ int Kk_02404C(const f3mem_t *m, f3regs_t *r)
     case 0x02415Eu:
     case 0x024186u:
     case 0x0244D6u: caller = r->pc; goto returned;
+    case 0x02418Eu: goto L_02418E;                                    /* from the state restart in Kk_0241DC */
     case 0x0241BEu: goto L_0241BE;
     case 0x02404Cu: break;
     case 0x0240B4u: goto L_0240B4;

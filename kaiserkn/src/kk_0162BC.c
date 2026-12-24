@@ -29,6 +29,7 @@ static int replace_task(const f3mem_t *m, f3regs_t *r)
 int Kk_0162BC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2], a3 = r->a[3];
+    if (r->pc == 0x016494u) goto L_016494;
     if (r->pc == 0x01649Cu) goto L_01649C;                           /* back from the call, which yielded */
     wr16(m, a2 + 0x5Au, 0x5Bu);                        /* 0x0162BC */
     push_long(m, r, 0x0162C6u);                        /* 0x0162C2 */
@@ -136,6 +137,7 @@ update_pose:
             }
         }
 
+L_016494:
         push_long(m, r, a3);                               /* 0x016494 movem.l d6/a1/a3,-(sp) */
         push_long(m, r, r->a[1]);
         push_long(m, r, r->d[6]);

@@ -12,6 +12,10 @@ int Kk_0302E0(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x030320u: goto L_030320;
+    case 0x030324u:                                                    /* 0x030324 rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
     default: goto L_0302E0;
     }
 

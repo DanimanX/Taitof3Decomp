@@ -30,7 +30,9 @@ int Kk_00E48A(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) return 0;
         if (r->pc != 0x00E508u && r->pc != 0x00E59Cu) return 0;   /* rts to another caller of 0x0066DE */
     }
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x00E546u: goto L_00E546;
+    case 0x00E540u: goto L_00E540;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x00E508u: goto L_00E508;
     case 0x00E59Cu: goto L_00E59C;
     default: break;
@@ -84,6 +86,7 @@ L_00E50E:
     wr16(m, r->a[2] + 0xC4u, 0x40u);                                 /* 0x00E52A move.w #$40, $c4(a2) */
     wr32(m, r->a[5] + 0x615Au, 0x10u);                               /* 0x00E530 move.l #$10, $615a(a5) */
     if ((rd8(m, r->a[2] + 0xCu) & 1u) == 0u) goto L_00E546;          /* 0x00E538 btst.b #$0, $c(a2) ; 0x00E53E beq.b $e546 */
+L_00E540:
     wr16(m, r->a[2] + 0xC4u, 0xC0u);                                 /* 0x00E540 move.w #$c0, $c4(a2) */
 L_00E546:
     if ((rd8(m, r->a[2] + 0xCu) & 1u) == 0u) goto L_00E554;          /* 0x00E546 btst.b #$0, $c(a2) ; 0x00E54C beq.b $e554 */

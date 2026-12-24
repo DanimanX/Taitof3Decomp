@@ -136,6 +136,7 @@ L_05EE74:
 
 int Kk_05DBD6(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x05EDCEu) { if (sKk_05EDCE(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     push_long(m, r, r->a[2]);                                       /* 0x05DBD6 movem.l d1-d3/a0-a2, -(a7) */
     push_long(m, r, r->a[1]);
     push_long(m, r, r->a[0]);

@@ -5,7 +5,9 @@ int Kk_005CB4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x005B72u) goto L_005B72;
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x005CB4..0x005CBA btst.b #$7,$0(a2) ; beq.w $5b72 */
+L_005B72:
         return Kk_005B7A(m, r);                                    /* 0x005B72 moveq #$4,d7 ; bra.b $5b7c */
     }
 

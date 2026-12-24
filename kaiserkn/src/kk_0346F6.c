@@ -34,6 +34,7 @@ static int s_033A20(const f3mem_t *m, f3regs_t *r)
 int Kk_0346F6(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x0346FAu: goto L_0346FA;
     case 0x03470Au: goto L_03470A;
     case 0x034756u: goto L_034756;
     default: goto L_0346F6;

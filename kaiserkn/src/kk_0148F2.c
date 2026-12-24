@@ -27,6 +27,8 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
     uint32_t a3 = r->a[3];
     uint16_t d0w;
 
+    if (r->pc == 0x014976u) goto L_014976;
+    if (r->pc == 0x01491Eu) goto L_01491E;
     if (r->pc == 0x01497Eu) goto L_01497E;                           /* back from the call, which yielded */
     wr16(m, a3 + 8u, (uint16_t)r->d[0]);                           /* 0x0148F2 move.w d0, $8(a3) */
     r->d[0] = set_word(r->d[0], 0x0032u);                          /* 0x0148F6 move.w #$32, d0 */
@@ -51,6 +53,7 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
     r->d[7] = 0xFFFFFFFFu;                                         /* 0x014918 moveq #$ff, d7 */
     wr8(m, r->a[5] + 0x3C25u, 0xFFu);                              /* 0x01491A st.b $3c25(a5) */
 
+L_01491E:
     d0w = rd16(m, r->a[4]);                                        /* 0x01491E move.w $0(a4), d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w == rd16(m, a2 + 0x62u)) {                              /* 0x014922..0x014926 */
@@ -85,6 +88,7 @@ int Kk_0148F2(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x1Cu, rd16(m, a2 + 0xBCu));                  /* 0x014970 move.w $bc(a2), $1c(a2) */
     }
 
+L_014976:
     push_long(m, r, r->a[3]);                                      /* 0x014976 movem.l d6/a1/a3, -(a7) */
     push_long(m, r, r->a[1]);
     push_long(m, r, r->d[6]);

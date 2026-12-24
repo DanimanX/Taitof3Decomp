@@ -16,6 +16,7 @@ int Kk_012E74(const f3mem_t *m, f3regs_t *r)
 
     /* This ROM has 3 (not 1) at 0x1FFFFE, so the game never runs 0x012E8A-0x012EA4: captures enter there through r->pc. */
     switch (r->pc) {
+    case 0x001FF4u: { if (random_long(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0x012E8Au: goto L_012E8A;
     case 0x012E90u: goto L_012E90;
     case 0x012E9Cu: goto L_012E9C;

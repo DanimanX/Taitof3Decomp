@@ -90,7 +90,8 @@ int Kk_006150(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) return 0;
         if (r->pc != 0x0062F4u) return 0;   /* rts to another caller of 0x0066DE */
     }
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x0061A8u: goto L_0061A8;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x0062F4u: goto L_0062F4;
     default: break;
     }

@@ -19,6 +19,7 @@ int Kk_01E870(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01E948u: goto L_01E948;
     case 0x01E8BAu: goto L_01E8BA;
     case 0x01E8ECu: goto L_01E8EC;
     case 0x01E924u: goto L_01E924;

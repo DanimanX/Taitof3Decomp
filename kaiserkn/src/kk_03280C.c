@@ -20,6 +20,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_03280C(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x032840u: goto L_032840;
     case 0x03282Eu: goto L_03282E;
     case 0x03284Au: goto L_03284A;
     case 0x032854u: goto L_032854;
@@ -43,6 +44,7 @@ L_03282E:
         if ((uint8_t)r->d[0] != 0u) {                                  /* 0x032838 beq.w $32840 */
             goto L_032854;                                             /* 0x03283C bra.w $32854 */
         }
+L_032840:
         r->d[0] = set_word(r->d[0], 0x10u);                            /* 0x032840 move.w #$10, d0 */
         push_long(m, r, 0x03284Au);                                    /* 0x032844 jsr $2a96a.l */
         return leave(r, 0x02A96Au);

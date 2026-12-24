@@ -87,6 +87,7 @@ int Kk_012AD0(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x0131F6u: goto L_0131F6;
     case 0x005BEEu: goto L_005BEE;
     default: goto L_012AD0;
     }

@@ -231,6 +231,7 @@ int Kk_0136E2(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     switch (r->pc) {
+    case 0x0136EAu: goto L_0136EA;
     case 0x0136E2u: goto L_0136E2;
     case 0x013774u: goto L_013774;
     default: return -1;
@@ -239,6 +240,7 @@ int Kk_0136E2(const f3mem_t *m, f3regs_t *r)
 L_0136E2:
     wr16(m, a2 + 0x5Au, 0x62u);                  /* 0x0136E2 move.w */
     r->d[7] = 5u;                                /* 0x0136E8 moveq */
+L_0136EA:
     push_long(m, r, 0x0136EEu);                  /* 0x0136EA jsr $66d0 */
     if (Kk_0066D0(m, r) < 0) return -1;
     wr32(m, a2 + 0x34u, 0u);                    /* 0x0136EE clr.l */

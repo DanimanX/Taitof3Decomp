@@ -29,7 +29,8 @@ int Kk_00DD2C(const f3mem_t *m, f3regs_t *r)
         if (r->pc != 0x00DD52u && r->pc != 0x00DD70u && r->pc != 0x00DD88u && r->pc != 0x00DD9Cu &&
             r->pc != 0x00DE10u) return 0;   /* rts to another caller of 0x0066DE */
     }
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x00DD9Eu: goto L_00DD9E;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x00DD52u: goto L_00DD52;          /* other speeds, or shared part */
     case 0x00DD70u: goto L_00DD70;          /* other speeds, or shared part */
     case 0x00DD88u: goto L_00DD88;          /* other speeds, or shared part */

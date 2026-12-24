@@ -21,6 +21,7 @@ int Kk_03B500(const f3mem_t *m, f3regs_t *r)
     int borrow;
 
     switch (r->pc) {
+    case 0x03B692u: goto L_03B692;
     case 0x03B52Au: goto L_03B52A;   /* other entry of this span */
     case 0x03B55Eu: goto L_03B55E;   /* other entry of this span */
     case 0x03B572u: goto L_03B572;   /* other entry of this span */

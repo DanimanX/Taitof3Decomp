@@ -241,6 +241,7 @@ int Kk_086D18(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x096ED4u: { if (sKk_096ED4(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0u:
     case 0x086D18u:
         goto L_086D18;

@@ -6,6 +6,10 @@ int Kk_04D024(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x04D024u: goto L_04D024;
     case 0x04D032u: goto L_04D032;
+    case 0x04D044u:                                                  /* 0x04D044 rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
     default: return -1;
     }
 

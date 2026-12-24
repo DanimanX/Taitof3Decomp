@@ -70,6 +70,7 @@ int Kk_0115F0(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x0117D6u: goto L_0117D6;
     case 0x0117DEu: goto L_0117DE;
     default: goto L_0115F0;
     }

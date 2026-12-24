@@ -10,7 +10,8 @@
 
 int Kk_02E4F4(const f3mem_t *m, f3regs_t *r)
 {
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x02E83Eu: goto L_02E83E;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02E514u: goto L_02E514;
     case 0x02E538u: goto L_02E538;
     case 0x02E550u: goto L_02E550;

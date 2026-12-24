@@ -7,6 +7,10 @@ int Kk_0640CE(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w, d1w;
 
     switch (r->pc) {
+    case 0x064102u:                                                /* 0x064102 rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
     case 0x000640CEu:
         goto L_0640CE;
     case 0x000640FCu:

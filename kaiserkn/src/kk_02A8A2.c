@@ -38,7 +38,8 @@ static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
 
 int Kk_02A8A2(const f3mem_t *m, f3regs_t *r)
 {
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x02A8BEu: goto L_02A8BE;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02A8B6u: goto L_02A8B6;
     case 0x02A8B2u: goto L_02A8B2;
     case 0x02A8AAu: goto L_02A8AA;
@@ -58,6 +59,7 @@ L_02A8B2:
 L_02A8B6:
     r->d[7] = rd32(m, r->a[2]);                                      /* 0x02A8B6 move.l $0(a2), d7 */
     r->d[6] = rd32(m, r->a[3]);                                      /* 0x02A8BA move.l $0(a3), d6 */
+L_02A8BE:
     if ((r->d[6] & 0x400u) != 0u) goto L_02A8CC;                     /* 0x02A8BE btst.b #$a, d6 ; 0x02A8C2 bne.b $2a8cc */
     if ((r->d[7] & 0x1000u) != 0u) { r->pc = 0x02A83Cu; return 0; }  /* 0x02A8C4 btst.b #$c, d7 ; 0x02A8C8 bne.w $2a83c */
 L_02A8CC:

@@ -34,6 +34,7 @@ int Kk_0540CA(const f3mem_t *m, f3regs_t *r)
     int i;
 
     switch (r->pc) {
+    case 0x0028A2u: goto L_0028A2;
     case 0x0540CAu: goto L_0540CA;
     case 0x0028A0u: goto L_0028A0; /* wait loop of 0x0028A2, after its yield */
     case 0x0540E8u: goto L_0540E8;

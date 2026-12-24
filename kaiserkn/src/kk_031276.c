@@ -26,6 +26,7 @@ static int rts(const f3mem_t *m, f3regs_t *r)
 int Kk_031276(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x031328u: goto L_031328;
     case 0x0312BCu: goto L_0312BC;   /* other entry of this span */
     case 0x03130Eu: goto L_03130E;   /* other entry of this span */
     case 0x0312B8u: return leave(r, 0x032C3Au);                        /* 0x0312B8 bra.w $32c3a ; dead code, no reference in the ROM: the game never gets here */
@@ -93,6 +94,7 @@ L_031320:
         if ((r->sr & 8u) == 0u) {                                      /* 0x031322 bmi.b $31328 */
             goto L_031312;                                             /* 0x031324 bra.w $31312 */
         }
+L_031328:
         r->a[0] = rd32(m, r->a[2] + 0x134u);                           /* 0x031328 movea.l $134(a2), a0 */
         r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));                 /* 0x03132C move.w (a0), d0 */
         r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0xFFFFu));    /* 0x03132E andi.w #$ffff, d0 */

@@ -30,6 +30,7 @@ int Kk_053964(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x05398Au: goto L_05398A;
     case 0x00053964u: goto L_053964;
     case 0x00053968u: goto L_053968;
     case 0x00053990u: goto L_053990;
@@ -116,6 +117,7 @@ L_053968:
     if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                     /* 0x053984 addq.l #$2, a7 */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x053986 move.w $6364(a5), -(a7) */
+L_05398A:
     push_long(m, r, 0x00053990u);                                      /* 0x05398A jsr $96ed4.l */
     r->pc = 0x00096ED4u;
     return 0;

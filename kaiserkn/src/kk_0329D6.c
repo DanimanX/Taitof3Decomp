@@ -29,6 +29,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_0329D6(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x032A46u: goto L_032A46;
     case 0x032A22u: goto L_032A22;
     case 0x032A42u: goto L_032A42;
     case 0x032A50u: goto L_032A50;

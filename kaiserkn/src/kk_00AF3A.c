@@ -32,6 +32,7 @@ static int sub_0022B2(const f3mem_t *m, f3regs_t *r)
 int Kk_00AF3A(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x00AEC4u: goto L_00AEC4;
     case 0x0000AF3Au:
         goto L_00AF3A;
     case 0x0000AF42u:
@@ -43,6 +44,7 @@ int Kk_00AF3A(const f3mem_t *m, f3regs_t *r)
 L_00AF42:
     r->a[7] += 2u;                                                 /* 0x00AF42 addq.l #$2,a7 */
     /* 0x00AF44 bra.w $aec4 */
+L_00AEC4:
     r->d[6] = set_word(r->d[6], 0x8700u);                          /* 0x00AEC4 move.w #$8700,d6 */
     if ((uint16_t)r->d[2] == 0x0140u) {                            /* 0x00AEC8..0x00AECC cmpi.w #$140,d2 ; bne.w $af06 */
         r->a[0] = 0x0061CED2u;                                     /* 0x00AED0 lea.l $61ced2.l,a0 */

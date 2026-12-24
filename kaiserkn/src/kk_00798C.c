@@ -5,6 +5,7 @@ static inline uint32_t set_byte(uint32_t reg, uint8_t b) { return (reg & 0xFFFFF
 
 int Kk_00798C(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0079A8u) goto L_0079A8;
     r->d[0] = rd32(m, rd32(m, r->a[2] + 0x6Cu) + 4u);                /* 0x00798C move.l ([$6c, a2], $4), d0 */
     if ((int32_t)r->d[0] > (int32_t)rd32(m, r->a[2] + 4u)) goto L_0079A8; /* 0x007994 cmp.l $4(a2), d0 ; 0x007998 bgt.b $79a8 */
     r->a[1] = r->a[0];                                               /* 0x00799A movea.l a0, a1 */

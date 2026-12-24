@@ -235,6 +235,7 @@ int Kk_03F9E2(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x03FF26u: return tail_03FF26(m, r);
     case 0x0003F9E2u:
         goto L_03F9E2;
     case 0x0003FBEAu:
@@ -249,6 +250,10 @@ int Kk_03F9E2(const f3mem_t *m, f3regs_t *r)
         goto L_03FEC8;
     case 0x0003FE78u:
         goto L_03FE78;
+    case 0x0003F9E6u:
+        goto L_03F9E6;
+    case 0x0003FA00u:
+        goto L_03FA00;
     default:
         return -1;
     }
@@ -256,12 +261,14 @@ int Kk_03F9E2(const f3mem_t *m, f3regs_t *r)
 L_03F9E2:
     /* 0x03F9E2..0x03FA00 */
     wr8(m, a5 + 0x45B7u, 0u);
+L_03F9E6:
     wr16(m, a5 + 0x45AEu, rd16(m, a5 + 0x45ACu));
     r->d[1] = set_word(r->d[1], rd16(m, a5 + 0x4554u));
     r->d[0] = set_word(r->d[0], rd16(m, a5 + 0x13A6u));
     wr16(m, a5 + 0x4554u, (uint16_t)r->d[0]);
     if ((uint16_t)r->d[1] != (uint16_t)r->d[0])
         wr8(m, a5 + 0x4556u, 0xFFu);
+L_03FA00:
     wr16(m, a5 + 0x13A4u, 0u);
     /* 0x03FA04..0x03FA34 */
     wr8(m, a5 + 0x455Cu, 0u);

@@ -18,6 +18,7 @@ int Kk_0167DA(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x016860u: goto L_016860;
     case 0x0167EEu: goto L_0167EE;
     case 0x016802u: goto L_016802;
     case 0x01685Au: goto L_01685A;

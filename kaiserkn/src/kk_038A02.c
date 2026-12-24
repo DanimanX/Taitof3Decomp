@@ -11,6 +11,7 @@ static int leave(f3regs_t *r, uint32_t pc)
 int Kk_038A02(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x038A30u: goto L_038A30;
     case 0x038A2Eu: goto L_038A2E;
     case 0x038A4Au: goto L_038A4A;
     default: goto L_038A02;

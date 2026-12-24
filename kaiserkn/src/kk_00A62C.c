@@ -170,6 +170,7 @@ int Kk_00A62C(const f3mem_t *m, f3regs_t *r)
     uint16_t w;
 
     switch (r->pc) {
+    case 0x00A634u: goto L_00A634;
     case 0x0000A62Cu:
         goto L_00A62C;
     default:
@@ -183,6 +184,7 @@ L_00A62C:
     if (Kk_002618(m, r) < 0) return -1;
 
     /* 0x00A634 */
+L_00A634:
     wr8(m, a5 + 0x30C0u, (uint8_t)(rd8(m, a5 + 0x30C0u) + 1u));    /* 0x00A634 addq.b #$1, $30c0(a5) */
     w = rd16(m, a5 + 0x13C0u);                                     /* 0x00A638 tst.w $13c0(a5) */
     if (w != 0u) {                                                 /* 0x00A63C beq.w $a5a4 */

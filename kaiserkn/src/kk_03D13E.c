@@ -124,6 +124,7 @@ L_03D66A:
 
 int Kk_03D13E(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x03D630u) { if (sKk_03D630(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     r->a[1] = r->a[5] + 0x40FCu;                                        /* 0x03D13E lea $40fc(a5),a1 */
     goto L_03D16C;                                                      /* 0x03D142 bra $3d16c */
 L_03D144:

@@ -7,6 +7,7 @@ int Kk_04F504(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w, d1w, d2w, d3w, d4w;
 
     switch (r->pc) {
+    case 0x04F52Au: goto L_04F52A;
     case 0x04F504u:
         goto L_04F504;
     case 0x04F54Cu:
@@ -43,6 +44,7 @@ L_04F504:
         return -1;
     }
     r->a[7] += 2u;                                                 /* 0x04F528 addq.l #$2,a7 */
+L_04F52A:
     r->a[0] = 0x0004F436u;                                         /* 0x04F52A lea.l $4f436(pc),a0 */
     r->d[2] = 0u;                                                  /* 0x04F52E moveq #$0,d2 */
     r->d[3] = set_word(r->d[3], 0x0100u);                          /* 0x04F530 move.w #$100,d3 */

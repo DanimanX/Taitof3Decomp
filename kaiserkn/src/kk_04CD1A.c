@@ -114,6 +114,10 @@ int Kk_04CD1A(const f3mem_t *m, f3regs_t *r)
     uint16_t cnt;
 
     switch (r->pc) {
+    case 0x04CD58u:                                                  /* 0x04CD58 rts */
+        r->pc = rd32(m, r->a[7]);
+        r->a[7] += 4u;
+        return 0;
     case 0x04CD1Au: break;
     case 0x04CD38u: goto L_04CD38;
     default: return -1;

@@ -25,6 +25,7 @@ int Kk_0108A2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x005C9Au) goto L_005C9A;
     if ((int8_t)rd8(m, a2) >= 0) {                                 /* 0x0108A2..0x0108A4 tst.b (a2) ; bpl.w $105c0 */
         return Kk_0105C0(m, r);                                    /* grounded version (own file, own captures) */
     }
@@ -54,6 +55,7 @@ int Kk_0108A2(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x5Au, 0x003Du);                                  /* 0x0108E0..0x0108E6 move.w #$3d, $5a(a2) ; jmp $5c9a.w */
     }
 
+L_005C9A:
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x005C9A..0x005CA0 btst.b #$7, $0(a2) ; beq.w $5b6a */
         return sKk_005CD6(m, r);                                   /* 0x005CA4 bra.w $5cd6 */
     }

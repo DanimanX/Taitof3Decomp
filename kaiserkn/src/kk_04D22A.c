@@ -6,6 +6,7 @@ int Kk_04D22A(const f3mem_t *m, f3regs_t *r)
     uint16_t d7w;
 
     switch (r->pc) {
+    case 0x04D23Cu: goto L_04D23C;
     case 0x0004D22Au: goto L_04D22A;
     case 0x0004D244u: goto L_04D244;
     case 0x0004D258u: goto L_04D258;

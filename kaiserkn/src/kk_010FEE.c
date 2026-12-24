@@ -18,6 +18,7 @@ int Kk_010FEE(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x0110DCu: goto L_0110DC;
     case 0x0110A0u: goto L_0110A0;
     case 0x0110EAu: goto L_0110EA;
     default: goto L_010FEE;
@@ -84,6 +85,7 @@ L_0110BA:
 L_0110D4:
     r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x16u));                  /* 0x0110D4 move.w $16(a2), d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + rd16(m, r->a[4] + 0x02u))); /* 0x0110D8 add.w $2(a4), d0 */
+L_0110DC:
     wr16(m, r->a[3], (uint16_t)r->d[0]);                               /* 0x0110DC move.w d0, (a3) */
     wr16(m, r->a[3] + 0x0Au, (uint16_t)r->d[0]);                       /* 0x0110DE move.w d0, $a(a3) */
     push_long(m, r, r->a[3]);                                          /* 0x0110E2 movem.l a3, -(a7) */

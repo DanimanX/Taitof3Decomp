@@ -14,6 +14,7 @@ int Kk_01AE8A(const f3mem_t *m, f3regs_t *r)
     uint32_t a3 = r->a[3];
     uint16_t flags;
 
+    if (r->pc == 0x01AF26u) goto L_01AF26;
     if (r->pc != 0x0001AE8Au) {
         return -1;
     }
@@ -33,6 +34,7 @@ int Kk_01AE8A(const f3mem_t *m, f3regs_t *r)
     wr32(m, a2 + 0xB8u, 0x00000000u);                              /* 0x01AEC8 clr.l $b8(a2) */
 
     /* 0x01AECC bra.b $1af26 */
+L_01AF26:
     if (call(m, r, 0x0001AF2Au, Kk_0066D0) < 0) {                  /* 0x01AF26 jsr $66d0.w */
         return -1;
     }

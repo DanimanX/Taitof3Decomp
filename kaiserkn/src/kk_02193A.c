@@ -34,6 +34,7 @@ static int sKk_04D7D6(const f3mem_t *m, f3regs_t *r)
 int Kk_02193A(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x04D7D6u: { if (sKk_04D7D6(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0x0002193Au: goto L_02193A;
     case 0x000219EEu: goto L_0219EE;
     case 0x00021A2Eu: goto L_021A2E;

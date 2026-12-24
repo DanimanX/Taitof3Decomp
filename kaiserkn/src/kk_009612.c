@@ -77,6 +77,7 @@ int Kk_009612(const f3mem_t *m, f3regs_t *r)
     uint8_t d3b;
 
     switch (r->pc) {
+    case 0x009662u: goto L_009662;
     case 0x009612u: goto L_009612;
     case 0x00961Au: goto L_00961A;
     default: return -1;
@@ -183,6 +184,7 @@ L_00961A:
     } else {
         r->pc = 0x009662u;                                         /* 0x009652 bra.b $9662 */
     }
+L_009662:
     r->pc = 0x0096E2u;                                             /* 0x009662 jmp $96e2(pc) */
     return 0;
 }

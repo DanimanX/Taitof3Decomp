@@ -19,6 +19,7 @@ static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
 int Kk_032600(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x032636u: goto L_032636;
     case 0x03285Cu: goto L_03285C;   /* entry: handler in the weight table 0x032080 */
     case 0x03264Au: goto L_03264A;
     case 0x03287Eu: goto L_03287E;
@@ -39,6 +40,7 @@ L_032600:
         if (Kk_02AE04(m, r) < 0) return -1;
         if ((uint16_t)r->d[0] == 0u) return leave(r, 0x032880u);       /* 0x032632 beq.w $32880 */
     }
+L_032636:
     r->a[0] = rd32(m, r->a[2] + 0x2Cu);                                /* 0x032636 movea.l $2c(a2), a0 */
     if ((int8_t)rd8(m, r->a[0] + 1u) >= 0) {                           /* 0x03263A tst.b $1(a0); 0x03263E bmi.b $3264a */
         r->d[0] = set_word(r->d[0], 0x2Eu);                            /* 0x032640 move.w #$2e, d0 */

@@ -38,6 +38,7 @@ static int sKk_0022B2(const f3mem_t *m, f3regs_t *r)
 
 int Kk_0021E8(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0022B2u) { if (sKk_0022B2(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     r->sr |= 0x0700u;                                 /* 0x0021E8 ori.w #$700,sr */
     r->d[6] = set_word(r->d[6], 0x8500u);             /* 0x0021EC move.w #$8500,d6 */
     r->a[0] = 0x0061CA4Eu;                            /* 0x0021F0 lea.l $61ca4e.l,a0 */

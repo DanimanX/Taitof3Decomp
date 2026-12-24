@@ -1,6 +1,20 @@
 /* ROM 0x03A3D8: roll PRNG via Kk_001FFA; if < 0x3333 branch to 0x03A636 (pick 1..3 + 0x30 and call Kk_02A96A), else branch to 0x03A650 (call Kk_02AB1E with D0.w = 0xD). */
 #include "kk_auto.h"
 
+/* ROM 0x03A640: command 0x30 + D0 through 0x02A96A, with the return address in A4 */
+static int goon_03A640(const f3mem_t *m, f3regs_t *r)
+{
+    uint16_t d0w = (uint16_t)r->d[0];
+
+    r->a[4] = rd32(m, r->a[7]);                                /* 0x03A640 movea.l (a7)+, a4 */
+    r->a[7] += 4u;
+    d0w = (uint16_t)(d0w + 0x0030u);                           /* 0x03A642 addi.w #$30, d0 */
+    r->d[0] = set_word(r->d[0], d0w);
+    push_long(m, r, 0x0003A64Cu);                              /* 0x03A646 jsr $2a96a.l */
+    r->pc = 0x0002A96Au;
+    return Kk_02A96A(m, r);
+}
+
 static int pick_03A636(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w;
@@ -14,13 +28,7 @@ static int pick_03A636(const f3mem_t *m, f3regs_t *r)
         r->d[0] = set_word(r->d[0], d0w);
     } while (d0w == 0u);                                       /* 0x03A63E beq.b $3a636 */
 
-    r->a[4] = rd32(m, r->a[7]);                                /* 0x03A640 movea.l (a7)+, a4 */
-    r->a[7] += 4u;
-    d0w = (uint16_t)(d0w + 0x0030u);                           /* 0x03A642 addi.w #$30, d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    push_long(m, r, 0x0003A64Cu);                              /* 0x03A646 jsr $2a96a.l */
-    r->pc = 0x0002A96Au;
-    return Kk_02A96A(m, r);
+    return goon_03A640(m, r);
 }
 
 static int entry_03A3D8(const f3mem_t *m, f3regs_t *r)
@@ -56,6 +64,7 @@ int Kk_03A3D8(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x03A636u: return pick_03A636(m, r);
+    case 0x03A640u: return goon_03A640(m, r);
     case 0x03A3E8u: goto L_03A3E8;   /* other entry of this span */
     case 0x0003A64Cu: goto L_03A64C;
     default: return entry_03A3D8(m, r);

@@ -127,6 +127,7 @@ int Kk_06292C(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0629A4u: goto L_0629A4;
     case 0x062D18u: goto L_062D18;
     case 0x062CFEu: goto L_062CFE;
     case 0x062C90u: goto L_062C90;
@@ -194,6 +195,7 @@ L_062992:
     if ((int16_t)(uint16_t)r->d[0] < 0) goto L_0629B2;              /* 0x062992..0x062994 tst.w d0 ; bmi.w $629b2 */
     r->d[0] = 0x00008001u;                                          /* 0x062998 move.l #$8001, d0 */
     if (call(m, r, 0x000629A4u, Kk_05DBD6) < 0) return -1;          /* 0x06299E jsr $5dbd6.l */
+L_0629A4:
     return yield(m, r, 0x0001u, 0x000629ACu);                       /* 0x0629A4..0x0629A8 move.w #$1, -(a7) ; jsr $a86.w */
 L_0629AC:
     r->a[7] += 2u; goto L_062988;                                   /* 0x0629AC addq.l #$2, a7 ; 0x0629AE bra.w $62988 */

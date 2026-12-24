@@ -98,6 +98,8 @@ static int air_attack(const f3mem_t *m, f3regs_t *r)
 int Kk_00EFC6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t self = r->a[2];
+    if (r->pc == 0x005CA8u) return air_attack(m, r);
+    if (r->pc == 0x005B6Eu) return ground_attack(m, r);
     if (rd8(m, self) & 0x80u) {                                  /* 0x00EFC6..0x00EFCC, 0x00F332..0x00F334 */
         push_long(m, r, r->d[0]);                               /* 0x00F338 */
         r->d[0] = set_word(r->d[0], 0xACu);                    /* 0x00F33C */

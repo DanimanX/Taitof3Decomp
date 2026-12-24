@@ -5,7 +5,9 @@ int Kk_018A5A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x018A5Cu) goto L_018A5C;
     r->d[6] = 0x16u;                                               /* 0x018A5A moveq #$16, d6 */
+L_018A5C:
     r->d[0] = rd32(m, r->a[7]);                                    /* 0x018A5C movem.l (a7)+, d0 */
     r->a[7] += 4u;
 

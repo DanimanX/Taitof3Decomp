@@ -6,6 +6,12 @@ int Kk_0515EE(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x05171Au: goto L_05171A;
+    case 0x0516D4u: goto L_0516D4;
+    case 0x051696u: goto L_051696;
+    case 0x051650u: goto L_051650;
+    case 0x051640u: goto L_051640;
+    case 0x051634u: goto L_051634;
     case 0x000515EEu: goto L_0515EE;
     case 0x0005161Cu: goto L_05161C;
     case 0x000516E8u: goto L_0516E8;
@@ -44,13 +50,16 @@ L_051624:
     wr16(m, a5 + 0x6314u, 0x0001u);                                    /* 0x051628 move.w #$1, $6314(a5) */
     push_long(m, r, 0x00051634u);                                      /* 0x05162E jsr $5187a.l */
     if (Kk_05187A(m, r) < 0) return -1;
+L_051634:
     wr8(m, a5 + 0x6312u, 0x04u);                                       /* 0x051634 move.b #$4, $6312(a5) */
     push_long(m, r, 0x00051640u);                                      /* 0x05163A jsr $51854.l */
     if (Kk_051854(m, r) < 0) return -1;
+L_051640:
     r->a[1] = rd32(m, a5 + 0x62FAu);                                   /* 0x051640 movea.l $62fa(a5), a1 */
     r->a[0] = 0x00051978u;                                             /* 0x051644 lea.l $51978.l, a0 */
     push_long(m, r, 0x00051650u);                                      /* 0x05164A jsr $5187a.l */
     if (Kk_05187A(m, r) < 0) return -1;
+L_051650:
     wr8(m, a5 + 0x6312u, 0x12u);                                       /* 0x051650 move.b #$12, $6312(a5) */
     push_long(m, r, 0x0005165Cu);                                      /* 0x051656 jsr $51854.l */
     if (Kk_051854(m, r) < 0) return -1;
@@ -69,6 +78,7 @@ L_051686:
     wr8(m, a5 + 0x6312u, 0x0Eu);                                       /* 0x05168A move.b #$e, $6312(a5) */
     push_long(m, r, 0x00051696u);                                      /* 0x051690 jsr $51854.l */
     if (Kk_051854(m, r) < 0) return -1;
+L_051696:
     r->a[0] = rd32(m, a5 + 0x62FAu);                                   /* 0x051696 movea.l $62fa(a5), a0 */
     if (rd32(m, r->a[0] + 0x8u) == 0u) goto L_0516AE;                  /* 0x05169A..0x05169E tst.l $8(a0) ; beq.w $516ae */
     goto L_0516B4;                                                     /* 0x0516A2 jmp $516b4.l */
@@ -115,6 +125,7 @@ L_05170E:
     wr16(m, a5 + 0x6314u, 0x0019u);                                    /* 0x05170E move.w #$19, $6314(a5) */
     push_long(m, r, 0x0005171Au);                                      /* 0x051714 jsr $51854.l */
     if (Kk_051854(m, r) < 0) return -1;
+L_05171A:
     r->a[2] += 0x10u;                                                  /* 0x05171A adda.w #$10, a2 */
     if ((int32_t)rd32(m, r->a[2]) < 0) goto L_0516A8;                  /* 0x05171E..0x051720 tst.l (a2) ; bmi.b $516a8 */
     goto L_05170E;                                                     /* 0x051722 jmp $5170e.l */

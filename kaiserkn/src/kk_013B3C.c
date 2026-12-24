@@ -75,6 +75,8 @@ int Kk_013B3C(const f3mem_t *m, f3regs_t *r)
     uint32_t d0, d1;
 
     /* 0x013B3C jmp $569c.w */
+    if (r->pc == 0x00569Cu) goto L_00569C;
+L_00569C:
     if (!(rd8(m, a5 + 0x3161u) & 0x20u) &&              /* 0x00569C */
         !(rd8(m, a2 + 2u) & 0x80u)) {                   /* 0x0056A4 */
         if (rd8(m, a2) & 0x10u) {                       /* 0x0056AA */

@@ -10,7 +10,8 @@
 
 int Kk_02BFDA(const f3mem_t *m, f3regs_t *r)
 {
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x02C01Au: goto L_02C01A;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x02BFFCu: goto L_02BFFC;
     case 0x02C016u: goto L_02C016;
     default: break;

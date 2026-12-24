@@ -396,6 +396,7 @@ int Kk_01054A(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint8_t b;
 
+    if (r->pc == 0x0058CCu) return sKk_0058CC(m, r);
     if (r->pc == 0x010556u) goto L_010556;                           /* back from the call, which yielded */
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x01054A..0x010550 btst.b #$7,$0(a2) ; bne.b $10556 */
         push_long(m, r, 0x00010556u);                              /* 0x010552 jsr $10490(pc) */

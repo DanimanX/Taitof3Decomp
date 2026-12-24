@@ -219,13 +219,11 @@ withdraw:
     wr8(m, base + 0x40E8u, rd8(m, base + 0x40E8u) & 0xDFu);
     push_word(m, r, 0x14u);
     push_long(m, r, 0x02936Eu);
-    if (Kk_000B98(m, r) < 0) {
-        /* 0x000B86 restores D0/A6, then 0x000B8E and 0x000B94 yield. */
-        r->a[7] += 8u;
-        wr16(m, r->a[7] + 4u, 1u);
-        r->pc = 0x000A86u;
+    r->pc = 0x000B98u;
+    if (Kk_000B98(m, r) < 0)
+        return -1;
+    if (r->pc == 0x000A86u)                 /* 0x000B8E, 0x000B94: the slot of this task is free, it gives the frame back for good */
         return 0;
-    }
 
 end_task:
     /* 0x02936E, 0x029370 */

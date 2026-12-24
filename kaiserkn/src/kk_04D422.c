@@ -35,6 +35,6 @@ int Kk_04D422(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = d0;
     r->d[1] = d1;
-    r->a[7] += 4u; /* rts pops return address */
+    r->a[7] += 4u; /* 0x04D434 rts */
     return 0;
 }

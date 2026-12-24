@@ -10,7 +10,7 @@ int Kk_06EDFE(const f3mem_t *m, f3regs_t *r)
 
     byte0 = rd8(m, a0);                            /* 0x06EDFE cmpi.b #$2f,(a0) */
 
-    if (byte0 == 0x2F || byte0 == 0x23) {          /* 0x06EE02/0x06EE08 beq */
+    if (byte0 == 0x2F || byte0 == 0x23) {          /* 0x06EDFE..0x06EE08 cmpi.b #$2f,(a0) ; beq ; cmpi.b #$23,(a0) ; beq */
         wr8(m, a0, 0x20);                          /* 0x06EE1A move.b #$20,(a0) ; 0x06EE1E bra.b $6ee18 */
     } else {
         /* 0x06EE0A jsr $6EE32 */
@@ -19,7 +19,7 @@ int Kk_06EDFE(const f3mem_t *m, f3regs_t *r)
         /* 0x06EE0E tst.b d0 ; 0x06EE10 bmi.b $6EE18 */
         if ((int8_t)(r->d[0] & 0xFF) >= 0) {
             /* 0x06EE12 jsr $6EE20 */
-            push_long(m, r, 0x06EE18);
+            push_long(m, r, 0x06EE18); /* 0x06EE12 jsr $6ee20.l */
             Kk_06EE20(m, r);
         }
     }

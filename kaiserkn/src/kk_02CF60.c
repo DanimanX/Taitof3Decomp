@@ -3,6 +3,7 @@
 
 int Kk_02CF60(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x02CF7Au) r->pc = 0x02CF60u;                       /* 0x02CF7A bra.b $2cf60: the wait loop goes round */
     if ((r->d[6] & 0x20000000u) == 0u) {                           /* 0x02CF60 btst #$1d,d6 ; 0x02CF64 beq.w $2c068 */
         r->pc = 0x0002C068u;
         return 0;                                                  /* jump out, stack untouched */

@@ -87,6 +87,8 @@ int Kk_010680(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01068Au: goto L_01068A;
+    case 0x010974u: goto L_010974;
     case 0x005BEEu: goto L_005BEE;
     default: goto L_010680;
     }
@@ -135,6 +137,7 @@ L_005BEE:
     goto L_005BA2;                                                     /* 0x005BEE bra.b $5ba2 */
 L_010680:
     if ((rd8(m, a2) & 0x80u) != 0u) goto L_010974;                     /* 0x010680..0x010686 btst.b #$7, $0(a2) ; bne.w $10974 */
+L_01068A:
     push_long(m, r, 0x01068Eu);                                        /* 0x01068A jsr $6a32.w */
     if (Kk_006A32(m, r) < 0) return -1;
     if ((rd8(m, a2 + 0x01u) & 0x20u) == 0u) goto L_0106A0;             /* 0x01068E..0x010694 btst.b #$5, $1(a2) ; beq.b $106a0 */

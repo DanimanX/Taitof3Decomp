@@ -3,6 +3,7 @@
 
 int Kk_042974(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0429CCu) goto L_0429CC;
     r->d[5] = 0xFFF80000u;                                              /* 0x042974 move.l #$fff80000,d5 */
     r->d[4] = rd32(m, r->a[6] - 0x38u);                                 /* 0x04297A move.l -$38(a6),d4 */
     r->d[5] = r->d[5] - r->d[4];                                        /* 0x04297E sub.l d4,d5 */
@@ -32,6 +33,7 @@ L_0429B8:
 L_0429C0:
     r->d[5] = set_word(r->d[5], 0x0328u);                               /* 0x0429C0 move.w #$328,d5 */
     if ((int16_t)rd16(m, r->a[6] - 0x2Au) >= 300) goto L_0429F4;        /* 0x0429C4 cmpi.w #$12c,-$2a(a6); 0x0429CA bge $429f4 */
+L_0429CC:
     r->d[1] = set_word(r->d[1], rd16(m, r->a[6] - 0x28u));              /* 0x0429CC move.w -$28(a6),d1 */
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] & 0x0007u)); /* 0x0429D0 andi.w #$7,d1 */
     if ((int16_t)rd16(m, r->a[6] - 0x2Au) >= 180) goto L_0429EC;        /* 0x0429D4 cmpi.w #$b4,-$2a(a6); 0x0429DA bge $429ec */
@@ -46,8 +48,12 @@ L_0429F4:
     r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + 0x0081u)); /* 0x0429F6 addi.w #$81,d3 */
     if (rd16(m, r->a[6] - 0x40u) != 0u) goto L_042A08;                  /* 0x0429FA tst.w -$40(a6); 0x0429FE bne $42a08 */
     r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x00CFu)); /* 0x042A00 addi.w #$cf,d2 */
-    return Kk_003E3C(m, r);                                             /* 0x042A04 jmp $3e3c.w */
+    if (Kk_003E3C(m, r) < 0) return -1;       /* 0x042A04 jmp $3e3c.w */
+    r->pc = rd32(m, r->a[7] - 4u);                                      /* back at the address that its rts took */
+    return 0;
 L_042A08:
     r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x0073u)); /* 0x042A08 addi.w #$73,d2 */
-    return Kk_003E3C(m, r);                                             /* 0x042A0C jmp $3e3c.w */
+    if (Kk_003E3C(m, r) < 0) return -1;       /* 0x042A0C jmp $3e3c.w */
+    r->pc = rd32(m, r->a[7] - 4u);                                      /* back at the address that its rts took */
+    return 0;
 }

@@ -127,6 +127,9 @@ int Kk_063B8A(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x063E5Cu: goto L_063E5C;
+    case 0x063CA0u: goto L_063CA0;
+    case 0x063C0Eu: goto L_063C0E;
     case 0x063EDEu: goto L_063EDE;
     case 0x063E6Au: goto L_063E6A;
     case 0x063DD0u: goto L_063DD0;
@@ -185,6 +188,7 @@ L_063BF6:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x063C04 move.w #$3, d1 */
     if (call(m, r, 0x00063C0Eu, Kk_05C6D8) < 0) return -1;          /* 0x063C08 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;                             /* start call (D0.w < 0): it never waits, only step calls can */
+L_063C0E:
     r->d[0] = 0x80008009u;                                          /* 0x063C0E move.l #$80008009, d0 */
     if (call(m, r, 0x00063C1Au, Kk_05DBD6) < 0) return -1;          /* 0x063C14 jsr $5dbd6.l */
 L_063C1A:
@@ -338,6 +342,7 @@ L_063E44:
     r->d[0] = set_word(r->d[0], 0xFF2Bu);                           /* 0x063E4E move.w #$ff2b, d0 */
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x063E52 move.w #$3, d1 */
     if (call(m, r, 0x00063E5Cu, Kk_05C6D8) < 0) return -1;          /* 0x063E56 jsr $5c6d8.l */
+L_063E5C:
     r->d[5] = set_word(r->d[5], 0x0080u);                           /* 0x063E5C move.w #$80, d5 */
 L_063E60:
     r->d[0] = set_word(r->d[0], 0x002Bu);                           /* 0x063E60 move.w #$2b, d0 */

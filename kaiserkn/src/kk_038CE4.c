@@ -11,6 +11,7 @@ static int leave(f3regs_t *r, uint32_t pc)
 int Kk_038CE4(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x038E6Cu: goto L_038E6C;
     case 0x038D18u: goto L_038D18;   /* other entry of this span */
     case 0x038CF4u: goto L_038CF4;
     case 0x038D14u: goto L_038D14;

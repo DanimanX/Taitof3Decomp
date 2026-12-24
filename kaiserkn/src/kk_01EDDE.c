@@ -56,6 +56,7 @@ int Kk_01EDDE(const f3mem_t *m, f3regs_t *r)
     case 0x005B10u: goto L_005B10;
     case 0x01EE1Eu: goto L_01EE1E;
     case 0x01EE7Cu: goto L_01EE7C;
+    case 0x01EDE6u: goto L_01EDE6;   /* the other variants branch in here */
     default: goto L_01EDDE;
     }
 L_005A74:
@@ -114,6 +115,7 @@ L_005B10:
 L_01EDDE:
     wr16(m, a2 + 0x5Au, 0x004Eu);                                      /* 0x01EDDE move.w #$4e, $5a(a2) */
     r->d[7] = 0x2u;                                                    /* 0x01EDE4 moveq #$2, d7 */
+L_01EDE6:
     push_long(m, r, 0x01EDEAu);                                        /* 0x01EDE6 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
     wr32(m, a2 + 0x34u, 0u);                                           /* 0x01EDEA clr.l $34(a2) */

@@ -59,6 +59,7 @@ int Kk_06804A(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0681AEu: goto L_0681AE;
     case 0x06804Au: goto L_06804A;
     case 0x06804Eu: goto L_06804E;
     case 0x0680C4u: goto L_0680C4;
@@ -136,6 +137,7 @@ L_068152:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x0681A4 move.w #$3, d1 */
     if (call(m, r, 0x000681AEu, Kk_05C6D8) < 0) return -1;          /* 0x0681A8 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;                             /* start call (D0.w < 0): it never waits, only step calls can */
+L_0681AE:
     if (spawn(m, r, 0x00064050u, 0x002Bu, 0x000681BCu) < 0) return -1; /* 0x0681AE..0x0681BC move.l #$64050, -(a7) ; move.w #$2b, -(a7) ; jsr $c56.w ; addq.l #$6, a7 */
     if (spawn(m, r, 0x0006863Eu, 0x002Bu, 0x000681CCu) < 0) return -1; /* 0x0681BE..0x0681CC move.l #$6863e, -(a7) ; move.w #$2b, -(a7) ; jsr $c56.w ; addq.l #$6, a7 */
     if (spawn(m, r, 0x00068228u, 0x002Bu, 0x000681DCu) < 0) return -1; /* 0x0681CE..0x0681DC move.l #$68228, -(a7) ; move.w #$2b, -(a7) ; jsr $c56.w ; addq.l #$6, a7 */

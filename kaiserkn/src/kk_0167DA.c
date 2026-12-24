@@ -21,6 +21,7 @@ int Kk_0167DA(const f3mem_t *m, f3regs_t *r)
     case 0x016860u: goto L_016860;
     case 0x0167EEu: goto L_0167EE;
     case 0x016802u: goto L_016802;
+    case 0x016814u: goto L_016814;   /* bra.b from 0x0167C4 (Kk_0167B2) */
     case 0x01685Au: goto L_01685A;
     case 0x0168E2u: goto L_0168E2;
     default: goto L_0167DA;

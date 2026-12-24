@@ -75,6 +75,7 @@ int Kk_0561F4(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
     int rc;
 
+    if (r->pc == 0x056222u) goto L_056222;
     r->d[0] = set_word(0x80000000u, rd16(m, r->a[0] + 0x56u));     /* 0x0561F4..0x0561FA move.l #$80000000,d0 ; move.w $56(a0),d0 */
     r->d[1] = set_word(r->d[1], rd16(m, r->a[1] + 0x56u));         /* 0x0561FE move.w $56(a1),d1 */
     push_long(m, r, 0x00056208u);                                  /* 0x056202 jsr $561b8.l */
@@ -95,7 +96,8 @@ int Kk_0561F4(const f3mem_t *m, f3regs_t *r)
         return rc;
     }
 
+L_056222:
     wr16(m, a5 - 0x7EBCu, 0x0078u);                                /* 0x056222 move.w #$78,-$7ebc(a5) */
-    r->a[7] += 4u;                                                 /* 0x056228 rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                                     /* 0x056228 rts */
     return 0;
 }

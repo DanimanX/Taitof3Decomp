@@ -105,6 +105,7 @@ int Kk_051854(const f3mem_t *m, f3regs_t *r)
     uint32_t a1 = r->a[1];
     int rc;
 
+    if (r->pc == 0x051874u) goto L_051874;
     push_long(m, r, r->a[0]);                                      /* 0x051854 movem.l a0,-(a7) */
     wr16(m, a5 + 0x630Cu, 0x000Au);                                /* 0x051858 move.w #$a,$630c(a5) */
     wr16(m, a5 + 0x630Eu, rd16(m, a1 + 2u));                       /* 0x05185E move.w $2(a1),$630e(a5) */
@@ -115,8 +116,9 @@ int Kk_051854(const f3mem_t *m, f3regs_t *r)
     if (rc < 0) {
         return rc;
     }
+L_051874:
     r->a[0] = rd32(m, r->a[7]);                                    /* 0x051874 movem.l (a7)+,a0 */
     r->a[7] += 4u;
-    r->a[7] += 4u;                                                 /* 0x051878 rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                                     /* 0x051878 rts */
     return 0;
 }

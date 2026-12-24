@@ -18,12 +18,14 @@ int Kk_011380(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01138Cu: goto L_01138C;
     case 0x011472u: goto L_011472;
     default: goto L_011380;
     }
 L_011380:
     wr16(m, a2 + 0x5Au, 0x0057u);                                      /* 0x011380 move.w #$57, $5a(a2) */
     r->d[0] = 0xFFFA0000u;                                             /* 0x011386 move.l #$fffa0000, d0 */
+L_01138C:
     push_long(m, r, 0x011390u);                                        /* 0x01138C jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
     if (play_sound(m, r, 0x37u, 0x01139Eu) < 0) return -1;             /* 0x011390..0x01139E jsr $7c16.l, sound 0x37 */

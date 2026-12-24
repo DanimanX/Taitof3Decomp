@@ -5,7 +5,8 @@ int Kk_01C4EE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    switch (r->pc) {                                               /* the same attack with another animation */
+    switch (r->pc) {
+    case 0x01C532u: goto L_01C532;                                               /* the same attack with another animation */
     case 0x01C4FCu:
         wr16(m, a2 + 0x5Au, 0x004Au);                              /* 0x01C4FC move.w #$4a,$5a(a2) */
         r->d[7] = 0x00020000u;                                     /* 0x01C502 move.l #$20000,d7 ; 0x01C508 bra.b $1c532 */
@@ -23,6 +24,7 @@ int Kk_01C4EE(const f3mem_t *m, f3regs_t *r)
         r->d[7] = 0x00020000u;                                     /* 0x01C4F4 move.l #$20000,d7 ; 0x01C4FA bra.b $1c532 */
         break;
     }
+L_01C532:
     push_long(m, r, 0x0001C536u);                                  /* 0x01C532 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
         return -1;

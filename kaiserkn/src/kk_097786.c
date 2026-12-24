@@ -19,7 +19,7 @@ int Kk_097786(const f3mem_t *m, f3regs_t *r)
     d0 = (d0 + 1u) & 0xFFFFu;                      /* 0x097794 addq.w #$1,d0 */
     r->d[0] = d0;
 
-    if (d0 == 0x0080u)                             /* 0x097796 cmpi.w #$80,d0 */
+    if (d0 == 0x0080u)                             /* 0x097796 cmpi.w #$80,d0 ; 0x09779A bne.b $9779e */
         d0 = 0u;                                   /* 0x09779C moveq #$0,d0 */
 
     idx = rd16(m, a5 + 0x30B2u);                   /* 0x09779E cmp.w $30b2(a5),d0 */

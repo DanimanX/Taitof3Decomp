@@ -184,6 +184,12 @@ int Kk_0698E6(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x069DECu: goto L_069DEC;
+    case 0x069D4Eu: goto L_069D4E;
+    case 0x069D04u: goto L_069D04;
+    case 0x069CCEu: goto L_069CCE;
+    case 0x069C68u: goto L_069C68;
+    case 0x069C06u: goto L_069C06;
     case 0x069F3Au: goto L_069F3A;
     case 0x069AC8u: goto L_069AC8;
     case 0x0028A0u: goto L_0028A0;
@@ -460,6 +466,7 @@ L_069BAA:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x069BFC move.w #$3, d1 */
     if (call(m, r, 0x00069C06u, Kk_05C6D8) < 0) return -1;          /* 0x069C00 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_069C06:
     if (enter(m, r, 0x00069C0Au, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069C06 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_069C0A:
@@ -482,6 +489,7 @@ L_069C14:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x069C5E move.w #$3, d1 */
     if (call(m, r, 0x00069C68u, Kk_05C6D8) < 0) return -1;          /* 0x069C62 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_069C68:
     if (enter(m, r, 0x00069C6Cu, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069C68 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_069C6C:
@@ -502,6 +510,7 @@ L_069C82:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x069CC4 move.w #$3, d1 */
     if (call(m, r, 0x00069CCEu, Kk_05C6D8) < 0) return -1;          /* 0x069CC8 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_069CCE:
     if (enter(m, r, 0x00069CD2u, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069CCE jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_069CD2:
@@ -517,6 +526,7 @@ L_069CF4:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x069CFA move.w #$3, d1 */
     if (call(m, r, 0x00069D04u, Kk_05C6D8) < 0) return -1;          /* 0x069CFE jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_069D04:
     if (enter(m, r, 0x00069D08u, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069D04 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_069D08:
@@ -537,6 +547,7 @@ L_069D28:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x069D44 move.w #$3, d1 */
     if (call(m, r, 0x00069D4Eu, Kk_05C6D8) < 0) return -1;          /* 0x069D48 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_069D4E:
     if (enter(m, r, 0x00069D52u, 0x0006AB72u, Kk_06AB44) < 0) return -1; /* 0x069D4E jsr $6ab72(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_069D52:
@@ -570,6 +581,7 @@ L_069DC6:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x069DE2 move.w #$3, d1 */
     if (call(m, r, 0x00069DECu, Kk_05C6D8) < 0) return -1;          /* 0x069DE6 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_069DEC:
     if (enter(m, r, 0x00069DF0u, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x069DEC jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_069DF0:

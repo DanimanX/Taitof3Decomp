@@ -70,14 +70,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_02CC12(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -97,7 +89,7 @@ L_02CCB6:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x02CCCC clr.w $58(a2) */
     push_long(m, r, 0x02CCD6u);                                        /* 0x02CCD0 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_02CCD6:
     return leave(r, 0x02CCA6u);                                        /* 0x02CCD6 bra.b $2cca6 */
 L_02CCD8:
@@ -112,7 +104,7 @@ L_02CCFE:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x02CD04 clr.w $58(a2) */
     push_long(m, r, 0x02CD0Eu);                                        /* 0x02CD08 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_02CD0E:
     goto L_02CCDE;                                                     /* 0x02CD0E bra.b $2ccde */
 L_02CD10:
@@ -135,7 +127,7 @@ L_02CD42:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x02CD48 clr.w $58(a2) */
     push_long(m, r, 0x02CD52u);                                        /* 0x02CD4C jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_02CD52:
     goto L_02CD22;                                                     /* 0x02CD52 bra.b $2cd22 */
 L_02CD54:

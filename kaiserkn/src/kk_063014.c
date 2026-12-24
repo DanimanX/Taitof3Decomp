@@ -116,6 +116,10 @@ int Kk_063014(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x063544u: goto L_063544;
+    case 0x0632CCu: goto L_0632CC;
+    case 0x06315Au: goto L_06315A;
+    case 0x063054u: goto L_063054;
     case 0x063738u: goto L_063738;
     case 0x0636BCu: goto L_0636BC;
     case 0x063582u: goto L_063582;

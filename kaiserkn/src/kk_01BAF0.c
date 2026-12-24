@@ -63,11 +63,13 @@ int Kk_01BAF0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x01BAFAu) goto L_01BAFA;
     if ((rd8(m, a2 + 0x00u) & 0x80u) != 0u) {                      /* 0x01BAF0..0x01BAF6 btst.b #$7, $0(a2) ; bne.w $1bdda */
         r->pc = 0x0001BDDAu;
         return 0;
     }
 
+L_01BAFA:
     push_long(m, r, 0x0001BAFEu);                                  /* 0x01BAFA jsr $6a32.w */
     if (Kk_006A32(m, r) < 0) return -1;
 

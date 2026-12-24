@@ -77,7 +77,9 @@ int Kk_0515CC(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0515DCu: goto L_0515DC;
     case 0x0515CCu: break;
+    case 0x0515E8u: goto L_0515E8;
     default: return -1;
     }
 
@@ -87,13 +89,14 @@ int Kk_0515CC(const f3mem_t *m, f3regs_t *r)
     if (Kk_05187A(m, r) < 0) {
         return -1;
     }
+L_0515DC:
     wr8(m, a5 + 0x6312u, 0x12u);                                   /* 0x0515DC move.b #$12, $6312(a5) */
     push_long(m, r, 0x000515E8u);                                  /* 0x0515E2 jsr $51854.l */
     if (Kk_051854(m, r) < 0) {
         return -1;
     }
 
-    /* 0x0515E8 jmp $5189a.l */
+L_0515E8:                                                          /* 0x0515E8 jmp $5189a.l */
     wr16(m, a5 + 0x630Cu, 0x000Au);                                /* 0x05189A move.w #$a, $630c(a5) */
     wr16(m, a5 + 0x630Eu, 0x0002u);                                /* 0x0518A0 move.w #$2, $630e(a5) */
     wr16(m, a5 + 0x6310u, 0x0004u);                                /* 0x0518A6 move.w #$4, $6310(a5) */

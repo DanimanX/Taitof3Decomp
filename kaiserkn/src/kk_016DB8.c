@@ -74,6 +74,7 @@ int Kk_016DB8(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint16_t d0w;
     if (r->pc == 0x016DDCu) goto distance;
+    if (r->pc == 0x016DF0u) goto L_016DF0;
 
     if (rd8(m, a2) & 0x80u) {                                       /* 0x016DB8 btst.b #$7,$0(a2) ; 0x016DBE bne.w $170be */
         r->pc = 0x0170BEu;                                         /* goes on in its own file (stack untouched) */
@@ -98,6 +99,7 @@ distance:
         return 0;
     }
 
+L_016DF0:
     push_long(m, r, r->d[0]);                                      /* 0x016DF0 movem.l d0,-(a7) */
     r->d[0] = set_word(r->d[0], 0x00ACu);                          /* 0x016DF4 move.w #$ac,d0 */
     push_long(m, r, 0x00016DFEu);                                  /* 0x016DF8 jsr $7c16.l */

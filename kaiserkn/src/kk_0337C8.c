@@ -11,6 +11,10 @@ int Kk_0337C8(const f3mem_t *m, f3regs_t *r)
     uint32_t target;
 
     switch (r->pc) {
+    case 0x03380Cu: goto L_03380C;
+    case 0x033806u: goto L_033806;
+    case 0x0337EEu: goto L_0337EE;
+    case 0x0337E0u: goto L_0337E0;
     case 0x000337C8u:
         goto L_0337C8;
     case 0x000337EAu:
@@ -22,6 +26,7 @@ int Kk_0337C8(const f3mem_t *m, f3regs_t *r)
 L_0337C8:
     r->a[7] = rd32(m, a2 + 0x122u);                                /* 0x0337C8 movea.l $122(a2),a7 */
     if ((d7 & ((1u << 26) | (1u << 31) | (1u << 29))) != 0u) {     /* 0x0337CC..0x0337DE btst #26/#31/#29,d7 ; bne $337e0 */
+L_0337E0:
         wr16(m, a2 + 0x58u, 0u);                                   /* 0x0337E0 clr.w $58(a2) */
         push_long(m, r, 0x000337EAu);                              /* 0x0337E4 jsr $2a8a2.l */
         push_word(m, r, 1u);                                       /* 0x02A8A2 move.w #$1,-(a7) */
@@ -30,6 +35,7 @@ L_0337C8:
         return 0;
     }
 
+L_0337EE:
     if ((d6 & (1u << 12)) != 0u) {                                 /* 0x0337EE..0x0337F2 btst #$c,d6 ; bne.w $3608a */
         r->pc = 0x0003608Au;
         return 0;
@@ -42,10 +48,12 @@ L_0337C8:
         }
     }
 
+L_033806:
     push_long(m, r, 0x0003380Cu);                                  /* 0x033806 jsr $33896.l */
     if (Kk_033896(m, r) < 0) {
         return -1;
     }
+L_03380C:
     d0w = (uint16_t)(rd16(m, a2 + 0x138u) * 4u);                   /* 0x03380C..0x033812 move.w $138(a2),d0 ; add.w d0,d0 ; add.w d0,d0 */
     r->d[0] = set_word(r->d[0], d0w);
     target = rd32(m, 0x0003381Au + (uint32_t)(int32_t)(int16_t)d0w); /* 0x033814 movea.l $3381a(pc,d0.w),a0 */

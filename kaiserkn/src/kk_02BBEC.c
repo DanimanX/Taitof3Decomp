@@ -3,6 +3,7 @@
 
 int Kk_02BBEC(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x02BC06u) r->pc = 0x02BBECu;                       /* 0x02BC06 bra.b $2bbec: the wait loop goes round */
     if ((r->d[6] & 0x20000000u) == 0u) {                           /* 0x02BBEC btst #$1d,d6 ; 0x02BBF0 beq.w $2ae64 */
         r->pc = 0x0002AE64u;
         return 0;                                                  /* jump out, stack untouched */

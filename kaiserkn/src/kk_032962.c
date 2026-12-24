@@ -20,12 +20,14 @@ static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
 int Kk_032962(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x032968u: goto L_032968;
     case 0x0329ACu: goto L_0329AC;
     case 0x0329CCu: goto L_0329CC;
     default: goto L_032962;
     }
 
 L_032962:
+L_032968:
     wr16(m, r->a[2] + 0x138u, 0u);                                     /* 0x032968 clr.w $138(a2) */
     push_long(m, r, 0x032972u);                                        /* 0x03296C jsr $2ae04.l */
     if (Kk_02AE04(m, r) < 0) return -1;

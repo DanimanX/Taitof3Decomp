@@ -21,8 +21,13 @@ instruction address (0xADDR comment) that sits on a line no passing capture exec
   gap.py safe FUNC DRAFT        install an edit that no capture can tell apart yet (caller test, comment): all captures must still pass
   gap.py register FUNC TAG..   make captures a permanent test when the INSTALLED C passes it (C was right, only the capture was missing)
   gap.py drop FUNC TAG         delete one of YOUR gap captures that is not installed
+  gap.py safeall DIR [N]        `safe` for up to N (250) files at once: DIR/kk_*.c = drafts, DIR/orig/ = the sources they were made from.
+        One full test with all drafts laid over a copy of the sources (every capture, every caller), then the claim checks; all or
+        nothing. Skips drafts whose source changed since or that others have claimed. Writes gaps_prev/batch_TIME.tsv
+        DIR/hold.txt: ADDRs to leave out; DIR/fail.txt: what failed
+  gap.py unbatch LIST [SRCDIR]  put a whole safeall batch back (files changed since by others stay and are named)
   gap.py fulltest              (orchestrator) incremental full test"""
-import collections, fcntl, glob, os, re, shutil, subprocess, sys, tempfile, time, resource
+import collections, fcntl, glob, hashlib, os, re, shutil, subprocess, sys, tempfile, time, resource
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + "/../../..")
 sys.path.insert(0, "scripts")
@@ -389,6 +394,137 @@ def register(func, *tags):
     return bad
 
 
+CLAIMED = "kaiserkn/work/drafts/gaps/mg/claimed.txt"
+sha = lambda x: hashlib.sha256(x if isinstance(x, bytes) else open(x, "rb").read()).hexdigest()
+
+
+def open_claims():
+    """files with an open claim among the last 30 lines of the common claim list"""
+    st = {}
+    for l in list(open(CLAIMED))[-30:]:
+        if re.match(r"[0-9A-F]{6}\b", l): st[l[:6]] = not re.search(r"done|installed|withdrawn", l)
+    return {a for a, o in st.items() if o}
+
+
+def run_parts(T, ar, parts=3):
+    """the full test in parts; [failing entry, ...], number of entries run, number of entries registered"""
+    inc = [l for l in open(T + "/fn_auto.inc") if l.strip().startswith("{")]
+    def part(k):
+        todo = inc[k::parts]; bad = []; n = 0; p = f"{T}/p{k}"
+        while todo:
+            open(p + ".inc", "w").writelines(todo)
+            c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *IQ, *DEFS, f'-DGAME_INC="{os.path.abspath(p)}.inc"', '-DGAME_HDR="../kaiserkn/src/kk_auto.h"',
+                                "-o", p, "tests/test_fn.c", ar, "build/libf3.a"], capture_output=True, text=True)
+            if c.returncode: return ["LINK " + c.stderr[-800:]], 0
+            with open(p + ".out", "wb") as fo:
+                P = subprocess.Popen(["stdbuf", "-oL", p], stdout=fo, stderr=subprocess.DEVNULL); last = 0; t0 = time.time()
+                while P.poll() is None:
+                    time.sleep(1); s = os.path.getsize(p + ".out")
+                    if s != last: last = s; t0 = time.time()
+                    elif time.time() - t0 > 120: P.kill(); P.wait()
+            r = [m for l in open(p + ".out", errors="replace") if (m := re.search(r"fn: (.*?)\s+(\d+)/\s*(\d+) calls bit-exact \((\d+) undec", l))]
+            n += len(r); bad += [f"{m[1]} {m[2]}/{m[3]} u{m[4]}" for m in r if m[2] != m[3] or m[3] == "0" or m[4] != "0"]
+            if len(r) >= len(todo):
+                if P.returncode not in (0, 1): bad.append(f"part {k}: exit {P.returncode}")
+                break
+            bad.append(re.search('"(.*?)"', todo[len(r)])[1] + f" HANG/CRASH {P.returncode}"); todo = todo[len(r) + 1:]
+        return bad, n
+    with ThreadPoolExecutor(parts) as ex: R = list(ex.map(part, range(parts)))
+    return [b for r in R for b in r[0]], sum(r[1] for r in R), len(inc)
+
+
+def run_good(f):
+    """addresses file f runs in the last instrumented full test; None when its source is newer"""
+    n = os.path.basename(f)[:-2]; o = f"build/kk_cov/{n}.o"
+    if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(f): return None
+    if not os.path.exists(f"build/kk_cov/{n}.gcda"): return set()
+    ex = {}; on = False
+    for l in subprocess.run(["gcov", "-t", o], capture_output=True, text=True, errors="replace").stdout.splitlines():
+        q = l.split(":", 2)
+        if len(q) != 3: continue
+        if q[1].strip() == "0" and q[2].startswith("Source:"): on = q[2].endswith(n + ".c")
+        elif on and q[1].strip().isdigit(): ex.setdefault(int(q[1]), q[0].strip())
+    return executed_claims(open(f, errors="replace").read(), ex)
+
+
+def safeall(D, N=250):
+    hold = set(open(D + "/hold.txt").read().split()) if os.path.exists(D + "/hold.txt") else set()
+    cl = open_claims(); B = {}; skip = []
+    for f in sorted(glob.glob(D + "/kk_*.c")):
+        a = os.path.basename(f)[3:-2]; s = f"kaiserkn/src/kk_{a}.c"; o = f"{D}/orig/kk_{a}.c"
+        if a in hold or open(f, "rb").read() == open(s, "rb").read(): continue
+        if not os.path.exists(o) or sha(o) != sha(s): skip.append(a + " changed"); continue
+        if a in cl: skip.append(a + " claimed"); continue
+        if len(B) < N: B[a] = (sha(s), open(f).read())
+    print(f"batch: {len(B)} files; skipped: {' '.join(skip) or 'none'}", flush=True)
+    if not B: return 0
+    T = tempfile.mkdtemp(dir="build", prefix="gapall_"); os.makedirs(T + "/src"); os.makedirs(T + "/o")
+    try:
+        snap = {}
+        with Lock("kaiserkn/work/night/.vlock"):               # sources and test list of the same moment
+            srcs = sorted(glob.glob("kaiserkn/src/kk_*.c")); shutil.copy(INC, T); raw = {f: open(f, "rb").read() for f in srcs}
+        for f in srcs:                                          # the copy that is built and tested
+            b = os.path.basename(f); snap[f] = sha(raw[f]); a = b[3:-2]
+            open(f"{T}/src/{b}", "wb").write(B[a][1].encode() if a in B else raw[f])
+        fail = []
+        def comp(f):
+            b = os.path.basename(f)[:-2]; a = b[3:]
+            w = ["-O2", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function"] if a in B else ["-O1", "-w"]
+            c = subprocess.run(["cc", "-std=c11", *w, *IQ, "-c", f"{T}/src/{b}.c", "-o", f"{T}/o/{b}.o"], capture_output=True, text=True)
+            if c.returncode: fail.append(f"COMPILE {a} {c.stderr[:300]}")
+            return f"{T}/o/{b}.o"
+        with ThreadPoolExecutor(6) as ex: ob = list(ex.map(comp, srcs))
+        # claims: nothing lost, nothing new that no test ran, no header lost, no address whose only run was in a removed copy
+        I = insns(); val = validated(); tx = {f: raw[f].decode("utf-8", "replace") for f in srcs}
+        new = {f: B[os.path.basename(f)[3:-2]][1] if os.path.basename(f)[3:-2] in B else x for f, x in tx.items()}
+        c0 = {f: claims(x) for f, x in tx.items()}; c1 = {f: claims(x) for f, x in new.items()}
+        u0, u1 = set().union(*c0.values()) & I.keys(), set().union(*c1.values()) & I.keys()
+        H = lambda X: {h.upper() for x in X.values() for h in re.findall(r"ROM 0x([0-9A-Fa-f]{6})", x)}
+        who = lambda s: " ".join(f"{x:06X}(" + ",".join(os.path.basename(f)[3:-2] for f in tx if x in c0[f] - c1[f])[:60] + ")" for x in sorted(s)[:40])
+        if u0 - u1: fail.append("LOST ADDRESS " + who(u0 - u1))
+        if (u1 - u0) - val: fail.append("DEAD CLAIM " + " ".join(f"{x:06X}" for x in sorted((u1 - u0) - val)[:40]))
+        h = H(tx) - H(new)
+        if h: fail.append("LOST HEADER " + " ".join(f"{x}(" + ",".join(os.path.basename(f)[3:-2] for f in tx if re.search("ROM 0x" + x, tx[f], re.I) and not re.search("ROM 0x" + x, new[f], re.I))[:60] + ")" for x in sorted(h)))
+        ch = [f for f in srcs if tx[f] != new[f]]; need = set().union(*(c0[f] - c1[f] for f in ch)) & val & I.keys()
+        with ThreadPoolExecutor(6) as ex: g = dict(zip(srcs, ex.map(run_good, srcs)))
+        only = need - set().union(*((g[f] if g[f] is not None else c0[f] & val) & c1[f] for f in srcs))
+        if only: fail.append("ONLY RUN IN A REMOVED COPY " + who(only))
+        n = tot = 0
+        if not any(x.startswith("COMPILE") for x in fail):
+            make_ar(T + "/a.a", ob); bad, n, tot = run_parts(T, T + "/a.a"); fail += bad
+        print(f"full test: {n}/{tot} entries, {len(fail)} problems", flush=True)
+        open(D + "/fail.txt", "w").write("\n".join(fail) + "\n")
+        if fail or n != tot: print("\n".join(x[:400] for x in fail[:40])); print("RESULT batch: NOT INSTALLED"); return 1
+        with Lock("kaiserkn/work/night/.vlock"):               # exec_cov.py / gap_commit.sh hold this lock while they test
+            now = {f: sha(f) for f in glob.glob("kaiserkn/src/kk_*.c")}
+            mine = [a for a in B if now.get(f"kaiserkn/src/kk_{a}.c") != B[a][0]]
+            if mine: print("REFUSED: changed meanwhile:", " ".join(mine)); return 1
+            other = [f for f in now if now[f] != snap.get(f)]
+            if other:                                          # somebody installed other files during the test: test the mix, with the lock held
+                shutil.copy(INC, T); print("tested again with", " ".join(os.path.basename(f)[3:-2] for f in other), flush=True)
+                for f in other: shutil.copy(f, f"{T}/src/")
+                with ThreadPoolExecutor(6) as ex: list(ex.map(comp, other))
+                os.remove(T + "/a.a"); make_ar(T + "/a.a", sorted(glob.glob(T + "/o/*.o"))); bad, n, tot = run_parts(T, T + "/a.a")
+                if fail or bad or n != tot: print("\n".join((fail + bad)[:20])); print("RESULT batch: NOT INSTALLED (second test)"); return 1
+            ts = int(time.time()); os.makedirs("kaiserkn/work/gaps_prev", exist_ok=True); L = f"kaiserkn/work/gaps_prev/batch_{ts}.tsv"; rs = []
+            for a in B:
+                bk = f"kaiserkn/work/gaps_prev/kk_{a}.c.{ts}"; shutil.copy2(f"kaiserkn/src/kk_{a}.c", bk); rs.append(f"{a}\t{B[a][0]}\t{sha(B[a][1].encode())}\t{bk}\n")
+            put(L, "# ADDR\tsha256 before\tsha256 after\told file (gap.py unbatch puts the batch back)\n" + "".join(rs))
+            for a in B: put(f"kaiserkn/src/kk_{a}.c", B[a][1])
+        print(f"RESULT batch: INSTALLED {len(B)} files, list {L}"); return 0
+    finally: shutil.rmtree(T)
+
+
+def unbatch(L, S="kaiserkn/src"):
+    with Lock("kaiserkn/work/night/.vlock"):
+        rs = [l.rstrip("\n").split("\t") for l in open(L) if l[0] != "#"]; n = 0; bad = []
+        for a, s0, s1, bk in rs:
+            if sha(bk) != s0: bad.append(a + " (backup damaged)")
+            elif sha(f"{S}/kk_{a}.c") != s1: bad.append(a + " (changed since)")
+            else: put(f"{S}/kk_{a}.c", open(bk).read()); n += 1
+    print(f"put back {n} of {len(rs)} files in {S}", "; not:" if bad else "", " ".join(bad)); return 1 if bad else 0
+
+
 def fulltest():
     o = objs()
     with tempfile.TemporaryDirectory(dir="build", prefix="gapfull_") as T:
@@ -407,7 +543,7 @@ def fulltest():
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
+    a = sys.argv[1:]; A = a[:]
     if len(a) >= 2: a[1] = a[1].upper()
     if a[:1] == ["show"] and len(a) == 2: show(a[1])
     elif a[:1] == ["cap"] and len(a) >= 5: cap(a[1], a[2], a[3], a[4].upper(), a[5:])
@@ -417,5 +553,7 @@ if __name__ == "__main__":
     elif a[:1] == ["safe"] and len(a) == 3: sys.exit(accept(a[1], a[2], safe=True))
     elif a[:1] == ["drop"] and len(a) == 3: drop(a[1], a[2])
     elif a[:1] == ["register"] and len(a) >= 3: sys.exit(register(a[1], *a[2:]))
+    elif a[:1] == ["safeall"] and len(a) in (2, 3): sys.exit(safeall(A[1], int(a[2]) if len(a) == 3 else 250))
+    elif a[:1] == ["unbatch"] and len(a) in (2, 3): sys.exit(unbatch(*A[1:]))
     elif a == ["fulltest"]: sys.exit(fulltest())
     else: sys.exit(__doc__)

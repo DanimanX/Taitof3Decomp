@@ -18,12 +18,14 @@ int Kk_014A68(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x014A70u: goto L_014A70;
     case 0x014B2Au: goto L_014B2A;
     default: goto L_014A68;
     }
 L_014A68:
     r->d[6] = 0x4u;                                                    /* 0x014A68 moveq #$4, d6 */
     wr16(m, a2 + 0x5Au, 0x004Du);                                      /* 0x014A6A move.w #$4d, $5a(a2) */
+L_014A70:
     push_long(m, r, 0x014A74u);                                        /* 0x014A70 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
     if (play_sound(m, r, 0x13u, 0x014A82u) < 0) return -1;             /* 0x014A74..0x014A82 jsr $7c16.l, sound 0x13 */

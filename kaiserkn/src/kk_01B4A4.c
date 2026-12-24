@@ -28,12 +28,14 @@ int Kk_01B4A4(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x01B4B2u: goto L_01B4B2;
     case 0x01B58Au: goto L_01B58A;
     default: goto L_01B4A4;
     }
 L_01B4A4:
     wr16(m, a2 + 0x5Au, 0x005Cu);                                      /* 0x01B4A4 move.w #$5c, $5a(a2) */
     wr32(m, a2 + 0x34u, 0x60000u);                                     /* 0x01B4AA move.l #$60000, $34(a2) */
+L_01B4B2:
     push_long(m, r, 0x01B4B6u);                                        /* 0x01B4B2 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
     push_long(m, r, 0x01B4BAu);                                        /* 0x01B4B6 jsr $76f0.w */

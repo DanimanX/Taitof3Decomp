@@ -32,6 +32,7 @@ int Kk_05469E(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x0546F4u: goto L_0546F4;
     case 0x0005469Eu: goto L_05469E;
     case 0x000546A2u: goto L_0546A2;
     case 0x000546AAu: goto L_0546AA;
@@ -103,6 +104,7 @@ L_0546E6:
     r->a[1] = a5 + 0x31CCu;                                            /* 0x0546EA lea.l $31cc(a5), a1 */
     push_long(m, r, 0x000546F4u);                                      /* 0x0546EE jsr $561f4.l */
     if (Kk_0561F4(m, r) < 0) return -1;
+L_0546F4:
     r->a[0] = a5 + 0x6335u;                                            /* 0x0546F4 lea.l $6335(a5), a0 */
     wr16(m, r->a[0] + 0x3u, (uint16_t)r->d[0]);                        /* 0x0546F8 move.w d0, $3(a0) */
     wr16(m, a5 + 0x6364u, 0x020Au);                                    /* 0x0546FC move.w #$20a, $6364(a5) */

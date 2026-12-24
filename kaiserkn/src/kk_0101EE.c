@@ -65,6 +65,7 @@ int Kk_0101EE(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x010262u: goto L_010262;
     case 0x010388u: goto L_010388;
     case 0x0103C0u: goto L_0103C0;
     default: goto L_0101EE;

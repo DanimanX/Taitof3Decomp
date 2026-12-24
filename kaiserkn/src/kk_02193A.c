@@ -12,29 +12,10 @@ static int sKk_000CFE(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x04D7D6: play sound 0x1ED and continue at 0x04D7E2. */
-static int sKk_04D7D6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-
-    push_word(m, r, 0x01EDu);                                      /* 0x04D7D6 move.w #$1ed,-(a7) */
-    push_long(m, r, 0x0004D7E0u);                                  /* 0x04D7DA jsr $96d0a.l */
-    if ((rd8(m, a5 + 0x1398u) & 0x80u) != 0u ||                    /* 0x096D0A..0x096D0E */
-        (rd8(m, a5 + 0x3156u) & 0x40u) != 0u) {                    /* 0x096D10..0x096D16 */
-        if (Kk_096D1A(m, r) < 0) {
-            return -1;
-        }
-    } else {
-        r->a[7] += 4u;                                             /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-    }
-    r->a[7] += 2u;                                                 /* 0x04D7E0 addq.l #$2,a7 */
-    return Kk_04D7E2(m, r);
-}
-
 int Kk_02193A(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
-    case 0x04D7D6u: { if (sKk_04D7D6(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
+    case 0x04D7D6u: { if (Kk_04D7D6(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0x0002193Au: goto L_02193A;
     case 0x000219EEu: goto L_0219EE;
     case 0x00021A2Eu: goto L_021A2E;
@@ -82,7 +63,7 @@ L_0219B6:
     r->d[0] = 0u;                                                      /* 0x0219C4 moveq #$0, d0 */
     r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 0x4u));              /* 0x0219C6 move.w $4(a2), d1 */
     push_long(m, r, 0x000219D0u);                                      /* 0x0219CA jsr $4d7d6.l */
-    if (sKk_04D7D6(m, r) < 0) return -1;
+    if (Kk_04D7D6(m, r) < 0) return -1;
     goto L_0219E4;                                                     /* 0x0219D0 bra.b $219e4 */
 L_0219D2:
     if ((int16_t)rd16(m, r->a[2] + 0x8u) > 0) goto L_0219E4;           /* 0x0219D2..0x0219D6 tst.w $8(a2) ; bgt.b $219e4 */
@@ -101,7 +82,7 @@ L_0219F0:
     r->d[0] = 0u;                                                      /* 0x0219F0 moveq #$0, d0 */
     r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 0x4u));              /* 0x0219F2 move.w $4(a2), d1 */
     push_long(m, r, 0x000219FCu);                                      /* 0x0219F6 jsr $4d7d6.l */
-    if (sKk_04D7D6(m, r) < 0) return -1;
+    if (Kk_04D7D6(m, r) < 0) return -1;
     push_long(m, r, 0x00021A00u);                                      /* 0x0219FC jsr $2218a(pc) */
     if (Kk_02218A(m, r) < 0) return -1;
     push_long(m, r, 0x00021A04u);                                      /* 0x021A00 jsr $cfe.w */

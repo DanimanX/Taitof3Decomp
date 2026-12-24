@@ -4,10 +4,11 @@
 int Kk_016052(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
+    if (r->pc == 0x005CCCu || r->pc == 0x016056u) goto L_005CCC;   /* 0x016056 jmp $5ccc.w */
     uint16_t d6w = (uint16_t)(r->d[6] | 0x005Au);                /* 0x016052 ori.w #$5a, d6 */
     r->d[6] = set_word(r->d[6], d6w);
-    /* 0x016056 jmp $5ccc.w */
 
+L_005CCC:
     if ((rd8(m, a2) & 0x80u) == 0u) {                          /* 0x005CCC..0x005CD2 btst.b #$7, $0(a2) ; beq.w $5b7a */
         return Kk_005B7A(m, r);
     }

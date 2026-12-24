@@ -27,12 +27,14 @@ int Kk_0137B4(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x0137BCu: goto L_0137BC;
     case 0x01384Cu: goto L_01384C;
     default: goto L_0137B4;
     }
 L_0137B4:
     wr16(m, a2 + 0x5Au, 0x0068u);                                      /* 0x0137B4 move.w #$68, $5a(a2) */
     r->d[7] = 0x5u;                                                    /* 0x0137BA moveq #$5, d7 */
+L_0137BC:
     push_long(m, r, 0x0137C0u);                                        /* 0x0137BC jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
     wr32(m, a2 + 0x34u, 0u);                                           /* 0x0137C0 clr.l $34(a2) */

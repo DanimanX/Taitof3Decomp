@@ -1,27 +1,6 @@
 /* ROM 0x029BAE: title/logo screen: clear the layers, draw the map at 0x10D38E, fade it in and out with 0x029C6E */
 #include "kk_auto.h"
 
-/* ROM 0x001FC4/0x001FC6: fill D1 bytes (D1/2 words) at A0 with D0.w (0 for 0x001FC4). */
-static void sKk_001FC6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a0 = r->a[0];
-    uint32_t d1 = r->d[1] >> 1;                                    /* 0x001FC6 lsr.l #$1, d1 */
-    uint16_t d0w = (uint16_t)r->d[0];
-    uint16_t cnt = (uint16_t)((uint16_t)d1 - 1u);                  /* 0x001FC8 subq.w #$1, d1 */
-
-    for (;;) {
-        wr16(m, a0, d0w);                                          /* 0x001FCA move.w d0, (a0)+ */
-        a0 += 2u;
-        cnt = (uint16_t)(cnt - 1u);                                /* 0x001FCC dbra d1, $1fca */
-        if (cnt == 0xFFFFu) {
-            break;
-        }
-    }
-    r->a[0] = a0;
-    r->d[1] = (d1 & 0xFFFF0000u) | cnt;
-    r->a[7] += 4u;                                                 /* 0x001FD0 rts */
-}
-
 /* ROM 0x0024D6: zero 0x1000 bytes at 0x610000 and fill 0x200 bytes at 0x62A000 with word 0x003F. */
 static void sKk_0024D6(const f3mem_t *m, f3regs_t *r)
 {
@@ -29,12 +8,12 @@ static void sKk_0024D6(const f3mem_t *m, f3regs_t *r)
     r->d[1] = 0x00001000u;                                         /* 0x0024DC move.l #$1000, d1 */
     push_long(m, r, 0x000024E8u);                                  /* 0x0024E2 jsr $1fc4.l */
     r->d[0] &= 0xFFFF0000u;                                        /* 0x001FC4 clr.w d0 */
-    sKk_001FC6(m, r);
+    Kk_001FC6(m, r);
 
     r->a[0] = 0x0062A000u;                                         /* 0x0024E8 lea.l $62a000.l, a0 */
     r->d[1] = 0x00000200u;                                         /* 0x0024EE move.l #$200, d1 */
     r->d[0] = set_word(r->d[0], 0x003Fu);                          /* 0x0024F4 move.w #$3f, d0 */
-    sKk_001FC6(m, r);                                              /* 0x0024F8 jmp $1fc6.l */
+    Kk_001FC6(m, r);                                              /* 0x0024F8 jmp $1fc6.l */
 }
 
 int Kk_029BAE(const f3mem_t *m, f3regs_t *r)

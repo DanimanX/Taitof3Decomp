@@ -19,6 +19,7 @@ static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
 int Kk_03888A(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x03895Cu: goto L_03895C;
     case 0x038902u: goto L_038902;   /* other entry of this span */
     case 0x0388BAu: goto L_0388BA;
     case 0x0388ECu: goto L_0388EC;

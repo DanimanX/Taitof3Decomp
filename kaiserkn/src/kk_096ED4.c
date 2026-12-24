@@ -12,7 +12,7 @@ int Kk_096ED4(const f3mem_t *m, f3regs_t *r)
     uint32_t tbl = rd32(m, a5 + 0x761Cu);                          /* 0x096EE8 movea.l $761c(a5),a0 */
     uint32_t a0 = rd32(m, tbl + (uint32_t)((int32_t)(int16_t)arg0 * 4)); /* 0x096EEC movea.l (a0,d0.w*4),a0 */
     uint8_t type = rd8(m, a0);                                     /* 0x096EF0..0x096EF2 moveq #0,d0 ; move.b (a0)+,d0 */
-    uint16_t disp = rd16(m, 0x00096F0Cu + (uint32_t)type * 2u);    /* 0x096EF4 move.w $96f0c(pc,d0.w*2),d0 */
+    uint16_t disp = rd16(m, 0x00096F0Cu + (uint32_t)type * 2u);    /* 0x096EF4..0x096EFA move.w $96f0c(pc,d0.w*2),d0 ; nop ; nop */
     uint32_t target = (uint32_t)(0x00096F0C + (int32_t)(int16_t)disp);
 
     r->a[7] = sp - 28u;                                            /* 0x096ED4 movem.l d0-d2/a0-a3,-(a7) */

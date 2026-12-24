@@ -123,6 +123,7 @@ int Kk_05622A(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint16_t d0w;
 
+    if (r->pc == 0x056254u) goto L_056254;
     r->d[0] = (uint32_t)rd16(m, r->a[0] + 0x56u);                  /* 0x05622A..0x05622C moveq #$0,d0 ; move.w $56(a0),d0 */
     r->d[1] = set_word(r->d[1], rd16(m, r->a[1] + 0x56u));         /* 0x056230 move.w $56(a1),d1 */
 
@@ -142,7 +143,8 @@ int Kk_05622A(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
 
+L_056254:
     wr16(m, a5 - 0x7EBCu, 0x0078u);                                /* 0x056254 move.w #$78,-$7ebc(a5) */
-    r->a[7] += 4u;                                                 /* 0x05625A rts */
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                                     /* 0x05625A rts */
     return 0;
 }

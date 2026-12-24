@@ -1,31 +1,6 @@
 /* ROM 0x02073A: task body of a falling/bouncing particle (locals on the task stack, A3) */
 #include "kk_auto.h"
 
-/* 0x02081C: initialise the local block at A4 from the object A2 */
-static int sub_02081C(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2], a4 = r->a[4], d0;
-
-    wr16(m, a4 + 0x02u, rd16(m, a2 + 0x04u));      /* 0x02081C */
-    wr16(m, a4 + 0x0Au, rd16(m, a2 + 0x08u));      /* 0x020822 */
-    wr16(m, a4 + 0x16u, rd16(m, a2 + 0x12u));      /* 0x020828 */
-    wr16(m, a4 + 0x18u, rd16(m, a2 + 0x0Cu));      /* 0x02082E */
-    push_long(m, r, 0x020838u);                    /* 0x020834 */
-    if (Kk_001FFA(m, r)) return -1; /* passes on the failure of a callee */
-    d0 = (r->d[0] & 0xFFFF0000u) | (r->d[0] & 0x1FFu); /* 0x020838 */
-    d0 = (d0 << 16) | (d0 >> 16);                  /* 0x02083C */
-    d0 &= 0xFFFF0000u;                             /* 0x02083E */
-    d0 >>= 8;                                      /* 0x020840 */
-    if (!(rd8(m, a2 + 0x0Cu) & 1u))                /* 0x020842 */
-        d0 = 0u - d0;                              /* 0x02084A */
-    r->d[0] = d0;
-    wr32(m, a4 + 0x06u, d0);                       /* 0x02084C */
-    wr32(m, a4 + 0x0Eu, 0u);                       /* 0x020850 */
-    wr32(m, a4 + 0x12u, 0xFFFFC000u);              /* 0x020854 */
-    r->a[7] += 4u;                                 /* 0x02085C */
-    return 0;
-}
-
 /* 0x02085E: one step of the motion (speed, gravity), then draw */
 static int sub_020876(const f3mem_t *m, f3regs_t *r);
 static int sub_02085E(const f3mem_t *m, f3regs_t *r)
@@ -79,7 +54,7 @@ L_02073A:
     r->a[4] = r->a[3];                                                 /* 0x020742 movea.l a3, a4 */
     wr16(m, r->a[4], 0x0209u);                                         /* 0x020744 move.w #$209, (a4) */
     push_long(m, r, 0x0002074Cu);                                      /* 0x020748 jsr $2081c(pc) */
-    if (sub_02081C(m, r) < 0) return -1;
+    if (Kk_02081C(m, r) < 0) return -1;
     r->d[7] = 0u;                                                      /* 0x02074C moveq #$0, d7 */
 L_02074E:
     r->a[4] = r->a[3];                                                 /* 0x02074E movea.l a3, a4 */

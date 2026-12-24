@@ -1,3 +1,4 @@
+/* ROM 0x0078CC: shared part, also translated in this file */
 /* ROM 0x0078C0: scan up to 60 frames of input history at (A2+0x70) for D0.w button-mask transitions (masked by D1.w << 4). */
 #include "kk_auto.h"
 
@@ -6,7 +7,7 @@ int Kk_0078C0(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint32_t a5 = r->a[5];
     uint16_t d1w = (uint16_t)(r->d[1] << 4);                       /* 0x0078C0 lsl.w #$4,d1 */
-    uint32_t a0 = rd32(m, a2 + 0x70u);                             /* 0x0078C2 movea.l $70(a2),a0 */
+    uint32_t a0 = rd32(m, a2 + 0x70u);                             /* 0x0078C2 movea.l $70(a2),a0 ; 0x0078C6 bra.b $78cc */
     uint32_t d2 = r->d[2];
     uint32_t d3;
     uint32_t d4;

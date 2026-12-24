@@ -32,6 +32,7 @@ int Kk_054520(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x054620u: goto L_054620;
     case 0x00054520u: goto L_054520;
     case 0x00054528u: goto L_054528;
     case 0x0005452Eu: goto L_05452E;
@@ -158,6 +159,7 @@ L_05460E:
     push_long(m, r, 0x0005461Eu);                                      /* 0x05461A jsr $c4c.w */
     if (Kk_000C4C(m, r) < 0) return -1;
     r->a[7] += 6u;                                                     /* 0x05461E addq.l #$6, a7 */
+L_054620:
     wr8(m, a5 + 0x631Cu, 0x00u);                                       /* 0x054620 move.b #$0, $631c(a5) */
     push_long(m, r, 0x0005627Au);                                      /* 0x054626 move.l #$5627a, -(a7) */
     push_word(m, r, 0x0003u);                                          /* 0x05462C move.w #$3, -(a7) */

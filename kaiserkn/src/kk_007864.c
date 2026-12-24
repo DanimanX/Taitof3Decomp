@@ -1,3 +1,4 @@
+/* ROM 0x007882: shared part, also translated in this file */
 /* ROM 0x007864: shared routine (was private in 14 files) */
 #include "kk_auto.h"
 

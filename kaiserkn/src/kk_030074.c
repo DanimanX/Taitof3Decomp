@@ -7,6 +7,7 @@
 
 int Kk_030074(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0300A2u) goto L_0300A2;
     if (r->pc == 0x0300B4u) {
         r->pc = 0x02FDDEu;                                        /* 0x0300B4 bra.w */
         return 0;
@@ -38,6 +39,7 @@ int Kk_030074(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+L_0300A2:
     push_long(m, r, 0x000300A6u);                                  /* 0x0300A2 jsr $1ffa.w */
     if (Kk_001FFA(m, r) < 0)
         return -1;

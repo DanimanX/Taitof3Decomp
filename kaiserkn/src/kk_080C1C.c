@@ -1077,6 +1077,9 @@ int Kk_080C1C(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     switch (r->pc) {
+    case 0x0024D6u: return sKk_0024D6(m, r);                       /* pieces of other routines that are translated in this file only */
+    case 0x002CC2u: return sKk_002CC2(m, r);
+    case 0x04837Eu: return sKk_04837E(m, r);
     case 0x080C1Cu:
         goto L_080C1C;
     case 0x080C60u:

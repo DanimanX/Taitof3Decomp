@@ -104,6 +104,7 @@ int Kk_05187A(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     int rc;
 
+    if (r->pc == 0x051898u) goto L_051898;
     wr16(m, a5 + 0x630Cu, 0x0008u);                                /* 0x05187A move.w #$8,$630c(a5) */
     wr16(m, a5 + 0x630Eu, rd16(m, r->a[1] + 2u));                  /* 0x051880 move.w $2(a1),$630e(a5) */
     wr16(m, a5 + 0x6310u, 0x0000u);                                /* 0x051886 move.w #$0,$6310(a5) */
@@ -113,6 +114,7 @@ int Kk_05187A(const f3mem_t *m, f3regs_t *r)
     if (rc < 0) {
         return rc;
     }
-    r->a[7] += 4u;                                                 /* 0x051898 rts */
+L_051898:
+    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                                     /* 0x051898 rts */
     return 0;
 }

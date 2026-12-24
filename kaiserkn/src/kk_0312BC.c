@@ -38,6 +38,7 @@ static int s_02ABAA(const f3mem_t *m, f3regs_t *r)
 int Kk_0312BC(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x02ABAAu: { if (s_02ABAA(m, r) < 0) return -1; if (r->pc == 0x000A86u) return 0; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0x03130Eu: goto L_03130E;   /* other entry of this span */
     case 0x0312D6u: goto L_0312D6;
     case 0x0312E8u: goto L_0312E8;

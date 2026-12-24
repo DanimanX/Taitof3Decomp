@@ -193,7 +193,7 @@ int Kk_096D1A(const f3mem_t *m, f3regs_t *r)
 
     r->a[0] = a0;
     r->a[1] = a1;
-    r->d[0] = (uint32_t)(int32_t)(int16_t)rd16(m, 0x00096D6Cu + (uint32_t)cmd_type * 2u) & 0xFFFFu; /* 0x096D54 */
+    r->d[0] = (uint32_t)(int32_t)(int16_t)rd16(m, 0x00096D6Cu + (uint32_t)cmd_type * 2u) & 0xFFFFu; /* 0x096D54..0x096D5A move.w $96d6c(pc,d0.w*2),d0 ; nop ; nop */
     r->d[1] = set_word(r->d[1], d1w);
     r->d[2] = set_word(r->d[2], max_id);
 

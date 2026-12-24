@@ -29,6 +29,7 @@ static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 int Kk_0329D6(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
+    case 0x0329DCu: goto L_0329DC;
     case 0x032A46u: goto L_032A46;
     case 0x032A22u: goto L_032A22;
     case 0x032A42u: goto L_032A42;
@@ -37,6 +38,7 @@ int Kk_0329D6(const f3mem_t *m, f3regs_t *r)
     }
 
 L_0329D6:
+L_0329DC:
     wr16(m, r->a[2] + 0x138u, 0u);                                     /* 0x0329DC clr.w $138(a2) */
     push_long(m, r, 0x0329E6u);                                        /* 0x0329E0 jsr $2ae04.l */
     if (Kk_02AE04(m, r) < 0) return -1;

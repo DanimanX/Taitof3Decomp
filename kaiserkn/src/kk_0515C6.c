@@ -87,6 +87,7 @@ int Kk_0515C6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
+    if (r->pc == 0x051846u) goto L_051846;
     r->a[1] = 0x004161A6u;                                         /* 0x05181E (0x0515C6 jmp) */
     do {
         wr16(m, a5 + 0x630Cu, 0x000Au);                            /* 0x051824 */
@@ -98,6 +99,7 @@ int Kk_0515C6(const f3mem_t *m, f3regs_t *r)
         if (sub_051984(m, r)) {
             return 0;
         }
+L_051846:
         r->a[1] += 16u;                                            /* 0x051846 */
     } while ((int32_t)rd32(m, r->a[1]) >= 0);                      /* 0x05184A */
 

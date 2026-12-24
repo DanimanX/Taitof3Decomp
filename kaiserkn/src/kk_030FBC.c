@@ -35,6 +35,7 @@ static int own_part(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x030FCEu: goto L_030FCE;
+    case 0x030FFCu: goto L_030FFC;          /* after its jsr $3107a, from the other handlers */
     case 0x030FF6u: goto L_030FF6;          /* entered by a branch from another fragment */
     case 0x031B64u: goto L_031B64;          /* entered by a branch from another fragment */
     case 0x0330DEu: goto L_0330DE;          /* entered by a branch from another fragment */
@@ -54,6 +55,7 @@ L_030FCE:
     if (rd16(m, r->a[3] + 0x1Au) != 0u) { r->pc = 0x0312BCu; return 0; } /* 0x030FEE tst.w $1a(a3) ; 0x030FF2 bne.w $312bc */
 L_030FF6:
     CALL(Kk_03107A, 0x03107Au, 0x030FFCu);                           /* 0x030FF6 jsr $3107a.l */
+L_030FFC:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x138u));          /* 0x030FFC move.w $138(a2), d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + r->d[0]));      /* 0x031000 add.w d0, d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + r->d[0]));      /* 0x031002 add.w d0, d0 */
@@ -94,10 +96,10 @@ L_0330F2:
 
 int Kk_030FBC(const f3mem_t *m, f3regs_t *r)
 {
-    if (own_part(m, r) < 0) return -1;
+    if (r->pc != 0x031338u && own_part(m, r) < 0) return -1;         /* 0x031338 is only the rts of 0x031276 */
     for (;;) {
         switch (r->pc) {
-        case 0x030FBCu: case 0x030FF6u: case 0x031B64u: case 0x0330DEu: if (own_part(m, r) < 0) return -1; break;
+        case 0x030FBCu: case 0x030FF6u: case 0x030FFCu: case 0x031B64u: case 0x0330DEu: if (own_part(m, r) < 0) return -1; break;
         case 0x031276u: if (sub(m, r, Kk_031276) < 0) return -1; break;
         case 0x031FACu: if (sub(m, r, Kk_031FAC) < 0) return -1; break;
         case 0x031FF4u: if (sub(m, r, Kk_031FF4) < 0) return -1; break;

@@ -303,6 +303,7 @@ int Kk_011CF0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x011D02u) goto L_011D02;
     if (r->pc == 0x011CFAu) {                                      /* second entry: the stronger form, move 0x61 */
         r->d[6] = 4u;                                              /* 0x011CFA moveq #$4,d6 */
         wr16(m, a2 + 0x5Au, 0x0061u);                              /* 0x011CFC move.w #$61,$5a(a2) */
@@ -311,6 +312,7 @@ int Kk_011CF0(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 0x5Au, 0x0060u);                              /* 0x011CF2..0x011CF8 move.w #$60,$5a(a2) ; bra.b $11d02 */
     }
 
+L_011D02:
     push_long(m, r, 0x00011D06u);                                  /* 0x011D02 jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) {
         return -1;

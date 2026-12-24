@@ -76,6 +76,11 @@ int Kk_00AA68(const f3mem_t *m, f3regs_t *r)
     unsigned i;
 
     switch (r->pc) {
+    case 0x00AE90u: goto L_00AE90;
+    case 0x00AE72u: goto L_00AE72;
+    case 0x00AC02u: goto L_00AC02;
+    case 0x00AAD2u: goto L_00AAD2;
+    case 0x00AAC0u: goto L_00AAC0;
     case 0x00AA68u:
         goto compare_buttons;
     case 0x00AAC8u:                                              /* 0x00AAC8..0x00AACA */
@@ -133,6 +138,7 @@ countdown:
             request = continue_request(m, r);
             if (request != 0)
                 return request < 0 ? -1 : 0;
+L_00AAD2:
             push_long(m, r, 0x00AAD6u);                         /* 0x00AAD2 */
             if (Kk_00AB0C(m, r) < 0)
                 return -1;
@@ -194,6 +200,7 @@ ask:
     request = continue_request(m, r);
     if (request != 0)
         return request < 0 ? -1 : 0;
+L_00AAC0:
     push_word(m, r, 1u);                                        /* 0x00AAC0 */
     push_long(m, r, 0x00AAC8u);                                 /* 0x00AAC4 */
     r->pc = 0x000A86u;
@@ -251,6 +258,7 @@ L_ABFE:
     request = continue_request(m, r);
     if (request != 0)
         return request < 0 ? -1 : 0;
+L_00AC02:
     r->d[7] = set_word(r->d[7], r->d[7] - 1u);                  /* 0x00AC02 */
     if ((uint16_t)r->d[7] != 0xFFFFu)
         goto L_ABE4;
@@ -347,6 +355,7 @@ L_AE5E:
     request = continue_request(m, r);
     if (request != 0)
         return request < 0 ? -1 : 0;
+L_00AE72:
     if (rd16(m, r->a[5] - 0x1E8Cu) == 0u)                       /* 0x00AE72..0x00AE76 */
         goto L_AC06;
     return wait_frame(m, r, 0x00AE82u);                         /* 0x00AE7A..0x00AE7E */
@@ -360,6 +369,7 @@ L_AE8C:
     request = continue_request(m, r);
     if (request != 0)
         return request < 0 ? -1 : 0;
+L_00AE90:
     return wait_frame(m, r, 0x00AE98u);                         /* 0x00AE90..0x00AE94 */
 L_AE9A:
     r->d[7] = set_word(r->d[7], r->d[7] - 1u);                  /* 0x00AE9A */

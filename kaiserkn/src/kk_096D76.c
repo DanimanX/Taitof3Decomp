@@ -66,24 +66,24 @@ int Kk_096D76(const f3mem_t *m, f3regs_t *r)
         r->d[2] = (r->d[2] & 0xFFFFFF00u) | ch;                    /* 0x096DB2 move.b d0,d2 */
 
         a2 = a5 + 0x76A2u;                                         /* 0x096DB4 */
-        wr16(m, a2, 0x0381u);
-        wr8(m, a2 + 2u, b0);
+        wr16(m, a2, 0x0381u);                                      /* 0x096DB8 move.w #$381,(a2)+ */
+        wr8(m, a2 + 2u, b0);                                       /* 0x096DBC move.b (a0),(a2)+ */
         r->a[2] = a2 + 3u;
         push_long(m, r, 0x00096DC2u);                              /* 0x096DBE bsr.w $96c5c */
         sKk_096C5C(m, r);
 
         a2 = a5 + 0x76A2u;                                         /* 0x096DC2 */
-        wr16(m, a2, 0x0486u);
-        wr8(m, a2 + 2u, b0);
-        wr8(m, a2 + 3u, rd8(m, a0 + 1u));
+        wr16(m, a2, 0x0486u);                                      /* 0x096DC6 move.w #$486,(a2)+ */
+        wr8(m, a2 + 2u, b0);                                       /* 0x096DCA move.b (a0),(a2)+ */
+        wr8(m, a2 + 3u, rd8(m, a0 + 1u));                          /* 0x096DCC move.b $1(a0),(a2)+ */
         r->a[2] = a2 + 4u;
         push_long(m, r, 0x00096DD4u);                              /* 0x096DD0 bsr.w $96c5c */
         sKk_096C5C(m, r);
 
         a2 = a5 + 0x76A2u;                                         /* 0x096DD4 */
-        wr16(m, a2, 0x0486u);
-        wr8(m, a2 + 2u, ch);
-        wr8(m, a2 + 3u, rd8(m, a0 + 1u));
+        wr16(m, a2, 0x0486u);                                      /* 0x096DD8 move.w #$486,(a2)+ */
+        wr8(m, a2 + 2u, ch);                                       /* 0x096DDC move.b d2,(a2)+ */
+        wr8(m, a2 + 3u, rd8(m, a0 + 1u));                          /* 0x096DDE move.b $1(a0),(a2)+ */
         r->a[2] = a2 + 4u;
         push_long(m, r, 0x00096DE6u);                              /* 0x096DE2 bsr.w $96c5c */
         sKk_096C5C(m, r);

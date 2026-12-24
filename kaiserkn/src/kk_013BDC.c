@@ -12,6 +12,7 @@ int Kk_013BDC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x0058CCu) goto L_0058CC;
     if (r->pc == 0x013BE8u) goto L_013BE8;                           /* back from the call, which yielded */
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x013BDC..0x013BE2 btst.b #$7,$0(a2) ; bne.b $13bee */
         push_long(m, r, 0x00013BE8u);                              /* 0x013BE4 jsr $13b44(pc) */
@@ -24,6 +25,7 @@ L_013BE8:
     }
 
     /* 0x013BEE jmp $58cc.w */
+L_0058CC:
     if ((rd8(m, a2) & 0x80u) == 0u) {                              /* 0x0058CC..0x0058D2 btst.b #$7,$0(a2) ; bne.w $5922 */
         uint32_t d0;
         wr16(m, a2 + 0x5Au, 0x0007u);                              /* 0x0058D4 move.w #$7,$5a(a2) */

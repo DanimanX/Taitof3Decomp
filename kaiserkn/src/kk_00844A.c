@@ -23,5 +23,6 @@ static int sKk_009412(const f3mem_t *m, f3regs_t *r)
 
 int Kk_00844A(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x009412u) return sKk_009412(m, r);
     return sKk_009412(m, r);                                    /* 0x00844A jmp $9412(pc) */
 }

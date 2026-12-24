@@ -92,6 +92,7 @@ int Kk_054356(const f3mem_t *m, f3regs_t *r)
     int negative;
 
     switch (r->pc) {
+    case 0x0543AAu: goto L_0543AA;
     case 0x054514u: goto L_054514;
     case 0x0544F4u: goto L_0544F4;
     case 0x0544E6u: goto L_0544E6;
@@ -158,6 +159,7 @@ L_05439C:
     r->a[1] = a5 + 0x33CCu;                                            /* 0x0543A0 lea.l $33cc(a5), a1 */
     push_long(m, r, 0x000543AAu);                                      /* 0x0543A4 jsr $561f4.l */
     if (Kk_0561F4(m, r) < 0) return -1;
+L_0543AA:
     r->a[0] = a5 + 0x6335u;                                            /* 0x0543AA lea.l $6335(a5), a0 */
     wr16(m, r->a[0] + 0x3u, (uint16_t)r->d[0]);                        /* 0x0543AE move.w d0, $3(a0) */
     wr16(m, a5 + 0x6364u, 0x020Au);                                    /* 0x0543B2 move.w #$20a, $6364(a5) */

@@ -15,6 +15,7 @@ static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
     r->d[2] = set_word(r->d[2], d2w);
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 0x01A0u) {                                           /* 0x04F0B2..0x04F0B6 cmpi.w #$1a0,d0 ; bhi.b $4f0f6 */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;                                             /* 0x04F0F6 rts */
         return 0;
     }
@@ -44,6 +45,7 @@ int Kk_04ED00(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w = (uint16_t)((r->d[0] & 0x000Fu) + 0x000Cu);      /* 0x04ED00..0x04ED04 andi.w #$f,d0 ; addi.w #$c,d0 */
     uint32_t d0, d1;
 
+    if (r->pc == 0x04ED46u) goto L_04ED46;
     if ((int16_t)rd16(m, a2 + 4u) > 0x0210) {                      /* 0x04ED08..0x04ED0E cmpi.w #$210,$4(a2) ; ble.b $4ed12 */
         d0w = (uint16_t)(-(int16_t)d0w);                           /* 0x04ED10 neg.w d0 */
     }
@@ -59,6 +61,7 @@ int Kk_04ED00(const f3mem_t *m, f3regs_t *r)
     wr32(m, a2 - 0x0Cu, 0x0004ED46u);                              /* 0x04ED3E move.l #$4ed46,-$c(a2) */
 
     /* ROM 0x04ED46 (fall through): */
+L_04ED46:
     if (rd8(m, a5 + 0x5EA2u) != 0u) {                              /* 0x04ED46..0x04ED4A tst.b $5ea2(a5) ; bne.w $4ee4a */
         wr16(m, a2 + 0u, 0u);                                      /* 0x04EE4A clr.w (a2) */
         wr16(m, a2 + 2u, 3u);                                      /* 0x04EE4C move.w #$3,$2(a2) */
@@ -71,7 +74,8 @@ int Kk_04ED00(const f3mem_t *m, f3regs_t *r)
         return sKk_04F0A0(m, r);
     }
 
-    wr16(m, a2 + 0u, 0x003Au);                                     /* 0x04ED58..0x04ED5A subq.w #$1,(a2) ; bmi.w $4ed9a (0x3B -> 0x3A >= 0) */
+    wr16(m, a2 + 0u, (uint16_t)(rd16(m, a2 + 0u) - 1u));           /* 0x04ED58 subq.w #$1,(a2) */
+    if ((int16_t)rd16(m, a2 + 0u) < 0) { r->pc = 0x0004ED9Au; return Kk_04ED9A(m, r); } /* 0x04ED5A bmi.w $4ed9a */
     d0 = (uint32_t)(((int32_t)(rd32(m, a2 + 0x0Cu) - rd32(m, a2 + 4u))) >> 5); /* 0x04ED5E..0x04ED66 */
     d1 = rd32(m, a2 + 0x10u);                                      /* 0x04ED68 move.l $10(a2),d1 */
     d0 = (uint32_t)(((int32_t)(d0 - d1)) >> 4);                    /* 0x04ED6C..0x04ED6E sub.l d1,d0 ; asr.l #$4,d0 */

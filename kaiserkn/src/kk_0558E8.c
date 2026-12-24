@@ -217,6 +217,7 @@ int Kk_0558E8(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x05597Au: goto L_05597A;
     case 0x0558E8u: goto L_0558E8;
     case 0x055900u: goto L_055900;
     case 0x055914u: goto L_055914;
@@ -309,6 +310,7 @@ L_05596A:
     push_long(m, r, 0x0005597Au);                                  /* 0x055974 jsr $5622a.l */
     if (Kk_05622A(m, r) < 0)
         return -1;
+L_05597A:
     r->a[0] = a5 + 0x6335u;                                        /* 0x05597A lea.l $6335(a5),a0 */
     wr16(m, r->a[0] + 3u, (uint16_t)r->d[0]);                      /* 0x05597E move.w d0,$3(a0) */
     r->d[0] = 0x04600010u;                                         /* 0x055982 move.l #$4600010,d0 */

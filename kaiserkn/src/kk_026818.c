@@ -9,21 +9,6 @@ static int yield_frame(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t 
     return 0;
 }
 
-/* ROM 0x096D0A: play sound command unless muted/blocked by game flags. */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    /* 0x096D0A tst.b $1398(a5); 0x096D0E bmi.b $96d1a */
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0)
-        return Kk_096D1A(m, r);
-    /* 0x096D10 btst.b #$6, $3156(a5); 0x096D16 bne.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u)
-        return Kk_096D1A(m, r);
-    /* 0x096D18 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_026818(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -693,7 +678,7 @@ L_026FE8:
     if ((uint8_t)r->d[0] != 0u) goto L_027006;
     push_word(m, r, 0x00F0u);                                          /* 0x026FFA move.w #$f0, -(a7) */
     push_long(m, r, 0x00027004u);                                      /* 0x026FFE jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x027004 addq.l #$2, a7 */
 L_027006:
     r->d[7] = 0xBu;                                                    /* 0x027006 moveq #$b, d7 */

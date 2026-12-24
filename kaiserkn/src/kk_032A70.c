@@ -11,6 +11,8 @@ static int leave(f3regs_t *r, uint32_t pc)
 
 int Kk_032A70(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x032A76u) goto L_032A76;
+L_032A76:
     wr16(m, r->a[2] + 0x138u, 0u);                                     /* 0x032A76 clr.w $138(a2) */
     push_long(m, r, 0x032A80u);                                        /* 0x032A7A jsr $2ae04.l */
     if (Kk_02AE04(m, r) < 0) return -1;

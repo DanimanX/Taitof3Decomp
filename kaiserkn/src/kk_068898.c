@@ -121,6 +121,10 @@ int Kk_068898(const f3mem_t *m, f3regs_t *r)
     const uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x068B5Au: goto L_068B5A;
+    case 0x068A60u: goto L_068A60;
+    case 0x068A48u: goto L_068A48;
+    case 0x068A02u: goto L_068A02;
     case 0x068898u: goto L_068898;
     case 0x0688AEu: goto L_0688AE;
     case 0x0688CCu: goto L_0688CC;
@@ -241,6 +245,7 @@ L_0689C2:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x0689F8 move.w #$3, d1 */
     if (call(m, r, 0x00068A02u, Kk_05C6D8) < 0) return -1;          /* 0x0689FC jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;                             /* start call (D0.w < 0): it never waits, only step calls can */
+L_068A02:
     if (enter(m, r, 0x00068A06u, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x068A02 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_068A06:
@@ -254,6 +259,7 @@ L_068A0A:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x068A3E move.w #$3, d1 */
     if (call(m, r, 0x00068A48u, Kk_05C6D8) < 0) return -1;          /* 0x068A42 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_068A48:
     if (enter(m, r, 0x00068A4Cu, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x068A48 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_068A4C:
@@ -264,6 +270,7 @@ L_068A52:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x068A56 move.w #$3, d1 */
     if (call(m, r, 0x00068A60u, Kk_05C6D8) < 0) return -1;          /* 0x068A5A jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;
+L_068A60:
     if (enter(m, r, 0x00068A64u, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x068A60 jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_068A64:
@@ -313,6 +320,7 @@ L_068B30:
     r->d[1] = set_word(r->d[1], 0x0003u);                           /* 0x068B50 move.w #$3, d1 */
     if (call(m, r, 0x00068B5Au, Kk_05C6D8) < 0) return -1;          /* 0x068B54 jsr $5c6d8.l */
     if (r->pc == 0x00000A86u) return 0;                             /* start call (D0.w < 0): it never waits, only step calls can */
+L_068B5A:
     if (enter(m, r, 0x00068B5Eu, 0x0006AB44u, Kk_06AB44) < 0) return -1; /* 0x068B5A jsr $6ab44(pc) */
     if (r->pc == 0x00000A86u) return 0;
 L_068B5E:

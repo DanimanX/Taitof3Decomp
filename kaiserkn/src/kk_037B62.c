@@ -18,6 +18,7 @@ int Kk_037B62(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x037B62u: goto L_037B62;
     case 0x037B94u: goto L_037B94;
+    case 0x037B98u: a2 = r->a[2]; goto L_037B98;
     default: return -1;
     }
 
@@ -44,6 +45,7 @@ L_037B94:
     /* 0x037B94..0x037BF2 (resume point after 0x02A596 returns) */
     a2 = r->a[2];
     wr32(m, a2 + 0x120u, r->a[7]);                                 /* 0x037B94 move.l a7, $120(a2) */
+L_037B98:
     r->a[7] = rd32(m, a2 + 0x120u);                                /* 0x037B98 movea.l $120(a2), a7 */
     push_long(m, r, 0x00037BA0u);                                  /* 0x037B9C jsr $38128(pc) */
     if (Kk_038128(m, r) < 0)

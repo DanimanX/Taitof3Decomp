@@ -29,6 +29,7 @@ int Kk_015666(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a2 = r->a[2];
 
+    if (r->pc == 0x01596Au) goto L_01596A;
 L_015666:
     if ((rd8(m, a2) & 0x80u) != 0u) goto L_01596A;                     /* 0x015666..0x01566C btst.b #$7, $0(a2) ; bne.w $1596a */
     push_long(m, r, 0x015674u);                                        /* 0x015670 jsr $6a32.w */

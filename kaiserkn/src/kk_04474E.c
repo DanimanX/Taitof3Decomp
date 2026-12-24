@@ -33,6 +33,7 @@ static int sKk_044A4C(const f3mem_t *m, f3regs_t *r)
     r->d[0] = (prod & 0xFFFF0000u) | val1e;
     r->a[0] = a0;
     r->a[1] = a1;
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x044AB2 rts */
     return 0;
 }
@@ -44,6 +45,8 @@ int Kk_04474E(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w, d1w;
     int16_t idx;
 
+    if (r->pc == 0x044948u) goto L_044948;
+    if (r->pc == 0x044786u) goto L_044786;
     if ((d0b & 0x04u) != 0u) {                                     /* 0x04474E..0x044752 btst.b #$2, d0 ; bne.w $44822 */
         /* DATA 0x04480E-0x044821: 5 handler addresses, base of the jmp ([$4480e,pc,d7.w*4]) at 0x044822 */
         idx = (int16_t)(r->d[7] & 0xFFFFu);
@@ -54,18 +57,22 @@ int Kk_04474E(const f3mem_t *m, f3regs_t *r)
             if (sKk_044A4C(m, r) < 0) return -1;
             push_long(m, r, 0x00044830u);                          /* 0x04482C jsr $44af4(pc) */
             if (Kk_044AF4(m, r) < 0) return -1;
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x044830 -> 0x044786 rts */
             return 0;
         case 0x00044834u:
             wr16(m, a2 + 4u, (uint16_t)(rd16(m, a2 + 4u) + 1u));   /* 0x044834 addq.w #$1, $4(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x044838 -> 0x044786 rts */
             return 0;
         case 0x000447B0u:
             wr8(m, a2 + 0x15u, (uint8_t)(rd8(m, a2 + 0x15u) + 1u));/* 0x0447B0 addq.b #$1, $15(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x0447B4 -> 0x044786 rts */
             return 0;
         case 0x0004483Cu:
             wr16(m, a2 + 0x16u, (uint16_t)(rd16(m, a2 + 0x16u) ^ 0x0100u)); /* 0x04483C eori.w #$100, $16(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x044842 -> 0x044786 rts */
             return 0;
         case 0x00044846u:
@@ -74,6 +81,7 @@ int Kk_04474E(const f3mem_t *m, f3regs_t *r)
             d0w = rd16(m, (uint32_t)((int32_t)a2 + 0xCC + (int32_t)(int16_t)d1w * 2)); /* 0x04484A move.w $cc(a2, d1.w * 2), d0 */
             r->d[0] = set_word(r->d[0], d0w);
             if (d0w > 0x03E7u) {                                   /* 0x044850..0x044854 cmpi.w #$3e7, d0 ; bhi.w $44786 */
+                r->pc = rd32(m, r->a[7]);
                 r->a[7] += 4u;
                 return 0;
             }
@@ -102,18 +110,22 @@ int Kk_04474E(const f3mem_t *m, f3regs_t *r)
             if (Kk_044A66(m, r) < 0) return -1;
             push_long(m, r, 0x0004488Eu);                          /* 0x04488A jsr $44af4(pc) */
             if (Kk_044AF4(m, r) < 0) return -1;
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x04488E -> 0x044786 rts */
             return 0;
         case 0x00044892u:
             wr16(m, a2 + 4u, (uint16_t)(rd16(m, a2 + 4u) - 1u));   /* 0x044892 subq.w #$1, $4(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x044896 -> 0x044786 rts */
             return 0;
         case 0x000447F6u:
             wr8(m, a2 + 0x15u, (uint8_t)(rd8(m, a2 + 0x15u) - 1u));/* 0x0447F6 subq.b #$1, $15(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x0447FA -> 0x044786 rts */
             return 0;
         case 0x0004483Cu:
             wr16(m, a2 + 0x16u, (uint16_t)(rd16(m, a2 + 0x16u) ^ 0x0100u)); /* 0x04483C eori.w #$100, $16(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x044842 -> 0x044786 rts */
             return 0;
         case 0x0004489Au:
@@ -123,6 +135,7 @@ int Kk_04474E(const f3mem_t *m, f3regs_t *r)
             d0w = (uint16_t)(d0w - 1u);                            /* 0x0448A4 subq.w #$1, d0 */
             r->d[0] = set_word(r->d[0], d0w);
             if ((int16_t)d0w <= (int16_t)rd16(m, (uint32_t)((int32_t)a2 + 0xCA + (int32_t)(int16_t)d1w * 2))) { /* 0x0448A6..0x0448AC */
+                r->pc = rd32(m, r->a[7]);
                 r->a[7] += 4u;
                 return 0;
             }
@@ -160,11 +173,14 @@ int Kk_04474E(const f3mem_t *m, f3regs_t *r)
         } else {
             wr16(m, a2 + 0x20u, (uint16_t)(rd16(m, a2 + 0x20u) + 1u)); /* 0x0448D4 addq.w #$1, $20(a2) */
         }
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;                                             /* 0x0448D0/0x0448D8 -> 0x044786 rts */
         return 0;
     }
 
     if (rd8(m, a2 + 0x170u) == 0u) {                               /* 0x04477E..0x044782 tst.b $170(a2) ; bne.w $44900 */
+L_044786:
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;                                             /* 0x044786 rts */
         return 0;
     }
@@ -194,6 +210,7 @@ L_044900:
             r->d[0] = set_word(r->d[0], d0w);
             wr16(m, a2 + 0x16Cu, rd16(m, a2 + 0x24u));             /* 0x044954 move.w $24(a2), $16c(a2) */
             wr16(m, a2 + 0x16Au, 1u);                              /* 0x04495A move.w #$1, $16a(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x044960 rts */
             return 0;
         }
@@ -201,22 +218,27 @@ L_044900:
         r->d[0] = set_word(r->d[0], d0w);
         if (d0w == 0u) {                                           /* 0x044940 beq.b $44962 */
             wr16(m, a2 + 0x16Au, 1u);                              /* 0x044962 move.w #$1, $16a(a2) */
+            r->pc = rd32(m, r->a[7]);
             r->a[7] += 4u;                                         /* 0x044968 rts */
             return 0;
         }
         wr16(m, a2 + 0x16Cu, d1w);                                 /* 0x044942 move.w d1, $16c(a2) */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;                                             /* 0x044946 rts */
         return 0;
     }
     if (d0w != rd16(m, (uint32_t)((int32_t)a2 + 0xCC + (int32_t)(int16_t)d1w * 2))) { /* 0x044914 bne.w $44786 */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;
         return 0;
     }
     if (rd16(m, (uint32_t)((int32_t)a2 + 0x2C + (int32_t)(int16_t)d1w * 2)) != 0xFFFFu) { /* 0x044918..0x04491E */
+        r->pc = rd32(m, r->a[7]);
         r->a[7] += 4u;
         return 0;
     }
     wr8(m, a2 + 0x170u, 0x00u);                                    /* 0x044922 sf.b $170(a2) */
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x044926 rts */
     return 0;
 
@@ -225,12 +247,14 @@ L_0448EE:
     d0w = (uint16_t)(rd16(m, (uint32_t)((int32_t)a2 + 0xCA + (int32_t)(int16_t)d1w * 2)) + 1u); /* 0x0448F2..0x0448F8 */
     r->d[0] = set_word(r->d[0], d0w);
     wr16(m, a2 + 0x16Au, d0w);                                     /* 0x0448FA move.w d0, $16a(a2) */
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x0448FE rts */
     return 0;
 
 L_044948:
     wr16(m, a2 + 0x16Cu, 0u);                                      /* 0x044948 clr.w $16c(a2) */
     wr16(m, a2 + 0x16Au, 1u);                                      /* 0x04494C move.w #$1, $16a(a2) */
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                                 /* 0x044952 rts */
     return 0;
 }

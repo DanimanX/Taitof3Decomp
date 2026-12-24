@@ -1,4 +1,4 @@
-/* ROM 0x0518C2: build the menu records of 0x10 bytes at A5+0x61A6 (number, line, text, action) from the lists 0x051A42 and 0x051ADC, then go to the menu 0x0515C6 */
+/* ROM 0x0518C2: build the menu records of 0x10 bytes at A5+0x61A6 (number, line, text, action) from the lists at ROM 0x051A42 and 0x051ADC, then go to the menu 0x0515C6 */
 #include "kk_auto.h"
 
 int Kk_0518C2(const f3mem_t *m, f3regs_t *r)

@@ -1,21 +1,6 @@
 /* ROM 0x025986: round timer task: D6:D7 = tens and units, one unit every $13aa(a5) frames; $40c2(a5) = a player is out, $139a(a5) = time over */
 #include "kk_auto.h"
 
-/* ROM 0x096D0A: play sound command unless muted/blocked by game flags. */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    /* 0x096D0A tst.b $1398(a5); 0x096D0E bmi.b $96d1a */
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0)
-        return Kk_096D1A(m, r);
-    /* 0x096D10 btst.b #$6, $3156(a5); 0x096D16 bne.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u)
-        return Kk_096D1A(m, r);
-    /* 0x096D18 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_025986(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -59,7 +44,7 @@ L_0259E6:
     if ((uint16_t)r->d[6] != 0u) goto L_0259F6;                        /* 0x0259E6..0x0259E8 tst.w d6 ; bne.b $259f6 */
     push_word(m, r, 0x01F1u);                                          /* 0x0259EA move.w #$1f1, -(a7) */
     push_long(m, r, 0x000259F4u);                                      /* 0x0259EE jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x0259F4 addq.l #$2, a7 */
 L_0259F6:
     push_long(m, r, 0x000259FAu);                                      /* 0x0259F6 jsr $25a2a(pc) */

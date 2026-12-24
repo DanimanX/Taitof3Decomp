@@ -235,7 +235,8 @@ int Kk_016648(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
 
-    switch (r->pc) {                                              /* four strengths, one entry each */
+    switch (r->pc) {
+    case 0x016696u: goto L_016696;                                              /* four strengths, one entry each */
     case 0x01665Cu:
         r->d[5] = 0x40000u;                                       /* 0x01665C */
         r->d[6] = 0x80000u;                                       /* 0x016662 */

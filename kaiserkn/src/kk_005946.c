@@ -1,3 +1,4 @@
+/* ROM 0x005960: other entry (forward), also translated in this file */
 /* ROM 0x005946: air jump up (0x005960 forward, 0x00597A back): start it once, or go on with it; land at 0x005A70. */
 #include "kk_auto.h"
 

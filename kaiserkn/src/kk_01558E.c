@@ -111,6 +111,7 @@ int Kk_01558E(const f3mem_t *m, f3regs_t *r)
     const uint32_t a2 = r->a[2];
 
     switch (r->pc) {
+    case 0x015882u: goto L_015882;
     case 0x005B10u: goto L_005B10;
     case 0x005BEEu: goto L_005BEE;
     case 0x005D0Au: goto L_005D0A;

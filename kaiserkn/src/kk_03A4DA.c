@@ -6,6 +6,7 @@ int Kk_03A4DA(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
     uint8_t d0b;
 
+    if (r->pc == 0x03A514u) goto L_03A514;
     d0b = rd8(m, a2 + 1u);                                         /* 0x03A4DA move.b $1(a2), d0 */
     d0b &= 0x03u;                                                  /* 0x03A4DE andi.b #$3, d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
@@ -16,6 +17,7 @@ int Kk_03A4DA(const f3mem_t *m, f3regs_t *r)
     }
 
     /* 0x03A514 (inline continuation reached when (A2[1] & 3) == 0) */
+L_03A514:
     r->d[0] = set_word(r->d[0], 0x0006u);                          /* 0x03A514 move.w #$6, d0 */
     r->d[1] = 0x00700030u;                                         /* 0x03A518 move.l #$700030, d1 */
     r->d[4] = 0x00680038u;                                         /* 0x03A51E move.l #$680038, d4 */

@@ -217,6 +217,7 @@ int Kk_055A70(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x055B02u: goto L_055B02;
     case 0x055A70u: goto L_055A70;
     case 0x055A88u: goto L_055A88;
     case 0x055A9Cu: goto L_055A9C;
@@ -309,6 +310,7 @@ L_055AF2:
     push_long(m, r, 0x00055B02u);                                  /* 0x055AFC jsr $5622a.l */
     if (Kk_05622A(m, r) < 0)
         return -1;
+L_055B02:
     r->a[0] = a5 + 0x6335u;                                        /* 0x055B02 lea.l $6335(a5),a0 */
     wr16(m, r->a[0] + 3u, (uint16_t)r->d[0]);                      /* 0x055B06 move.w d0,$3(a0) */
     r->d[0] = 0x04600010u;                                         /* 0x055B0A move.l #$4600010,d0 */

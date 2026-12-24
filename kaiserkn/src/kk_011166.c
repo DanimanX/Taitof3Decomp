@@ -19,11 +19,13 @@ int Kk_011166(const f3mem_t *m, f3regs_t *r)
 
     switch (r->pc) {
     case 0x011232u: goto L_011232;
+    case 0x01116Eu: goto L_01116E;   /* the other variants branch in here */
     default: goto L_011166;
     }
 L_011166:
     r->d[6] = 0x4u;                                                    /* 0x011166 moveq #$4, d6 */
     wr16(m, a2 + 0x5Au, 0x004Du);                                      /* 0x011168 move.w #$4d, $5a(a2) */
+L_01116E:
     push_long(m, r, 0x011172u);                                        /* 0x01116E jsr $66d0.w */
     if (Kk_0066D0(m, r) < 0) return -1;
     if (play_sound(m, r, 0x36u, 0x011180u) < 0) return -1;             /* 0x011172..0x011180 jsr $7c16.l, sound 0x36 */

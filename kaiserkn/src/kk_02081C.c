@@ -1,20 +1,6 @@
 /* ROM 0x02081C: initialize particle/debris slot A4 from fighter A2 and PRNG 0x001FFA. */
 #include "kk_auto.h"
 
-/* ROM 0x001FFA: advance 16-bit PRNG state at A5-0x1E40 and return new word in D0.w. */
-static void sKk_001FFA(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d0w = rd16(m, a5 - 0x1E40u);                          /* 0x001FFA move.w -$1e40(a5), d0 */
-
-    d0w ^= 0x9630u;                                                /* 0x001FFE eori.w #$9630, d0 */
-    d0w = (uint16_t)(d0w - 0x6553u);                               /* 0x002002 subi.w #$6553, d0 */
-    d0w = (uint16_t)((d0w << 2) | (d0w >> 14));                    /* 0x002006 rol.w #$2, d0 */
-    wr16(m, a5 - 0x1E40u, d0w);                                    /* 0x002008 move.w d0, -$1e40(a5) */
-    r->d[0] = set_word(r->d[0], d0w);
-    r->a[7] += 4u;                                                 /* 0x00200C rts */
-}
-
 int Kk_02081C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -27,7 +13,7 @@ int Kk_02081C(const f3mem_t *m, f3regs_t *r)
     wr16(m, a4 + 0x18u, rd16(m, a2 + 0x0Cu));                      /* 0x02082E move.w $c(a2), $18(a4) */
 
     push_long(m, r, 0x00020838u);                                  /* 0x020834 jsr $1ffa.w */
-    sKk_001FFA(m, r);
+    Kk_001FFA(m, r);
 
     d0 = r->d[0] & 0x000001FFu;                                    /* 0x020838 andi.w #$1ff, d0 */
     d0 = (d0 << 16) | (d0 >> 16);                                  /* 0x02083C swap d0 */

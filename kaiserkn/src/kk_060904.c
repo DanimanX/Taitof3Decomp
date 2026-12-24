@@ -9,153 +9,6 @@ static int yield_060904(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t
     return 0;
 }
 
-/* ROM 0x048196: update low nibble of 4x0xE0 words in GFX RAM 0x62B000 + (int16_t)(A5-0x7EF8) from each nibble of D0.w. */
-static int sKk_048196(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t sp = r->a[7] - 12u;                                   /* 0x048196 movem.l d2-d4,-(a7) */
-    uint32_t a0 = 0x0062B000u + (uint32_t)(int32_t)(int16_t)rd16(m, r->a[5] - 0x7EF8u); /* 0x04819C..0x0481A2 */
-    uint16_t d0w = (uint16_t)r->d[0];
-    uint16_t d1w = (uint16_t)r->d[1];
-    uint16_t d4w = 3u;                                             /* 0x04819A moveq #$3,d4 */
-
-    r->a[7] = sp;
-    wr32(m, sp + 0u, r->d[2]);
-    wr32(m, sp + 4u, r->d[3]);
-    wr32(m, sp + 8u, r->d[4]);
-
-    for (;;) {
-        d0w = (uint16_t)((d0w << 4) | (d0w >> 12));                /* 0x0481A6 rol.w #$4,d0 */
-        d1w = d0w & 0x000Fu;                                       /* 0x0481A8..0x0481AA move.w d0,d1 ; andi.w #$f,d1 */
-        if (d1w != 0u) {                                           /* 0x0481AE beq.b $481d0 */
-            uint16_t d3w = 0x00DFu;                                /* 0x0481B8 move.w #$df,d3 */
-            d1w |= (uint16_t)(rd16(m, a0) & 0xFFF0u);              /* 0x0481B0..0x0481B6 */
-            for (;;) {
-                wr16(m, a0, d1w);                                  /* 0x0481BC move.w d1,(a0)+ */
-                a0 += 2u;
-                d3w = (uint16_t)(d3w - 1u);                        /* 0x0481BE dbra d3,$481bc */
-                if (d3w == 0xFFFFu) {
-                    break;
-                }
-            }
-            a0 += 0x40u;                                           /* 0x0481C2 lea.l $40(a0),a0 */
-        } else {
-            a0 += 0x0200u;                                         /* 0x0481D0 lea.l $200(a0),a0 */
-        }
-        d4w = (uint16_t)(d4w - 1u);                                /* 0x0481C6/0x0481D4 dbra d4,$481a6 */
-        if (d4w == 0xFFFFu) {
-            break;
-        }
-    }
-
-    r->d[0] = set_word(r->d[0], d0w);
-    r->d[1] = set_word(r->d[1], d1w);
-    r->a[0] = a0;
-    r->d[2] = rd32(m, sp + 0u);                                    /* 0x0481CA/0x0481D8 movem.l (a7)+,d2-d4 */
-    r->d[3] = rd32(m, sp + 4u);
-    r->d[4] = rd32(m, sp + 8u);
-    r->a[7] = sp + 12u;
-    r->a[7] += 4u;                                                 /* 0x0481CE/0x0481DC rts */
-    return 0;
-}
-
-/* ROM 0x002C92: save A0-A1 below the return address and find a free slot at A5-0x28C (1 = found). */
-static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t ret = rd32(m, r->a[7]);                               /* 0x002C92 */
-    uint32_t a0;
-    uint16_t cnt = 0x000Fu;
-    int found = 0;
-
-    r->a[7] += 4u;
-    r->a[7] -= 8u;                                                 /* 0x002C94 */
-    wr32(m, r->a[7], r->a[0]);
-    wr32(m, r->a[7] + 4u, r->a[1]);
-    push_long(m, r, ret);
-
-    a0 = r->a[5] - 0x028Cu;                                        /* 0x002C9A */
-    for (;;) {
-        if (rd32(m, a0) == 0u) {                                   /* 0x002CA0 */
-            found = 1;
-            break;
-        }
-        a0 += 0x12u;
-        cnt = (uint16_t)(cnt - 1u);                                /* 0x002CA8 */
-        if (cnt == 0xFFFFu)
-            break;
-    }
-    r->a[0] = a0;
-    r->d[1] = cnt;
-    r->a[7] += 4u;                                                 /* 0x002CAC */
-    return found;
-}
-
-/* ROM 0x002CAE: advance A0 by 4 and assign the next non-zero sequence id at A5-0x16C. */
-static void sKk_002CAE(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d1w;
-
-    r->a[0] += 4u;                                                 /* 0x002CAE */
-    d1w = (uint16_t)(rd16(m, r->a[5] - 0x016Cu) + 1u);             /* 0x002CB0 */
-    if (d1w == 0u) {
-        /* 0x002CB8 (not run in this copy, not counted here: validated in another file) */
-        r->d[1] = 1u;
-        d1w = 1u;
-    } else {
-        r->d[1] = set_word(r->d[1], d1w);
-    }
-    wr16(m, r->a[5] - 0x016Cu, d1w);                               /* 0x002CBA */
-    wr16(m, r->a[0], d1w);
-    r->a[7] += 4u;
-}
-
-/* ROM 0x002CCE: queue a DMA slot at A5-0x28C (0x002D10/0x002D1E share it with other handlers). */
-static int sKk_002CCE(const f3mem_t *m, f3regs_t *r, uint32_t ret, uint32_t handler)
-{
-    uint32_t sp = r->a[7];
-
-    push_long(m, r, r->d[1]);                                      /* 0x002CCE */
-    push_long(m, r, ret);
-    if (!sKk_002C92(m, r)) {
-        /* 0x002CFA (not run in this copy, not counted here: validated in another file) */
-        r->a[0] = rd32(m, r->a[7]);
-        r->a[1] = rd32(m, r->a[7] + 4u);
-        r->d[1] = rd32(m, r->a[7] + 8u);
-        r->a[7] = sp + 4u;
-        return 0;
-    }
-    r->a[1] = handler;                                             /* 0x002CD4 */
-    wr32(m, r->a[0] + 6u, r->d[0]);                                /* 0x002CD8 */
-    wr32(m, r->a[0] + 0x0Au, rd32(m, r->a[7] + 8u));
-    wr32(m, r->a[0] + 0x0Eu, rd32(m, r->a[7] + 4u));
-    push_long(m, r, 0x00002CEAu);
-    sKk_002CAE(m, r);
-    wr32(m, r->a[0] - 4u, r->a[1]);                                /* 0x002CEA */
-    r->a[7] += 4u;
-    r->a[1] = rd32(m, r->a[7]);                                    /* 0x002CF2 */
-    r->d[1] = rd32(m, r->a[7] + 4u);
-    r->a[7] = sp + 4u;                                             /* 0x002CF8 */
-    return 0;
-}
-
-/* ROM 0x048246: select layer buffer from D4 high word + A5-0x7EF8 and queue a tilemap DMA. */
-static int sKk_048246(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d0w = (uint16_t)(r->d[4] >> 16);                      /* 0x048246 */
-    uint32_t a1 = rd32(m, 0x00048236u + (int32_t)(int16_t)d0w * 4); /* 0x04824A */
-
-    a1 += (uint32_t)(int32_t)(int16_t)rd16(m, r->a[5] - 0x7EF8u);  /* 0x04824E */
-    r->a[1] = a1;
-    r->d[1] = set_word(r->d[1], (uint16_t)r->d[4]);                /* 0x048252 */
-    r->d[0] = 0x000100DFu;
-    if (d0w == 1u)
-        sKk_002CCE(m, r, 0x00002D16u, 0x00002DBAu);                /* 0x048270 jmp $2d10 */
-    else if (d0w == 3u)
-        sKk_002CCE(m, r, 0x00002D24u, 0x00002DCEu);                /* 0x04827A jmp $2d1e */
-    else
-        sKk_002CCE(m, r, 0x00002CD2u, 0x00002DE2u);                /* 0x048266 jmp $2cce */
-    return 0;
-}
-
 int Kk_060904(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -197,7 +50,7 @@ int Kk_060904(const f3mem_t *m, f3regs_t *r)
 L_060904:
     r->d[0] = set_word(r->d[0], 0x1245u);                          /* 0x060904 move.w #$1245,d0 */
     push_long(m, r, 0x0006090Eu);                                  /* 0x060908 jsr $48196.l */
-    if (sKk_048196(m, r) < 0)
+    if (Kk_048196(m, r) < 0)
         return -1;
 
     r->d[0] = set_word(r->d[0], 0x0003u);                          /* 0x06090E move.w #$3,d0 */
@@ -334,7 +187,7 @@ L_060A64:
     if ((rd8(m, a5 + 0x67C2u) & 0x20u) != 0u) goto L_060A5C;       /* 0x060A66 btst.b #$5,$67c2(a5) ; 0x060A6C bne.b $60a5c */
     r->d[4] = 0x00000080u;                                         /* 0x060A6E move.l #$80,d4 */
     push_long(m, r, 0x00060A7Au);                                  /* 0x060A74 jsr $48246.l */
-    if (sKk_048246(m, r) < 0) return -1;
+    if (Kk_048246(m, r) < 0) return -1;
     wr32(m, a5 - 0x7EE4u, 0x00000000u);                            /* 0x060A7A move.l #$0,-$7ee4(a5) */
     wr32(m, a5 - 0x7EECu, 0x00000000u);                            /* 0x060A82 move.l #$0,-$7eec(a5) */
     r->a[0] = 0x0006524Eu;                                         /* 0x060A8A lea.l $6524e.l,a0 */

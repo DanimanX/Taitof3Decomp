@@ -1,19 +1,6 @@
 /* ROM 0x0541A8: reset A5+0x13C9/0x13CA to 0xFF and dispatch serial command handler from table 0x0541CE by A5+0x631B. */
 #include "kk_auto.h"
 
-static int sKk_0541EA(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[7] -= 2u;                                                 /* 0x0541EA move.b #$0,-(a7) */
-    wr8(m, r->a[7], 0x00u);
-    push_long(m, r, 0x000541F4u);                                  /* 0x0541EE jsr $9752a.l */
-    if (Kk_09752A(m, r) < 0) {
-        return -1;
-    }
-    r->a[7] += 2u;                                                 /* 0x0541F4 addq.l #$2,a7 */
-    r->a[7] += 4u;                                                 /* 0x0541F6 rts */
-    return 0;
-}
-
 static int sKk_0541F8(const f3mem_t *m, f3regs_t *r)
 {
     r->a[7] -= 2u;                                                 /* 0x0541F8 move.b #$1,-(a7) */
@@ -68,7 +55,7 @@ int Kk_0541A8(const f3mem_t *m, f3regs_t *r)
     if (idx != 0u) {                                               /* 0x0541C4 beq.b $541c8 (Z from lsl.w #2,d0) */
         push_long(m, r, 0x000541C8u);                              /* 0x0541C6 jsr (a0) */
         if (handler == 0x000541EAu) {
-            if (sKk_0541EA(m, r) < 0) return -1;
+            if (Kk_0541EA(m, r) < 0) return -1;
         } else if (handler == 0x000541F8u) {
             if (sKk_0541F8(m, r) < 0) return -1;
         } else if (handler == 0x00054206u) {

@@ -1,23 +1,13 @@
 /* ROM 0x053888: task body, waits for a player (either side) to press in, then hands over to 0x053EE0 / 0x053588 */
 #include "kk_auto.h"
 
-/* ROM 0x096D0A: forward to the sound command 0x096D1A when enabled */
-static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0 ||            /* 0x096D0A */
-        (rd8(m, r->a[5] + 0x3156u) & 0x40u))                /* 0x096D10 */
-        return Kk_096D1A(m, r);
-    r->a[7] += 4u;                                          /* 0x096D18 rts */
-    return 0;
-}
-
 /* move.w #$202,$6364(a5); move.w $6364(a5),-(a7); jsr $96d0a; addq.l #2,a7 */
 static int sound_202(const f3mem_t *m, f3regs_t *r, uint32_t ret)
 {
     wr16(m, r->a[5] + 0x6364u, 0x0202u);
     push_word(m, r, rd16(m, r->a[5] + 0x6364u));
     push_long(m, r, ret);
-    if (sub_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;
     return 0;
 }

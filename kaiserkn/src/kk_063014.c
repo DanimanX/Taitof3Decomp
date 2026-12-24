@@ -61,43 +61,6 @@ static int sKk_0024D6(const f3mem_t *m, f3regs_t *r)
     return Kk_001FC6(m, r);                                         /* 0x0024F8 jmp $1fc6.l */
 }
 
-/* ROM 0x0481EE: scroll D2 = zoomed X and D3 = zoomed Y of layer D4>>16 for zoom word D4.w (X high byte, Y low byte), mirrored when A5-0x7EFA is set. */
-static int sKk_0481EE(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    r->d[0] = r->d[4];                                              /* 0x0481EE move.l d4, d0 */
-    r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                    /* 0x0481F0 swap d0 */
-    if (rd16(m, a5 - 0x7EFAu) == 0u) goto L_04821A;                 /* 0x0481F2..0x0481F6 tst.w -$7efa(a5) ; beq.b $4821a */
-    r->d[3] = set_word(r->d[3], (uint16_t)(0u - (uint16_t)r->d[3])); /* 0x0481F8 neg.w d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + 0x00E0u)); /* 0x0481FA addi.w #$e0, d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + (uint16_t)r->d[3])); /* 0x0481FE add.w d3, d3 */
-    r->d[1] = set_byte(r->d[1], (uint8_t)r->d[4]);                  /* 0x048200 move.b d4, d1 */
-    r->d[1] = set_byte(r->d[1], (uint8_t)((uint8_t)r->d[1] - 0x80u)); /* 0x048202 subi.b #$80, d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] << 8)); /* 0x048206 asl.w #$8, d1 */
-    r->d[3] = (uint32_t)((int32_t)(int16_t)r->d[3] * (int32_t)(int16_t)(uint16_t)r->d[1]); /* 0x048208 muls.w d1, d3 */
-    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] - rd16(m, 0x000481DEu + (uint32_t)(int32_t)(int16_t)r->d[0] * 2u))); /* 0x04820A sub.w $481de(pc, d0.w), d2 */
-    r->d[2] = set_word(r->d[2], (uint16_t)(0u - (uint16_t)r->d[2])); /* 0x04820E neg.w d2 */
-    r->d[0] = set_word(r->d[0], (uint16_t)r->d[4]);                 /* 0x048210 move.w d4, d0 */
-    r->d[0] = set_byte(r->d[0], 0u);                                /* 0x048212 clr.b d0 */
-    r->d[2] = (uint32_t)(uint16_t)r->d[2] * (uint16_t)r->d[0];      /* 0x048214 mulu.w d0, d2 */
-    r->d[2] = (uint32_t)(0u - r->d[2]);                             /* 0x048216 neg.l d2 */
-    r->a[7] += 4u; return 0;                                        /* 0x048218 rts */
-L_04821A:
-    r->d[3] = set_word(r->d[3], (uint16_t)(0u - (uint16_t)r->d[3])); /* 0x04821A neg.w d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] - 0x0001u)); /* 0x04821C subq.w #$1, d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + (uint16_t)r->d[3])); /* 0x04821E add.w d3, d3 */
-    r->d[1] = set_byte(r->d[1], (uint8_t)r->d[4]);                  /* 0x048220 move.b d4, d1 */
-    r->d[1] = set_byte(r->d[1], (uint8_t)((uint8_t)r->d[1] - 0x80u)); /* 0x048222 subi.b #$80, d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] << 8)); /* 0x048226 asl.w #$8, d1 */
-    r->d[3] = (uint32_t)((int32_t)(int16_t)r->d[3] * (int32_t)(int16_t)(uint16_t)r->d[1]); /* 0x048228 muls.w d1, d3 */
-    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + rd16(m, 0x000481E6u + (uint32_t)(int32_t)(int16_t)r->d[0] * 2u))); /* 0x04822A add.w $481e6(pc, d0.w), d2 */
-    r->d[0] = set_word(r->d[0], (uint16_t)r->d[4]);                 /* 0x04822E move.w d4, d0 */
-    r->d[0] = set_byte(r->d[0], 0u);                                /* 0x048230 clr.b d0 */
-    r->d[2] = (uint32_t)(uint16_t)r->d[2] * (uint16_t)r->d[0];      /* 0x048232 mulu.w d0, d2 */
-    r->a[7] += 4u; return 0;                                        /* 0x048234 rts */
-}
-
 /* The per-frame block repeated before most yields: no scroll offset, step sprite 0x1D of slot 0, then the scene (0x063838).
  * move.w #0,$677e(a5) ; move.w #0,$6782(a5) ; moveq #$1d,d0 ; moveq #0,d4 ; move.b #$ff,d1 ; jsr $5fb8a.l ; jsr $63838.l */
 static int draw_scene(const f3mem_t *m, f3regs_t *r, uint32_t ret)
@@ -248,7 +211,7 @@ L_06325C:
     r->d[4] = set_word(r->d[4], (uint16_t)r->d[5]);                 /* 0x06326A move.w d5, d4 */
     r->d[2] = set_word(r->d[2], 0x0040u);                           /* 0x06326C move.w #$40, d2 */
     r->d[3] = set_word(r->d[3], 0x0090u);                           /* 0x063270 move.w #$90, d3 */
-    if (call(m, r, 0x0006327Au, sKk_0481EE) < 0) return -1;         /* 0x063274 jsr $481ee.l */
+    if (call(m, r, 0x0006327Au, Kk_0481EE) < 0) return -1;         /* 0x063274 jsr $481ee.l */
     if (call(m, r, 0x00063280u, Kk_048246) < 0) return -1;          /* 0x06327A jsr $48246.l */
     wr32(m, a5 - 0x7ED4u, r->d[2]);                                 /* 0x063280 move.l d2, -$7ed4(a5) */
     wr32(m, a5 - 0x7EDCu, r->d[3]);                                 /* 0x063284 move.l d3, -$7edc(a5) */
@@ -354,7 +317,7 @@ L_06349C:
     r->d[4] = set_word(r->d[4], (uint16_t)r->d[5]);                 /* 0x0634AA move.w d5, d4 */
     r->d[2] = set_word(r->d[2], 0x0040u);                           /* 0x0634AC move.w #$40, d2 */
     r->d[3] = set_word(r->d[3], 0x0090u);                           /* 0x0634B0 move.w #$90, d3 */
-    if (call(m, r, 0x000634BAu, sKk_0481EE) < 0) return -1;         /* 0x0634B4 jsr $481ee.l */
+    if (call(m, r, 0x000634BAu, Kk_0481EE) < 0) return -1;         /* 0x0634B4 jsr $481ee.l */
     if (call(m, r, 0x000634C0u, Kk_048246) < 0) return -1;          /* 0x0634BA jsr $48246.l */
     wr32(m, a5 - 0x7ED4u, r->d[2]);                                 /* 0x0634C0 move.l d2, -$7ed4(a5) */
     wr32(m, a5 - 0x7EDCu, r->d[3]);                                 /* 0x0634C4 move.l d3, -$7edc(a5) */
@@ -368,7 +331,7 @@ L_0634D0:
     r->d[4] = set_word(r->d[4], (uint16_t)r->d[5]);                 /* 0x0634E8 move.w d5, d4 */
     r->d[2] = set_word(r->d[2], 0x0040u);                           /* 0x0634EA move.w #$40, d2 */
     r->d[3] = set_word(r->d[3], 0x0090u);                           /* 0x0634EE move.w #$90, d3 */
-    if (call(m, r, 0x000634F8u, sKk_0481EE) < 0) return -1;         /* 0x0634F2 jsr $481ee.l */
+    if (call(m, r, 0x000634F8u, Kk_0481EE) < 0) return -1;         /* 0x0634F2 jsr $481ee.l */
     if (call(m, r, 0x000634FEu, Kk_048246) < 0) return -1;          /* 0x0634F8 jsr $48246.l */
     wr32(m, a5 - 0x7ED4u, r->d[2]);                                 /* 0x0634FE move.l d2, -$7ed4(a5) */
     wr32(m, a5 - 0x7EDCu, r->d[3]);                                 /* 0x063502 move.l d3, -$7edc(a5) */

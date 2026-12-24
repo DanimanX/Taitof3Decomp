@@ -9,35 +9,6 @@ static int yield_frame(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t 
     return 0;
 }
 
-/* ROM 0x096D0A: gate sound-command dispatch on A5+0x1398 bit 7 or A5+0x3156 bit 6, tailing into Kk_096D1A. */
-static int sound_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0 || (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u)
-        return Kk_096D1A(m, r);
-    r->a[7] += 4u;
-    return 0;
-}
-
-/* ROM 0x040E46: queue a palette upload (0x0027FA). While all 16 DMA slots are used the task waits one frame and tries again: it
- * leaves with r->pc = 0x000A86 and goes on at 0x040E54. Otherwise r->pc = the return address. */
-static int queue_040E46(const f3mem_t *m, f3regs_t *r)
-{
-    int free_slot = 0;
-    for (uint32_t i = 0; i < 16u; i++)
-        free_slot |= rd32(m, r->a[5] - 0x028Cu + i * 0x12u) == 0u;
-    push_long(m, r, 0x00040E4Au);                                       /* 0x040E46 jsr $27fa.w */
-    if (Kk_0027FA(m, r) < 0) return -1;
-    if (!free_slot) {                                                   /* 0x040E4A beq.b $40e58 */
-        push_word(m, r, 1u);                                            /* 0x040E4C move.w #$1, -(a7) */
-        push_long(m, r, 0x00040E54u);                                   /* 0x040E50 jsr $a86.w */
-        r->pc = 0x000A86u;
-        return 0;
-    }
-    r->pc = rd32(m, r->a[7]);                                           /* 0x040E58 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_042066(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -46,7 +17,7 @@ int Kk_042066(const f3mem_t *m, f3regs_t *r)
     case 0x042768u: goto L_042768;
     case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
         r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
-        if (queue_040E46(m, r) < 0) return -1;
+        if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1;
         switch (r->pc) {
         case 0x00042172u:
             return Kk_042066(m, r);
@@ -197,7 +168,7 @@ L_0420D8:
             r->d[0] = set_word(r->d[0], 0x001Fu);
             /* 0x04216E jsr $40e46(pc) */
             push_long(m, r, 0x00042172u);
-            if (queue_040E46(m, r) < 0) return -1;
+            if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1;
             if (r->pc == 0x000A86u) return 0;
         }
     }
@@ -454,7 +425,7 @@ L_042450:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00F0u)); /* 0x04245E addi.w #$f0,d0 */
 L_042462:
     push_word(m, r, (uint16_t)r->d[0]);                                 /* 0x042462 move.w d0,-(a7) */
-    push_long(m, r, 0x0004246Au); if (sound_096D0A(m, r) < 0) return -1; /* 0x042464 jsr $96d0a.l */
+    push_long(m, r, 0x0004246Au); if (Kk_096D0A(m, r) < 0) return -1; /* 0x042464 jsr $96d0a.l */
     r->a[7] += 2u;                                                      /* 0x04246A addq.l #2,a7 */
 L_04246C:
     r->d[4] = set_word(r->d[4], rd16(m, r->a[6] - 0x3Eu));              /* 0x04246C move.w -$3e(a6),d4 */
@@ -521,7 +492,7 @@ L_042500:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00F0u)); /* 0x042542 addi.w #$f0,d0 */
 L_042546:
     push_word(m, r, (uint16_t)r->d[0]);                                 /* 0x042546 move.w d0,-(a7) */
-    push_long(m, r, 0x0004254Eu); if (sound_096D0A(m, r) < 0) return -1; /* 0x042548 jsr $96d0a.l */
+    push_long(m, r, 0x0004254Eu); if (Kk_096D0A(m, r) < 0) return -1; /* 0x042548 jsr $96d0a.l */
     r->a[7] += 2u;                                                      /* 0x04254E addq.l #2,a7 */
 L_042550:
     wr8(m, r->a[6] - 0x2Cu, (uint8_t)(rd8(m, r->a[6] - 0x2Cu) - 0x01u)); /* 0x042550 subq.b #1,-$2c(a6) */
@@ -577,7 +548,7 @@ L_0425C8:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00F0u)); /* 0x0425EE addi.w #$f0,d0 */
 L_0425F2:
     push_word(m, r, (uint16_t)r->d[0]);                                 /* 0x0425F2 move.w d0,-(a7) */
-    push_long(m, r, 0x000425FAu); if (sound_096D0A(m, r) < 0) return -1; /* 0x0425F4 jsr $96d0a.l */
+    push_long(m, r, 0x000425FAu); if (Kk_096D0A(m, r) < 0) return -1; /* 0x0425F4 jsr $96d0a.l */
     r->a[7] += 2u;                                                      /* 0x0425FA addq.l #2,a7 */
 L_0425FC:
     goto L_0424D8;                                                      /* 0x0425FC bra $424d8 */
@@ -643,7 +614,7 @@ L_0426B6:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00F0u)); /* 0x0426CA addi.w #$f0,d0 */
 L_0426CE:
     push_word(m, r, (uint16_t)r->d[0]);                                 /* 0x0426CE move.w d0,-(a7) */
-    push_long(m, r, 0x000426D6u); if (sound_096D0A(m, r) < 0) return -1; /* 0x0426D0 jsr $96d0a.l */
+    push_long(m, r, 0x000426D6u); if (Kk_096D0A(m, r) < 0) return -1; /* 0x0426D0 jsr $96d0a.l */
     r->a[7] += 2u;                                                      /* 0x0426D6 addq.l #2,a7 */
     if (rd8(m, r->a[6] - 0x34u) != 0u) goto L_042700;                   /* 0x0426D8 tst.b -$34(a6); 0x0426DC bne $42700 */
     r->d[1] = set_word(r->d[1], rd16(m, r->a[6] - 0x40u));              /* 0x0426DE move.w -$40(a6),d1 */

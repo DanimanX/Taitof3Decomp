@@ -9,34 +9,6 @@ static int yield_frame(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t 
     return 0;
 }
 
-/* ROM 0x001FC6: fill D1/2 words at A0 with D0.w. */
-static int sKk_001FC6(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t fill = (uint16_t)(r->d[0] & 0xFFFFu);
-    uint32_t d1 = r->d[1] >> 1;
-    uint16_t cnt = (uint16_t)((d1 & 0xFFFFu) - 1u);
-    uint32_t a0 = r->a[0];
-
-    for (;;) {
-        wr16(m, a0, fill);
-        a0 += 2u;
-        cnt = (uint16_t)(cnt - 1u);
-        if (cnt == 0xFFFFu)
-            break;
-    }
-    r->d[1] = (d1 & 0xFFFF0000u) | 0xFFFFu;
-    r->a[0] = a0;
-    r->a[7] += 4u;
-    return 0;
-}
-
-/* ROM 0x001FC4: clear D1 bytes (D1/2 words) at A0. */
-static int sKk_001FC4(const f3mem_t *m, f3regs_t *r)
-{
-    r->d[0] &= 0xFFFF0000u;
-    return sKk_001FC6(m, r);
-}
-
 /* ROM 0x0025CA: mask D1/2 words at A0 with 0xFE00. */
 static int sKk_0025CA(const f3mem_t *m, f3regs_t *r)
 {
@@ -65,11 +37,11 @@ static int sKk_0024D6(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00610000u;
     r->d[1] = 0x00001000u;
     push_long(m, r, 0x000024E8u);
-    sKk_001FC4(m, r);
+    Kk_001FC4(m, r);
     r->a[0] = 0x0062A000u;
     r->d[1] = 0x00000200u;
     r->d[0] = set_word(r->d[0], 0x003Fu);
-    return sKk_001FC6(m, r);
+    return Kk_001FC6(m, r);
 }
 
 /* ROM 0x0024FE: clear playfield 1 (0x611000) and line scroll 1 (0x62A200). */
@@ -78,11 +50,11 @@ static int sKk_0024FE(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00611000u;
     r->d[1] = 0x00001000u;
     push_long(m, r, 0x00002510u);
-    sKk_001FC4(m, r);
+    Kk_001FC4(m, r);
     r->a[0] = 0x0062A200u;
     r->d[1] = 0x00000200u;
     r->d[0] = set_word(r->d[0], 0x003Fu);
-    return sKk_001FC6(m, r);
+    return Kk_001FC6(m, r);
 }
 
 /* ROM 0x002526: clear playfield 2 (0x612000), line scroll 2 (0x62A400), and line RAM. */
@@ -91,12 +63,12 @@ static int sKk_002526(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00612000u;
     r->d[1] = 0x00001000u;
     push_long(m, r, 0x00002538u);
-    sKk_001FC4(m, r);
+    Kk_001FC4(m, r);
     r->a[0] = 0x0062A400u;
     r->d[1] = 0x00000200u;
     r->d[0] = set_word(r->d[0], 0x003Fu);
     push_long(m, r, 0x0000254Eu);
-    sKk_001FC6(m, r);
+    Kk_001FC6(m, r);
     r->a[0] = 0x00624400u;
     r->d[1] = 0x00000200u;
     push_long(m, r, 0x0000255Eu);
@@ -104,29 +76,7 @@ static int sKk_002526(const f3mem_t *m, f3regs_t *r)
     r->a[0] = (uint32_t)(0x00628400 + (int16_t)rd16(m, r->a[5] - 0x7EF8u));
     r->d[0] = set_word(r->d[0], 0x0080u);
     r->d[1] = 0x000001C0u;
-    return sKk_001FC6(m, r);
-}
-
-/* ROM 0x002578: clear playfield 3 (0x613000), line scroll 3 (0x62A600), and line RAM. */
-static int sKk_002578(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[0] = 0x00613000u;
-    r->d[1] = 0x00001000u;
-    push_long(m, r, 0x0000258Au);
-    sKk_001FC4(m, r);
-    r->a[0] = 0x0062A600u;
-    r->d[1] = 0x00000200u;
-    r->d[0] = set_word(r->d[0], 0x003Fu);
-    push_long(m, r, 0x000025A0u);
-    sKk_001FC6(m, r);
-    r->a[0] = 0x00624600u;
-    r->d[1] = 0x00000200u;
-    push_long(m, r, 0x000025B0u);
-    sKk_0025CA(m, r);
-    r->a[0] = (uint32_t)(0x00628600 + (int16_t)rd16(m, r->a[5] - 0x7EF8u));
-    r->d[0] = set_word(r->d[0], 0x0080u);
-    r->d[1] = 0x000001C0u;
-    return sKk_001FC6(m, r);
+    return Kk_001FC6(m, r);
 }
 
 /* ROM 0x00262A: clear playfields 0..3 and text layer. */
@@ -139,65 +89,12 @@ static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00002636u);
     sKk_002526(m, r);
     push_long(m, r, 0x0000263Au);
-    sKk_002578(m, r);
+    Kk_002578(m, r);
     push_long(m, r, 0x0000263Eu);
     if (Kk_0025DA(m, r) < 0)
         return -1;
     r->a[7] += 4u;
     return 0;
-}
-
-/* ROM 0x04CCD6 (inlined up to its first yield at 0x000A86): load palette table for stage A5+0x45AC and yield. */
-static int s_04CCD6_to_yield(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2, a3;
-    uint16_t d0w, d2w;
-
-    push_long(m, r, r->a[3]);                                      /* 0x04CCD6 movem.l d2-d3/a2-a3, -(a7) */
-    push_long(m, r, r->a[2]);
-    push_long(m, r, r->d[3]);
-    push_long(m, r, r->d[2]);
-    d0w = rd16(m, r->a[5] + 0x45ACu);                              /* 0x04CCDA move.w $45ac(a5), d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    a2 = 0x0004CBDCu + (uint32_t)(int32_t)(int16_t)d0w * 8u;       /* 0x04CCDE lea.l $fefc(a16, d0.w*8), a2 (base 0x04CBDC) */
-    r->a[2] = a2;
-    r->d[2] = 0xFFFFFFFFu;                                         /* 0x04CCE4 moveq #$ff, d2 */
-    a3 = a2 + (uint32_t)(int32_t)(int16_t)rd16(m, a2);             /* 0x04CCE6..0x04CCE8 movea.l a2, a3 ; adda.w (a3), a3 */
-    r->a[3] = a3;
-    r->d[0] = set_word(r->d[0], 0x0E00u);                          /* 0x04CCEA move.w #$e00, d0 */
-    push_long(m, r, 0x0004CCF0u);                                  /* 0x04CCEE bsr.b $4cd1a */
-    /* 0x04CD1A */
-    r->d[0] = (r->d[0] >> 16) | (r->d[0] << 16);                   /* 0x04CD1A swap d0 */
-    d0w = rd16(m, a3);                                             /* 0x04CD1C move.w (a3)+, d0 */
-    a3 += 2u;
-    r->a[3] = a3;
-    r->d[0] = set_word(r->d[0], d0w);
-    if ((int16_t)d0w < 0) {                                        /* 0x04CD1E bmi.b $4cd58 */
-        /* 0x04CD58 (not counted: impossible, the first list of every stage has tiles) */
-        return -1;
-    }
-    push_long(m, r, 0x0004CD24u);                                  /* 0x04CD20 jsr $2964.w */
-    if (Kk_002964(m, r) < 0) {
-        return -1;
-    }
-    d2w = (uint16_t)r->d[0];                                       /* 0x04CD24 move.w d0, d2 */
-    d2w = (uint16_t)(d2w + 1u);                                    /* 0x04CD26 addq.w #$1, d2 */
-    d2w = (uint16_t)(d2w >> 5);                                    /* 0x04CD28 lsr.w #$5, d2 */
-    d2w = (uint16_t)(d2w - 1u);                                    /* 0x04CD2A subq.w #$1, d2 */
-    r->d[2] = set_word(r->d[2], d2w);
-    r->d[0] = set_word(r->d[0], 0x001Fu);                          /* 0x04CD2C move.w #$1f, d0 */
-    push_word(m, r, 1u);                                           /* 0x04CD30 move.w #$1, -(a7) */
-    push_long(m, r, 0x0004CD38u);                                  /* 0x04CD34 jsr $a86.w */
-    r->pc = 0x00000A86u;
-    return 0;
-}
-
-/* 0x040040: a second player joins: raise A5+0x4560 and yield (the rest belongs to the join sequence) */
-static int tail_040040(const f3mem_t *m, f3regs_t *r)
-{
-    wr8(m, r->a[5] + 0x4560u, 0xFFu);                                   /* 0x040040 st $4560(a5) */
-    push_word(m, r, 0x0001u);                                           /* 0x040044 move.w #$1,-(a7) */
-    push_long(m, r, 0x0004004Cu); r->pc = 0x00000A86u; return 0;        /* 0x040048 jsr $a86.w */
 }
 
 /* 0x03FF26: leave the intro at once: reset the round flags, then the task-killing chain of 0x03FF6E */
@@ -549,7 +446,7 @@ L_03FD54:
     if (rd8(m, r->a[5] + 0x455Bu) == 0u) goto L_03FD6E;                 /* 0x03FD5A tst.b $455b(a5); 0x03FD5E beq $3fd6e */
 L_03FD60:
     if ((int8_t)rd8(m, r->a[5] + 0x455Fu) < 0) goto L_03FD6E;           /* 0x03FD60 tst.b $455f(a5); 0x03FD64 bmi $3fd6e */
-    if (rd8(m, r->a[5] + 0x139Cu) != 0u) return tail_040040(m, r);      /* 0x03FD66 tst.b $139c(a5); 0x03FD6A bne $40040 */
+    if (rd8(m, r->a[5] + 0x139Cu) != 0u) return (r->pc = 0x040040u, Kk_040040(m, r));      /* 0x03FD66 tst.b $139c(a5); 0x03FD6A bne $40040 */
 L_03FD6E:
     if (rd8(m, r->a[5] + 0x139Cu) != 0u) goto L_03FE16;                 /* 0x03FD6E tst.b $139c(a5); 0x03FD72 bne $3fe16 */
     if (rd8(m, r->a[5] + 0x13A1u) == 0u) goto L_03FE16;                 /* 0x03FD76 tst.b $13a1(a5); 0x03FD7A beq $3fe16 */
@@ -596,7 +493,7 @@ L_03FDFC:
     if (rd8(m, r->a[5] + 0x455Au) == 0u) goto L_03FE16;                 /* 0x03FE02 tst.b $455a(a5); 0x03FE06 beq $3fe16 */
 L_03FE08:
     if ((int8_t)rd8(m, r->a[5] + 0x455Fu) < 0) goto L_03FE16;           /* 0x03FE08 tst.b $455f(a5); 0x03FE0C bmi $3fe16 */
-    if (rd8(m, r->a[5] + 0x139Bu) != 0u) return tail_040040(m, r);      /* 0x03FE0E tst.b $139b(a5); 0x03FE12 bne $40040 */
+    if (rd8(m, r->a[5] + 0x139Bu) != 0u) return (r->pc = 0x040040u, Kk_040040(m, r));      /* 0x03FE0E tst.b $139b(a5); 0x03FE12 bne $40040 */
 L_03FE16:
     wr8(m, r->a[5] + 0x455Fu, 0u);                                      /* 0x03FE16 sf $455f(a5) */
     if (rd8(m, r->a[5] + 0x455Eu) != 0u) goto L_03FE7E;                 /* 0x03FE1A tst.b $455e(a5); 0x03FE1E bne $3fe7e */
@@ -654,7 +551,7 @@ L_03FE7E:
     if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->a[7] += 2u;                                                      /* 0x03FEBC addq.l #2,a7 */
     wr8(m, r->a[5] + 0x45B5u, 0xFFu);                                   /* 0x03FEBE st $45b5(a5) */
-    push_long(m, r, 0x0003FEC8u); push_long(m, r, 0x000509DEu); return s_04CCD6_to_yield(m, r);   /* 0x03FEC2 jsr $509d8.l */
+    push_long(m, r, 0x0003FEC8u); push_long(m, r, 0x000509DEu); return (r->pc = 0x04CCD6u, Kk_04CCD6(m, r));   /* 0x03FEC2 jsr $509d8.l */
 L_03FEC8:                                                              /* $509d8 has returned */
     r->d[0] = 0u;                                                       /* 0x03FEC8 moveq #$0,d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[5] + 0x32B4u);      /* 0x03FECA move.b $32b4(a5),d0 */

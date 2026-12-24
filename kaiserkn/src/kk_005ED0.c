@@ -14,22 +14,6 @@ static int play_sound(const f3mem_t *m, f3regs_t *r, uint16_t id, uint32_t ret)
     return 0;
 }
 
-/* ROM 0x04D7D6: play sound 0x1ED, then fall into the effect spawner 0x04D7E2. */
-static int impact_effect(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 0x01EDu);                                   /* 0x04D7D6 */
-    push_long(m, r, 0x04D7E0u);                                 /* 0x04D7DA */
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u)                     /* 0x096D0A..0x096D0E */
-        || (rd8(m, r->a[5] + 0x3156u) & 0x40u)) {               /* 0x096D10..0x096D16 */
-        if (Kk_096D1A(m, r) < 0)
-            return -1;
-    } else {
-        r->a[7] += 4u;                                          /* 0x096D18 */
-    }
-    r->a[7] += 2u;                                              /* 0x04D7E0 */
-    return Kk_04D7E2(m, r);                                     /* 0x04D7E2 */
-}
-
 int Kk_005ED0(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a3 = r->a[3], a4 = r->a[4], a5 = r->a[5];
@@ -72,7 +56,7 @@ int Kk_005ED0(const f3mem_t *m, f3regs_t *r)
         r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 0xAEu));       /* 0x005F5A */
         push_long(m, r, r->a[1]);                               /* 0x005F5E */
         push_long(m, r, 0x005F68u);                             /* 0x005F62 */
-        if (impact_effect(m, r) < 0)
+        if (Kk_04D7D6(m, r) < 0)
             return -1;
         r->a[1] = rd32(m, r->a[7]);                             /* 0x005F68 */
         r->a[7] += 4u;

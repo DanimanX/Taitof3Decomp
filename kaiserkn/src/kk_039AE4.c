@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_039AE4(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -39,14 +31,14 @@ L_039AF4:
     if ((uint16_t)r->d[2] <= 0x44u) goto L_039B12;                     /* 0x039AFE cmpi.w #$44, d2; 0x039B02 bls.b $39b12 */
     wr16(m, r->a[2] + 0x58u, 1u);                                      /* 0x039B04 move.w #$1, $58(a2) */
     push_long(m, r, 0x039B10u);                                        /* 0x039B0A jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_039B10:
     goto L_039AF4;                                                     /* 0x039B10 bra.b $39af4 */
 L_039B12:
     if ((int32_t)r->d[6] >= 0) goto L_039B22;                          /* 0x039B12 tst.l d6; 0x039B14 bpl.b $39b22 */
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x039B16 clr.w $58(a2) */
     push_long(m, r, 0x039B20u);                                        /* 0x039B1A jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_039B20:
     goto L_039B12;                                                     /* 0x039B20 bra.b $39b12 */
 L_039B22:
@@ -86,7 +78,7 @@ L_039B6E:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x039B7C clr.w $58(a2) */
     push_long(m, r, 0x039B86u);                                        /* 0x039B80 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_039B86:
     goto L_039B6E;                                                     /* 0x039B86 bra.b $39b6e */
 }

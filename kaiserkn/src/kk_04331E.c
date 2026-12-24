@@ -1,19 +1,6 @@
 /* ROM 0x04331E: generate randomized 12-stage tournament opponent order at A5+0x456E. */
 #include "kk_auto.h"
 
-/* ROM 0x001FFA: advance 16-bit PRNG state at A5-0x1E40 and return new value in D0. */
-static int sKk_001FFA(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d0 = rd16(m, r->a[5] - 0x1E40u);                    /* 0x001FFA move.w -$1e40(a5),d0 */
-    d0 ^= 0x9630u;                                                 /* 0x001FFE eori.w #$9630,d0 */
-    d0 = (uint16_t)(d0 - 0x6553u);                                 /* 0x002002 subi.w #$6553,d0 */
-    d0 = (uint16_t)((d0 << 2) | (d0 >> 14));                       /* 0x002006 rol.w #2,d0 */
-    wr16(m, r->a[5] - 0x1E40u, d0);                                /* 0x002008 move.w d0,-$1e40(a5) */
-    r->d[0] = set_word(r->d[0], d0);
-    r->a[7] += 4u;                                                 /* 0x00200C rts */
-    return 0;
-}
-
 static int run(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t w;
@@ -21,7 +8,7 @@ static int run(const f3mem_t *m, f3regs_t *r)
 
     if (r->pc == 0x00043334u) goto L_043334;
     push_long(m, r, 0x043322u);                                    /* 0x04331E jsr $1ffa.w */
-    sKk_001FFA(m, r);
+    Kk_001FFA(m, r);
     r->d[0] &= 0x0000FFFFu;                                        /* 0x043322 andi.l #$ffff,d0 */
     {
         uint32_t q = r->d[0] / 9u;                                 /* 0x043328 divu.w #$9,d0 */
@@ -63,7 +50,7 @@ L_043334:
     r->d[7] = 4u;                                                  /* 0x043366 moveq #4,d7 */
     for (;;) {
         push_long(m, r, 0x04336Cu);                                /* 0x043368 jsr $1ffa.w */
-        sKk_001FFA(m, r);
+        Kk_001FFA(m, r);
         r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 0x000Fu)); /* 0x04336C andi.w #$f,d0 */
         r->d[1] = 8u;                                              /* 0x043370 moveq #8,d1 */
         for (;;) {

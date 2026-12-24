@@ -1,97 +1,6 @@
 /* ROM 0x04E612: initialize 7 depth-scaled sprite slots at A2+4, spawn slot 0 from A5+0x5E9A/0x5E9C, set timer and continuation 0x04E6E8, then run 0x04E6E8 update/draw. */
 #include "kk_auto.h"
 
-/* ROM 0x04E9AA: project depth-scaled sprite slot A4 to screen space, cull off-screen/expired entries, and draw via Kk_003E3C. */
-static int helper_04E9AA(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a4 = r->a[4];
-    uint32_t a5 = r->a[5];
-    int32_t num, quot;
-    int16_t div;
-    uint16_t d0w, d2w, d3w;
-
-    r->d[4] = set_word(r->d[4], 0xFFF0u);                          /* 0x04E9AA move.w #$fff0, d4 */
-
-    num = (int32_t)rd32(m, a5 - 0x7EC4u);                          /* 0x04E9AE move.l -$7ec4(a5), d2 */
-    num -= 0x01700000;                                             /* 0x04E9B2 subi.l #$1700000, d2 */
-    num >>= 8;                                                     /* 0x04E9B8 asr.l #8, d2 */
-    num = (int32_t)(0u - (uint32_t)num);                           /* 0x04E9BA neg.l d2 */
-    num = (int32_t)((uint32_t)num - rd32(m, a4 + 4u));             /* 0x04E9BC sub.l $4(a4), d2 */
-    div = (int16_t)rd16(m, a4 + 2u);                               /* 0x04E9C0 divs.w $2(a4), d2 */
-    if (div == 0) {
-        return -1; /* not counted: a zero divide is an endless trap of the game */
-    }
-    quot = num / (int32_t)div;
-    if (quot >= -32768 && quot <= 32767) {
-        int32_t rem = num % (int32_t)div;
-        r->d[2] = ((uint32_t)(uint16_t)rem << 16) | (uint16_t)quot;
-    } else {
-        r->d[2] = (uint32_t)num;
-    }
-    d2w = (uint16_t)((r->d[2] & 0xFFFFu) + 0x00A0u);               /* 0x04E9C4 addi.w #$a0, d2 */
-    r->d[2] = set_word(r->d[2], d2w);
-
-    d0w = (uint16_t)(d2w + rd16(m, a5 - 0x7EC4u) + 0x0080u);       /* 0x04E9C8..0x04E9CE */
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w > 0x0520u) {
-        /* 0x04E9D6 (not run in this copy, not counted here: validated in another file) */
-        wr16(m, a4, 0xFFFFu);
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    num = (int32_t)rd32(m, a5 - 0x7ECCu);                          /* 0x04E9D8 move.l -$7ecc(a5), d3 */
-    num -= 0x00080000;                                             /* 0x04E9DC subi.l #$80000, d3 */
-    num >>= 8;                                                     /* 0x04E9E2 asr.l #8, d3 */
-    num = (int32_t)(0u - (uint32_t)num);                           /* 0x04E9E4 neg.l d3 */
-    num = (int32_t)((uint32_t)num + rd32(m, a4 + 8u));             /* 0x04E9E6 add.l $8(a4), d3 */
-    div = (int16_t)rd16(m, a4 + 2u);                               /* 0x04E9EA divs.w $2(a4), d3 */
-    if (div == 0) {
-        return -1; /* not counted: a zero divide is an endless trap of the game */
-    }
-    quot = num / (int32_t)div;
-    if (quot >= -32768 && quot <= 32767) {
-        int32_t rem = num % (int32_t)div;
-        r->d[3] = ((uint32_t)(uint16_t)rem << 16) | (uint16_t)quot;
-    } else {
-        r->d[3] = (uint32_t)num;
-    }
-    d3w = (uint16_t)((r->d[3] & 0xFFFFu) + 0x0080u);               /* 0x04E9EE addi.w #$80, d3 */
-    r->d[3] = set_word(r->d[3], d3w);
-
-    d0w = (uint16_t)(d3w + rd16(m, a5 - 0x7ECCu) + 0x0040u);       /* 0x04E9F2..0x04E9F8 */
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w > 0x0190u) {
-        /* 0x04EA00 (not run in this copy, not counted here: validated in another file) */
-        wr16(m, a4, 0xFFFFu);
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    d0w = (uint16_t)(d2w + 0x0020u);                               /* 0x04EA02..0x04EA04 */
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w > 0x0180u) {
-        /* 0x04EA0C */
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    d0w = (uint16_t)(d3w + 0x0030u);                               /* 0x04EA0E..0x04EA10 */
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w > 0x0160u) {
-        /* 0x04EA18 (not run in this copy, not counted here: validated in another file) */
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    r->d[4] = (r->d[4] >> 16) | (r->d[4] << 16);                   /* 0x04EA1A swap d4 */
-    r->d[4] = set_word(r->d[4], rd16(m, a4 + 0x0Cu));              /* 0x04EA1C move.w $c(a4), d4 */
-    r->d[4] = (r->d[4] >> 16) | (r->d[4] << 16);                   /* 0x04EA20 swap d4 */
-    r->d[4] = set_word(r->d[4], (uint16_t)((r->d[4] & 0xFFFFu) - rd16(m, a4 + 2u))); /* 0x04EA22 sub.w $2(a4), d4 */
-    r->d[0] = set_word(r->d[0], rd16(m, a4 + 0x0Eu));              /* 0x04EA26 move.w $e(a4), d0 */
-    return Kk_003E3C(m, r);                                        /* 0x04EA2A jmp $3e3c.l */
-}
-
 int Kk_04E612(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -210,7 +119,7 @@ L_04E7AE:
             }
             r->d[5] = set_word(r->d[5], 0x03F0u);                  /* 0x04E7F4 move.w #$3f0, d5 */
             push_long(m, r, 0x0004E7FCu);                          /* 0x04E7F8 jsr $4e9aa(pc) */
-            if (helper_04E9AA(m, r) < 0) {
+            if (Kk_04E9AA(m, r) < 0) {
                 return -1;
             }
         }

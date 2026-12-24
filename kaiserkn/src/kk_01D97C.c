@@ -26,26 +26,9 @@ static int add_damage(const f3mem_t *m, f3regs_t *r)
 /* 0x000C34: replace a task: remove those with the ID at 4(SP), then start it again (falls into 0x000C3E) */
 static int restart_task(const f3mem_t *m, f3regs_t *r)
 {
-    push_word(m, r, rd16(m, r->a[7] + 4u));                            /* 0x000C34 move.w $4(a7), -(a7) */
-    push_long(m, r, 0x000C3Cu);                                        /* 0x000C38 jsr $b56(pc) */
-    if (Kk_000B56(m, r) < 0) return -1;
-    r->a[7] += 2u;                                                     /* 0x000C3C addq.l #$2, a7 */
-    return Kk_000C3E(m, r);
-}
-
-/* 0x04D7D6: spark effect of kind D0 at x = D1: sound 0x1ED (0x096D0A plays it only when 0x1398 or
- * 0x3156 of A5 allow it), then falls into 0x04D7E2 */
-static int spark(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 0x01EDu);                                          /* 0x04D7D6 move.w #$1ed, -(a7) */
-    push_long(m, r, 0x04D7E0u);                                        /* 0x04D7DA jsr $96d0a.l */
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) != 0u || (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) {
-        if (Kk_096D1A(m, r) < 0) return -1;
-    } else {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-    }
-    r->a[7] += 2u;                                                     /* 0x04D7E0 addq.l #$2, a7 */
-    return Kk_04D7E2(m, r);
+    r->pc = 0x000C34u;
+    if (Kk_000C34(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 /* ROM 0x007B64 */
@@ -236,7 +219,7 @@ L_01DBBE:
     r->d[1] = set_word(r->d[1], rd16(m, a2 + 0xAEu));                  /* 0x01DC0C move.w $ae(a2), d1 */
     push_long(m, r, r->a[1]);                                          /* 0x01DC10 movem.l a1, -(a7) */
     push_long(m, r, 0x01DC1Au);                                        /* 0x01DC14 jsr $4d7d6.l */
-    if (spark(m, r) < 0) return -1;
+    if (Kk_04D7D6(m, r) < 0) return -1;
     r->a[0] = r->a[4];                                                 /* 0x01DC1A movea.l a4, a0 */
     r->a[1] = rd32(m, a2 + 0x6Cu);                                     /* 0x01DC1C movea.l $6c(a2), a1 */
     push_long(m, r, 0x01DC26u);                                        /* 0x01DC20 jsr $3cf3e.l */

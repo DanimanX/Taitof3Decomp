@@ -1,55 +1,6 @@
 /* ROM 0x0622A8: animate cutscene text pages 15 through 1A and loop on the final frame. No known caller, tested by PC injection. */
 #include "kk_auto.h"
 
-/* dbra: decrement the low word, true while the loop goes on */
-static int dbra(uint32_t *reg)
-{
-    *reg = set_word(*reg, (uint16_t)(*reg - 1u));
-    return (uint16_t)*reg != 0xFFFFu;
-}
-
-static void pop_long(const f3mem_t *m, f3regs_t *r, uint32_t *reg)
-{
-    *reg = rd32(m, r->a[7]);
-    r->a[7] += 4u;
-}
-static int sKk_048196(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    push_long(m, r, r->d[4]);
-    push_long(m, r, r->d[3]);
-    push_long(m, r, r->d[2]);
-    r->d[4] = 0x00000003u;
-    r->a[0] = 0x0062B000u;
-    r->a[0] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);
-L_0481A6:
-    r->d[0] = set_word(r->d[0], (uint16_t)(((uint16_t)r->d[0] << 4) | ((uint16_t)r->d[0] >> 12)));
-    r->d[1] = set_word(r->d[1], (uint16_t)r->d[0]);
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] & 0x000Fu));
-    if ((uint16_t)r->d[1] == 0u) goto L_0481D0;
-    r->d[2] = set_word(r->d[2], rd16(m, r->a[0]));
-    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] & 0xFFF0u));
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] | (uint16_t)r->d[2]));
-    r->d[3] = set_word(r->d[3], 0x00DFu);
-L_0481BC:
-    wr16(m, r->a[0], (uint16_t)r->d[1]);
-    r->a[0] += 2u;
-    if (dbra(&r->d[3])) goto L_0481BC;
-    r->a[0] = r->a[0] + 0x0040u;
-    if (dbra(&r->d[4])) goto L_0481A6;
-    pop_long(m, r, &r->d[2]);
-    pop_long(m, r, &r->d[3]);
-    pop_long(m, r, &r->d[4]);
-    r->a[7] += 4u; return 0;
-L_0481D0:
-    r->a[0] = r->a[0] + 0x0200u;
-    if (dbra(&r->d[4])) goto L_0481A6;
-    pop_long(m, r, &r->d[2]);
-    pop_long(m, r, &r->d[3]);
-    pop_long(m, r, &r->d[4]);
-    r->a[7] += 4u; return 0;
-}
 static int yield_0622A8(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t resume)
 {
     push_word(m, r, frames);
@@ -106,7 +57,7 @@ int Kk_0622A8(const f3mem_t *m, f3regs_t *r)
 L_0622A8:
     r->d[0] = set_word(r->d[0], 0x1245u);                          /* 0x0622A8 move.w #$1245,d0 */
     push_long(m, r, 0x000622B2u);                                  /* 0x0622AC jsr $48196.l */
-    if (sKk_048196(m, r) < 0) return -1;
+    if (Kk_048196(m, r) < 0) return -1;
     r->d[0] = set_word(r->d[0], 0x0003u);                          /* 0x0622B2 move.w #$3,d0 */
     push_long(m, r, 0x000622BCu);                                  /* 0x0622B6 jsr $5fd28.l */
     if (Kk_05FD28(m, r) < 0) return -1;

@@ -51,18 +51,6 @@ L_04DB24:
     return 1;
 }
 
-/* ROM 0x04DAC6: start the frame list at A0 with a random pause */
-static int sKk_04DAC6(const f3mem_t *m, f3regs_t *r)
-{
-
-    push_long(m, r, 0x0004DACAu);                                      /* 0x04DAC6 jsr $4dad0(pc) */
-    if (sKk_04DAD0(m, r) < 0) return -1;
-    push_long(m, r, 0x0004DACEu);                                      /* 0x04DACA jsr $4db6c(pc) */
-    if (Kk_04DB6C(m, r) < 0) return -1;
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x04DACE rts  */
-    return 0;
-}
-
 /* ROM 0x04DB2C: the frame timer with a random pause and number of loops (+9); returns 0 for a new frame (Z = 1), else 1 (Kk_04DB2C does not report Z) */
 static int sKk_04DB2C(const f3mem_t *m, f3regs_t *r)
 {
@@ -202,7 +190,7 @@ L_04E410:
     wr32(m, r->a[2] - 0xCu, 0x0004E428u);                              /* 0x04E410 move.l #$4e428, -$c(a2) */
     r->a[0] += 0x6u;                                                   /* 0x04E418 lea.l $6(a0), a0 */
     push_long(m, r, 0x0004E420u);                                      /* 0x04E41C jsr $4dac6(pc) */
-    if (sKk_04DAC6(m, r) < 0) return -1;
+    if (Kk_04DAC6(m, r) < 0) return -1;
     push_long(m, r, 0x0004E424u);                                      /* 0x04E420 jsr $4db2c(pc) */
     if (sKk_04DB2C(m, r) < 0) return -1;
     goto L_04E2BC;                                                     /* 0x04E424 bra.w $4e2bc */

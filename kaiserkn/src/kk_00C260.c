@@ -1,18 +1,6 @@
 /* ROM 0x00C260: send 11-bit EEPROM ERAL (erase all) command via 0x00C45A and wait via 0x00C3EE. */
 #include "kk_auto.h"
 
-/* ROM 0x00C4B6: touch watchdog (0x4A0000) and spin briefly. */
-static void sKk_00C4B6(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, r->d[0]);                                      /* 0x00C4B6 move.l d0,-(a7) */
-    f3_eeprom_advance(m->eeprom, 1000u);
-    /* 0x00C4B8 move.w d0,$4a0000.l (watchdog poke, unmapped in harness) */
-    /* 0x00C4BE..0x00C4C0 moveq #1,d0 ; dbra d0,$c4c0 */
-    r->d[0] = rd32(m, r->a[7]);                                    /* 0x00C4C4 move.l (a7)+,d0 */
-    r->a[7] += 4u;
-    r->a[7] += 4u;                                                 /* 0x00C4C6 rts */
-}
-
 /* ROM 0x00C45A: clock one bit (D0.w != 0) out on EEPROM DI/CLK (0x4A0013 via A5+0x3148) and sample DO (0x4A0001) into D0. */
 static void sKk_00C45A(const f3mem_t *m, f3regs_t *r)
 {
@@ -32,7 +20,7 @@ static void sKk_00C45A(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 + 0x3148u, ctrl);
     wr8(m, 0x004A0013u, ctrl);                                     /* 0x00C488 move.b $3148(a5),$4a0013.l */
     push_long(m, r, 0x0000C492u);                                  /* 0x00C490 bsr.b $c4b6 */
-    sKk_00C4B6(m, r);
+    Kk_00C4B6(m, r);
 
     r->d[0] = (rd8(m, 0x004A0001u) & 0x01u) ? 1u : 0u;             /* 0x00C492..0x00C49E btst.b #0,$4a0001.l */
 
@@ -40,7 +28,7 @@ static void sKk_00C45A(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 + 0x3148u, ctrl);
     wr8(m, 0x004A0013u, ctrl);                                     /* 0x00C4A6 move.b $3148(a5),$4a0013.l */
     push_long(m, r, 0x0000C4B0u);                                  /* 0x00C4AE bsr.b $c4b6 */
-    sKk_00C4B6(m, r);
+    Kk_00C4B6(m, r);
 
     r->d[1] = rd32(m, r->a[7]);                                    /* 0x00C4B0 movem.l (a7)+,d1 */
     r->a[7] += 4u;

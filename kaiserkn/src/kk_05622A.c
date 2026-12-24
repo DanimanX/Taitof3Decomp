@@ -1,27 +1,13 @@
 /* ROM 0x05622A: select post-match win-quote index from winner A0+0x56 and loser A1+0x56, store at A5+0x6338, initialize quote text box, and set A5-0x7EBC = 0x78. */
 #include "kk_auto.h"
 
-/* ROM 0x001FFA: advance 16-bit PRNG state at (A5-0x1E40) and return new word in D0.w. */
-static void sKk_001FFA(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d0w = rd16(m, a5 - 0x1E40u);                          /* 0x001FFA move.w -$1e40(a5),d0 */
-
-    d0w ^= 0x9630u;                                                /* 0x001FFE eori.w #$9630,d0 */
-    d0w = (uint16_t)(d0w - 0x6553u);                               /* 0x002002 subi.w #$6553,d0 */
-    d0w = (uint16_t)((d0w << 2) | (d0w >> 14));                    /* 0x002006 rol.w #$2,d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    wr16(m, a5 - 0x1E40u, d0w);                                    /* 0x002008 move.w d0,-$1e40(a5) */
-    r->a[7] += 4u;                                                 /* 0x00200C rts */
-}
-
 /* ROM 0x001FF4: advance PRNG twice into high and low words of D0. */
 static void sKk_001FF4(const f3mem_t *m, f3regs_t *r)
 {
     push_long(m, r, 0x00001FF8u);                                  /* 0x001FF4 jsr $1ffa(pc) */
-    sKk_001FFA(m, r);
+    Kk_001FFA(m, r);
     r->d[0] = (r->d[0] >> 16) | (r->d[0] << 16);                   /* 0x001FF8 swap d0 */
-    sKk_001FFA(m, r);                                              /* 0x001FFA..0x00200C fallthrough + rts */
+    Kk_001FFA(m, r);                                              /* 0x001FFA..0x00200C fallthrough + rts */
 }
 
 /* ROM 0x0561B8: compute win-quote index from winner id D0 and loser id D1.w (randomizing +0..2 when D1.w != 4, 5). */
@@ -67,55 +53,9 @@ static void sKk_0561B8(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x05C6D8 / 0x056CE4: initialize win-quote typewriter state at A5+0x670E for negative quote id D0.w. */
 static int sKk_05C6D8(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a5 = r->a[5];
-    uint32_t sp_save;
-    uint32_t a0, a1;
-    uint16_t d0w;
-
-    if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x05C6D8..0x05C6E0 (not counted: impossible, the region word of this ROM is 3) */
-        return -1;
-    }
-
-    r->a[7] -= 32u;                                                /* 0x056CE4 movem.l d1-d4/a0-a3,-(a7) */
-    sp_save = r->a[7];
-    wr32(m, sp_save + 0u, r->d[1]);
-    wr32(m, sp_save + 4u, r->d[2]);
-    wr32(m, sp_save + 8u, r->d[3]);
-    wr32(m, sp_save + 12u, r->d[4]);
-    wr32(m, sp_save + 16u, r->a[0]);
-    wr32(m, sp_save + 20u, r->a[1]);
-    wr32(m, sp_save + 24u, r->a[2]);
-    wr32(m, sp_save + 28u, r->a[3]);
-
-    if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x056CE8..0x056CEA (not counted: impossible, D0 is a constant whose sign does not lead here) */
-        return -1;
-    }
-
-    /* 0x056E58 */
-    wr32(m, a5 - 0x7EA8u, 0u);                                     /* 0x056E58 move.l #$0,-$7ea8(a5) */
-    wr32(m, a5 - 0x7EACu, 0u);                                     /* 0x056E60 move.l #$0,-$7eac(a5) */
-    a0 = a5 + 0x670Eu;                                             /* 0x056E68 lea.l $670e(a5),a0 */
-    a1 = 0x00056EA8u;                                              /* 0x056E6C lea.l $56ea8(pc),a1 */
-    d0w = (uint16_t)((r->d[0] & 0x00FFu) << 3);                    /* 0x056E70..0x056E78 andi.w #$ff,d0 ; *8 */
-    r->d[0] = set_word(r->d[0], d0w);
-    wr32(m, a0, rd32(m, a1 + (uint32_t)d0w));                      /* 0x056E7A move.l (a1,d0.w),(a0) */
-    wr32(m, a0 + 0x12u, rd32(m, a1 + (uint32_t)d0w + 4u));         /* 0x056E7E move.l $4(a1,d0.w),$12(a0) */
-    wr16(m, a0 + 6u, 0xD100u);                                     /* 0x056E84 move.w #$d100,$6(a0) */
-    wr32(m, a0 + 8u, 0x0061C442u);                                 /* 0x056E8A move.l #$61c442,$8(a0) */
-    wr16(m, a0 + 0x0Cu, 0u);                                       /* 0x056E92 move.w #$0,$c(a0) */
-    wr8(m, a0 + 0x0Eu, 0u);                                        /* 0x056E98 move.b #$0,$e(a0) */
-    wr8(m, a0 + 4u, 2u);                                           /* 0x056E9E move.b #$2,$4(a0) */
-
-    r->d[1] = rd32(m, sp_save + 0u);                               /* 0x056D04 movem.l (a7)+,d1-d4/a0-a3 */
-    r->d[2] = rd32(m, sp_save + 4u);
-    r->d[3] = rd32(m, sp_save + 8u);
-    r->d[4] = rd32(m, sp_save + 12u);
-    r->a[0] = rd32(m, sp_save + 16u);
-    r->a[1] = rd32(m, sp_save + 20u);
-    r->a[2] = rd32(m, sp_save + 24u);
-    r->a[3] = rd32(m, sp_save + 28u);
-    r->a[7] = sp_save + 36u;                                       /* pop saved regs + rts */
-    return 0;
+    r->pc = 0x05C6D8u;
+    if (Kk_05C6D8(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_05622A(const f3mem_t *m, f3regs_t *r)

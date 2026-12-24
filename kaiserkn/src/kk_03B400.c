@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_03B400(const f3mem_t *m, f3regs_t *r)
 {
     int borrow;
@@ -41,7 +33,7 @@ L_03B40A:
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 0x9249u));
     if (borrow) return leave(r, 0x03A684u);                            /* 0x03B414 bcs.w $3a684 */
     push_long(m, r, 0x03B41Eu);                                        /* 0x03B418 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B41E:
     if ((int16_t)rd16(m, r->a[3] + 0x62u) <= 0xA) goto L_03B40A;       /* 0x03B41E cmpi.w #$a, $62(a3); 0x03B424 ble.b $3b40a */
     if ((int16_t)rd16(m, r->a[3] + 0x62u) > 0x18) return leave(r, 0x03A03Eu); /* 0x03B426 cmpi.w #$18, $62(a3); 0x03B42C bgt.w $3a03e */
@@ -57,7 +49,7 @@ L_03B43E:
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 0x8000u));
     if (borrow) return leave(r, 0x03A684u);                            /* 0x03B448 bcs.w $3a684 */
     push_long(m, r, 0x03B452u);                                        /* 0x03B44C jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B452:
     if ((int16_t)rd16(m, r->a[3] + 0x62u) <= 5) goto L_03B43E;         /* 0x03B452 cmpi.w #$5, $62(a3); 0x03B458 ble.b $3b43e */
     if ((int16_t)rd16(m, r->a[3] + 0x62u) > 0xF) return leave(r, 0x03A694u); /* 0x03B45A cmpi.w #$f, $62(a3); 0x03B460 bgt.w $3a694 */
@@ -72,7 +64,7 @@ L_03B470:
     if ((uint16_t)r->d[0] == 0u) return leave(r, 0x03B692u);           /* 0x03B476 beq.w $3b692 */
 L_03B47A:
     push_long(m, r, 0x03B480u);                                        /* 0x03B47A jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B480:
     if ((int32_t)r->d[6] >= 0) return leave(r, 0x03A03Eu);             /* 0x03B480 tst.l d6; 0x03B482 bpl.w $3a03e */
     if ((int16_t)rd16(m, r->a[3] + 0x62u) > 0x16) return leave(r, 0x03A03Eu); /* 0x03B486 cmpi.w #$16, $62(a3); 0x03B48C bgt.w $3a03e */

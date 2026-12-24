@@ -9,59 +9,6 @@ static int yield_055A70(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t
     return 0;
 }
 
-/* ROM 0x0557DA: update fighter effect/scroll helpers and yield one frame via jsr $A86. */
-static int sKk_0557DA(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[7] -= 8u;                                                 /* 0x0557DA movem.l d0/a0,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->a[0]);
-    push_long(m, r, 0x000557E2u);                                  /* 0x0557DE jsr $555b4(pc) */
-    if (Kk_0555B4(m, r) < 0)
-        return -1;
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x0557E2 movem.l (a7)+,d0/a0 */
-    r->a[0] = rd32(m, r->a[7] + 4u);
-    r->a[7] += 8u;
-    r->a[7] -= 8u;                                                 /* 0x0557E6 movem.l d0/a0,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->a[0]);
-    push_long(m, r, 0x000557EEu);                                  /* 0x0557EA jsr $55606(pc) */
-    if (Kk_055606(m, r) < 0)
-        return -1;
-    push_long(m, r, 0x000557F2u);                                  /* 0x0557EE jsr $5572c(pc) */
-    if (Kk_05572C(m, r) < 0)
-        return -1;
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x0557F2 movem.l (a7)+,d0/a0 */
-    r->a[0] = rd32(m, r->a[7] + 4u);
-    r->a[7] += 8u;
-    return yield_055A70(m, r, 0x0001u, 0x000557FEu);               /* 0x0557F6..0x0557FA */
-}
-
-/* ROM 0x0024FE: clear tilemap buffer 0x611000 and attribute buffer 0x62A200. */
-static int sKk_0024FE(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[0] = 0x00611000u;                                         /* 0x0024FE lea.l $611000.l,a0 */
-    r->d[1] = 0x00001000u;                                         /* 0x002504 move.l #$1000,d1 */
-    push_long(m, r, 0x00002510u);                                  /* 0x00250A jsr $1fc4.l */
-    if (Kk_001FC4(m, r) < 0)
-        return -1;
-    r->a[0] = 0x0062A200u;                                         /* 0x002510 lea.l $62a200.l,a0 */
-    r->d[1] = 0x00000200u;                                         /* 0x002516 move.l #$200,d1 */
-    r->d[0] = set_word(r->d[0], 0x003Fu);                          /* 0x00251C move.w #$3f,d0 */
-    return Kk_001FC6(m, r);                                        /* 0x002520 jmp $1fc6.l */
-}
-
-/* ROM 0x0553F6: clear tilemap buffers 1 and 3 and yield one frame. */
-static int sKk_0553F6(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, 0x000553FCu);                                  /* 0x0553F6 jsr $24fe.l */
-    if (sKk_0024FE(m, r) < 0)
-        return -1;
-    push_long(m, r, 0x00055402u);                                  /* 0x0553FC jsr $2578.l */
-    if (Kk_002578(m, r) < 0)
-        return -1;
-    return yield_055A70(m, r, 0x0001u, 0x0005540Au);               /* 0x055402..0x055406 */
-}
-
 /* ROM 0x05EDCE: load screen layout entry D0 from table 0x05E70E into plane VRAM. */
 static int sKk_05EDCE(const f3mem_t *m, f3regs_t *r)
 {
@@ -125,83 +72,6 @@ static int sKk_05EDCE(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0553B6: reset scroll registers, run 0x055382 and 0x0003D2, and yield one frame. */
-static int sKk_0553B6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-
-    wr32(m, a5 - 0x7ED4u, 0u);                                     /* 0x0553B6 move.l #$0,-$7ed4(a5) */
-    wr32(m, a5 - 0x7EDCu, 0u);                                     /* 0x0553BE move.l #$0,-$7edc(a5) */
-    wr32(m, a5 - 0x7EC4u, 0u);                                     /* 0x0553C6 move.l #$0,-$7ec4(a5) */
-    wr32(m, a5 - 0x7ECCu, 0u);                                     /* 0x0553CE move.l #$0,-$7ecc(a5) */
-    wr32(m, a5 - 0x7EB4u, 0u);                                     /* 0x0553D6 move.l #$0,-$7eb4(a5) */
-    push_long(m, r, 0x000553E4u);                                  /* 0x0553DE jsr $55382.l */
-    if (Kk_055382(m, r) < 0)
-        return -1;
-    push_long(m, r, 0x000553EAu);                                  /* 0x0553E4 jsr $3d2.l */
-    if (Kk_0003D2(m, r) < 0)
-        return -1;
-    return yield_055A70(m, r, 0x0001u, 0x000553F2u);               /* 0x0553EA..0x0553EE */
-}
-
-/* ROM 0x048196: set low-nibble palette ID across rows in playfield attribute RAM 0x62B000. */
-static void sKk_048196(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d0w, d1w, d2w, d3w, d4w;
-    uint32_t a0;
-
-    r->a[7] -= 12u;                                                /* 0x048196 movem.l d2-d4,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[2]);
-    wr32(m, r->a[7] + 4u, r->d[3]);
-    wr32(m, r->a[7] + 8u, r->d[4]);
-    d4w = 3u;                                                      /* 0x04819A moveq #$3,d4 */
-    a0 = 0x0062B000u + (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u); /* 0x04819C..0x0481A2 */
-    d0w = (uint16_t)r->d[0];
-    for (;;) {
-        d0w = (uint16_t)((d0w << 4) | (d0w >> 12));                /* 0x0481A6 rol.w #$4,d0 */
-        d1w = d0w & 0x000Fu;                                       /* 0x0481A8..0x0481AA */
-        if (d1w == 0u) {                                           /* 0x0481AE beq.b $481d0 */
-            a0 += 0x200u;                                          /* 0x0481D0 lea.l $200(a0),a0 */
-        } else {
-            d2w = rd16(m, a0) & 0xFFF0u;                           /* 0x0481B0..0x0481B2 */
-            d1w |= d2w;                                            /* 0x0481B6 or.w d2,d1 */
-            d3w = 0x00DFu;                                         /* 0x0481B8 move.w #$df,d3 */
-            for (;;) {
-                wr16(m, a0, d1w);                                  /* 0x0481BC move.w d1,(a0)+ */
-                a0 += 2u;
-                d3w = (uint16_t)(d3w - 1u);                        /* 0x0481BE dbra d3,$481bc */
-                if (d3w == 0xFFFFu)
-                    break;
-            }
-            a0 += 0x40u;                                           /* 0x0481C2 lea.l $40(a0),a0 */
-        }
-        d4w = (uint16_t)(d4w - 1u);                                /* 0x0481C6/0x0481D4 dbra d4,$481a6 */
-        if (d4w == 0xFFFFu)
-            break;
-    }
-    r->d[0] = set_word(r->d[0], d0w);
-    r->d[1] = set_word(r->d[1], d1w);
-    r->a[0] = a0;
-    r->d[2] = rd32(m, r->a[7] + 0u);                               /* 0x0481CA/0x0481D8 movem.l (a7)+,d2-d4 */
-    r->d[3] = rd32(m, r->a[7] + 4u);
-    r->d[4] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 16u;                                                /* 0x0481CE/0x0481DC rts */
-}
-
-/* ROM 0x05540E: set layer palettes, call 0x05FD28(3), and yield 2 frames. */
-static int sKk_05540E(const f3mem_t *m, f3regs_t *r)
-{
-    r->d[0] = set_word(r->d[0], 0x0214u);                          /* 0x05540E move.w #$214,d0 */
-    push_long(m, r, 0x00055418u);                                  /* 0x055412 jsr $48196.l */
-    sKk_048196(m, r);
-    r->d[0] = set_word(r->d[0], 0x0003u);                          /* 0x055418 move.w #$3,d0 */
-    push_long(m, r, 0x00055422u);                                  /* 0x05541C jsr $5fd28.l */
-    if (Kk_05FD28(m, r) < 0)
-        return -1;
-    return yield_055A70(m, r, 0x0002u, 0x0005542Au);               /* 0x055422..0x055426 */
-}
-
 /* ROM 0x0028A2: yield while fade/transition counter at A5-0x48E is non-zero. */
 static int sKk_0028A2(const f3mem_t *m, f3regs_t *r)
 {
@@ -243,7 +113,7 @@ L_055A70:
     r->a[0] = r->a[3];                                             /* 0x055A72 movea.l a3,a0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0xFFu;                     /* 0x055A74 move.b #$ff,d0 */
     push_long(m, r, 0x00055A7Cu);                                  /* 0x055A78 jsr $557da(pc) */
-    if (sKk_0557DA(m, r) < 0) return -1;
+    if ((r->pc = 0x0557DAu, Kk_0557DA(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
 L_055A7C:
     push_long(m, r, 0x00055A80u);                                  /* 0x055A7C jsr $5581c(pc) */
@@ -260,7 +130,7 @@ L_055A88:
     wr32(m, r->a[7] + 12u, r->d[3]);
     wr32(m, r->a[7] + 16u, r->d[4]);
     push_long(m, r, 0x00055A94u);                                  /* 0x055A8E jsr $553f6.l */
-    if (sKk_0553F6(m, r) < 0) return -1;
+    if ((r->pc = 0x0553F6u, Kk_0553F6(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
 L_055A94:
     return yield_055A70(m, r, 0x0001u, 0x00055A9Cu);               /* 0x055A94..0x055A98 move.w #$1,-(a7) ; jsr $a86.w */
@@ -272,7 +142,7 @@ L_055A9C:
     if (sKk_05EDCE(m, r) < 0)
         return -1;
     push_long(m, r, 0x00055AB0u);                                  /* 0x055AAA jsr $553b6.l */
-    if (sKk_0553B6(m, r) < 0) return -1;
+    if ((r->pc = 0x0553B6u, Kk_0553B6(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
 L_055AB0:
     return yield_055A70(m, r, 0x0001u, 0x00055AB8u);               /* 0x055AB0..0x055AB4 move.w #$1,-(a7) ; jsr $a86.w */
@@ -280,7 +150,7 @@ L_055AB0:
 L_055AB8:
     r->a[7] += 2u;                                                 /* 0x055AB8 addq.l #$2,a7 */
     push_long(m, r, 0x00055AC0u);                                  /* 0x055ABA jsr $5540e.l */
-    if (sKk_05540E(m, r) < 0) return -1;
+    if ((r->pc = 0x05540Eu, Kk_05540E(m, r)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;
 L_055AC0:
     return yield_055A70(m, r, 0x0002u, 0x00055AC8u);               /* 0x055AC0..0x055AC4 move.w #$2,-(a7) ; jsr $a86.w */

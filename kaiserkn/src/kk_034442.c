@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_034442(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -33,14 +25,14 @@ L_034442:
     push_long(m, r, 0x034452u);                                        /* 0x03444C jsr $2a770.l */
     if (Kk_02A770(m, r) < 0) return -1;
     push_long(m, r, 0x034458u);                                        /* 0x034452 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_034458:
     if ((r->d[6] & 0x80000000u) == 0u) return leave(r, 0x0337C8u);     /* 0x034458 btst.b #$1f, d6; 0x03445C beq.w $337c8 */
     goto L_034442;                                                     /* 0x034460 bra.w $34442 */
 L_034464:
     wr16(m, r->a[2] + 0x58u, 1u);                                      /* 0x034464 move.w #$1, $58(a2) */
     push_long(m, r, 0x034470u);                                        /* 0x03446A jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_034470:
     if (rd16(m, r->a[3] + 0x5Cu) == 6u) return leave(r, 0x034FC6u);    /* 0x034470 cmpi.w #$6, $5c(a3); 0x034476 beq.w $34fc6 */
     if (rd16(m, r->a[3] + 0x5Cu) == 0xBu) return leave(r, 0x035B8Cu);  /* 0x03447A cmpi.w #$b, $5c(a3); 0x034480 beq.w $35b8c */
@@ -52,7 +44,7 @@ L_03448C:
     }
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x0344A4 clr.w $58(a2) */
     push_long(m, r, 0x0344AEu);                                        /* 0x0344A8 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_0344AE:
     if (rd16(m, r->a[3] + 0x5Cu) == 6u) return leave(r, 0x034FC6u);    /* 0x0344AE cmpi.w #$6, $5c(a3); 0x0344B4 beq.w $34fc6 */
     if (rd16(m, r->a[3] + 0x5Cu) == 0xBu) return leave(r, 0x035B8Cu);  /* 0x0344B8 cmpi.w #$b, $5c(a3); 0x0344BE beq.w $35b8c */

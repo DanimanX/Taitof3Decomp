@@ -1,77 +1,6 @@
 /* ROM 0x015B7A: fighter special/normal move transition handler; checks input motions via 0x007864/0x00786A, plays SFX 0xAE, checks distance via 0x007722, and enters 0x015E06 (<=0x58) or 0x015D30 (>0x58). */
 #include "kk_auto.h"
 
-/* ROM 0x007864: check input history buffer A2+0x70 for bit 0 released followed by bit 1 held for D0.w-0xA+1 frames; returns D0=1 if matched, -1 otherwise. */
-static void sKk_007864(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t d0 = r->d[0];
-    uint32_t d3 = r->d[3];
-    uint32_t d4 = r->d[4];
-    uint32_t a0;
-    uint16_t d4w;
-
-    r->d[1] = 1u;                                                  /* 0x007864 moveq #$1, d1 */
-    r->d[2] = 0u;                                                  /* 0x007866 moveq #$0, d2 */
-    /* 0x007868 bra.b $7882 */
-    if ((rd8(m, a2 + 2u) & 0x80u) != 0u) {                         /* 0x007882..0x007888 btst.b #$7, $2(a2) ; bne.b $78bc */
-        r->d[0] = 0xFFFFFFFFu;                                     /* 0x0078BC moveq #$ff, d0 */
-        r->a[7] += 4u;                                             /* 0x0078BE rts */
-        return;
-    }
-
-    d4w = 7u;                                                      /* 0x00788A move.w #$7, d4 */
-    d4 = set_word(d4, d4w);
-    a0 = rd32(m, a2 + 0x70u);                                      /* 0x00788E movea.l $70(a2), a0 */
-    for (;;) {
-        uint8_t b = (uint8_t)(~rd8(m, a0));                        /* 0x007892..0x007894 move.b (a0), d3 ; not.b d3 */
-        d3 = (d3 & 0xFFFFFF00u) | b;
-        if ((b & 0x01u) != 0u) {                                   /* 0x007896..0x007898 btst.l d2, d3 ; bne.b $78a2 */
-            break;
-        }
-        a0 += 1u;                                                  /* 0x00789A addq.w #$1, a0 */
-        d4w = (uint16_t)(d4w - 1u);                                /* 0x00789C dbra d4, $7892 */
-        d4 = set_word(d4, d4w);
-        if (d4w == 0xFFFFu) {
-            r->d[3] = d3;
-            r->d[4] = d4;
-            r->a[0] = a0;
-            r->d[0] = 0xFFFFFFFFu;                                 /* 0x0078A0..0x0078BC */
-            r->a[7] += 4u;
-            return;
-        }
-    }
-
-    /* 0x0078A2 */
-    a0 += 0x0Au;                                                   /* 0x0078A2 adda.w #$a, a0 */
-    d0 = set_word(d0, (uint16_t)((uint16_t)d0 - 0x000Au));         /* 0x0078A6 subi.w #$a, d0 */
-    for (;;) {
-        uint8_t b = (uint8_t)(~rd8(m, a0));                        /* 0x0078AA..0x0078AC move.b (a0), d3 ; not.b d3 */
-        d3 = (d3 & 0xFFFFFF00u) | b;
-        if ((b & 0x02u) == 0u) {                                   /* 0x0078AE..0x0078B0 btst.l d1, d3 ; beq.b $78bc */
-            r->d[3] = d3;
-            r->d[4] = d4;
-            r->a[0] = a0;
-            r->d[0] = 0xFFFFFFFFu;                                 /* 0x0078BC moveq #$ff, d0 */
-            r->a[7] += 4u;
-            return;
-        }
-        a0 += 1u;                                                  /* 0x0078B2 addq.w #$1, a0 */
-        {
-            uint16_t d0w = (uint16_t)((uint16_t)d0 - 1u);          /* 0x0078B4 dbra d0, $78aa */
-            d0 = set_word(d0, d0w);
-            if (d0w == 0xFFFFu) {
-                break;
-            }
-        }
-    }
-    r->d[3] = d3;
-    r->d[4] = d4;
-    r->a[0] = a0;
-    r->d[0] = 1u;                                                  /* 0x0078B8 moveq #$1, d0 */
-    r->a[7] += 4u;                                                 /* 0x0078BA rts */
-}
-
 static int s_play_sfx_015B7A(const f3mem_t *m, f3regs_t *r, uint16_t sfx, uint32_t ret_pc)
 {
     push_long(m, r, r->d[0]);                                      /* movem.l d0, -(a7) */
@@ -93,7 +22,7 @@ int Kk_015B7A(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = set_word(r->d[0], 0x0046u);                          /* 0x015B7A move.w #$46, d0 */
     push_long(m, r, 0x00015B82u);                                  /* 0x015B7E jsr $7864.w */
-    sKk_007864(m, r);
+    if (Kk_007864(m, r) < 0) return -1;
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015B82..0x015B84 tst.w d0 ; bpl.w $169a6 */
         r->pc = 0x0169A6u;
         return 0;

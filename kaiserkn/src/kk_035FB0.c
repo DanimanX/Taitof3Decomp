@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 /* ROM 0x001FF4: two PRNG steps: D0 = first word in the high half, second word in the low half. */
 static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 {
@@ -36,7 +28,7 @@ int Kk_035FB0(const f3mem_t *m, f3regs_t *r)
 L_035FB0:
     wr16(m, r->a[2] + 0x58u, 1u);                                      /* 0x035FB0 move.w #$1, $58(a2) */
     push_long(m, r, 0x035FBCu);                                        /* 0x035FB6 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_035FBC:
     if (rd16(m, r->a[2] + 0x138u) == 0u) return leave(r, 0x0337C8u);   /* 0x035FBC tst.w $138(a2); 0x035FC0 beq.w $337c8 */
     if ((uint16_t)r->d[2] > 0xC0u) goto L_035FB0;                      /* 0x035FC4 cmpi.w #$c0, d2; 0x035FC8 bhi.w $35fb0 */

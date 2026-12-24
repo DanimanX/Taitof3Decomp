@@ -42,17 +42,6 @@ L_04855E:
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x048572 rts  */
     return 0;
 }
-/* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x096D18 rts  */
-    return 0;
-}
-
 int Kk_0485F0(const f3mem_t *m, f3regs_t *r)
 {
 
@@ -61,7 +50,7 @@ int Kk_0485F0(const f3mem_t *m, f3regs_t *r)
     if (rd8(m, r->a[2] + 0x1u) == 0u) goto L_0486E0;                   /* 0x0485F8..0x0485FC tst.b $1(a2) ; beq.w $486e0 */
     push_word(m, r, 0x01EDu);                                          /* 0x048600 move.w #$1ed, -(a7) */
     push_long(m, r, 0x0004860Au);                                      /* 0x048604 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x04860A addq.l #$2, a7 */
     wr8(m, r->a[2], 0u);                                               /* 0x04860C sf.b (a2) */
     wr16(m, r->a[2] + 0x4u, 0x0006u);                                  /* 0x04860E move.w #$6, $4(a2) */

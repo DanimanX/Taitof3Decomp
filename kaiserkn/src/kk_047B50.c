@@ -1,110 +1,6 @@
 /* ROM 0x047B50: set up perspective/scale lookup tables at 0x628400/0x62A400 and queue initial DMA/copy jobs */
 #include "kk_auto.h"
 
-/* 0x002C92 helper for 0x002C68 */
-static int Kk_002C92_helper(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t ret = rd32(m, r->a[7]);
-    uint16_t cnt;
-    int zero;
-
-    /* 0x002C92 move.l (a7)+, d1 */
-    r->a[7] += 4u;
-    r->d[1] = ret;
-    /* 0x002C94 movem.l a0-a1, -(a7) */
-    push_long(m, r, r->a[1]);
-    push_long(m, r, r->a[0]);
-    /* 0x002C98 move.l d1, -(a7) */
-    push_long(m, r, r->d[1]);
-    /* 0x002C9A lea.l -$28c(a5), a0 */
-    r->a[0] = r->a[5] - 0x28Cu;
-    /* 0x002C9E moveq #$f, d1 */
-    r->d[1] = 0x0000000Fu;
-
-    for (;;) {
-        /* 0x002CA0 tst.l (a0) */
-        zero = (rd32(m, r->a[0]) == 0u);
-        /* 0x002CA2 beq.b $2cac */
-        if (zero)
-            break;
-        /* 0x002CA4 lea.l $12(a0), a0 */
-        r->a[0] += 0x12u;
-        /* 0x002CA8 dbra d1, $2ca0 */
-        cnt = (uint16_t)((int16_t)((uint16_t)r->d[1] - 1u));
-        r->d[1] = (r->d[1] & 0xFFFF0000u) | cnt;
-        if ((int16_t)cnt == -1)
-            break;
-    }
-
-    /* 0x002CAC rts */
-    r->a[7] += 4u;
-    return zero;
-}
-
-/* 0x002CAE helper for 0x002C68 */
-static void Kk_002CAE_helper(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d1w;
-
-    /* 0x002CAE addq.l #$4, a0 */
-    r->a[0] += 4u;
-    /* 0x002CB0 move.w -$16c(a5), d1 */
-    d1w = rd16(m, r->a[5] - 0x16Cu);
-    /* 0x002CB4 addq.w #$1, d1 */
-    d1w = (uint16_t)(d1w + 1u);
-    /* 0x002CB6 bne.b $2cba */
-    if (d1w == 0u) {
-        /* 0x002CB8 moveq #$1, d1 */
-        r->d[1] = 1u;
-        d1w = 1u;
-    } else {
-        r->d[1] = (r->d[1] & 0xFFFF0000u) | d1w;
-    }
-    /* 0x002CBA move.w d1, -$16c(a5) */
-    wr16(m, r->a[5] - 0x16Cu, d1w);
-    /* 0x002CBE move.w d1, (a0) */
-    wr16(m, r->a[0], d1w);
-    /* 0x002CC0 rts */
-    r->a[7] += 4u;
-}
-
-/* ROM 0x002C68: enqueue a word-copy job (handler 0x002DAA) in the 16-entry table at A5-0x28C */
-static void Kk_002C68_helper(const f3mem_t *m, f3regs_t *r)
-{
-    /* 0x002C68 bsr.b $2c92 */
-    push_long(m, r, 0x002C6Au);
-    if (!Kk_002C92_helper(m, r)) {
-        /* 0x002C6A bne.b $2c8c */
-        /* 0x002C8C movem.l (a7)+, a0-a1 */
-        r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;
-        r->a[1] = rd32(m, r->a[7]); r->a[7] += 4u;
-        /* 0x002C90 rts */
-        r->a[7] += 4u;
-        return;
-    }
-    /* 0x002C6C lea.l $2daa(pc), a1 */
-    r->a[1] = 0x00002DAAu;
-    /* 0x002C70 move.l d0, $6(a0) */
-    wr32(m, r->a[0] + 6u, r->d[0]);
-    /* 0x002C74 move.l (a7), $a(a0) */
-    wr32(m, r->a[0] + 0xAu, rd32(m, r->a[7]));
-    /* 0x002C78 move.l $4(a7), $e(a0) */
-    wr32(m, r->a[0] + 0xEu, rd32(m, r->a[7] + 4u));
-    /* 0x002C7E bsr.b $2cae */
-    push_long(m, r, 0x002C80u);
-    Kk_002CAE_helper(m, r);
-    /* 0x002C80 move.l a1, -$4(a0) */
-    wr32(m, r->a[0] - 4u, r->a[1]);
-    /* 0x002C84 moveq #$0, d1 */
-    r->d[1] = 0u;
-    /* 0x002C86 addq.w #$4, a7 */
-    r->a[7] += 4u;
-    /* 0x002C88 movea.l (a7)+, a1 */
-    r->a[1] = rd32(m, r->a[7]); r->a[7] += 4u;
-    /* 0x002C8A rts */
-    r->a[7] += 4u;
-}
-
 int Kk_047B50(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w, d2w, d3w, d4w, d5w, d6w, d7w;
@@ -463,7 +359,7 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
     r->a[1] += (uint32_t)((int32_t)(int16_t)d6w * 2 - 0x20);
     /* 0x047D0A jsr $2c68.w */
     push_long(m, r, 0x047D0Eu);
-    Kk_002C68_helper(m, r);
+    if (Kk_002C68(m, r) < 0) return -1;
     /* 0x047D0E moveq #$1, d0 */
     /* 0x047D10 swap d0 */
     /* 0x047D12 move.w d3, d0 */
@@ -478,7 +374,7 @@ int Kk_047B50(const f3mem_t *m, f3regs_t *r)
     r->a[1] += (uint32_t)((int32_t)(int16_t)d6w * 2 - 0x20);
     /* 0x047D24 jsr $2c68.w */
     push_long(m, r, 0x047D28u);
-    Kk_002C68_helper(m, r);
+    if (Kk_002C68(m, r) < 0) return -1;
     /* 0x047D28 rts */
     r->a[7] += 4u;
     return 0;

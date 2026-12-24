@@ -61,28 +61,6 @@ static int sKk_005B7C(const f3mem_t *m, f3regs_t *r)
     }
 }
 
-/* ROM 0x005CD6: airborne attack loop, yields via 0x0066DE -> 0x000A86. */
-static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-
-    push_long(m, r, 0x00005CDAu);                                  /* 0x005CD6 jsr $66d0(pc) */
-    if (Kk_0066D0(m, r) < 0) {
-        return -1;
-    }
-    wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x04u));          /* 0x005CDA bclr.b #$2,$3(a2) */
-    wr16(m, a2 + 0x62u, 0u);                                       /* 0x005CE0 clr.w $62(a2) */
-    wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005CE4 move.w #$b,$10(a2) */
-    wr16(m, a2 + 0x54u, 0u);                                       /* 0x005CEA clr.w $54(a2) */
-    push_long(m, r, 0x00005D0Au);                                  /* 0x005CEE..0x005D06 jsr $66de(pc) */
-    r->pc = 0x0066DEu;
-    if (Kk_0066DE(m, r) < 0) {
-        return -1;
-    }
-    if (r->pc == 0x000A86u) return 0;                          /* yielded: the task resumes at 0x005D0A */
-    return Kk_01558E(m, r);                                    /* the script is finished: the loop goes on at 0x005D0A, in 01558E */
-}
-
 int Kk_01AA34(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -179,5 +157,5 @@ int Kk_01AA34(const f3mem_t *m, f3regs_t *r)
         r->d[7] = 4u;
         return sKk_005B7C(m, r);
     }
-    return sKk_005CD6(m, r);                                       /* 0x005CBE bra.b $5cd6 */
+    return (r->pc = 0x005CD6u, Kk_005CD6(m, r));                                       /* 0x005CBE bra.b $5cd6 */
 }

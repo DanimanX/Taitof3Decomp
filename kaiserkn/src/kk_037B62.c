@@ -1,16 +1,6 @@
 /* ROM 0x037B62: CPU AI fighter task entry: pop A2, init AI via Kk_02A522, install callbacks, yield in 0x02A596/0x02A8A2, then dispatch action table at 0x037BF4. */
 #include "kk_auto.h"
 
-/* ROM 0x02A596: wait a frame via 0x02A8A2 (yields at 0x000A86) until A5+0x13A2 is non-zero. */
-static int sKk_02A596(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, 0x0002A59Au);                                  /* 0x02A596 jsr $2a8a2(pc) */
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x0002A8AAu);                                  /* 0x02A8A6 jsr $a86.w */
-    r->pc = 0x000A86u;
-    return 0;
-}
-
 int Kk_037B62(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2;
@@ -39,7 +29,7 @@ L_037B62:
     wr16(m, a2 + 0x11Eu, 0u);                                      /* 0x037B8A clr.w $11e(a2) */
 
     push_long(m, r, 0x00037B94u);                                  /* 0x037B8E jsr $2a596.l */
-    return sKk_02A596(m, r);
+    return (r->pc = 0x02A596u, Kk_02A596(m, r));
 
 L_037B94:
     /* 0x037B94..0x037BF2 (resume point after 0x02A596 returns) */

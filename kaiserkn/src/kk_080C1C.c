@@ -17,21 +17,6 @@ static uint32_t kk_080C1C_divu_w(uint32_t num, uint16_t den)
     return (rem << 16) | q;
 }
 
-/* ROM 0x080CA6: record active handler index, pointer, and callback address into A5+0x6DDC..0x6DE5. */
-static void sKk_080CA6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint32_t d0 = (r->d[7] >> 16) | (r->d[7] << 16);               /* 0x080CA6..0x080CA8 move.l d7, d0 ; swap d0 */
-    uint16_t d0w = (uint16_t)((uint16_t)d0 - (uint16_t)r->d[7]);   /* 0x080CAA sub.w d7, d0 */
-
-    d0 = set_word(d0, d0w);
-    r->d[0] = d0;
-    wr16(m, a5 + 0x6DDCu, d0w);                                    /* 0x080CAC move.w d0, $6ddc(a5) */
-    wr32(m, a5 + 0x6DDEu, r->a[2]);                                /* 0x080CB0 move.l a2, $6dde(a5) */
-    wr32(m, a5 + 0x6DE2u, rd32(m, r->a[2] - 0x0Cu));               /* 0x080CB4 move.l -$c(a2), $6de2(a5) */
-    r->a[7] += 4u;                                                 /* 0x080CBA rts */
-}
-
 /* ROM 0x002C68: allocate free task slot in A5-0x28C (16 x 0x12 bytes) with handler 0x002DAA. */
 static int sKk_080C1C_002C68(const f3mem_t *m, f3regs_t *r)
 {
@@ -322,105 +307,6 @@ L_0483B6:
     return 0;
 }
 
-/* ROM 0x002CC2: allocate a free 18-byte DMA/task slot in A5-0x28C..+0x12*15 and queue callback 0x002DB2 with (D0, A0, A1). */
-static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint32_t a0 = a5 - 0x028Cu;                                    /* 0x002C9A lea.l -$28c(a5),a0 */
-    uint16_t d1w = 15u;                                            /* 0x002C9E moveq #$f,d1 */
-    uint32_t saved_a0 = r->a[0];
-    uint32_t saved_a1 = r->a[1];
-    uint8_t found = 0u;
-
-    /* 0x002CC2 bsr.b $2c92 ; 0x002C92..0x002C98 save a0-a1 on stack */
-    push_long(m, r, saved_a1);
-    push_long(m, r, saved_a0);
-    /* Write transient return address 0x0002C80 below stack if slot is found, or 0x0002CC4 during 002C92. */
-    wr32(m, r->a[7] - 4u, 0x0002CC4u);
-
-    for (;;) {
-        if (rd32(m, a0) == 0u) {                                   /* 0x002CA0..0x002CA2 tst.l (a0) ; beq.b $2cac */
-            found = 1u;
-            break;
-        }
-        a0 += 0x12u;                                               /* 0x002CA4 lea.l $12(a0),a0 */
-        d1w = (uint16_t)(d1w - 1u);                                /* 0x002CA8 dbra d1,$2ca0 */
-        if (d1w == 0xFFFFu) {
-            break;
-        }
-    }
-
-    if (found == 0u) {
-        /* 0x002C8C..0x002C90 (not run in this copy, not counted here: validated in another file) */
-        r->a[0] = rd32(m, r->a[7] + 0u);
-        r->a[1] = rd32(m, r->a[7] + 4u);
-        r->a[7] += 8u;
-        r->d[1] = set_word(r->d[1], d1w);
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    wr32(m, a0 + 6u, r->d[0]);                                     /* 0x002C70 move.l d0,$6(a0) */
-    wr32(m, a0 + 0x0Au, rd32(m, r->a[7] + 0u));                    /* 0x002C74 move.l (a7),$a(a0) */
-    wr32(m, a0 + 0x0Eu, rd32(m, r->a[7] + 4u));                    /* 0x002C78 move.l $4(a7),$e(a0) */
-
-    /* 0x002C7E bsr.b $2cae */
-    wr32(m, r->a[7] - 4u, 0x0002C80u);
-    a0 += 4u;                                                      /* 0x002CAE addq.l #$4,a0 */
-    d1w = (uint16_t)(rd16(m, a5 - 0x016Cu) + 1u);                  /* 0x002CB0..0x002CB4 move.w -$16c(a5),d1 ; addq.w #1,d1 */
-    if (d1w == 0u) {                                               /* 0x002CB6 bne.b $2cba */
-        /* 0x002CB8 (not run in this copy, not counted here: validated in another file) */
-        d1w = 1u;
-    }
-    wr16(m, a5 - 0x016Cu, d1w);                                    /* 0x002CBA move.w d1,-$16c(a5) */
-    wr16(m, a0, d1w);                                              /* 0x002CBE move.w d1,(a0) */
-
-    wr32(m, a0 - 4u, 0x0002DB2u);                                  /* 0x002C80 move.l a1,-$4(a0) */
-    r->d[1] = 0u;                                                  /* 0x002C84 moveq #$0,d1 */
-    r->a[0] = a0;
-    r->a[7] += 4u;                                                 /* 0x002C86 addq.w #$4,a7 */
-    r->a[1] = rd32(m, r->a[7]);                                    /* 0x002C88 movea.l (a7)+,a1 */
-    r->a[7] += 4u;
-    r->a[7] += 4u;                                                 /* 0x002C8A rts */
-    return 0;
-}
-
-/* ROM 0x04F0A0: draw object A2 sprite using frame table at 0x04ECB6 and tail-call Kk_003E3C. */
-static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-    uint32_t a3 = rd32(m, a2 - 8u);                                /* 0x04F0A0 movea.l -$8(a2),a3 */
-    uint16_t d2w = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, a5 - 0x7EC4u)); /* 0x04F0A4..0x04F0A8 */
-    uint16_t d0w = (uint16_t)(d2w + 0x0030u);                      /* 0x04F0AC..0x04F0AE */
-    uint16_t d3w, d5w;
-
-    r->a[3] = a3;
-    r->d[2] = set_word(r->d[2], d2w);
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w > 0x01A0u) {                                           /* 0x04F0B2..0x04F0B6 cmpi.w #$1a0,d0 ; bhi.b $4f0f6 */
-        r->a[7] += 4u;                                             /* 0x04F0F6 rts */
-        return 0;
-    }
-
-    d3w = rd16(m, a2 + 8u);                                        /* 0x04F0B8 move.w $8(a2),d3 */
-    if ((int16_t)d3w < 0x0060) {                                   /* 0x04F0BC..0x04F0C2 cmpi.w #$60,d3 ; bge.b $4f0c6 ; move.w #$60,d3 */
-        d3w = 0x0060u;
-    }
-    d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));                 /* 0x04F0C6 sub.w -$7ecc(a5),d3 */
-    r->d[3] = set_word(r->d[3], d3w);
-    r->d[4] = (uint32_t)rd16(m, a3 + 2u);                          /* 0x04F0CA..0x04F0CC moveq #$0,d4 ; move.w $2(a3),d4 */
-    d5w = rd16(m, a3 + 4u);                                        /* 0x04F0D0 move.w $4(a3),d5 */
-    r->d[5] = set_word(r->d[5], d5w);
-    if (rd8(m, a2 + 0x1Du) != 0u) {                                /* 0x04F0D4..0x04F0D8 tst.b $1d(a2) ; beq.b $4f0de */
-        r->d[5] ^= 0x0100u;                                        /* 0x04F0DA bchg #$8,d5 */
-    }
-    d0w = (uint16_t)((rd16(m, a2 + 2u) >> 8) & 3u);                /* 0x04F0DE..0x04F0E4 */
-    d0w = (uint16_t)(rd16(m, 0x0004ECB6u + (uint32_t)d0w * 2u) + rd16(m, a3)); /* 0x04F0E8..0x04F0EE */
-    r->d[0] = set_word(r->d[0], d0w);
-    return Kk_003E3C(m, r);                                        /* 0x04F0F0 jmp $3e3c.l */
-}
-
 /* ROM 0x04ED46: frame handler of the bird after 0x04ED3E */
 static int sKk_04ED46(const f3mem_t *m, f3regs_t *r)
 {
@@ -434,7 +320,7 @@ static int sKk_04ED46(const f3mem_t *m, f3regs_t *r)
         r->pc = 0x04EE62u;
         return Kk_04EE62(m, r);
     }
-    if ((rd8(m, r->a[5] + 0x13A9u) & 1u) != 0u) return sKk_04F0A0(m, r); /* 0x04ED4E..0x04ED54 btst.b #$0, $13a9(a5) ; bne.w $4f0a0 */
+    if ((rd8(m, r->a[5] + 0x13A9u) & 1u) != 0u) return Kk_04F0A0(m, r); /* 0x04ED4E..0x04ED54 btst.b #$0, $13a9(a5) ; bne.w $4f0a0 */
     wr16(m, a2, (uint16_t)(rd16(m, a2) - 1u));                     /* 0x04ED58 subq.w #$1, (a2) */
     if ((int16_t)rd16(m, a2) < 0) { r->pc = 0x04ED9Au; return Kk_04ED9A(m, r); } /* 0x04ED5A bmi.w $4ed9a */
     r->d[0] = (uint32_t)((int32_t)(rd32(m, a2 + 0xCu) - rd32(m, a2 + 4u)) >> 5); /* 0x04ED5E..0x04ED66 */
@@ -449,28 +335,7 @@ static int sKk_04ED46(const f3mem_t *m, f3regs_t *r)
     r->d[1] += r->d[0];                                            /* 0x04ED8C add.l d0, d1 */
     wr32(m, a2 + 0x18u, r->d[1]);                                  /* 0x04ED8E move.l d1, $18(a2) */
     wr32(m, a2 + 8u, rd32(m, a2 + 8u) + r->d[1]);                  /* 0x04ED92 add.l d1, $8(a2) */
-    return sKk_04F0A0(m, r);                                       /* 0x04ED96 bra.w $4f0a0 */
-}
-
-/* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x096D18 rts  */
-    return 0;
-}
-
-/* ROM 0x0027FA with its result in Z: when the queue is full it gives A0 back, else A0 is the slot (0x002804 / 0x00280C) */
-static int sKk_0027FA(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a0 = r->a[0];
-
-    if (Kk_0027FA(m, r) < 0) return -1;
-    r->sr = (uint16_t)(r->a[0] != a0 ? r->sr | 4u : r->sr & ~4u);
-    return 0;
+    return Kk_04F0A0(m, r);                                       /* 0x04ED96 bra.w $4f0a0 */
 }
 
 /* ROM 0x0024D6: clear playfield 0 (0x610000) and its line scroll (0x62A000) */
@@ -639,9 +504,9 @@ static int segment(const f3mem_t *m, f3regs_t *r)
     case 0x000C4Cu: return Kk_000C4C(m, r);
     case 0x000CD2u: return Kk_000CD2(m, r);
     case 0x0024D6u: return sKk_0024D6(m, r);
-    case 0x0027FAu: return sKk_0027FA(m, r);
+    case 0x0027FAu: return Kk_0027FA(m, r);
     case 0x0028AAu: return Kk_0028AA(m, r);
-    case 0x002CC2u: return sKk_002CC2(m, r);
+    case 0x002CC2u: return Kk_002CC2(m, r);
     case 0x003E3Cu: return Kk_003E3C(m, r);
     case 0x02A060u: return Kk_02A060(m, r);
     case 0x02A182u: return Kk_02A182(m, r);
@@ -1045,7 +910,7 @@ static int segment(const f3mem_t *m, f3regs_t *r)
     case 0x086762u: return Kk_086762(m, r);
     case 0x08681Au: return Kk_086762(m, r);
     case 0x086874u: return Kk_086762(m, r);
-    case 0x096D0Au: return sKk_096D0A(m, r);
+    case 0x096D0Au: return Kk_096D0A(m, r);
     case 0x096D1Au: return Kk_096D1A(m, r);
     default: return -1;             /* not reached: 1200 frames of every stage table, 3000 of the ending scene (table 11), against an emulator */
     }
@@ -1078,7 +943,7 @@ int Kk_080C1C(const f3mem_t *m, f3regs_t *r)
 
     switch (r->pc) {
     case 0x0024D6u: return sKk_0024D6(m, r);                       /* pieces of other routines that are translated in this file only */
-    case 0x002CC2u: return sKk_002CC2(m, r);
+    case 0x002CC2u: return Kk_002CC2(m, r);
     case 0x04837Eu: return sKk_04837E(m, r);
     case 0x080C1Cu:
         goto L_080C1C;
@@ -1164,7 +1029,7 @@ L_080C7C:
         a2 = r->a[2] + 0x0Cu;                                      /* 0x080C8A lea.l $c(a2), a2 */
         r->a[2] = a2;
         push_long(m, r, 0x00080C92u);                              /* 0x080C8E jsr $80ca6(pc) */
-        sKk_080CA6(m, r);
+        Kk_080CA6(m, r);
         push_long(m, r, r->d[7]);                                  /* 0x080C92 move.l d7, -(a7) */
         push_long(m, r, 0x00080C9Au);                              /* 0x080C94 jsr ([$fff4, a2]) */
         rc = kk_080C1C_dispatch(m, r, rd32(m, a2 - 0x0Cu));

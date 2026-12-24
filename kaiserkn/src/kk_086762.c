@@ -1,17 +1,6 @@
 /* ROM 0x086762: two halves that close over fighter 7 in state 0x11, task body */
 #include "kk_auto.h"
 
-/* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x096D18 rts  */
-    return 0;
-}
-
 /* ROM 0x086878: step and draw the two halves (scripts A2 and A3) at the distance A5+0x75FA */
 static int sKk_086878(const f3mem_t *m, f3regs_t *r)
 {
@@ -32,7 +21,7 @@ L_08688A:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + rd16(m, a5 + 0x7606u))); /* 0x08688E add.w $7606(a5), d0 */
     push_word(m, r, (uint16_t)r->d[0]);                                /* 0x086892 move.w d0, -(a7) */
     push_long(m, r, 0x0008689Au);                                      /* 0x086894 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x08689A addq.l #$2, a7 */
 L_08689C:
     r->d[0] = set_word(r->d[0], rd16(m, a5 + 0x75EAu));                /* 0x08689C move.w $75ea(a5), d0 */
@@ -65,7 +54,7 @@ L_0868EA:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + rd16(m, a5 + 0x7606u))); /* 0x0868EE add.w $7606(a5), d0 */
     push_word(m, r, (uint16_t)r->d[0]);                                /* 0x0868F2 move.w d0, -(a7) */
     push_long(m, r, 0x000868FAu);                                      /* 0x0868F4 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x0868FA addq.l #$2, a7 */
 L_0868FC:
     r->d[0] = set_word(r->d[0], rd16(m, a5 + 0x75F2u));                /* 0x0868FC move.w $75f2(a5), d0 */
@@ -167,7 +156,7 @@ L_08681A:
     r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00BAu)); /* 0x08682A addi.w #$ba, d0 */
     push_word(m, r, (uint16_t)r->d[0]);                                /* 0x08682E move.w d0, -(a7) */
     push_long(m, r, 0x00086836u);                                      /* 0x086830 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x086836 addq.l #$2, a7 */
     r->a[2] = rd32(m, a5 + 0x75EEu);                                   /* 0x086838 movea.l $75ee(a5), a2 */
     r->a[2] += 0x28u;                                                  /* 0x08683C adda.l #$28, a2 */

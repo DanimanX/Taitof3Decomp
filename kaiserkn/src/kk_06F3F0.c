@@ -2,19 +2,6 @@
  * ROM 0x06F45C: the same for the other ending (A5+0x6AAA = 0xFF): fades the palettes to 0x06E46A instead. */
 #include "kk_auto.h"
 
-/* dbra: decrement the low word, true while the loop goes on */
-static int dbra(uint32_t *reg)
-{
-    *reg = set_word(*reg, (uint16_t)(*reg - 1u));
-    return (uint16_t)*reg != 0xFFFFu;
-}
-
-static void pop_long(const f3mem_t *m, f3regs_t *r, uint32_t *reg)
-{
-    *reg = rd32(m, r->a[7]);
-    r->a[7] += 4u;
-}
-
 /* jsr: push the return address, run the callee */
 static int call(const f3mem_t *m, f3regs_t *r, uint32_t ret, int (*fn)(const f3mem_t *, f3regs_t *))
 {
@@ -73,35 +60,6 @@ static int sKk_002526(const f3mem_t *m, f3regs_t *r)
     return Kk_001FC6(m, r);                                         /* 0x002572 jmp $1fc6.l */
 }
 
-/* ROM 0x002CCE: queue a fill of D0 + 1 words of D1 at A1 (handler 0x002DE2) */
-static int sKk_002CCE(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    push_long(m, r, r->d[1]);                                       /* 0x002CCE move.l d1, -(a7) */
-    push_long(m, r, 0x00002CD2u);                                   /* 0x002CD0 bsr.b $2c92 */
-    pop_long(m, r, &r->d[1]);                                       /* 0x002C92 move.l (a7)+, d1 */
-    push_long(m, r, r->a[1]);                                       /* 0x002C94 movem.l a0-a1, -(a7) */
-    push_long(m, r, r->a[0]);
-    push_long(m, r, r->d[1]);                                       /* 0x002C98 move.l d1, -(a7) */
-    r->a[0] = a5 - 0x028Cu;                                         /* 0x002C9A lea.l -$28c(a5), a0 */
-    r->d[1] = 0x0000000Fu;                                          /* 0x002C9E moveq #$f, d1 */
-    while (rd32(m, r->a[0]) != 0u) {                                /* 0x002CA0..0x002CA2 tst.l (a0) ; beq.b $2cac */
-        r->a[0] += 0x12u;                                           /* 0x002CA4 lea.l $12(a0), a0 */
-        if (!dbra(&r->d[1])) {                                      /* 0x002CA8 dbra d1, $2ca0 */
-            r->a[7] += 4u;                                          /* 0x002CAC rts, then 0x002CD2 bne.b $2cfa */
-            pop_long(m, r, &r->a[0]);                               /* 0x002CFA movem.l (a7)+, a0-a1 */
-            pop_long(m, r, &r->a[1]);
-            pop_long(m, r, &r->d[1]);                               /* 0x002CFE movem.l (a7)+, d1 */
-            r->a[7] += 4u;                                          /* 0x002D02 rts */
-            return 0;
-        }
-    }
-    r->a[7] += 4u;                                                  /* 0x002CAC rts */
-    r->a[1] = 0x00002DE2u;                                          /* 0x002CD4 lea.l $2de2(pc), a1 */
-    return Kk_002CD8(m, r);
-}
-
 int Kk_06F3F0(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -130,7 +88,7 @@ L_06F3F0:
     r->d[0] = 0x00000000u;                                          /* 0x06F414 moveq #$0, d0 */
     r->d[0] = set_word(r->d[0], 0x00DFu);                           /* 0x06F416 move.w #$df, d0 */
     r->d[1] = set_word(r->d[1], 0x0F00u);                           /* 0x06F41A move.w #$f00, d1 */
-    if (call(m, r, 0x0006F424u, sKk_002CCE) < 0) return -1;         /* 0x06F41E jsr $2cce.l */
+    if (call(m, r, 0x0006F424u, Kk_002CCE) < 0) return -1;         /* 0x06F41E jsr $2cce.l */
     return yield(m, r, 0x0001u, 0x0006F42Cu);                       /* 0x06F424..0x06F428 move.w #$1, -(a7) ; jsr $a86.w */
 L_06F42C:
     r->a[7] += 2u;                                                  /* 0x06F42C addq.l #$2, a7 */
@@ -168,12 +126,12 @@ L_06F4B6:
     r->a[1] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);   /* 0x06F4CA adda.w -$7ef8(a5), a1 */
     r->d[0] = 0x000000DFu;                                          /* 0x06F4CE move.l #$df, d0 */
     r->d[1] = set_word(r->d[1], 0x0080u);                           /* 0x06F4D4 move.w #$80, d1 */
-    if (call(m, r, 0x0006F4DEu, sKk_002CCE) < 0) return -1;         /* 0x06F4D8 jsr $2cce.l */
+    if (call(m, r, 0x0006F4DEu, Kk_002CCE) < 0) return -1;         /* 0x06F4D8 jsr $2cce.l */
     r->a[1] = 0x00628200u;                                          /* 0x06F4DE lea.l $628200.l, a1 */
     r->a[1] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);   /* 0x06F4E4 adda.w -$7ef8(a5), a1 */
     r->d[0] = 0x000000DFu;                                          /* 0x06F4E8 move.l #$df, d0 */
     r->d[1] = set_word(r->d[1], 0x0080u);                           /* 0x06F4EE move.w #$80, d1 */
-    if (call(m, r, 0x0006F4F8u, sKk_002CCE) < 0) return -1;         /* 0x06F4F2 jsr $2cce.l */
+    if (call(m, r, 0x0006F4F8u, Kk_002CCE) < 0) return -1;         /* 0x06F4F2 jsr $2cce.l */
     return yield(m, r, 0x0001u, 0x0006F500u);                       /* 0x06F4F8..0x06F4FC move.w #$1, -(a7) ; jsr $a86.w */
 L_06F500:
     r->a[7] += 2u;                                                  /* 0x06F500 addq.l #$2, a7 */
@@ -181,12 +139,12 @@ L_06F500:
     r->a[1] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);   /* 0x06F508 adda.w -$7ef8(a5), a1 */
     r->d[0] = 0x000000DFu;                                          /* 0x06F50C move.l #$df, d0 */
     r->d[1] = set_word(r->d[1], 0x700Bu);                           /* 0x06F512 move.w #$700b, d1 */
-    if (call(m, r, 0x0006F51Cu, sKk_002CCE) < 0) return -1;         /* 0x06F516 jsr $2cce.l */
+    if (call(m, r, 0x0006F51Cu, Kk_002CCE) < 0) return -1;         /* 0x06F516 jsr $2cce.l */
     r->a[1] = 0x0062B000u;                                          /* 0x06F51C lea.l $62b000.l, a1 */
     r->a[1] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);   /* 0x06F522 adda.w -$7ef8(a5), a1 */
     r->d[0] = 0x000000DFu;                                          /* 0x06F526 move.l #$df, d0 */
     r->d[1] = set_word(r->d[1], 0x700Cu);                           /* 0x06F52C move.w #$700c, d1 */
-    if (call(m, r, 0x0006F536u, sKk_002CCE) < 0) return -1;         /* 0x06F530 jsr $2cce.l */
+    if (call(m, r, 0x0006F536u, Kk_002CCE) < 0) return -1;         /* 0x06F530 jsr $2cce.l */
     return yield(m, r, 0x0001u, 0x0006F53Eu);                       /* 0x06F536..0x06F53A move.w #$1, -(a7) ; jsr $a86.w */
 L_06F53E:
     r->a[7] += 2u;                                                  /* 0x06F53E addq.l #$2, a7 */

@@ -1,146 +1,12 @@
 /* ROM 0x015AAA: check charge inputs via 0x007864 and Kk_00786A, try throw via 0x007A58 (to Kk_016270) if distance <= 0x42, else play sound 0xAD, pick anim 0x26 (> 0x4A) or 0x1C (<= 0x4A), and tail-jump to 0x005B72. */
 #include "kk_auto.h"
 
-/* ROM 0x007864: check down-up charge input in fighter A2 input history buffer (A2+0x70). */
-static void sKk_007864(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a0;
-    uint32_t d3 = r->d[3];
-    uint32_t d4 = r->d[4];
-    uint16_t d0w = (uint16_t)r->d[0];
-    uint16_t d4w;
-
-    r->d[1] = 1u;                                                  /* 0x007864 moveq #$1,d1 */
-    r->d[2] = 0u;                                                  /* 0x007866 moveq #$0,d2 */
-
-    if ((rd8(m, a2 + 2u) & 0x80u) != 0u) {                         /* 0x007882..0x007888 btst.b #$7,$2(a2) ; bne.b $78bc */
-        /* 0x0078BC */
-        r->d[0] = 0xFFFFFFFFu;
-        r->a[7] += 4u;
-        return;
-    }
-
-    d4w = 7u;                                                      /* 0x00788A move.w #$7,d4 */
-    a0 = rd32(m, a2 + 0x70u);                                      /* 0x00788E movea.l $70(a2),a0 */
-
-    for (;;) {
-        uint8_t inv = (uint8_t)~rd8(m, a0);                        /* 0x007892..0x007894 move.b (a0),d3 ; not.b d3 */
-        d3 = (d3 & 0xFFFFFF00u) | inv;
-        if ((d3 & 1u) != 0u) {                                     /* 0x007896..0x007898 btst.l d2,d3 ; bne.b $78a2 */
-            break;
-        }
-        a0 += 1u;                                                  /* 0x00789A addq.w #$1,a0 */
-        d4w = (uint16_t)(d4w - 1u);                                /* 0x00789C dbra d4,$7892 */
-        if (d4w == 0xFFFFu) {
-            r->d[0] = 0xFFFFFFFFu;                                 /* 0x0078BC moveq #$ff,d0 */
-            r->d[3] = d3;
-            r->d[4] = set_word(d4, d4w);
-            r->a[0] = a0;
-            r->a[7] += 4u;                                         /* 0x0078BE rts */
-            return;
-        }
-    }
-
-    /* 0x0078A2 */
-    a0 += 0x0Au;
-    d0w = (uint16_t)(d0w - 0x0Au);
-    for (;;) {
-        uint8_t inv = (uint8_t)~rd8(m, a0);
-        d3 = (d3 & 0xFFFFFF00u) | inv;
-        if ((d3 & 2u) == 0u) {
-            r->d[0] = 0xFFFFFFFFu;
-            r->d[3] = d3;
-            r->d[4] = set_word(d4, d4w);
-            r->a[0] = a0;
-            r->a[7] += 4u;
-            return;
-        }
-        a0 += 1u;
-        d0w = (uint16_t)(d0w - 1u);
-        if (d0w == 0xFFFFu) {
-            break;
-        }
-    }
-
-    r->d[0] = 1u;
-    r->d[3] = d3;
-    r->d[4] = set_word(d4, d4w);
-    r->a[0] = a0;
-    r->a[7] += 4u;
-}
-
 /* ROM 0x007A58: check throw eligibility against opponent A2+0x6C and directional input (D0=sound/throw ID, D1=mode). */
 static int sKk_007A58(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t a2 = r->a[2];
-    uint32_t a3 = rd32(m, a2 + 0x6Cu);                             /* 0x007A58 movea.l $6c(a2),a3 */
-    uint8_t f0 = rd8(m, a3);
-    uint8_t dir;
-    uint32_t a1;
-    uint16_t d0w;
-
-    r->a[3] = a3;
-    if ((f0 & 0x80u) != 0u ||                                      /* 0x007A5C btst.b #$7,$0(a3) */
-        ((f0 & 0x10u) != 0u && rd16(m, a3 + 0x1Au) != 0u) ||       /* 0x007A64..0x007A70 */
-        ((uint16_t)r->d[1] != 3u && (rd8(m, a3 + 1u) & 0x04u) != 0u) || /* 0x007A72..0x007A7E */
-        (f0 & 0x04u) != 0u ||                                      /* 0x007A80 btst.b #$2,$0(a3) */
-        rd16(m, a3 + 0xA6u) != 0u) {                               /* 0x007A88 tst.w $a6(a3) */
-        /* 0x007A54 (not run in this copy, not counted here: validated in another file) */
-        r->d[0] = 0xFFFFFFFFu;
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    if ((uint16_t)r->d[1] == 0u) {                                 /* 0x007A8E..0x007A90 tst.w d1 ; bne.b $7ac8 */
-        dir = (uint8_t)((~rd8(m, a2 + 0x67u)) & 0x0Fu);            /* 0x007A92..0x007A98 */
-        r->d[1] = (r->d[1] & 0xFFFFFF00u) | dir;
-        if (dir == 4u) {                                           /* 0x007A9C..0x007AA0 cmpi.b #$4,d1 ; beq.b $7ab8 */
-            wr8(m, a2 + 0x0Cu, (uint8_t)(rd8(m, a2 + 0x0Cu) & ~0x01u)); /* 0x007AB8 bclr.b #$0,$c(a2) */
-            wr8(m, a3 + 0x84u, (uint8_t)(rd8(m, a3 + 0x84u) | 0x01u));  /* 0x007ABE bset.b #$0,$84(a3) */
-        } else if (dir == 8u) {                                    /* 0x007AA2..0x007AA6 cmpi.b #$8,d1 ; bne.b $7a54 */
-            /* 0x007AA8 (not run in this copy, not counted here: validated in another file) */
-            wr8(m, a2 + 0x0Cu, (uint8_t)(rd8(m, a2 + 0x0Cu) | 0x01u));
-            wr8(m, a3 + 0x84u, (uint8_t)(rd8(m, a3 + 0x84u) & ~0x01u));
-        } else {
-            r->d[0] = 0xFFFFFFFFu;                                 /* 0x007A54 moveq #$ff,d0 */
-            r->a[7] += 4u;                                         /* 0x007A56 rts */
-            return 0;
-        }
-    } else {
-        /* 0x007AC8 (not counted: impossible, the only call has D1 = 0) */
-        return -1;
-    }
-
-    push_word(m, r, rd16(m, a3 + 0x14u));                          /* 0x007B4A move.w $14(a3),-(a7) */
-    push_long(m, r, 0x00007B52u);                                  /* 0x007B4E jsr $b98.w */
-    if (Kk_000B98(m, r) < 0) {
-        return -1;
-    }
-    r->a[7] += 2u;                                                 /* 0x007B52 addq.l #$2,a7 */
-
-    push_word(m, r, 0x0010u);                                      /* 0x007B54 move.w #$10,-(a7) */
-    push_long(m, r, 0x00007B5Cu);                                  /* 0x007B58 jsr $b56.w */
-    if (Kk_000B56(m, r) < 0) {
-        return -1;
-    }
-    r->a[7] += 2u;                                                 /* 0x007B5C addq.l #$2,a7 */
-
-    wr8(m, a2 + 2u, (uint8_t)(rd8(m, a2 + 2u) & ~0x10u));          /* 0x007B5E bclr.b #$4,$2(a2) */
-    wr16(m, a3 + 0x12u, 0x0010u);                                  /* 0x007B64 move.w #$10,$12(a3) */
-    if (rd16(m, a3 + 0x14u) != 6u) {                               /* 0x007B6A..0x007B70 cmpi.w #$6,$14(a3) ; beq.b $7b76 */
-        /* 0x007B72 (not run in this copy, not counted here: validated in another file) */
-        wr16(m, a3 + 0x12u, (uint16_t)(rd16(m, a3 + 0x12u) + 2u));
-    }
-
-    a1 = 0x0008B250u;                                              /* 0x007B76 lea.l $8b250.l,a1 */
-    a1 = rd32(m, (uint32_t)(a1 + (int32_t)(int16_t)(uint16_t)r->d[0] * 4)); /* 0x007B7C movea.l (a1,d0.w*4),a1 */
-    d0w = rd16(m, a3 + 0x56u);                                     /* 0x007B80 move.w $56(a3),d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    a1 = rd32(m, (uint32_t)(a1 + (int32_t)(int16_t)d0w * 4));      /* 0x007B84 movea.l (a1,d0.w*4),a1 */
-    r->a[1] = a1;
-    r->a[7] += 4u;                                                 /* 0x007B88 rts */
-    return 0;
+    r->pc = 0x007A58u;
+    if (Kk_007A58(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 /* ROM 0x005B7C: initialize fighter attack/move state A2 with D7.w AI-check limit and loop until cancelled/done, exiting via jmp ($78(A2)). */
@@ -209,7 +75,7 @@ int Kk_015AAA(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = set_word(r->d[0], 0x003Cu);                          /* 0x015AAA move.w #$3c,d0 */
     push_long(m, r, 0x00015AB2u);                                  /* 0x015AAE jsr $7864.w */
-    sKk_007864(m, r);
+    if (Kk_007864(m, r) < 0) return -1;
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015AB2..0x015AB4 tst.w d0 ; bpl.w $1697e */
         r->pc = 0x01697Eu;                                       /* goes on in its own file */
         return Kk_01697E(m, r);

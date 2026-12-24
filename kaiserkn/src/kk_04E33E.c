@@ -1,26 +1,6 @@
 /* ROM 0x04E33E: initialize strip object A2 on layer 0x611000 with scroll base A5+0x465C from descriptor -(A2)+8, set clip bounds and offsets, and tail-jump via ([A4]) to 0x04E39A/0x04E3BA/0x04E3DE. */
 #include "kk_auto.h"
 
-/* ROM 0x04DAB2: record initial script offset (A0 - A6) into A2+4 and A2+2. */
-static int helper_04DAB2(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a0 = r->a[0];
-    uint32_t a6 = r->a[6];
-    uint32_t a1 = a2 + 4u;                                         /* 0x04DAB2 lea.l $4(a2),a1 */
-    uint32_t d0 = a0 - a6;                                         /* 0x04DAB6..0x04DAB8 move.l a0,d0 ; sub.l a6,d0 */
-
-    r->a[1] = a1;
-    wr16(m, a1, (uint16_t)d0);                                     /* 0x04DABA move.w d0,(a1) */
-    a0 += 2u;                                                      /* 0x04DABC addq.l #$2,a0 */
-    d0 = (d0 & 0xFFFF0000u) | (uint16_t)(d0 + 2u);                 /* 0x04DABE addq.w #$2,d0 */
-    wr16(m, a2 + 2u, (uint16_t)d0);                                /* 0x04DAC0 move.w d0,$2(a2) */
-    r->a[0] = a0;
-    r->d[0] = d0;
-    r->a[7] += 4u;                                                 /* 0x04DAC4 rts */
-    return 0;
-}
-
 /* ROM 0x04DAD0: init script cursor at A2+4 from A0 and scan forward to end-of-table negative word. */
 static int helper_04DAD0(const f3mem_t *m, f3regs_t *r)
 {
@@ -175,7 +155,7 @@ int Kk_04E33E(const f3mem_t *m, f3regs_t *r)
         /* ROM 0x04E39A: static strip init */
         wr32(m, a2 - 0x0Cu, 0x0004E3AAu);                          /* 0x04E39A move.l #$4e3aa,-$c(a2) */
         push_long(m, r, 0x0004E3A6u);                              /* 0x04E3A2 jsr $4dab2(pc) */
-        rc = helper_04DAB2(m, r);
+        rc = Kk_04DAB2(m, r);
         if (rc < 0) {
             return rc;
         }

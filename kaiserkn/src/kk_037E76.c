@@ -8,34 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
-/* ROM 0x02AA22 up to its first yield: action D0.w to A2+0x58, 8-frame counter in D1. */
-static int s_02AA22(const f3mem_t *m, f3regs_t *r)
-{
-    wr16(m, r->a[2] + 0x58u, (uint16_t)r->d[0]);                       /* 0x02AA22 move.w d0, $58(a2) */
-    r->d[1] = 7u;                                                      /* 0x02AA26 moveq #$8, d1; 0x02AA28 subq.w #$1, d1 */
-    push_long(m, r, 0x02AA32u);                                        /* 0x02AA2E jsr $2a8a2(pc) */
-    return yield_02A8A2(m, r);
-}
-
-/* ROM 0x02AAB8 up to its first yield: save D0.w/D1/D4 and start the action in D0's high word. */
-static int s_02AAB8(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, (uint16_t)r->d[0]);                                /* 0x02AAB8 move.w d0, -(a7) */
-    push_long(m, r, r->d[1]);                                          /* 0x02AABA move.l d1, -(a7) */
-    push_long(m, r, r->d[4]);                                          /* 0x02AABC move.l d4, -(a7) */
-    r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                       /* 0x02AABE swap d0 */
-    push_long(m, r, 0x02AAC4u);                                        /* 0x02AAC0 jsr $2aa22(pc) */
-    return s_02AA22(m, r);
-}
-
 int Kk_037E76(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -54,7 +26,7 @@ L_037E76:
     r->d[1] = 0x900030u;                                               /* 0x037E8C move.l #$900030, d1 */
     r->d[4] = 0x740048u;                                               /* 0x037E92 move.l #$740048, d4 */
     push_long(m, r, 0x037E9Eu);                                        /* 0x037E98 jsr $2aab8.l */
-    return s_02AAB8(m, r);
+    return (r->pc = 0x02AAB8u, Kk_02AAB8(m, r));
 L_037E9E:
     if ((r->sr & 4u) != 0u) return leave(r, 0x037B98u);                /* 0x037E9E beq.w $37b98 */
     if ((int32_t)r->d[6] < 0) return leave(r, 0x037B98u);              /* 0x037EA2 tst.l d6; 0x037EA4 bmi.w $37b98 */
@@ -82,7 +54,7 @@ L_037EC8:
     r->d[1] = 0x900030u;                                               /* 0x037EE4 move.l #$900030, d1 */
     r->d[4] = 0x740048u;                                               /* 0x037EEA move.l #$740048, d4 */
     push_long(m, r, 0x037EF6u);                                        /* 0x037EF0 jsr $2aab8.l */
-    return s_02AAB8(m, r);
+    return (r->pc = 0x02AAB8u, Kk_02AAB8(m, r));
 L_037EF6:
     return leave(r, 0x037B98u);                                        /* 0x037EF6 bra.w $37b98 */
 }

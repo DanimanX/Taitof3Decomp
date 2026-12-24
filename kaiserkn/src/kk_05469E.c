@@ -1,17 +1,6 @@
 /* ROM 0x05469E: story match against the last rival, task body (goes on from 0x054356): closes the curtain, name plate, continue wait, 0x05482A result */
 #include "kk_auto.h"
 
-/* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x096D18 rts  */
-    return 0;
-}
-
 /* ROM 0x0024FE: clear the character layer 0x611000 and its line scroll */
 static int sKk_0024FE(const f3mem_t *m, f3regs_t *r)
 {
@@ -110,7 +99,7 @@ L_0546F4:
     wr16(m, a5 + 0x6364u, 0x020Au);                                    /* 0x0546FC move.w #$20a, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x054702 move.w $6364(a5), -(a7) */
     push_long(m, r, 0x0005470Cu);                                      /* 0x054706 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x05470C addq.l #$2, a7 */
     push_long(m, r, 0x00056ADEu);                                      /* 0x05470E move.l #$56ade, -(a7) */
     push_word(m, r, 0x0003u);                                          /* 0x054714 move.w #$3, -(a7) */
@@ -256,7 +245,7 @@ L_054838:
     r->a[7] += 6u;                                                     /* 0x054862 addq.l #$6, a7 */
     push_word(m, r, 0x01ECu);                                          /* 0x054864 move.w #$1ec, -(a7) */
     push_long(m, r, 0x0005486Eu);                                      /* 0x054868 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x05486E addq.l #$2, a7 */
     wr16(m, a5 + 0x6364u, 0x0000u);                                    /* 0x054870 move.w #$0, $6364(a5) */
     push_word(m, r, 0x020Au);                                          /* 0x054876 move.w #$20a, -(a7) */

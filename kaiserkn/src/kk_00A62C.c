@@ -92,75 +92,9 @@ static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x029CB6: demo/mode-2 screen clear (no-op unless ROM word 0x1FFFFE == 2). */
 static int sKk_029CB6(const f3mem_t *m, f3regs_t *r)
 {
-    if (rd16(m, 0x001FFFFEu) == 2u) {                              /* 0x029CB6 cmpi.w #$2, $1ffffe.l; 0x029CBE bne.w $29da6 */
-        /* 0x029CC2..0x029DA4 */
-        return -1; /* not counted: impossible, the region word of this ROM is 3 */
-    }
-    r->a[7] += 4u;                                                 /* 0x029DA6 rts */
-    return 0;
-}
-
-/* ROM 0x000B56: deactivate task slots matching arg0; yield at 0x000A86 if current slot header >= 0. */
-static int sKk_000B56(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t sp = r->a[7];
-    uint16_t id = rd16(m, sp + 4u);                                /* 0x000B5A move.w $c(a7),d0 */
-    uint32_t a6;
-
-    r->a[7] = sp - 8u;                                             /* 0x000B56 movem.l d0/a6,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->a[6]);
-
-    for (a6 = 0x00408162u; a6 < 0x0040E162u; a6 += 0x200u) {       /* 0x000B5E..0x000B7A */
-        if (rd16(m, a6) != 0u && rd16(m, a6 + 6u) == id) {         /* 0x000B64..0x000B6C */
-            wr16(m, a6, 0u);                                       /* 0x000B6E */
-        }
-    }
-
-    a6 = rd32(m, 0x0040E162u);                                     /* 0x000B7C */
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x000B86 movem.l (a7)+ */
-    r->a[6] = rd32(m, r->a[7] + 4u);
-    if ((int16_t)rd16(m, a6 - 2u) >= 0) {                          /* 0x000B82..0x000B8A */
-        r->a[7] = sp;
-        wr16(m, r->a[7] + 4u, 1u);                                 /* 0x000B8E move.w #1,$4(a7) */
-        r->pc = 0x00000A86u;                                       /* 0x000B94 bra.w $a86 */
-        return 0;
-    }
-
-    r->a[7] = sp + 4u;                                             /* 0x000B8C rts */
-    return 0;
-}
-
-/* ROM 0x000CD2: stop task arg0 via 0x000B56 (forwarding yield if taken), then allocate via Kk_000CDC. */
-static int sKk_000CD2(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t id = rd16(m, r->a[7] + 4u);
-
-    push_word(m, r, id);                                           /* 0x000CD2 move.w $4(a7),-(a7) */
-    push_long(m, r, 0x00000CDAu);                                  /* 0x000CD6 jsr $b56(pc) */
-    if (sKk_000B56(m, r) < 0) return -1;
-    if (r->pc == 0x00000A86u) return 0;
-    r->a[7] += 2u;                                                 /* 0x000CDA addq.l #$2,a7 */
-    return Kk_000CDC(m, r);                                        /* 0x000CDC fallthrough */
-}
-
-/* ROM 0x025E6A: entry to first yield at 0x000A86 (Kk_025E6A in kk_auto.h only covers later segments). */
-static int sKk_025E6A_to_yield(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, 0x00025E6Eu);                                  /* 0x025E6A jsr $26ba.w */
-    if (Kk_0026BA(m, r) < 0) return -1;
-    push_long(m, r, 0x00025E72u);                                  /* 0x025E6E jsr $262a.w */
-    if (sKk_00262A(m, r) < 0) return -1;
-    push_long(m, r, 0x00025E76u);                                  /* 0x025E72 jsr $268e.w */
-    if (Kk_00268E(m, r) < 0) return -1;
-    push_long(m, r, 0x00025E7Au);                                  /* 0x025E76 jsr $3d2.w */
-    if (Kk_0003D2(m, r) < 0) return -1;
-    push_long(m, r, 0x00025E80u);                                  /* 0x025E7A jsr $276a.l */
-    if (Kk_00276A(m, r) < 0) return -1;
-    push_word(m, r, 0x0001u);                                      /* 0x025E80 move.w #$1, -(a7) */
-    push_long(m, r, 0x00025E88u);                                  /* 0x025E84 jsr $a86.w */
-    r->pc = 0x00000A86u;
-    return 0;
+    r->pc = 0x029CB6u;
+    if (Kk_029CB6(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_00A62C(const f3mem_t *m, f3regs_t *r)
@@ -198,7 +132,7 @@ L_00A634:
     /* 0x00A5A4 */
     push_word(m, r, 0x0009u);                                      /* 0x00A5A4 move.w #$9, -(a7) */
     push_long(m, r, 0x0000A5ACu);                                  /* 0x00A5A8 jsr $cd2.w */
-    if (sKk_000CD2(m, r) < 0) return -1;
+    if ((r->pc = 0x000CD2u, Kk_000CD2(m, r)) < 0) return -1;
     if (r->pc == 0x00000A86u) return 0;
     r->a[7] += 2u;                                                 /* 0x00A5AC addq.l #$2, a7 */
 
@@ -217,6 +151,6 @@ L_00A634:
     if (sKk_029CB6(m, r) < 0) return -1;
 
     push_long(m, r, 0x0000A5D0u);                                  /* 0x00A5CA jsr $25e6a.l */
-    if (sKk_025E6A_to_yield(m, r) < 0) return -1;
+    if ((r->pc = 0x025E6Au, Kk_025E6A(m, r)) < 0) return -1;
     return 0;
 }

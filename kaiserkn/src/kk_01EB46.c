@@ -1,35 +1,6 @@
 /* ROM 0x01EB46: advance throw table A1 if anim frame matches A2+0x62, scan free sprite slot off A2+0xAA, and update throw frame via 0x01E952, Kk_0075F8, and Kk_0066DE. */
 #include "kk_auto.h"
 
-/* ROM 0x01E952: pick facing width A2+0x1C from A1+8 / A1+0xA by screen-edge delta and A2+0x0C bit 0. */
-static int sKk_01E952(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a1 = r->a[1];
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-    uint16_t d0w;
-
-    d0w = (uint16_t)(rd16(m, a5 + 0x615Eu) + 0x00A0u - rd16(m, a2 + 4u)); /* 0x01E952..0x01E95A */
-    r->d[0] = set_word(r->d[0], d0w);
-
-    if ((int16_t)d0w > 0x0040) {                                   /* 0x01E95E..0x01E962 cmpi.w #$40,d0 ; bgt.b $1e96c */
-        if ((rd8(m, a2 + 0x0Cu) & 0x01u) == 0u) {                  /* 0x01E96C..0x01E972 btst #$0,$c(a2) ; bne.b $1e984 */
-            wr16(m, a2 + 0x1Cu, rd16(m, a1 + 8u));                 /* 0x01E974 move.w $8(a1),$1c(a2) */
-        } else {
-            wr16(m, a2 + 0x1Cu, rd16(m, a1 + 0x0Au));              /* 0x01E984 move.w $a(a1),$1c(a2) */
-        }
-    } else if ((int16_t)d0w < 0x0040) {                            /* 0x01E964..0x01E968 cmpi.w #$40,d0 ; blt.b $1e97c */
-        if ((rd8(m, a2 + 0x0Cu) & 0x01u) != 0u) {                  /* 0x01E97C..0x01E982 btst #$0,$c(a2) ; bne.b $1e974 */
-            wr16(m, a2 + 0x1Cu, rd16(m, a1 + 8u));                 /* 0x01E974 move.w $8(a1),$1c(a2) */
-        } else {
-            wr16(m, a2 + 0x1Cu, rd16(m, a1 + 0x0Au));              /* 0x01E984 move.w $a(a1),$1c(a2) */
-        }
-    }
-
-    r->a[7] += 4u;                                                 /* 0x01E96A / 0x01E97A / 0x01E98A rts */
-    return 0;
-}
-
 int Kk_01EB46(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0;
@@ -53,7 +24,7 @@ int Kk_01EB46(const f3mem_t *m, f3regs_t *r)
     r->a[0] = a0;
 
     push_long(m, r, 0x0001EB66u);                                  /* 0x01EB62 jsr $1e952(pc) */
-    sKk_01E952(m, r);
+    Kk_01E952(m, r);
 
     push_long(m, r, 0x0001EB6Au);                                  /* 0x01EB66 jsr $75f8.w */
     rc = Kk_0075F8(m, r);

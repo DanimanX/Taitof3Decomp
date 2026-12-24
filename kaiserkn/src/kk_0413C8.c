@@ -1,26 +1,6 @@
 /* ROM 0x0413C8: task: queue 4 palettes, choose the text of the round (0x041388..0x0413B4) and draw it every frame until A5+0x4562 reaches 0x20 */
 #include "kk_auto.h"
 
-/* ROM 0x040E46: queue a palette upload (0x0027FA). While all 16 DMA slots are used the task waits one frame and tries again: it
- * leaves with r->pc = 0x000A86 and goes on at 0x040E54. Otherwise r->pc = the return address. */
-static int queue_040E46(const f3mem_t *m, f3regs_t *r)
-{
-    int free_slot = 0;
-    for (uint32_t i = 0; i < 16u; i++)
-        free_slot |= rd32(m, r->a[5] - 0x028Cu + i * 0x12u) == 0u;
-    push_long(m, r, 0x00040E4Au);                                       /* 0x040E46 jsr $27fa.w */
-    if (Kk_0027FA(m, r) < 0) return -1;
-    if (!free_slot) {                                                   /* 0x040E4A beq.b $40e58 */
-        push_word(m, r, 1u);                                            /* 0x040E4C move.w #$1, -(a7) */
-        push_long(m, r, 0x00040E54u);                                   /* 0x040E50 jsr $a86.w */
-        r->pc = 0x000A86u;
-        return 0;
-    }
-    r->pc = rd32(m, r->a[7]);                                           /* 0x040E58 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* 68020 divu.w: quotient in the low word, remainder in the high word; returns 1 (register kept) on overflow. */
 static int divu_w(uint32_t *d, uint16_t by)
 {
@@ -92,7 +72,7 @@ int Kk_0413C8(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
         r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
-        if (queue_040E46(m, r) < 0) return -1;
+        if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1;
         switch (r->pc) {
         case 0x000413D6u:
         case 0x000413EEu:
@@ -116,7 +96,7 @@ int Kk_0413C8(const f3mem_t *m, f3regs_t *r)
 L_0413C8:
     r->d[0] = 0x1F00001Fu;                                              /* 0x0413C8 move.l #$1f00001f,d0 */
     r->a[0] = 0x0003EF2Cu;                                              /* 0x0413CE lea $3ef2c(pc),a0 */
-    push_long(m, r, 0x000413D6u); if (queue_040E46(m, r) < 0) return -1; /* 0x0413D2 jsr $40e46(pc) */
+    push_long(m, r, 0x000413D6u); if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1; /* 0x0413D2 jsr $40e46(pc) */
     if (r->pc == 0x000A86u) return 0;
 L_0413D6:
     push_word(m, r, 0x0001u);                                           /* 0x0413D6 move.w #$1,-(a7) */
@@ -125,7 +105,7 @@ L_0413DE:
     r->a[7] += 2u;                                                      /* 0x0413DE addq.l #2,a7 */
     r->d[0] = 0x12E0001Fu;                                              /* 0x0413E0 move.l #$12e0001f,d0 */
     r->a[0] = 0x0003F12Cu;                                              /* 0x0413E6 lea $3f12c(pc),a0 */
-    push_long(m, r, 0x000413EEu); if (queue_040E46(m, r) < 0) return -1; /* 0x0413EA jsr $40e46(pc) */
+    push_long(m, r, 0x000413EEu); if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1; /* 0x0413EA jsr $40e46(pc) */
     if (r->pc == 0x000A86u) return 0;
 L_0413EE:
     push_word(m, r, 0x0001u);                                           /* 0x0413EE move.w #$1,-(a7) */
@@ -134,7 +114,7 @@ L_0413F6:
     r->a[7] += 2u;                                                      /* 0x0413F6 addq.l #2,a7 */
     r->d[0] = 0x1F40001Fu;                                              /* 0x0413F8 move.l #$1f40001f,d0 */
     r->a[0] = 0x0003F12Cu;                                              /* 0x0413FE lea $3f12c(pc),a0 */
-    push_long(m, r, 0x00041406u); if (queue_040E46(m, r) < 0) return -1; /* 0x041402 jsr $40e46(pc) */
+    push_long(m, r, 0x00041406u); if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1; /* 0x041402 jsr $40e46(pc) */
     if (r->pc == 0x000A86u) return 0;
 L_041406:
     push_word(m, r, 0x0001u);                                           /* 0x041406 move.w #$1,-(a7) */
@@ -143,7 +123,7 @@ L_04140E:
     r->a[7] += 2u;                                                      /* 0x04140E addq.l #2,a7 */
     r->d[0] = 0x1F20001Fu;                                              /* 0x041410 move.l #$1f20001f,d0 */
     r->a[0] = 0x000A37C0u;                                              /* 0x041416 lea $a37c0.l,a0 */
-    push_long(m, r, 0x00041420u); if (queue_040E46(m, r) < 0) return -1; /* 0x04141C jsr $40e46(pc) */
+    push_long(m, r, 0x00041420u); if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1; /* 0x04141C jsr $40e46(pc) */
     if (r->pc == 0x000A86u) return 0;
 L_041420:
     r->a[4] = 0x00041398u;                                              /* 0x041420 lea $41398(pc),a4 */

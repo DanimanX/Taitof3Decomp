@@ -1,25 +1,6 @@
 /* ROM 0x001AEE: mask interrupts (SR |= 0x700), reset playfields/sprites/line RAM via Kk_002640/Kk_0026BA/0x00041A, clear credit/coin lockout flags, and load initial palettes via Kk_00032E. */
 #include "kk_auto.h"
 
-/* ROM 0x000478: fill 0xE0 words at (A1)+ with D0.w and skip 0x40 bytes. */
-static void sKk_000478(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d0w = (uint16_t)r->d[0];
-    uint16_t cnt = 0x00DFu;                                        /* 0x000478 move.w #$df, d1 */
-
-    for (;;) {
-        wr16(m, r->a[1], d0w);                                     /* 0x00047C move.w d0, (a1)+ */
-        r->a[1] += 2u;
-        cnt = (uint16_t)(cnt - 1u);                                /* 0x00047E dbra d1, $47c */
-        if (cnt == 0xFFFFu) {
-            break;
-        }
-    }
-    r->d[1] = set_word(r->d[1], cnt);
-    r->a[1] += 0x40u;                                              /* 0x000482 lea.l $40(a1), a1 */
-    r->a[7] += 4u;                                                 /* 0x000486 rts */
-}
-
 /* ROM 0x00041A: initialize line RAM (0x624000) from ROM table 0x000488, text/tile RAM (0x620000), and 0x626000. */
 static void sKk_00041A(const f3mem_t *m, f3regs_t *r)
 {
@@ -39,22 +20,22 @@ static void sKk_00041A(const f3mem_t *m, f3regs_t *r)
         r->d[0] = set_word(d0, rd16(m, r->a[0]));                 /* 0x000436 move.w (a0)+, d0 */
         r->a[0] += 2u;
         push_long(m, r, 0x0000043Au);                              /* 0x000438 bsr.b $478 */
-        sKk_000478(m, r);
+        Kk_000478(m, r);
 
         r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));            /* 0x00043A move.w (a0)+, d0 */
         r->a[0] += 2u;
         push_long(m, r, 0x0000043Eu);                              /* 0x00043C bsr.b $478 */
-        sKk_000478(m, r);
+        Kk_000478(m, r);
 
         r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));            /* 0x00043E move.w (a0)+, d0 */
         r->a[0] += 2u;
         push_long(m, r, 0x00000442u);                              /* 0x000440 bsr.b $478 */
-        sKk_000478(m, r);
+        Kk_000478(m, r);
 
         r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));            /* 0x000442 move.w (a0)+, d0 */
         r->a[0] += 2u;
         push_long(m, r, 0x00000446u);                              /* 0x000444 bsr.b $478 */
-        sKk_000478(m, r);
+        Kk_000478(m, r);
 
         d0 = r->d[0];
         r->a[1] += 0x0800u;                                        /* 0x000446 lea.l $800(a1), a1 */
@@ -90,16 +71,6 @@ static void sKk_00041A(const f3mem_t *m, f3regs_t *r)
     r->d[3] = set_word(0u, d3w);
     wr16(m, 0x00626000u, 0x0800u);                                 /* 0x00046E move.w #$800, $626000.l */
     r->a[7] += 4u;                                                 /* 0x000476 rts */
-}
-
-/* ROM 0x0018F2: clear bits 0 and 1 of coin-counter output shadow (A5-0x1E7A). */
-static void sKk_0018F2(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t addr = r->a[5] - 0x1E7Au;
-
-    wr8(m, addr, (uint8_t)(rd8(m, addr) & ~0x01u));                /* 0x0018F2 bclr.b #$0, -$1e7a(a5) */
-    wr8(m, addr, (uint8_t)(rd8(m, addr) & ~0x02u));                /* 0x0018F8 bclr.b #$1, -$1e7a(a5) */
-    r->a[7] += 4u;                                                 /* 0x0018FE rts */
 }
 
 /* ROM 0x001914: clear bits 0 and 1 of coin-lockout output shadow (A5-0x1E79). */
@@ -143,7 +114,7 @@ int Kk_001AEE(const f3mem_t *m, f3regs_t *r)
     wr8(m, a5 + 0x13C8u, 0u);                                      /* 0x001B06 sf.b $13c8(a5) */
 
     push_long(m, r, 0x00001B0Eu);                                  /* 0x001B0A jsr $18f2(pc) */
-    sKk_0018F2(m, r);
+    Kk_0018F2(m, r);
 
     push_long(m, r, 0x00001B12u);                                  /* 0x001B0E jsr $1914(pc) */
     sKk_001914(m, r);

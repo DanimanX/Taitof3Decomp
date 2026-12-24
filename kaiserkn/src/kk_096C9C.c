@@ -1,34 +1,6 @@
 /* ROM 0x096C9C: tick 2x8 timed sound-effect slots at A5+0x7C0E/7BFF and queue expired 0x058F commands to sound DPRAM 0xC00000 via 0x096C5C. */
 #include "kk_auto.h"
 
-/* 0x096C5C: copy length-prefixed command packet from A5+0x76A2 into DPRAM ring buffer (A1 + D1.w & 0x3FF). */
-static int sKk_096C5C(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a1 = r->a[1];
-    uint32_t a2 = r->a[5] + 0x76A2u;                               /* 0x096C5C lea.l $76a2(a5),a2 */
-    uint16_t d1w = (uint16_t)r->d[1];
-    uint16_t d0w = (uint16_t)rd8(m, a2);                           /* 0x096C60..0x096C62 moveq #$0,d0 ; move.b (a2)+,d0 */
-    a2 += 1u;
-
-    wr8(m, a1 + (int32_t)(int16_t)d1w, (uint8_t)d0w);              /* 0x096C64 move.b d0,(a1,d1.w) */
-    d0w = (uint16_t)(d0w - 1u);                                    /* 0x096C68 subq.w #$1,d0 */
-    for (;;) {                                                     /* 0x096C6A bra.b $96c70 */
-        d1w = (uint16_t)((d1w + 1u) & 0x03FFu);                    /* 0x096C70..0x096C72 addq.w #$1,d1 ; andi.w #$3ff,d1 */
-        d0w = (uint16_t)(d0w - 1u);                                /* 0x096C76 dbra d0,$96c6c */
-        if (d0w == 0xFFFFu) {
-            break;
-        }
-        wr8(m, a1 + (int32_t)(int16_t)d1w, rd8(m, a2));            /* 0x096C6C move.b (a2)+,(a1,d1.w) */
-        a2 += 1u;
-    }
-
-    r->a[2] = a2;
-    r->d[0] = 0x0000FFFFu;
-    r->d[1] = set_word(r->d[1], d1w);
-    r->a[7] += 4u;                                                 /* 0x096C7A rts */
-    return 0;
-}
-
 int Kk_096C9C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -84,7 +56,7 @@ int Kk_096C9C(const f3mem_t *m, f3regs_t *r)
                         r->d[4] = set_word(r->d[4], d4w);
                         r->a[2] = pkt + 5u;
                         push_long(m, r, 0x00096CF0u);              /* 0x096CEC bsr.w $96c5c */
-                        sKk_096C5C(m, r);
+                        Kk_096C5C(m, r);
                     }
                 }
             }

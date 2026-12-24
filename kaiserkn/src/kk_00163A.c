@@ -1,48 +1,6 @@
 /* ROM 0x00163A: coin-slot 1 credit pulse and coin-to-credit award into (a2). */
 #include "kk_auto.h"
 
-/* 0x097786 */
-static int sub_097786(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d0_w = rd16(m, a5 + 0x30B0u);
-
-    r->a[0] = a5 + 0x302Eu;
-    wr8(m, r->a[0] + (uint32_t)(int32_t)(int16_t)d0_w,
-        rd8(m, r->a[7] + 4u));
-    d0_w = (uint16_t)(d0_w + 1u);
-    if (d0_w == 0x0080u)
-        d0_w = 0u;
-    if (d0_w == rd16(m, a5 + 0x30B2u)) {
-        r->d[0] = 0u;
-    } else {
-        wr16(m, a5 + 0x30B0u, d0_w);
-        r->d[0] = 1u;
-    }
-    r->a[7] += 4u;
-    return 0;
-}
-
-/* 0x097672 */
-static int sub_097672(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[7] -= 2u;
-    wr8(m, r->a[7], 0xE4u);
-    push_long(m, r, 0x0009767Au);
-    if (sub_097786(m, r) < 0)
-        return -1;
-    r->a[7] += 2u;
-
-    r->a[7] -= 2u;
-    wr8(m, r->a[7], 0xFFu);
-    push_long(m, r, 0x00097684u);
-    if (sub_097786(m, r) < 0)
-        return -1;
-    r->a[7] += 2u;
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* ROM 0x001A3C: coin-1 stuck-switch timer at A5-0x1E60. */
 static int sub_001A3C(const f3mem_t *m, f3regs_t *r)
 {
@@ -76,7 +34,7 @@ int Kk_00163A(const f3mem_t *m, f3regs_t *r)
         wr8(m, a5 - 0x1E5Cu, (uint8_t)(rd8(m, a5 - 0x1E5Cu) + 1u)); /* 0x001646 addq.b #$1,-$1e5c(a5) */
         wr8(m, a5 - 0x1E50u, (uint8_t)(rd8(m, a5 - 0x1E50u) + 1u)); /* 0x00164A addq.b #$1,-$1e50(a5) */
         push_long(m, r, 0x00001654u);                              /* 0x00164E jsr $97672.l */
-        if (sub_097672(m, r) < 0)
+        if (Kk_097672(m, r) < 0)
             return -1;
 
         wr16(m, r->a[3], (uint16_t)(rd16(m, r->a[3]) + 1u));       /* 0x001654 addq.w #$1,(a3) */

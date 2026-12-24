@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 /* handlers of this file that a table can jump to */
 static int is_entry(uint32_t pc)
 {
@@ -71,7 +63,7 @@ L_0398FA:
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x039900 clr.w $58(a2) */
     wr8(m, r->a[2] + 0x67u, 0xFFu);                                    /* 0x039904 move.b #$ff, $67(a2) */
     push_long(m, r, 0x039910u);                                        /* 0x03990A jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_039910:
     goto L_0398FA;                                                     /* 0x039910 bra.b $398fa */
 L_039912:
@@ -80,7 +72,7 @@ L_039912:
     push_long(m, r, 0x039922u);                                        /* 0x03991C jsr $2a770.l */
     if (Kk_02A770(m, r) < 0) return -1;
     push_long(m, r, 0x039928u);                                        /* 0x039922 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_039928:
     goto L_039912;                                                     /* 0x039928 bra.b $39912 */
 L_03992A:
@@ -103,7 +95,7 @@ L_039940:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x039974 clr.w $58(a2) */
     push_long(m, r, 0x03997Eu);                                        /* 0x039978 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03997E:
     goto L_039940;                                                     /* 0x03997E bra.b $39940 */
 L_039980:

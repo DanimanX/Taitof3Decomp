@@ -12,13 +12,9 @@ static void sKk_007C68(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x000C34: remove task by ID via Kk_000B56 and allocate replacement via Kk_000C3E. */
 static int sKk_000C34(const f3mem_t *m, f3regs_t *r)
 {
-    push_word(m, r, rd16(m, r->a[7] + 4u));                        /* 0x000C34 move.w $4(a7), -(a7) */
-    push_long(m, r, 0x00000C3Cu);                                  /* 0x000C38 jsr $b56(pc) */
-    if (Kk_000B56(m, r) < 0) {
-        return -1;
-    }
-    r->a[7] += 2u;                                                 /* 0x000C3C addq.l #$2, a7 */
-    return Kk_000C3E(m, r);                                        /* 0x000C3E fall through */
+    r->pc = 0x000C34u;
+    if (Kk_000C34(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_0148F2(const f3mem_t *m, f3regs_t *r)

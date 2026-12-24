@@ -13,16 +13,6 @@ static int play_sound(const f3mem_t *m, f3regs_t *r, uint16_t sound, uint32_t re
     return 0;
 }
 
-/* 0x096D0A: sound with the number at 4(SP); 0x096D1A does the work */
-static int sound_arg(const f3mem_t *m, f3regs_t *r)
-{
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) == 0u && (rd8(m, r->a[5] + 0x3156u) & 0x40u) == 0u) {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-        return 0;
-    }
-    return Kk_096D1A(m, r);
-}
-
 int Kk_01B4A4(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a2 = r->a[2];
@@ -80,7 +70,7 @@ L_01B558:
 L_01B57C:
     push_word(m, r, (uint16_t)r->d[0]);                                /* 0x01B57C move.w d0, -(a7) */
     push_long(m, r, 0x01B584u);                                        /* 0x01B57E jsr $96d0a.l */
-    if (sound_arg(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 0x2u;                                                   /* 0x01B584 addq.l #$2, a7 */
 L_01B586:
     push_long(m, r, 0x01B58Au);                                        /* 0x01B586 jsr $66de.w */

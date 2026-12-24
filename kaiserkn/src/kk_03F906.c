@@ -156,54 +156,12 @@ static int sKk_048196(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x040E46: retry Kk_0027FA until it succeeds (yields on failure). */
-static int sKk_040E46(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, 0x00040E4Au);                                  /* 0x040E46 jsr $27fa.w */
-    if (Kk_0027FA(m, r) < 0) {
-        return -1;
-    }
-    if (r->d[1] == 0u) {                                           /* 0x040E4A beq.b $40e58 */
-        r->a[7] += 4u;                                             /* 0x040E58 rts */
-        return 0;
-    }
-    push_word(m, r, 1u);
-    push_long(m, r, 0x00040E54u);
-    r->pc = 0x000A86u;
-    return 1;
-}
-
 /* ROM 0x0436B6: set up screen palette/layer and spawn task 0x0437D2, then yield at 0x0436E6. */
 static int sKk_0436B6(const f3mem_t *m, f3regs_t *r)
 {
-    int rc;
-    r->d[4] = 0x00004060u;                                         /* 0x0436B6 move.l #$4060,d4 */
-    push_long(m, r, 0x000436C0u);                                  /* 0x0436BC jsr $43940(pc) */
-    if (Kk_043940(m, r) < 0) {
-        return -1;
-    }
-    r->d[0] = 0x0C60001Fu;                                         /* 0x0436C0 move.l #$c60001f,d0 */
-    r->a[0] = 0x0003EF6Cu;                                         /* 0x0436C6 lea.l $3ef6c(pc),a0 */
-    push_long(m, r, 0x000436CEu);                                  /* 0x0436CA jsr $40e46(pc) */
-    rc = sKk_040E46(m, r);
-    if (rc != 0) {
-        return rc;
-    }
-    push_long(m, r, 0x000436D2u);                                  /* 0x0436CE jsr $4395e(pc) */
-    if (Kk_04395E(m, r) < 0) {
-        return -1;
-    }
-    push_long(m, r, 0x000437D2u);                                  /* 0x0436D2 move.l #$437d2,-(a7) */
-    push_word(m, r, 3u);                                           /* 0x0436D8 move.w #$3,-(a7) */
-    push_long(m, r, 0x000436E0u);                                  /* 0x0436DC jsr $c56.w */
-    if (Kk_000C56(m, r) < 0) {
-        return -1;
-    }
-    r->a[7] += 6u;                                                 /* 0x0436E0 addq.l #$6,a7 */
-    push_word(m, r, 1u);                                           /* 0x0436E2 move.w #$1,-(a7) */
-    push_long(m, r, 0x000436EAu);                                  /* 0x0436E6 jsr $a86.w */
-    r->pc = 0x000A86u;
-    return 1;
+    r->pc = 0x0436B6u;
+    if (Kk_0436B6(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
 int Kk_03F906(const f3mem_t *m, f3regs_t *r)

@@ -75,45 +75,6 @@ static int sKk_001FF4(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x048196: write the four nibbles of D0.w into the low nibble of four 0xE0-word line attribute blocks at 0x62B000 + A5-0x7EF8. */
-static int sKk_048196(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    push_long(m, r, r->d[4]);                                       /* 0x048196 movem.l d2-d4, -(a7) */
-    push_long(m, r, r->d[3]);
-    push_long(m, r, r->d[2]);
-    r->d[4] = 0x00000003u;                                          /* 0x04819A moveq #$3, d4 */
-    r->a[0] = 0x0062B000u;                                          /* 0x04819C lea.l $62b000.l, a0 */
-    r->a[0] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);   /* 0x0481A2 adda.w -$7ef8(a5), a0 */
-L_0481A6:
-    r->d[0] = set_word(r->d[0], (uint16_t)(((uint16_t)r->d[0] << 4) | ((uint16_t)r->d[0] >> 12))); /* 0x0481A6 rol.w #$4, d0 */
-    r->d[1] = set_word(r->d[1], (uint16_t)r->d[0]);                 /* 0x0481A8 move.w d0, d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] & 0x000Fu)); /* 0x0481AA andi.w #$f, d1 */
-    if ((uint16_t)r->d[1] == 0u) goto L_0481D0;                     /* 0x0481AE beq.b $481d0 */
-    r->d[2] = set_word(r->d[2], rd16(m, r->a[0]));                  /* 0x0481B0 move.w (a0), d2 */
-    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] & 0xFFF0u)); /* 0x0481B2 andi.w #$fff0, d2 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] | (uint16_t)r->d[2])); /* 0x0481B6 or.w d2, d1 */
-    r->d[3] = set_word(r->d[3], 0x00DFu);                           /* 0x0481B8 move.w #$df, d3 */
-L_0481BC:
-    wr16(m, r->a[0], (uint16_t)r->d[1]);                            /* 0x0481BC move.w d1, (a0)+ */
-    r->a[0] += 2u;
-    if (dbra(&r->d[3])) goto L_0481BC;                              /* 0x0481BE dbra d3, $481bc */
-    r->a[0] = r->a[0] + 0x0040u;                                    /* 0x0481C2 lea.l $40(a0), a0 */
-    if (dbra(&r->d[4])) goto L_0481A6;                              /* 0x0481C6 dbra d4, $481a6 */
-    pop_long(m, r, &r->d[2]);                                       /* 0x0481CA movem.l (a7)+, d2-d4 */
-    pop_long(m, r, &r->d[3]);
-    pop_long(m, r, &r->d[4]);
-    r->a[7] += 4u; return 0;                                        /* 0x0481CE rts */
-L_0481D0:
-    r->a[0] = r->a[0] + 0x0200u;                                    /* 0x0481D0 lea.l $200(a0), a0 */
-    if (dbra(&r->d[4])) goto L_0481A6;                              /* 0x0481D4 dbra d4, $481a6 */
-    pop_long(m, r, &r->d[2]);                                       /* 0x0481D8 movem.l (a7)+, d2-d4 */
-    pop_long(m, r, &r->d[3]);
-    pop_long(m, r, &r->d[4]);
-    r->a[7] += 4u; return 0;                                        /* 0x0481DC rts */
-}
-
 /* DATA 0x068D24-0x068D43: eight task addresses, read by the movea.l at 0x068D0E */
 
 int Kk_068898(const f3mem_t *m, f3regs_t *r)
@@ -214,7 +175,7 @@ L_06895A:
     if (r->pc == 0x00000A86u) return 0;
 L_06895E:
     r->d[0] = set_word(r->d[0], 0x2467u);                           /* 0x06895E move.w #$2467, d0 */
-    if (call(m, r, 0x00068968u, sKk_048196) < 0) return -1;         /* 0x068962 jsr $48196.l */
+    if (call(m, r, 0x00068968u, Kk_048196) < 0) return -1;         /* 0x068962 jsr $48196.l */
     r->d[0] = set_word(r->d[0], 0x31E5u);                           /* 0x068968 move.w #$31e5, d0 */
     if (call(m, r, 0x00068972u, Kk_04817C) < 0) return -1;          /* 0x06896C jsr $4817c.l */
     wr32(m, a5 + 0x6A48u, 0u);                                      /* 0x068972 clr.l $6a48(a5) */

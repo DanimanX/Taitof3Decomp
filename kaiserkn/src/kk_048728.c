@@ -1,16 +1,6 @@
 /* ROM 0x048728: handler of the object A2 (record A4) set up at 0x04870A: it shakes when hit ((a2) set) and at the end ($1(a2) = 0) breaks (0x0487E6) into the pieces of 0x048532 */
 #include "kk_auto.h"
 
-/* ROM 0x096D0A: gate sound-command dispatch on A5+0x1398 bit 7 or A5+0x3156 bit 6, tailing into Kk_096D1A. */
-static int sound_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0 || (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u)
-        return Kk_096D1A(m, r);
-    r->a[7] += 4u;
-    return 0;
-}
-
-
 /* ROM 0x048766 */
 static int sKk_048766(const f3mem_t *m, f3regs_t *r)
 {
@@ -111,7 +101,7 @@ L_048728:
     if (rd8(m, r->a[2]) == 0u) goto L_048752;                           /* 0x04872E tst.b (a2); 0x048730 beq $48752 */
     if (rd8(m, r->a[2] + 0x1u) == 0u) goto L_0487E6;                    /* 0x048734 tst.b $1(a2); 0x048738 beq $487e6 */
     push_word(m, r, 0x01EDu);                                           /* 0x04873C move.w #$1ed,-(a7) */
-    push_long(m, r, 0x00048746u); if (sound_096D0A(m, r) < 0) return -1; /* 0x048740 jsr $96d0a.l */
+    push_long(m, r, 0x00048746u); if (Kk_096D0A(m, r) < 0) return -1; /* 0x048740 jsr $96d0a.l */
     r->a[7] += 2u;                                                      /* 0x048746 addq.l #2,a7 */
     wr8(m, r->a[2], 0u);                                                /* 0x048748 sf (a2) */
     wr16(m, r->a[2] + 0x2u, 0x0006u);                                   /* 0x04874A move.w #$6,$2(a2) */

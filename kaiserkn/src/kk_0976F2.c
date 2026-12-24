@@ -1,45 +1,6 @@
 /* ROM 0x0976F2: dequeue one byte from A5+0x302E ring buffer (index A5+0x30B2..A5+0x30B0), clock 10-bit serial word out via 0x097418, and advance A5+0x30B2 mod 0x80. */
 #include "kk_auto.h"
 
-/* ROM 0x097418: bit-bang 10-bit word at SP+4 LSB-first onto 0x4A0013 bits 0..1 using shadow byte A5+0x30AE. */
-static int sKk_097418(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a0 = r->a[5] + 0x30AEu;                               /* 0x097418 lea.l $30ae(a5),a0 */
-    uint32_t a1 = 0x004A0013u;                                     /* 0x09741C lea.l $4a0013.l,a1 */
-    uint16_t d0w = rd16(m, r->a[7] + 4u);                          /* 0x097422 move.w $4(a7),d0 */
-    uint16_t d1w = 9u;                                             /* 0x097426 moveq #$9,d1 */
-    uint8_t ctrl;
-
-    r->a[0] = a0;
-    r->a[1] = a1;
-    for (;;) {
-        uint16_t bit = d0w & 1u;                                   /* 0x097428 lsr.w #$1,d0 */
-        d0w >>= 1;
-        ctrl = rd8(m, a0);
-        if (bit == 0u) {                                           /* 0x09742A bcs.b $97434 */
-            ctrl &= (uint8_t)~0x01u;                               /* 0x09742C bclr.b #$0,(a0) */
-        } else {
-            ctrl |= 0x01u;                                         /* 0x097434 bset.b #$0,(a0) */
-        }
-        wr8(m, a0, ctrl);
-        wr8(m, a1, ctrl);                                          /* 0x097430/0x097438 move.b (a0),(a1) */
-        ctrl &= (uint8_t)~0x02u;                                   /* 0x09743A bclr.b #$1,(a0) */
-        wr8(m, a0, ctrl);
-        wr8(m, a1, ctrl);                                          /* 0x09743E move.b (a0),(a1) */
-        ctrl |= 0x02u;                                             /* 0x097440 bset.b #$1,(a0) */
-        wr8(m, a0, ctrl);
-        wr8(m, a1, ctrl);                                          /* 0x097444 move.b (a0),(a1) */
-        d1w = (uint16_t)(d1w - 1u);                                /* 0x097446 dbra d1,$97428 */
-        if (d1w == 0xFFFFu) {
-            break;
-        }
-    }
-    r->d[0] = set_word(r->d[0], d0w);
-    r->d[1] = 0x0000FFFFu;
-    r->a[7] += 4u;                                                 /* 0x09744A rts */
-    return 0;
-}
-
 int Kk_0976F2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -60,7 +21,7 @@ int Kk_0976F2(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], d0w);
     push_word(m, r, d0w);                                          /* 0x09770C move.w d0,-(a7) */
     push_long(m, r, 0x00097712u);                                  /* 0x09770E bsr.w $97418 */
-    sKk_097418(m, r);
+    Kk_097418(m, r);
     r->a[7] += 2u;                                                 /* 0x097712 addq.l #$2,a7 */
 
     idx = rd16(m, r->a[7]);                                        /* 0x097714 move.w (a7)+,d0 */

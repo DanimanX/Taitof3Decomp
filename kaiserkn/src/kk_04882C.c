@@ -103,17 +103,6 @@ L_0483B6:
     return 0;
 }
 
-/* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x096D18 rts  */
-    return 0;
-}
-
 /* ROM 0x0485A0: throw D7+1 pieces of a broken wall from the table A1 */
 static int sKk_0485A0(const f3mem_t *m, f3regs_t *r)
 {
@@ -176,7 +165,7 @@ L_04882C:
     if (rd8(m, r->a[2] + 0x1u) == 0u) goto L_04887C;                   /* 0x048838..0x04883C tst.b $1(a2) ; beq.w $4887c */
     push_word(m, r, 0x01EDu);                                          /* 0x048840 move.w #$1ed, -(a7) */
     push_long(m, r, 0x0004884Au);                                      /* 0x048844 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x04884A addq.l #$2, a7 */
     wr8(m, r->a[2], 0u);                                               /* 0x04884C sf.b (a2) */
     wr16(m, r->a[2] + 0x4u, 0x0040u);                                  /* 0x04884E move.w #$40, $4(a2) */
@@ -222,7 +211,7 @@ L_0488C4:
     if (rd8(m, r->a[2] + 0x1u) == 0u) { r->pc = 0x00048A3Au; return 0; } /* 0x0488CC..0x0488D0 tst.b $1(a2) ; beq.w $48a3a */
     push_word(m, r, 0x01EDu);                                          /* 0x0488D4 move.w #$1ed, -(a7) */
     push_long(m, r, 0x000488DEu);                                      /* 0x0488D8 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x0488DE addq.l #$2, a7 */
     wr8(m, r->a[2], 0u);                                               /* 0x0488E0 sf.b (a2) */
     wr16(m, r->a[2] + 0x4u, 0x0006u);                                  /* 0x0488E2 move.w #$6, $4(a2) */

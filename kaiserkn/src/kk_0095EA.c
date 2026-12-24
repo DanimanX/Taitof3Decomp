@@ -38,37 +38,6 @@ static int sKk_0024D6(const f3mem_t *m, f3regs_t *r)
     return Kk_001FC6(m, r);                                        /* 0x0024F8 jmp $1fc6.l */
 }
 
-/* ROM 0x009844: print CODE, COLOR, and WIDTH hex readouts via sKk_0022B2 and Kk_002370. */
-static int sKk_009844(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, r->d[0]);                                      /* 0x009844 move.l d0, -(a7) */
-    r->a[0] = 0x0061CEC8u;                                         /* 0x009846 lea.l $61cec8.l, a0 */
-    r->d[6] = set_word(r->d[6], 0x8100u);                          /* 0x00984C move.w #$8100, d6 */
-    push_long(m, r, 0x00009854u);                                  /* 0x009850 jsr $22b2.w ("CODE:") */
-    sKk_0022B2(m, r);
-    push_long(m, r, 0x0000985Eu);                                  /* 0x00985A jsr $2370.w */
-    if (Kk_002370(m, r) < 0)
-        return -1;
-    r->a[0] = 0x0061CEB2u;                                         /* 0x00985E lea.l $61ceb2.l, a0 */
-    push_long(m, r, 0x00009868u);                                  /* 0x009864 jsr $22b2.w ("COLOR:") */
-    sKk_0022B2(m, r);
-    r->d[0] = (r->d[0] >> 16) | (r->d[0] << 16);                   /* 0x009870 swap d0 */
-    r->d[0] &= 0xFFFF00FFu;                                        /* 0x009872 andi.w #$ff, d0 */
-    push_long(m, r, 0x0000987Au);                                  /* 0x009876 jsr $2370.w */
-    if (Kk_002370(m, r) < 0)
-        return -1;
-    r->a[0] = 0x0061CE9Au;                                         /* 0x00987A lea.l $61ce9a.l, a0 */
-    push_long(m, r, 0x00009884u);                                  /* 0x009880 jsr $22b2.w ("WIDTH:") */
-    sKk_0022B2(m, r);
-    r->d[0] = set_word(r->d[0], (uint16_t)r->d[1]);                /* 0x00988C move.w d1, d0 */
-    push_long(m, r, 0x00009892u);                                  /* 0x00988E jsr $2370.w */
-    if (Kk_002370(m, r) < 0)
-        return -1;
-    r->d[0] = rd32(m, r->a[7]);                                    /* 0x009892 move.l (a7)+, d0 */
-    r->a[7] += 8u;                                                 /* pop d0 + rts */
-    return 0;
-}
-
 int Kk_0095EA(const f3mem_t *m, f3regs_t *r)
 {
     if (r->pc != 0x000095EAu)
@@ -87,7 +56,7 @@ int Kk_0095EA(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x00009606u);                                  /* 0x009602 jsr $22b2.w ("SCN") */
     sKk_0022B2(m, r);
     push_long(m, r, 0x0000960Eu);                                  /* 0x00960A bsr.w $9844 */
-    if (sKk_009844(m, r) < 0)
+    if (Kk_009844(m, r) < 0)
         return -1;
     push_long(m, r, 0x00009612u);                                  /* 0x00960E bsr.w $96be */
     if (Kk_0096BE(m, r) < 0)

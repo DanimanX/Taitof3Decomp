@@ -22,76 +22,6 @@ static void sKk_007434(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x00743E */
 }
 
-/* ROM 0x00747E: test upper-nibble bits 2..1 == 6 on A2+0x66 and clear on A2+0x67. */
-static void sKk_00747E(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d0 = (uint16_t)((rd8(m, r->a[2] + 0x66u) >> 4) & 6u); /* 0x00747E */
-    uint16_t d1 = (uint16_t)(rd8(m, r->a[2] + 0x67u) >> 4);
-
-    if (d0 == 6u)
-        d1 &= 6u;
-    r->d[1] = set_word(r->d[1], d1);
-    if (d0 != 6u || d1 != 0u)
-        r->d[0] = 0u;
-    else
-        r->d[0] = set_word(r->d[0], d0);
-    r->a[7] += 4u;                                                 /* rts */
-}
-
-/* ROM 0x0077F0: match a directional command sequence in the A2+0x70 ring buffer. */
-static void sKk_0077F0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a0 = r->a[0], a1 = r->a[1];
-    uint32_t d0 = 7u, d1 = r->d[1];
-    uint16_t w;
-
-    if ((int32_t)rd32(m, rd32(m, a2 + 0x6Cu) + 4u) <= (int32_t)rd32(m, a2 + 4u))
-        a1 = a0;
-    a0 = rd32(m, a2 + 0x70u);
-    if (rd8(m, a2) & 0x80u)
-        d0 = 0x000Bu;
-
-    for (;;) {
-        uint8_t b = (uint8_t)(~rd8(m, a0)) & 0x0Fu;
-        d1 = (d1 & 0xFFFFFF00u) | b;
-        if (b == rd8(m, a1))
-            break;
-        a0 += 1u;
-        w = (uint16_t)(d0 - 1u);
-        d0 = set_word(d0, w);
-        if (w == 0xFFFFu)
-            goto done;
-    }
-
-    a0 += 1u;
-    a1 += 1u;
-    d0 = 9u;
-    for (;;) {
-        uint8_t b = (uint8_t)(~rd8(m, a0)) & 0x0Fu;
-        d1 = (d1 & 0xFFFFFF00u) | b;
-        if (b == rd8(m, a1)) {
-            a0 += 1u;
-            a1 += 1u;
-            d0 = 9u;
-            if ((int8_t)rd8(m, a1) < 0)
-                break;
-            continue;
-        }
-        a0 += 1u;
-        w = (uint16_t)(d0 - 1u);
-        d0 = set_word(d0, w);
-        if (w == 0xFFFFu)
-            break;
-    }
-done:
-    r->d[0] = d0;
-    r->d[1] = d1;
-    r->a[0] = a0;
-    r->a[1] = a1;
-    r->a[7] += 4u;
-}
-
 /* Matched-input tail: set bit 5 of A2+1, anim A2+0x58 = v, plus the D7 remap when ret != 0. */
 static void sKk_set(const f3mem_t *m, f3regs_t *r, uint16_t v, uint32_t ret)
 {
@@ -111,7 +41,7 @@ static int sKk_try(const f3mem_t *m, f3regs_t *r, uint32_t t0, uint32_t t1, uint
     r->a[0] = t0;
     r->a[1] = t1;
     push_long(m, r, ret);
-    sKk_0077F0(m, r);
+    Kk_0077F0(m, r);
     return (int16_t)(uint16_t)r->d[0] >= 0;
 }
 
@@ -122,7 +52,7 @@ int Kk_006F4C(const f3mem_t *m, f3regs_t *r)
     if ((int16_t)rd16(m, a2 + 0x60u) <= 0x22) {                    /* 0x006F4C..0x006F52 */
         if ((int8_t)rd8(m, rd32(m, a2 + 0x2Cu) + 1u) >= 0) {       /* 0x006F54..0x006F5C */
             push_long(m, r, 0x00006F62u);                          /* 0x006F5E */
-            sKk_00747E(m, r);
+            Kk_00747E(m, r);
             if ((uint16_t)r->d[0] != 0u) {                         /* 0x006F62 */
                 if (sKk_try(m, r, 0x00006B17u, 0x00006B1Fu, 0x00006F70u)) { /* 0x006F64..0x006F72 */
                     sKk_set(m, r, 0x0043u, 0u);                    /* 0x006F74..0x006F80 */

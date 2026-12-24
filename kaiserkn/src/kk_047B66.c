@@ -1,68 +1,6 @@
 /* ROM 0x047B66: set up scroll-band buffers (0x415034/0x415474) and tables at A2, expand perspective strip table at *(A2-8) via Kk_047D46, and queue initial tilemap DMA strips via 0x002C68. */
 #include "kk_auto.h"
 
-/* ROM 0x002C68: allocate free task slot in A5-0x28C (16 x 0x12 bytes) with handler 0x002DAA, param D0, and A0/A1 pointers. */
-static int sKk_002C68(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint32_t saved_a0 = r->a[0];
-    uint32_t saved_a1 = r->a[1];
-    uint32_t a0 = a5 - 0x028Cu;                                    /* 0x002C9A lea.l -$28c(a5),a0 */
-    uint16_t d1w = 0x000Fu;                                        /* 0x002C9E moveq #$f,d1 */
-    int found = 0;
-
-    push_long(m, r, saved_a1);                                     /* 0x002C94 movem.l a0-a1,-(a7) */
-    push_long(m, r, saved_a0);
-    push_long(m, r, 0x00002C6Au);                                  /* 0x002C68 bsr.b $2c92 / 0x002C98 */
-    r->a[7] += 4u;                                                 /* 0x002CAC rts */
-
-    for (;;) {
-        if (rd32(m, a0) == 0u) {                                   /* 0x002CA0..0x002CA2 tst.l (a0) ; beq.b $2cac */
-            found = 1;
-            break;
-        }
-        a0 += 0x12u;                                               /* 0x002CA4 lea.l $12(a0),a0 */
-        d1w = (uint16_t)(d1w - 1u);                                /* 0x002CA8 dbra d1,$2ca0 */
-        if (d1w == 0xFFFFu) {
-            break;
-        }
-    }
-
-    if (!found) {                                                  /* 0x002C6A bne.b $2c8c */
-        /* 0x002C8C */
-        r->d[1] = d1w;
-        r->a[0] = rd32(m, r->a[7]);
-        r->a[1] = rd32(m, r->a[7] + 4u);
-        r->a[7] += 8u;
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    wr32(m, a0 + 6u, r->d[0]);                                     /* 0x002C70 move.l d0,$6(a0) */
-    wr32(m, a0 + 0x0Au, rd32(m, r->a[7]));                         /* 0x002C74 move.l (a7),$a(a0) */
-    wr32(m, a0 + 0x0Eu, rd32(m, r->a[7] + 4u));                    /* 0x002C78 move.l $4(a7),$e(a0) */
-
-    push_long(m, r, 0x00002C80u);                                  /* 0x002C7E bsr.b $2cae */
-    a0 += 4u;                                                      /* 0x002CAE addq.l #$4,a0 */
-    d1w = (uint16_t)(rd16(m, a5 - 0x016Cu) + 1u);                  /* 0x002CB0..0x002CB4 */
-    if (d1w == 0u) {                                               /* 0x002CB6 bne.b $2cba */
-        /* 0x002CB8 (not run in this copy, not counted here: validated in another file) */
-        d1w = 1u;
-    }
-    wr16(m, a5 - 0x016Cu, d1w);                                    /* 0x002CBA move.w d1,-$16c(a5) */
-    wr16(m, a0, d1w);                                              /* 0x002CBE move.w d1,(a0) */
-    r->a[7] += 4u;                                                 /* 0x002CC0 rts */
-
-    wr32(m, a0 - 4u, 0x00002DAAu);                                 /* 0x002C6C..0x002C80 */
-    r->d[1] = 0u;                                                  /* 0x002C84 moveq #0,d1 */
-    r->a[0] = a0;
-    r->a[7] += 4u;                                                 /* 0x002C86 addq.w #$4,a7 */
-    r->a[1] = rd32(m, r->a[7]);                                    /* 0x002C88 movea.l (a7)+,a1 */
-    r->a[7] += 4u;
-    r->a[7] += 4u;                                                 /* 0x002C8A rts */
-    return 0;
-}
-
 int Kk_047B66(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -290,13 +228,13 @@ int Kk_047B66(const f3mem_t *m, f3regs_t *r)
     r->a[0] = rd32(m, a2) + (uint32_t)((int32_t)(int16_t)d2w * 2); /* 0x047CFC..0x047D02 */
     r->a[1] = rd32(m, a2 + 8u) - 0x20u + (uint32_t)((int32_t)(int16_t)d6w * 2); /* 0x047CFE..0x047D06 */
     push_long(m, r, 0x00047D0Eu);                                  /* 0x047D0A jsr $2c68.w */
-    sKk_002C68(m, r);
+    if (Kk_002C68(m, r) < 0) return -1;
 
     r->d[0] = 0x00010000u | d3w;                                   /* 0x047D0E..0x047D12 */
     r->a[0] = rd32(m, a2 + 4u) + (uint32_t)((int32_t)(int16_t)d2w * 2); /* 0x047D14..0x047D1C */
     r->a[1] = rd32(m, a2 + 0x0Cu) - 0x20u + (uint32_t)((int32_t)(int16_t)d6w * 2); /* 0x047D18..0x047D20 */
     push_long(m, r, 0x00047D28u);                                  /* 0x047D24 jsr $2c68.w */
-    sKk_002C68(m, r);
+    if (Kk_002C68(m, r) < 0) return -1;
 
     r->pc = rd32(m, r->a[7]); r->a[7] += 4u;  /* 0x047D28 rts */
     return 0;

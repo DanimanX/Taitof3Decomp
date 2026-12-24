@@ -30,65 +30,6 @@ static int kk_007434(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-static int kk_0077F0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a0 = r->a[0];
-    uint32_t a1 = r->a[1];
-    uint32_t d0 = rd32(m, rd32(m, a2 + 0x6Cu) + 4u);                /* 0x0077F0 move.l ([$6c,a2],$4),d0 */
-    uint32_t d1 = r->d[1];
-    int32_t diff = (int32_t)d0 - (int32_t)rd32(m, a2 + 4u);         /* 0x0077F8 cmp.l $4(a2),d0 */
-    if (!((int32_t)d0 > (int32_t)rd32(m, a2 + 4u))) {               /* 0x0077FC bgt.b $780c */
-        (void)diff;
-        a1 = a0;                                                    /* 0x0077FE movea.l a0,a1 */
-    }
-    d0 = 7u;                                                        /* 0x00780C moveq #$7,d0 */
-    a0 = rd32(m, a2 + 0x70u);                                       /* 0x00780E movea.l $70(a2),a0 */
-    if ((rd8(m, a2) & 0x80u) != 0u) {                               /* 0x007812 btst.b #$7,$0(a2) / 0x007818 beq.b $781e */
-        d0 = (d0 & 0xFFFF0000u) | 0x000Bu;                          /* 0x00781A move.w #$b,d0 */
-    }
-    for (;;) {
-        uint8_t b = (uint8_t)((~rd8(m, a0)) & 0x0Fu);               /* 0x00781E move.b (a0),d1 / 0x007820 not.b d1 / 0x007822 andi.b #$f,d1 */
-        d1 = (d1 & 0xFFFFFF00u) | b;
-        if (b == rd8(m, a1)) {                                      /* 0x007826 cmp.b (a1),d1 / 0x007828 beq.b $7834 */
-            break;
-        }
-        a0 += 1u;                                                   /* 0x00782A adda.w #$1,a0 */
-        uint16_t cnt = (uint16_t)((d0 & 0xFFFFu) - 1u);             /* 0x00782E dbra d0,$781e */
-        d0 = (d0 & 0xFFFF0000u) | cnt;
-        if (cnt == 0xFFFFu) {
-            r->d[0] = d0; r->d[1] = d1; r->a[0] = a0; r->a[1] = a1;
-            r->a[7] += 4u;                                          /* 0x007832 rts */
-            return 0;
-        }
-    }
-    for (;;) {
-        a0 += 1u;                                                   /* 0x007834/0x007854 adda.w #$1,a0 */
-        a1 += 1u;                                                   /* 0x007838/0x007858 adda.w #$1,a1 */
-        d0 = 9u;                                                    /* 0x00783C/0x00785C moveq #$9,d0 */
-        if ((int8_t)rd8(m, a1) < 0) {                               /* 0x00785E tst.b (a1) / 0x007860 bpl.b $783e */
-            r->d[0] = d0; r->d[1] = d1; r->a[0] = a0; r->a[1] = a1;
-            r->a[7] += 4u;                                          /* 0x007862 rts */
-            return 0;
-        }
-        for (;;) {
-            uint8_t b = (uint8_t)((~rd8(m, a0)) & 0x0Fu);           /* 0x00783E move.b (a0),d1 / 0x007840 not.b d1 / 0x007842 andi.b #$f,d1 */
-            d1 = (d1 & 0xFFFFFF00u) | b;
-            if (b == rd8(m, a1)) {                                  /* 0x007846 cmp.b (a1),d1 / 0x007848 beq.b $7854 */
-                break;
-            }
-            a0 += 1u;                                               /* 0x00784A adda.w #$1,a0 */
-            uint16_t cnt = (uint16_t)((d0 & 0xFFFFu) - 1u);         /* 0x00784E dbra d0,$783e */
-            d0 = (d0 & 0xFFFF0000u) | cnt;
-            if (cnt == 0xFFFFu) {
-                r->d[0] = d0; r->d[1] = d1; r->a[0] = a0; r->a[1] = a1;
-                r->a[7] += 4u;                                      /* 0x007852 rts */
-                return 0;
-            }
-        }
-    }
-}
-
 int Kk_006DC0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -106,7 +47,7 @@ int Kk_006DC0(const f3mem_t *m, f3regs_t *r)
                     r->a[0] = 0x006AFFu;                            /* 0x006DDE lea.l $6aff(pc),a0 */
                     r->a[1] = 0x006B04u;                            /* 0x006DE2 lea.l $6b04(pc),a1 */
                     push_long(m, r, 0x006DEAu);                     /* 0x006DE6 jsr $77f0(pc) */
-                    kk_0077F0(m, r);
+                    Kk_0077F0(m, r);
                     if ((int16_t)(r->d[0] & 0xFFFFu) >= 0) {        /* 0x006DEA tst.w d0 / 0x006DEC bmi.b $6dfc */
                         wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) | 0x20u)); /* 0x006DEE bset.b #$5,$1(a2) */
                         wr16(m, a2 + 0x58u, 0x0046u);               /* 0x006DF4 move.w #$46,$58(a2) */
@@ -127,7 +68,7 @@ int Kk_006DC0(const f3mem_t *m, f3regs_t *r)
             r->a[0] = 0x006ACFu;                                    /* 0x006E0E lea.l $6acf(pc),a0 */
             r->a[1] = 0x006AD3u;                                    /* 0x006E12 lea.l $6ad3(pc),a1 */
             push_long(m, r, 0x006E1Au);                             /* 0x006E16 jsr $77f0(pc) */
-            kk_0077F0(m, r);
+            Kk_0077F0(m, r);
             if ((int16_t)(r->d[0] & 0xFFFFu) >= 0) {                /* 0x006E1A tst.w d0 / 0x006E1C bmi.b $6e34 */
                 wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) | 0x20u)); /* 0x006E1E bset.b #$5,$1(a2) */
                 wr16(m, a2 + 0x58u, 0x002Eu);                       /* 0x006E24 move.w #$2e,$58(a2) */
@@ -151,7 +92,7 @@ int Kk_006DC0(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x006AD3u;                                            /* 0x006E3E lea.l $6ad3(pc),a0 */
     r->a[1] = 0x006ACFu;                                            /* 0x006E42 lea.l $6acf(pc),a1 */
     push_long(m, r, 0x006E4Au);                                     /* 0x006E46 jsr $77f0(pc) */
-    kk_0077F0(m, r);
+    Kk_0077F0(m, r);
     if ((int16_t)(r->d[0] & 0xFFFFu) < 0) {                         /* 0x006E4A tst.w d0 / 0x006E4C bmi.w $6a6e */
         r->a[7] += 4u;                                              /* 0x006A6E rts */
         return 0;

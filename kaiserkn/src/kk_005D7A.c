@@ -5,12 +5,9 @@
 /* ROM 0x000C34: replace the task `id` by a fresh one (0x000B56, then 0x000C3E). */
 static int respawn_task(const f3mem_t *m, f3regs_t *r)
 {
-    push_word(m, r, rd16(m, r->a[7] + 4u));                     /* 0x000C34 */
-    push_long(m, r, 0x000C3Cu);                                 /* 0x000C38 */
-    if (Kk_000B56(m, r) < 0)
-        return -1;
-    r->a[7] += 2u;                                              /* 0x000C3C */
-    return Kk_000C3E(m, r);
+    r->pc = 0x000C34u;
+    if (Kk_000C34(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_005D7A(const f3mem_t *m, f3regs_t *r)

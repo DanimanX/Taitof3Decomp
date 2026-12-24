@@ -28,47 +28,6 @@ static int helper_04DAD0(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x04DAF6: step strip frame delay/counter at A2+4. */
-static int helper_04DAF6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a1 = r->a[2] + 4u;                                    /* 0x04DAF6 lea.l $4(a2),a1 */
-    uint32_t a6 = r->a[6];
-    uint16_t w, d0w, d1w;
-    uint8_t b;
-
-    r->a[1] = a1;
-    w = rd16(m, a1 + 2u);                                          /* 0x04DAFA tst.w $2(a1) */
-    if (w != 0u) {                                                 /* 0x04DAFE bne.b $4db24 */
-        /* 0x04DB24 (not run in this copy, not counted here: validated in another file) */
-        wr16(m, a1 + 2u, (uint16_t)(w - 1u));
-        r->d[0] = 0xFFFFFFFFu;
-        r->a[7] += 4u;
-        return 0;
-    }
-    b = (uint8_t)(rd8(m, a1 + 4u) - 1u);                           /* 0x04DB00 subq.b #$1,$4(a1) */
-    wr8(m, a1 + 4u, b);
-    if (b != 0u) {                                                 /* 0x04DB04 bne.b $4db22 */
-        r->a[7] += 4u;                                             /* 0x04DB22 rts */
-        return 0;
-    }
-    /* 0x04DB06 (not run in this copy, not counted here: validated in another file) */
-    d0w = rd16(m, a1);
-    d1w = rd16(m, a6 + (int32_t)(int16_t)d0w + 2);
-    if ((d1w & 0x8000u) != 0u) {
-        d1w = (uint16_t)(d1w + d1w);
-        d0w = (uint16_t)(d0w + d1w);
-        d1w = rd16(m, a6 + (int32_t)(int16_t)d0w + 2);
-    }
-    d1w = (uint16_t)(int16_t)(int8_t)(d1w & 0xFFu);
-    r->d[1] = set_word(r->d[1], d1w);
-    wr8(m, a1 + 4u, (uint8_t)(d1w & 0xFFu));
-    d0w = (uint16_t)(d0w + 2u);
-    wr16(m, a1, d0w);
-    r->d[0] = 0u;
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* ROM 0x04E2DC: clip visible strip column range [d0..d1] against [A2+0x0A..A2+0x0C] and enqueue via Kk_00407A. */
 static int helper_04E2DC(const f3mem_t *m, f3regs_t *r, uint16_t d0w, uint16_t d1w)
 {
@@ -173,7 +132,7 @@ int Kk_04E3BA(const f3mem_t *m, f3regs_t *r)
     }
 
     push_long(m, r, 0x0004E3DAu);                                  /* 0x04E3D6 jsr $4daf6(pc) */
-    rc = helper_04DAF6(m, r);
+    rc = Kk_04DAF6(m, r);
     if (rc < 0) {
         return rc;
     }

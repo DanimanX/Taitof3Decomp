@@ -1,78 +1,6 @@
 /* ROM 0x010CAE: run fighter state 0x1B (table 0x0103E2): check AI via 0x006A32, branch to 0x0103D4 or play sound 0xAF and tail-jump to 0x005BF0. */
 #include "kk_auto.h"
 
-/* ROM 0x005BF0: initialize fighter special/hold state A2 and loop until cancelled/released, exiting via jmp ($78(A2)). */
-static int sKk_005BF0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-
-    push_long(m, r, 0x00005BF4u);                                  /* 0x005BF0 jsr $66d0(pc) */
-    if (Kk_0066D0(m, r) < 0) {
-        return -1;
-    }
-
-    push_long(m, r, 0x00005BF8u);                                  /* 0x005BF4 jsr $76f0(pc) */
-    if (Kk_0076F0(m, r) < 0) {
-        return -1;
-    }
-
-    wr32(m, a2 + 0x34u, 0u);                                       /* 0x005BF8 clr.l $34(a2) */
-    wr32(m, a2 + 0x38u, 0u);                                       /* 0x005BFC clr.l $38(a2) */
-    wr32(m, a2 + 0x3Cu, 0u);                                       /* 0x005C00 clr.l $3c(a2) */
-    wr32(m, a2 + 0x40u, 0u);                                       /* 0x005C04 clr.l $40(a2) */
-    wr16(m, a2 + 0x62u, 0u);                                       /* 0x005C08 clr.w $62(a2) */
-    wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005C0C move.w #$b,$10(a2) */
-    wr16(m, a2 + 0x54u, 0u);                                       /* 0x005C12 clr.w $54(a2) */
-    r->d[7] = rd32(m, a2 + 0x66u) & 0x70700707u;                   /* 0x005C16..0x005C1A move.l $66(a2),d7 ; andi.l #$70700707,d7 */
-
-    for (;;) {
-        if (rd16(m, a2 + 0x5Eu) != 0u) {                           /* 0x005C20..0x005C24 tst.w $5e(a2) ; bne.b $5c4c */
-            break;
-        }
-        /* 0x005C26 */
-        if ((uint16_t)r->d[6] == 0u &&
-            rd32(m, r->a[4] + 0x0Cu) == 0u &&
-            (int16_t)rd16(m, a2 + 0x62u) < 2) {
-            push_long(m, r, r->d[7]);
-            push_long(m, r, 0x00005C40u);
-            if (Kk_006A32(m, r) < 0) {
-                return -1;
-            }
-            r->d[7] = rd32(m, r->a[7]);
-            r->a[7] += 4u;
-            if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {
-                break;
-            }
-        }
-        push_long(m, r, 0x00005C72u);
-        r->pc = 0x0066DEu;
-        if (Kk_0066DE(m, r) < 0) {
-            return -1;
-        }
-        if (r->pc == 0x000A86u) return 0;                      /* yielded: the task resumes at 0x005C72 */
-        if (rd8(m, a5 + 0x139Au) == 0u && rd8(m, r->a[4] + 6u) != 0u) {
-            if ((rd8(m, a2 + 1u) & 0x20u) != 0u) {
-                break;
-            }
-            r->d[0] = rd32(m, a2 + 0x66u) & 0x70700707u;
-            if (r->d[0] == r->d[7]) {
-                r->a[0] = rd32(m, a2 + 0x78u);
-                return 0;
-            }
-        }
-    }
-
-    wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x20u));          /* 0x005C4C bclr.b #$5,$1(a2) */
-    wr16(m, a2 + 0x9Au, 0u);                                       /* 0x005C52 clr.w $9a(a2) */
-    if ((rd8(m, a2) & 0x40u) != 0u) {                              /* 0x005C56..0x005C5C btst.b #$6,$0(a2) ; beq.b $5c64 */
-        wr16(m, a2 + 0x9Au, 0x0032u);                              /* 0x005C5E move.w #$32,$9a(a2) */
-    }
-    wr16(m, a2 + 0x5Eu, 0u);                                       /* 0x005C64 clr.w $5e(a2) */
-    r->a[0] = rd32(m, a2 + 0x78u);                                 /* 0x005C68 movea.l $78(a2),a0 */
-    { r->pc = r->a[0]; return 0; }                              /* 0x005C6C jmp (a0) (stack untouched) */
-}
-
 int Kk_010CAE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -97,5 +25,5 @@ int Kk_010CAE(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 
     wr16(m, a2 + 0x5Au, 0x002Eu);                                  /* 0x010CD6 move.w #$2e,$5a(a2) */
-    return sKk_005BF0(m, r);                                       /* 0x010CDC jmp $5bf0.w */
+    return (r->pc = 0x005BF0u, Kk_005BF0(m, r));                                       /* 0x010CDC jmp $5bf0.w */
 }

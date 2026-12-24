@@ -18,12 +18,9 @@ static int step_0066DE(const f3mem_t *m, f3regs_t *r, uint32_t ret)
 /* ROM 0x000C34: replace the opponent's task by ID, then allocate its slot. */
 static int replace_task(const f3mem_t *m, f3regs_t *r)
 {
-    push_word(m, r, rd16(m, r->a[7] + 4u));   /* 0x000C34 */
-    push_long(m, r, 0x000C3Cu);              /* 0x000C38 */
-    if (Kk_000B56(m, r) != 0)
-        return -1;
-    r->a[7] += 2u;                          /* 0x000C3C */
-    return Kk_000C3E(m, r);                  /* 0x000C3E */
+    r->pc = 0x000C34u;
+    if (Kk_000C34(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_0162BC(const f3mem_t *m, f3regs_t *r)

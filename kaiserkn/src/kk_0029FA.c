@@ -28,22 +28,6 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     return found ? 0 : 1;
 }
 
-/* ROM 0x002CAE: advance A0 by 4 and store next non-zero DMA sequence ID (A5-0x16C) at (A0). */
-static int sKk_002CAE(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d1_w = (uint16_t)(rd16(m, a5 - 0x016Cu) + 1u);        /* 0x002CB0..0x002CB4 */
-    r->a[0] += 4u;                                                 /* 0x002CAE addq.l #$4,a0 */
-    if (d1_w == 0u) {                                              /* 0x002CB6 bne.b $2cba */
-        d1_w = 1u;                                                 /* 0x002CB8 moveq #$1,d1 */
-    }
-    r->d[1] = d1_w;
-    wr16(m, a5 - 0x016Cu, d1_w);                                   /* 0x002CBA move.w d1,-$16c(a5) */
-    wr16(m, r->a[0], d1_w);                                        /* 0x002CBE move.w d1,(a0) */
-    r->a[7] += 4u;                                                 /* 0x002CC0 rts */
-    return 0;
-}
-
 /* ROM 0x002D8A: queue an unpacked-RGB palette upload (handler 0x002EF4) from A0 to A1, count D0; returns 0 on success (Z=1). */
 static int sKk_002D8A(const f3mem_t *m, f3regs_t *r)
 {
@@ -62,7 +46,7 @@ static int sKk_002D8A(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[0] + 0xAu, rd32(m, r->a[7] + 0u));                /* 0x002C74 move.l (a7),$a(a0) */
     wr32(m, r->a[0] + 0xEu, rd32(m, r->a[7] + 4u));                /* 0x002C78 move.l $4(a7),$e(a0) */
     push_long(m, r, 0x00002C80u);                                  /* 0x002C7E bsr.b $2cae */
-    sKk_002CAE(m, r);
+    Kk_002CAE(m, r);
     wr32(m, r->a[0] - 4u, r->a[1]);                                /* 0x002C80 move.l a1,-$4(a0) */
     r->d[1] = 0u;                                                  /* 0x002C84 moveq #$0,d1 */
     r->a[1] = rd32(m, r->a[7] + 4u);                               /* 0x002C86..0x002C88 */

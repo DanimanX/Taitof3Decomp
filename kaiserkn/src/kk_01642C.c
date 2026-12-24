@@ -1,21 +1,6 @@
 /* ROM 0x01642C: throw 0x0162BC, script event 2 on the ground: spark, screen shake, hit effect, knock-down timer */
 #include "kk_auto.h"
 
-/* 0x04D7D6: spark effect of kind D0 at x = D1: sound 0x1ED (0x096D0A plays it only when 0x1398 or
- * 0x3156 of A5 allow it), then falls into 0x04D7E2 */
-static int spark(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 0x01EDu);                                          /* 0x04D7D6 move.w #$1ed, -(a7) */
-    push_long(m, r, 0x04D7E0u);                                        /* 0x04D7DA jsr $96d0a.l */
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) != 0u || (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) {
-        if (Kk_096D1A(m, r) < 0) return -1;
-    } else {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-    }
-    r->a[7] += 2u;                                                     /* 0x04D7E0 addq.l #$2, a7 */
-    return Kk_04D7E2(m, r);
-}
-
 int Kk_01642C(const f3mem_t *m, f3regs_t *r)
 {
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[2] + 0x0Cu);            /* 0x01642C move.b $c(a2), d0 */
@@ -37,7 +22,7 @@ int Kk_01642C(const f3mem_t *m, f3regs_t *r)
     r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 0xAEu));                  /* 0x016462 move.w $ae(a2), d1 */
     push_long(m, r, r->a[1]);                                          /* 0x016466 movem.l a1, -(a7) */
     push_long(m, r, 0x016470u);                                        /* 0x01646A jsr $4d7d6.l */
-    if (spark(m, r) < 0) return -1;
+    if (Kk_04D7D6(m, r) < 0) return -1;
     r->a[0] = r->a[4];                                                 /* 0x016470 movea.l a4, a0 */
     r->a[1] = rd32(m, r->a[2] + 0x6Cu);                                     /* 0x016472 movea.l $6c(a2), a1 */
     push_long(m, r, 0x01647Cu);                                        /* 0x016476 jsr $3cf3e.l */

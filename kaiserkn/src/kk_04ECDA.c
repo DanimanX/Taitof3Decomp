@@ -1,44 +1,6 @@
 /* ROM 0x04ECDA: conditional branch entry of bird/creature initializer (Z=1 -> 0x04EEB2 glide-right init, Z=0 -> 0x04ECDE target-hover init) and first tick. */
 #include "kk_auto.h"
 
-/* ROM 0x04F0A0: draw object A2 sprite using frame table at 0x04ECB6 and tail-call Kk_003E3C. */
-static int sKk_04F0A0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-    uint32_t a3 = rd32(m, a2 - 8u);                                /* 0x04F0A0 movea.l -$8(a2),a3 */
-    uint16_t d2w = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, a5 - 0x7EC4u)); /* 0x04F0A4..0x04F0A8 */
-    uint16_t d0w = (uint16_t)(d2w + 0x0030u);                      /* 0x04F0AC..0x04F0AE */
-    uint16_t d3w, d5w;
-
-    r->a[3] = a3;
-    r->d[2] = set_word(r->d[2], d2w);
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w > 0x01A0u) {                                           /* 0x04F0B2..0x04F0B6 cmpi.w #$1a0,d0 ; bhi.b $4f0f6 */
-        /* 0x04F0F6 (not run in this copy, not counted here: validated in another file) */
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    d3w = rd16(m, a2 + 8u);                                        /* 0x04F0B8 move.w $8(a2),d3 */
-    if ((int16_t)d3w < 0x0060) {                                   /* 0x04F0BC..0x04F0C0 cmpi.w #$60,d3 ; bge.b $4f0c6 */
-        /* 0x04F0C2 (not run in this copy, not counted here: validated in another file) */
-        d3w = 0x0060u;
-    }
-    d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));                 /* 0x04F0C6 sub.w -$7ecc(a5),d3 */
-    r->d[3] = set_word(r->d[3], d3w);
-    r->d[4] = (uint32_t)rd16(m, a3 + 2u);                          /* 0x04F0CA..0x04F0CC moveq #$0,d4 ; move.w $2(a3),d4 */
-    d5w = rd16(m, a3 + 4u);                                        /* 0x04F0D0 move.w $4(a3),d5 */
-    if (rd8(m, a2 + 0x1Du) != 0u) {                                /* 0x04F0D4..0x04F0D8 tst.b $1d(a2) ; beq.b $4f0de */
-        d5w ^= 0x0100u;                                            /* 0x04F0DA bchg.b #$8,d5 */
-    }
-    r->d[5] = set_word(r->d[5], d5w);
-    d0w = (uint16_t)((rd16(m, a2 + 2u) >> 8) & 3u);                /* 0x04F0DE..0x04F0E4 */
-    d0w = (uint16_t)(rd16(m, 0x0004ECB6u + (uint32_t)d0w * 2u) + rd16(m, a3)); /* 0x04F0E8..0x04F0EE */
-    r->d[0] = set_word(r->d[0], d0w);
-    return Kk_003E3C(m, r);                                        /* 0x04F0F0 jmp $3e3c.l */
-}
-
 /* 0x04F0F8 (not run in this copy, not counted here: validated in another file): draw falling/flapping object variant. */
 static int sKk_04F0F8(const f3mem_t *m, f3regs_t *r, int add1)
 {
@@ -107,7 +69,7 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
 
         if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                   /* 0x04EEE2..0x04EEE8 btst.b #$0,$13a9(a5) ; bne.w $4f0a0 */
             /* 0x04F0A0 (not run in this copy, not counted here: validated in another file) */
-            return sKk_04F0A0(m, r);
+            return Kk_04F0A0(m, r);
         }
 
         /* 0x04EEEC..0x04EF00: $4(a2) == 0x1C0 < 0x260, always continues to 0x04EF04 */
@@ -124,7 +86,7 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
         wr16(m, a2 + 8u, d0w);                                     /* 0x04EF38 move.w d0,$8(a2) */
         r->d[0] = (d0 & 0xFFFF0000u) | d0w;
         r->d[1] = d1;
-        return sKk_04F0A0(m, r);                                   /* 0x04EF3C bra.w $4f0a0 */
+        return Kk_04F0A0(m, r);                                   /* 0x04EF3C bra.w $4f0a0 */
     }
 
     wr16(m, a2 + 4u, 0x0224u);                                     /* 0x04ECDE move.w #$224,$4(a2) */
@@ -178,7 +140,7 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
         /* 0x04F0A0 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], d0w);
         r->d[1] = set_word(r->d[1], d1w);
-        return sKk_04F0A0(m, r);
+        return Kk_04F0A0(m, r);
     }
 
     wr16(m, a2 + 0u, 0x003Au);                                     /* 0x04ED58 subq.w #$1,(a2) (0x3B -> 0x3A >= 0) */
@@ -198,5 +160,5 @@ int Kk_04ECDA(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = d0;
     r->d[1] = d1;
-    return sKk_04F0A0(m, r);                                       /* 0x04ED96 bra.w $4f0a0 */
+    return Kk_04F0A0(m, r);                                       /* 0x04ED96 bra.w $4f0a0 */
 }

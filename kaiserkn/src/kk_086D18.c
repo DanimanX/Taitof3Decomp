@@ -8,115 +8,6 @@ static void yield_one(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
     r->pc = 0x000A86u;
 }
 
-static void sKk_096C5C(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
-                       uint32_t a1, uint16_t *d1_w)
-{
-    uint32_t a2 = r->a[5] + 0x76A2u;                               /* 0x096C5C lea.l $76a2(a5), a2 */
-    uint16_t cnt;
-
-    push_long(m, r, ret_pc);
-    cnt = (uint16_t)rd8(m, a2);                                    /* 0x096C62 move.b (a2)+, d0 */
-    a2 += 1u;
-    wr8(m, a1 + (uint32_t)(int32_t)(int16_t)(*d1_w), (uint8_t)cnt);/* 0x096C64 move.b d0, (a1, d1.w) */
-    cnt = (uint16_t)(cnt - 1u);                                    /* 0x096C68 subq.w #$1, d0 */
-    for (;;) {
-        *d1_w = (uint16_t)((*d1_w + 1u) & 0x03FFu);                /* 0x096C70..0x096C72 */
-        if (cnt == 0u) {                                           /* 0x096C76 dbra d0, $96c6c */
-            break;
-        }
-        cnt -= 1u;
-        wr8(m, a1 + (uint32_t)(int32_t)(int16_t)(*d1_w), rd8(m, a2)); /* 0x096C6C */
-        a2 += 1u;
-    }
-    r->a[7] += 4u;                                                 /* 0x096C7A rts */
-}
-
-/* 0x096ED4: dispatch sound stop/cancel command (SP+4). */
-static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint32_t sp = r->a[7];
-    uint16_t arg_id, d1_w, disp;
-    uint32_t a1, a0, a2, a3;
-    uint8_t kind;
-
-    r->a[7] = sp - 28u;                                            /* 0x096ED4 movem.l d0-d2/a0-a3, -(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->d[1]);
-    wr32(m, r->a[7] + 8u, r->d[2]);
-    wr32(m, r->a[7] + 12u, r->a[0]);
-    wr32(m, r->a[7] + 16u, r->a[1]);
-    wr32(m, r->a[7] + 20u, r->a[2]);
-    wr32(m, r->a[7] + 24u, r->a[3]);
-
-    arg_id = rd16(m, r->a[7] + 0x20u);                             /* 0x096ED8 move.w $20(a7), d0 */
-    a1 = 0x00C00000u;                                              /* 0x096EDC lea.l $c00000.l, a1 */
-    d1_w = (uint16_t)(rd16(m, a1 + 0x0480u) >> 1);                 /* 0x096EE2..0x096EE6 */
-    a0 = rd32(m, a5 + 0x761Cu);                                    /* 0x096EE8 movea.l $761c(a5), a0 */
-    a0 = rd32(m, a0 + (uint32_t)((int32_t)(int16_t)arg_id * 4));   /* 0x096EEC movea.l (a0, d0.w*4), a0 */
-    kind = rd8(m, a0);                                             /* 0x096EF2 move.b (a0)+, d0 */
-    a0 += 1u;
-    disp = rd16(m, 0x00096F0Cu + (uint32_t)kind * 2u);             /* 0x096EF4 move.w $96f0c(pc, d0.w*2), d0 */
-
-    push_long(m, r, 0x00096F00u);                                  /* 0x096EFC jsr $96f0c(pc, d0.w) */
-    switch ((uint32_t)(0x00096F0Cu + (int32_t)(int16_t)disp)) {
-    case 0x00096F16u: {
-        uint8_t ch = (uint8_t)(rd8(m, a0) & 0x7Fu);
-        uint8_t active = rd8(m, a5 + 0x7622u + (uint32_t)ch);
-        if (active != 0u) {
-            wr8(m, a5 + 0x7622u + (uint32_t)ch, 0u);
-            a2 = a5 + 0x76A2u;
-            wr16(m, a2, 0x0486u);
-            wr8(m, a2 + 2u, active);
-            wr8(m, a2 + 3u, 0u);
-            sKk_096C5C(m, r, 0x00096F3Eu, a1, &d1_w);
-            a2 = a5 + 0x76A2u;
-            wr16(m, a2, 0x0382u);
-            wr8(m, a2 + 2u, active);
-            sKk_096C5C(m, r, 0x00096F4Cu, a1, &d1_w);
-        }
-        break;
-    }
-    case 0x00096F4Eu: {
-        uint16_t idx = (uint16_t)((((uint16_t)rd8(m, a0) - 1u) << 3) & 0xFFFFu);
-        uint8_t lo = (uint8_t)((idx & 0xFFu) + rd8(m, a0 + 2u));
-        int16_t sidx = (int16_t)((idx & 0xFF00u) | lo);
-        a3 = a5 + 0x7C0Eu + (uint32_t)(sidx * 2);
-        if (rd16(m, a3) != 0u) {
-            uint8_t val;
-            a2 = a5 + 0x7BFFu + (uint32_t)sidx;
-            val = rd8(m, a2);
-            if (val != 0u) {
-                wr16(m, a3, 0u);
-                wr8(m, a2, 0u);
-                a2 = a5 + 0x76A2u;
-                wr16(m, a2, 0x058Fu);
-                wr8(m, a2 + 2u, rd8(m, a0));
-                wr8(m, a2 + 3u, rd8(m, a0 + 2u));
-                wr8(m, a2 + 4u, val);
-                sKk_096C5C(m, r, 0x00096F88u, a1, &d1_w);
-            }
-        }
-        break;
-    }
-    default:
-        break;
-    }
-    r->a[7] += 4u;
-    d1_w = (uint16_t)(d1_w + d1_w);                                /* 0x096F00 add.w d1, d1 */
-    wr16(m, a1 + 0x0480u, d1_w);                                   /* 0x096F02 move.w d1, $480(a1) */
-
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x096F06 movem.l (a7)+ */
-    r->d[1] = rd32(m, r->a[7] + 4u);
-    r->d[2] = rd32(m, r->a[7] + 8u);
-    r->a[0] = rd32(m, r->a[7] + 12u);
-    r->a[1] = rd32(m, r->a[7] + 16u);
-    r->a[2] = rd32(m, r->a[7] + 20u);
-    r->a[3] = rd32(m, r->a[7] + 24u);
-    r->a[7] = sp + 4u;                                             /* 0x096F0A rts */
-    return 0;
-}
-
 /* 0x00262A: clear three tile layers and reset line tables. */
 static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
 {
@@ -175,35 +66,9 @@ static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x000CD2: deactivate matching tasks via 0x000B56 (yielding at 0x000A86 if current slot >= 0), else allocate via Kk_000CDC. */
 static int sKk_000CD2(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp_cd2 = r->a[7];
-    uint16_t id = rd16(m, sp_cd2 + 4u);
-    uint32_t a6, sp_b56;
-
-    push_word(m, r, id);                                           /* 0x000CD2 move.w $4(a7), -(a7) */
-    push_long(m, r, 0x00000CDAu);                                  /* 0x000CD6 jsr $b56(pc) */
-    sp_b56 = r->a[7];
-    r->a[7] = sp_b56 - 8u;                                         /* 0x000B56 movem.l d0/a6, -(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->a[6]);
-    for (a6 = 0x00408162u; a6 < 0x0040E162u; a6 += 0x200u) {       /* 0x000B5E..0x000B7A */
-        if (rd16(m, a6) != 0u && rd16(m, a6 + 6u) == id) {         /* 0x000B64..0x000B6C */
-            wr16(m, a6, 0u);                                       /* 0x000B6E */
-        }
-    }
-    a6 = rd32(m, 0x0040E162u);                                     /* 0x000B7C */
-    if ((int16_t)rd16(m, a6 - 2u) >= 0) {                          /* 0x000B82..0x000B8A */
-        r->d[0] = rd32(m, r->a[7] + 0u);                           /* 0x000B86 movem.l (a7)+ */
-        r->a[6] = rd32(m, r->a[7] + 4u);
-        r->a[7] = sp_b56;
-        wr16(m, r->a[7] + 4u, 1u);                                 /* 0x000B8E move.w #1, $4(a7) */
-        r->pc = 0x000A86u;                                         /* 0x000B94 bra.w $a86 */
-        return 1;
-    }
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x000B86 movem.l (a7)+ */
-    r->a[6] = rd32(m, r->a[7] + 4u);
-    r->a[7] = sp_b56 + 4u;                                         /* 0x000B8C rts */
-    r->a[7] += 2u;                                                 /* 0x000CDA addq.l #$2, a7 */
-    return Kk_000CDC(m, r);                                        /* 0x000CDC fallthrough */
+    r->pc = 0x000CD2u;
+    if (Kk_000CD2(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
 static int spawn_screen(const f3mem_t *m, f3regs_t *r, uint32_t fn,
@@ -241,7 +106,7 @@ int Kk_086D18(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
-    case 0x096ED4u: { if (sKk_096ED4(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
+    case 0x096ED4u: { if (Kk_096ED4(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0u:
     case 0x086D18u:
         goto L_086D18;
@@ -417,7 +282,7 @@ L_086E18:
 L_086E3A:
     push_word(m, r, 0x0211u);                                      /* 0x086E3A move.w #$211, -(a7) */
     push_long(m, r, 0x00086E44u);                                  /* 0x086E3E jsr $96ed4.l */
-    if (sKk_096ED4(m, r) < 0) {
+    if (Kk_096ED4(m, r) < 0) {
         return -1;
     }
     r->a[7] += 2u;                                                 /* 0x086E44 addq.l #$2, a7 */

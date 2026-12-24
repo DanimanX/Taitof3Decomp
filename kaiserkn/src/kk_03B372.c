@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_03B372(const f3mem_t *m, f3regs_t *r)
 {
     int borrow;
@@ -53,7 +45,7 @@ L_03B390:
     push_long(m, r, 0x03B3BCu);                                        /* 0x03B3B6 jsr $2a770.l */
     if (Kk_02A770(m, r) < 0) return -1;
     push_long(m, r, 0x03B3C2u);                                        /* 0x03B3BC jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B3C2:
     goto L_03B388;                                                     /* 0x03B3C2 bra.b $3b388 */
 L_03B3C4:
@@ -70,7 +62,7 @@ L_03B3CC:
     push_long(m, r, 0x03B3F4u);                                        /* 0x03B3EE jsr $2a770.l */
     if (Kk_02A770(m, r) < 0) return -1;
     push_long(m, r, 0x03B3FAu);                                        /* 0x03B3F4 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B3FA:
     goto L_03B3CC;                                                     /* 0x03B3FA bra.b $3b3cc */
 }

@@ -8,38 +8,16 @@
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* 0x097786: put the byte at 4(SP) into the ring of 0x80 bytes at A5+0x302E (D0 = 1), unless it is full (D0 = 0) */
-static int sub_097786(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[0] = r->a[5] + 0x302Eu;                                     /* 0x097786 lea.l $302e(a5), a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x30B0u));         /* 0x09778A move.w $30b0(a5), d0 */
-    wr8(m, r->a[0] + (uint32_t)(int32_t)(int16_t)r->d[0], rd8(m, r->a[7] + 4u)); /* 0x09778E move.b $4(a7), (a0, d0.w) */
-    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 1u));           /* 0x097794 addq.w #$1, d0 */
-    if ((uint16_t)r->d[0] != 0x80u) goto L_09779E;                   /* 0x097796 cmpi.w #$80, d0 ; 0x09779A bne.b $9779e */
-    r->d[0] = 0u;                                                    /* 0x09779C moveq #$0, d0 */
-L_09779E:
-    if ((uint16_t)r->d[0] != rd16(m, r->a[5] + 0x30B2u)) goto L_0977A8; /* 0x09779E cmp.w $30b2(a5), d0 ; 0x0977A2 bne.b $977a8 */
-    r->d[0] = 0u;                                                    /* 0x0977A4 moveq #$0, d0 */
-    goto L_0977AE;                                                   /* 0x0977A6 bra.b $977ae */
-L_0977A8:
-    wr16(m, r->a[5] + 0x30B0u, (uint16_t)r->d[0]);                   /* 0x0977A8 move.w d0, $30b0(a5) */
-    r->d[0] = 1u;                                                    /* 0x0977AC moveq #$1, d0 */
-L_0977AE:
-    r->pc = rd32(m, r->a[7]);                                        /* 0x0977AE rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* 0x097688: sound of the service switch */
 static int sub_097688(const f3mem_t *m, f3regs_t *r)
 {
     r->a[7] -= 2u;                                                   /* 0x097688 move.b #$e5, -(a7) */
     wr8(m, r->a[7], 0xE5u);
-    CALL(sub_097786, 0x097786u, 0x097690u);                           /* 0x09768C bsr.w $97786.l */
+    CALL(Kk_097786, 0x097786u, 0x097690u);                           /* 0x09768C bsr.w $97786.l */
     r->a[7] += 2u;                                                   /* 0x097690 addq.l #$2, a7 */
     r->a[7] -= 2u;                                                   /* 0x097692 move.b #$ff, -(a7) */
     wr8(m, r->a[7], 0xFFu);
-    CALL(sub_097786, 0x097786u, 0x09769Au);                           /* 0x097696 bsr.w $97786.l */
+    CALL(Kk_097786, 0x097786u, 0x09769Au);                           /* 0x097696 bsr.w $97786.l */
     r->a[7] += 2u;                                                   /* 0x09769A addq.l #$2, a7 */
     r->pc = rd32(m, r->a[7]);                                        /* 0x09769C rts */
     r->a[7] += 4u;

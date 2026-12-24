@@ -19,39 +19,6 @@ static void s_print_inline(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x0022C8 rts */
 }
 
-/* One half of 0x04534A: pack the current/previous input bytes; when nothing changed, report no
- * press until the auto-repeat counter at `cnt` runs out; the result is active high. */
-static uint16_t s_input_half(const f3mem_t *m, uint32_t cnt, uint16_t cur, uint16_t prev)
-{
-    if (prev == cur) {
-        uint16_t c = (uint16_t)(rd16(m, cnt) - 1u);
-        wr16(m, cnt, c);                                           /* subq.w #1,cnt */
-        if ((c & 0x8000u) == 0u) cur = 0xFFFFu;                    /* bmi skips move.w #$ffff,d0 */
-    } else {
-        wr16(m, cnt, 0x000Cu);
-    }
-    return (uint16_t)~cur;
-}
-
-/* ROM 0x04534A: newly pressed (or auto-repeating) inputs: D0 = P2:P1 halves, active high. */
-static void s_read_inputs(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t cur, prev, lo, hi;
-
-    push_word(m, r, (uint16_t)r->d[1]);                            /* 0x04534A moveq #0,d0 ; 0x04534C move.w d1,-(a7) */
-    cur = (uint16_t)((rd8(m, a5 + 0x138Fu) << 8) | rd8(m, a5 + 0x138Bu));  /* 0x04534E..0x04535A */
-    prev = (uint16_t)((rd8(m, a5 + 0x138Eu) << 8) | rd8(m, a5 + 0x138Au)); /* 0x045352..0x04535E */
-    lo = s_input_half(m, a5 + 0x45D2u, cur, prev);                 /* 0x045362..0x045378 */
-    cur = (uint16_t)((rd8(m, a5 + 0x1391u) << 8) | rd8(m, a5 + 0x138Du));  /* 0x04537A..0x045388 */
-    prev = (uint16_t)((rd8(m, a5 + 0x1390u) << 8) | rd8(m, a5 + 0x138Cu)); /* 0x045380..0x04538C */
-    hi = s_input_half(m, a5 + 0x45D4u, cur, prev);                 /* 0x045390..0x0453A6 */
-    r->d[0] = ((uint32_t)hi << 16) | lo;                           /* 0x0453A8 swap d0 */
-    r->d[1] = set_word(r->d[1], rd16(m, r->a[7]));                 /* 0x0453AA move.w (a7)+,d1 */
-    r->a[7] += 2u;
-    r->a[7] += 4u;                                                 /* 0x0453AC rts */
-}
-
 int Kk_050DF0(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -79,7 +46,7 @@ L_050DFC:
     push_long(m, r, 0x00050E18u);                                  /* 0x050E14 jsr $2370.w */
     if (Kk_002370(m, r) < 0) return -1;
     push_long(m, r, 0x00050E1Eu);                                  /* 0x050E18 jsr $4534a.l */
-    s_read_inputs(m, r);
+    Kk_04534A(m, r);
 
     if (r->d[0] & 0x01u) {                                         /* 0x050E1E btst #0,d0 ; 0x050E22 beq $50e30 */
         r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] + 1u));     /* 0x050E24 addq.w #1,d7 */

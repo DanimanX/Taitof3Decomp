@@ -27,46 +27,9 @@ static int add_damage(const f3mem_t *m, f3regs_t *r)
 /* 0x000C34: replace a task: remove those with the ID at 4(SP), then start it again (falls into 0x000C3E) */
 static int restart_task(const f3mem_t *m, f3regs_t *r)
 {
-    push_word(m, r, rd16(m, r->a[7] + 4u));                            /* 0x000C34 move.w $4(a7), -(a7) */
-    push_long(m, r, 0x000C3Cu);                                        /* 0x000C38 jsr $b56(pc) */
-    if (Kk_000B56(m, r) < 0) return -1;
-    r->a[7] += 2u;                                                     /* 0x000C3C addq.l #$2, a7 */
-    return Kk_000C3E(m, r);
-}
-
-/* 0x096D0A: sound with the number at 4(SP); 0x096D1A does the work */
-static int sound_arg(const f3mem_t *m, f3regs_t *r)
-{
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) == 0u && (rd8(m, r->a[5] + 0x3156u) & 0x40u) == 0u) {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-        return 0;
-    }
-    return Kk_096D1A(m, r);
-}
-
-/* ROM 0x005B2A */
-static int sKk_005B2A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a2 = r->a[2];
-
-    r->a[0] = 0x005B52u;                                               /* 0x005B2A lea.l $5b52(pc), a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x56u));                  /* 0x005B2E move.w $56(a2), d0 */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[0])); /* 0x005B32 add.w d0, d0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[0] + (uint32_t)((int32_t)(int16_t)r->d[0]))); /* 0x005B34 move.w (a0, d0.w), d0 */
-    if ((int16_t)(uint16_t)r->d[0] < 0) goto L_005B50;                 /* 0x005B38 bmi.b $5b50 */
-    r->d[1] = set_word(r->d[1], rd16(m, a2 + 0x14u));                  /* 0x005B3A move.w $14(a2), d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - 0x0006u)); /* 0x005B3E subq.w #$6, d1 */
-    if ((uint16_t)r->d[1] == 0u) goto L_005B46;                        /* 0x005B40 beq.b $5b46 */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00F0u)); /* 0x005B42 addi.w #$f0, d0 */
-L_005B46:
-    push_word(m, r, (uint16_t)r->d[0]);                                /* 0x005B46 move.w d0, -(a7) */
-    push_long(m, r, 0x005B4Eu);                                        /* 0x005B48 jsr $96d0a.l */
-    if (sound_arg(m, r) < 0) return -1;
-    r->a[7] += 0x2u;                                                   /* 0x005B4E addq.l #$2, a7 */
-L_005B50:
-    r->pc = rd32(m, r->a[7]);                                          /* 0x005B50 rts */
-    r->a[7] += 4u;
-    return 0;
+    r->pc = 0x000C34u;
+    if (Kk_000C34(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_01EB78(const f3mem_t *m, f3regs_t *r)
@@ -91,7 +54,7 @@ L_005A76:
     push_long(m, r, 0x005A80u);                                        /* 0x005A7C jsr $66d0(pc) */
     if (Kk_0066D0(m, r) < 0) return -1;
     push_long(m, r, 0x005A84u);                                        /* 0x005A80 jsr $5b2a(pc) */
-    if (sKk_005B2A(m, r) < 0) return -1;
+    if (Kk_005B2A(m, r) < 0) return -1;
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0xFDu));         /* 0x005A84 bclr.b #$1, $3(a2) */
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0xFBu));         /* 0x005A8A bclr.b #$2, $3(a2) */
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0x7Fu));         /* 0x005A90 bclr.b #$7, $3(a2) */

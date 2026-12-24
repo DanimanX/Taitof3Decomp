@@ -17,78 +17,6 @@ static int call(const f3mem_t *m, f3regs_t *r, uint32_t ret,
     return routine(m, r);
 }
 
-/* ROM 0x096C5C: copy a sound command into the DPRAM ring. */
-static void copy_sound_command(const f3mem_t *m, f3regs_t *r, uint32_t ret)
-{
-    push_long(m, r, ret);
-    uint32_t source = r->a[5] + 0x76A2u; /* 0x096C5C */
-    uint16_t count = rd8(m, source); /* 0x096C60-0x096C62 */
-    uint16_t index = (uint16_t)r->d[1];
-    do {
-        wr8(m, r->a[1] + (uint32_t)(int32_t)(int16_t)index,
-            rd8(m, source++)); /* 0x096C64, 0x096C6C */
-        index = (index + 1u) & 0x3FFu; /* 0x096C70-0x096C72 */
-    } while (--count != 0u); /* 0x096C68-0x096C76 */
-    r->d[1] = set_word(r->d[1], index);
-    r->a[7] += 4u; /* 0x096C7A */
-}
-
-/* 0x096F16: clear an active sample and queue its two stop commands. */
-static void stop_sample(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t slot = r->a[5] + 0x7622u + (rd8(m, r->a[0]) & 0x7Fu); /* 0x096F16-0x096F22 */
-    uint8_t id = rd8(m, slot);
-    if (id != 0u) { /* 0x096F26 */
-        wr8(m, slot, 0u); /* 0x096F28 */
-        uint32_t buffer = r->a[5] + 0x76A2u; /* 0x096F2C */
-        wr16(m, buffer, 0x0486u); /* 0x096F30 */
-        wr8(m, buffer + 2u, id); /* 0x096F34 */
-        wr8(m, buffer + 3u, 0u); /* 0x096F36 */
-        copy_sound_command(m, r, 0x096F3Eu); /* 0x096F3A */
-        wr16(m, buffer, 0x0382u); /* 0x096F3E-0x096F42 */
-        wr8(m, buffer + 2u, id); /* 0x096F46 */
-        copy_sound_command(m, r, 0x096F4Cu); /* 0x096F48 */
-    }
-    r->a[7] += 4u; /* 0x096F4C */
-}
-
-/* ROM 0x096ED4: look up the current sound and dispatch its stop command. */
-static int stop_sound(const f3mem_t *m, f3regs_t *r)
-{
-    for (int i = 3; i >= 0; --i) /* 0x096ED4 movem.l */
-        push_long(m, r, r->a[i]);
-    for (int i = 2; i >= 0; --i)
-        push_long(m, r, r->d[i]);
-    int16_t id = (int16_t)rd16(m, r->a[7] + 0x20u); /* 0x096ED8 */
-    r->a[1] = 0xC00000u; /* 0x096EDC */
-    r->d[1] = set_word(r->d[1], rd16(m, 0xC00480u) >> 1); /* 0x096EE2-0x096EE6 */
-    r->a[0] = rd32(m, rd32(m, r->a[5] + 0x761Cu) + (uint32_t)(id * 4)); /* 0x096EE8-0x096EEC */
-    uint8_t type = rd8(m, r->a[0]++); /* 0x096EF0-0x096EF2 */
-    r->d[0] = rd16(m, 0x096F0Cu + 2u * type); /* 0x096EF4-0x096EFA */
-    push_long(m, r, 0x096F00u); /* 0x096EFC */
-    switch (r->d[0]) {
-    case 0x0Au:
-        stop_sample(m, r);
-        break;
-    case 0x42u:
-        if (Kk_096F4E(m, r) != 0)
-            return -1;
-        break;
-    case 0x7Eu:
-        r->a[7] += 4u; /* 0x096F8A rts */
-        break;
-    default:
-        return -1;
-    }
-    wr16(m, 0xC00480u, (uint16_t)(r->d[1] * 2u)); /* 0x096F00-0x096F02 */
-    for (unsigned i = 0; i < 3; ++i) /* 0x096F06 movem.l */
-        r->d[i] = rd32(m, r->a[7] + 4u * i);
-    for (unsigned i = 0; i < 4; ++i)
-        r->a[i] = rd32(m, r->a[7] + 12u + 4u * i);
-    r->a[7] += 32u; /* 0x096F06-0x096F0A */
-    return 0;
-}
-
 static int report_player(const f3mem_t *m, f3regs_t *r, uint8_t player, uint32_t ret)
 {
     push_word(m, r, rd16(m, r->a[5] + 0x13A6u)); /* move.w $13a6(a5),-(a7) */
@@ -98,24 +26,6 @@ static int report_player(const f3mem_t *m, f3regs_t *r, uint8_t player, uint32_t
     int status = call(m, r, ret, Kk_0974E8);
     r->a[7] += 8u;
     return status;
-}
-
-/* ROM 0x064EEE: convert the palette index in D0 and preserve D0/D1/A0. */
-static int queue_indexed_palette(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, r->a[0]); /* 0x064EEE movem.l */
-    push_long(m, r, r->d[1]);
-    push_long(m, r, r->d[0]);
-    uint16_t index = (uint16_t)r->d[0];
-    r->d[0] = (uint32_t)(uint16_t)((index << 4) | (index >> 12)) << 16; /* 0x064EF2-0x064EF4 */
-    r->d[0] |= 0x1Fu; /* 0x064EF6 */
-    if (call(m, r, 0x064F00u, Kk_0027FA) != 0) /* 0x064EFA */
-        return -1;
-    r->d[0] = rd32(m, r->a[7]); /* 0x064F00 movem.l */
-    r->d[1] = rd32(m, r->a[7] + 4u);
-    r->a[0] = rd32(m, r->a[7] + 8u);
-    r->a[7] += 16u; /* 0x064F00-0x064F04 */
-    return 0;
 }
 
 static int queue_palette(const f3mem_t *m, f3regs_t *r, uint32_t addr,
@@ -247,7 +157,7 @@ int Kk_004CD4(const f3mem_t *m, f3regs_t *r)
 
     r->a[7] += 2u; /* 0x004CD4 */
     push_word(m, r, rd16(m, a5 + 0x13ACu)); /* 0x004CD6 */
-    if (call(m, r, 0x004CE0u, stop_sound) != 0) /* 0x004CDA */
+    if (call(m, r, 0x004CE0u, Kk_096ED4) != 0) /* 0x004CDA */
         return -1;
     r->a[7] += 2u; /* 0x004CE0 */
     if ((int16_t)r->d[7] < 0) { /* 0x004CE2-0x004CE4 */
@@ -358,7 +268,7 @@ L_053560:
     r->d[0] = set_word(r->d[0], 0x38u); /* 0x064E9A */
     r->d[1] = set_word(r->d[1], 7u); /* 0x064E9E */
 indexed_palettes:
-    if (call(m, r, 0x064EA6u, queue_indexed_palette) != 0) /* 0x064EA2 */
+    if (call(m, r, 0x064EA6u, Kk_064EEE) != 0) /* 0x064EA2 */
         return -1;
     ret = 0x064EAEu;
     goto indexed_wait;

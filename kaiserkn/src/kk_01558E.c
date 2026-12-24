@@ -16,94 +16,9 @@ static int play_sound(const f3mem_t *m, f3regs_t *r, uint16_t sound, uint32_t re
 /* ROM 0x007A58: check whether the grounded opponent can be thrown. */
 static int check_ground_throw(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t fighter = r->a[2];
-    uint32_t target = rd32(m, fighter + 0x6Cu);                /* 0x007A58 */
-    uint8_t flags = rd8(m, target);
-    r->a[3] = target;
-    if ((flags & 0x80u) ||                                    /* 0x007A5C..0x007A62 */
-        ((flags & 0x10u) && rd16(m, target + 0x1Au)) ||      /* 0x007A64..0x007A70 */
-        ((uint16_t)r->d[1] != 3u && (rd8(m, target + 1u) & 4u)) || /* 0x007A72..0x007A7E */
-        (flags & 4u) || rd16(m, target + 0xA6u))             /* 0x007A80..0x007A8C */
-        goto reject;
-
-    uint16_t mode = (uint16_t)r->d[1];
-    if ((int16_t)mode < 2) {                                 /* 0x007A8E..0x007A90, 0x007AC8..0x007ACC */
-        uint8_t direction = (uint8_t)(~rd8(m, fighter + 0x67u) & 0xFu);
-        r->d[1] = (r->d[1] & 0xFFFFFF00u) | direction;       /* 0x007A92..0x007A98, 0x007ACE..0x007AD4 */
-        if (direction != 4u && direction != 8u)              /* 0x007A9C..0x007AA6, 0x007AD8..0x007AE2 */
-            goto reject;
-    }
-    uint8_t facing;
-    if (mode == 0u) {
-        facing = (uint8_t)r->d[1] == 8u;                     /* 0x007AA0..0x007AA6 */
-    } else {
-        uint16_t dx = rd16(m, fighter + 4u) - rd16(m, target + 4u);
-        r->d[2] = set_word(r->d[2], dx);                     /* 0x007AE6..0x007AEA */
-        facing = (int16_t)dx >= 0;                           /* 0x007AEE */
-    }
-    wr8(m, fighter + 0xCu, (rd8(m, fighter + 0xCu) & 0xFEu) | facing); /* 0x007AA8 / 0x007AB8 / 0x007AF0 */
-    wr8(m, target + 0x84u, (rd8(m, target + 0x84u) & 0xFEu) | (facing ^ 1u)); /* 0x007AAE / 0x007ABE / 0x007AF6 */
-
-    push_word(m, r, rd16(m, target + 0x14u));                 /* 0x007B4A */
-    push_long(m, r, 0x007B52u);                              /* 0x007B4E */
-    if (Kk_000B98(m, r) < 0)
-        return -1;
-    r->a[7] += 2u;                                          /* 0x007B52 */
-    push_word(m, r, 0x10u);                                  /* 0x007B54 */
-    push_long(m, r, 0x007B5Cu);                              /* 0x007B58 */
-    if (Kk_000B56(m, r) < 0)
-        return -1;
-    r->a[7] += 2u;                                          /* 0x007B5C */
-    wr8(m, fighter + 2u, rd8(m, fighter + 2u) & 0xEFu);      /* 0x007B5E */
-    wr16(m, target + 0x12u, 0x10u);                          /* 0x007B64 */
-    if (rd16(m, target + 0x14u) != 6u)                       /* 0x007B6A..0x007B70 */
-        wr16(m, target + 0x12u, 0x12u);                      /* 0x007B72 */
-    uint32_t scripts = rd32(m, 0x08B250u + (uint32_t)((int16_t)r->d[0] * 4)); /* 0x007B76..0x007B7C */
-    uint16_t character = rd16(m, target + 0x56u);             /* 0x007B80 */
-    r->d[0] = set_word(r->d[0], character);
-    r->a[1] = rd32(m, scripts + (uint32_t)((int16_t)character * 4)); /* 0x007B84 */
-    r->a[7] += 4u;                                          /* 0x007B88 */
-    return 0;
-
-reject:
-    r->d[0] = UINT32_MAX;                                   /* 0x007A54 */
-    r->a[7] += 4u;                                          /* 0x007A56 */
-    return 0;
-}
-
-/* 0x096D0A: sound with the number at 4(SP); 0x096D1A does the work */
-static int sound_arg(const f3mem_t *m, f3regs_t *r)
-{
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) == 0u && (rd8(m, r->a[5] + 0x3156u) & 0x40u) == 0u) {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-        return 0;
-    }
-    return Kk_096D1A(m, r);
-}
-
-/* ROM 0x005B2A */
-static int sKk_005B2A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a2 = r->a[2];
-
-    r->a[0] = 0x005B52u;                                               /* 0x005B2A lea.l $5b52(pc), a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x56u));                  /* 0x005B2E move.w $56(a2), d0 */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[0])); /* 0x005B32 add.w d0, d0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[0] + (uint32_t)((int32_t)(int16_t)r->d[0]))); /* 0x005B34 move.w (a0, d0.w), d0 */
-    if ((int16_t)(uint16_t)r->d[0] < 0) goto L_005B50;                 /* 0x005B38 bmi.b $5b50 */
-    r->d[1] = set_word(r->d[1], rd16(m, a2 + 0x14u));                  /* 0x005B3A move.w $14(a2), d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - 0x0006u)); /* 0x005B3E subq.w #$6, d1 */
-    if ((uint16_t)r->d[1] == 0u) goto L_005B46;                        /* 0x005B40 beq.b $5b46 */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00F0u)); /* 0x005B42 addi.w #$f0, d0 */
-L_005B46:
-    push_word(m, r, (uint16_t)r->d[0]);                                /* 0x005B46 move.w d0, -(a7) */
-    push_long(m, r, 0x005B4Eu);                                        /* 0x005B48 jsr $96d0a.l */
-    if (sound_arg(m, r) < 0) return -1;
-    r->a[7] += 0x2u;                                                   /* 0x005B4E addq.l #$2, a7 */
-L_005B50:
-    r->pc = rd32(m, r->a[7]);                                          /* 0x005B50 rts */
-    r->a[7] += 4u;
-    return 0;
+    r->pc = 0x007A58u;
+    if (Kk_007A58(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_01558E(const f3mem_t *m, f3regs_t *r)
@@ -125,7 +40,7 @@ L_005A76:
     push_long(m, r, 0x005A80u);                                        /* 0x005A7C jsr $66d0(pc) */
     if (Kk_0066D0(m, r) < 0) return -1;
     push_long(m, r, 0x005A84u);                                        /* 0x005A80 jsr $5b2a(pc) */
-    if (sKk_005B2A(m, r) < 0) return -1;
+    if (Kk_005B2A(m, r) < 0) return -1;
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0xFDu));         /* 0x005A84 bclr.b #$1, $3(a2) */
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0xFBu));         /* 0x005A8A bclr.b #$2, $3(a2) */
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0x7Fu));         /* 0x005A90 bclr.b #$7, $3(a2) */

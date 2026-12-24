@@ -21,19 +21,6 @@ static void sKk_0022B2(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x0022C8 rts */
 }
 
-/* ROM 0x00A770: Coin/start indicator helper (returns immediately when region word 0x1FFFFE != 1). */
-static int sKk_00A770(const f3mem_t *m, f3regs_t *r)
-{
-    /* 0x00A770  cmpi.w #$1, $1ffffe.l */
-    /* 0x00A778  bne.b $a7ea */
-    if (rd16(m, 0x001FFFFEu) != 0x0001u) {
-        r->a[7] += 4u;                                             /* 0x00A7EA rts */
-        return 0;
-    }
-    /* 0x00A77A */
-    return -1; /* not counted: impossible, the region word of this ROM is 3 */
-}
-
 int Kk_00A650(const f3mem_t *m, f3regs_t *r)
 {
     if (r->pc == 0x00A660u) goto L_00A660;              /* the path of region 2 (ROM word 0x1FFFFE == 2) */
@@ -61,7 +48,7 @@ L_00A660:
     sKk_0022B2(m, r);
     /* 0x00A690  jsr $a770(pc) */
     push_long(m, r, 0x0000A694u);
-    if (sKk_00A770(m, r) != 0)
+    if ((r->pc = 0x00A770u, Kk_00A770(m, r)) != 0)
         return -1;
     /* 0x00A694  move.w #$1, -(a7) */
     push_word(m, r, 1u);

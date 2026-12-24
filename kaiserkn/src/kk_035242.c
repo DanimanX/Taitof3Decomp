@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 /* ROM 0x001FF4: two PRNG steps: D0 = first word in the high half, second word in the low half. */
 static int s_001FF4(const f3mem_t *m, f3regs_t *r)
 {
@@ -47,7 +39,7 @@ L_035242:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x035248 clr.w $58(a2) */
     push_long(m, r, 0x035252u);                                        /* 0x03524C jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_035252:
     if (rd16(m, r->a[3] + 0x5Au) == 0xCu) return leave(r, 0x035B8Cu);  /* 0x035252 cmpi.w #$c, $5a(a3); 0x035258 beq.w $35b8c */
     if ((r->d[6] & 0x20000000u) == 0u) return leave(r, 0x0337C8u);     /* 0x03525C btst.b #$1d, d6; 0x035260 beq.w $337c8 */
@@ -78,7 +70,7 @@ L_03529E:
 L_0352AE:
     wr16(m, r->a[2] + 0x58u, 0x1Bu);                                   /* 0x0352AE move.w #$1b, $58(a2) */
     push_long(m, r, 0x0352BAu);                                        /* 0x0352B4 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_0352BA:
     if ((r->d[6] & 0x20000000u) != 0u) goto L_0352AE;                  /* 0x0352BA btst.b #$1d, d6; 0x0352BE bne.b $352ae */
     return leave(r, 0x0337C8u);                                        /* 0x0352C0 bra.w $337c8 */
@@ -87,7 +79,7 @@ L_0352C4:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x0352CA clr.w $58(a2) */
     push_long(m, r, 0x0352D4u);                                        /* 0x0352CE jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_0352D4:
     if ((r->d[6] & 0x20000000u) != 0u) goto L_0352C4;                  /* 0x0352D4 btst.b #$1d, d6; 0x0352D8 bne.b $352c4 */
     if ((uint16_t)r->d[2] > 0x6Au) return leave(r, 0x0337C8u);         /* 0x0352DA cmpi.w #$6a, d2; 0x0352DE bhi.w $337c8 */
@@ -116,7 +108,7 @@ L_035314:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x03531A clr.w $58(a2) */
     push_long(m, r, 0x035324u);                                        /* 0x03531E jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_035324:
     if (rd16(m, r->a[3] + 0x5Cu) != 2u) {                              /* 0x035324 cmpi.w #$2, $5c(a3); 0x03532A beq.b $3533a */
         if ((r->d[6] & 0x20000000u) != 0u) goto L_035314;              /* 0x03532C btst.b #$1d, d6; 0x035330 bne.b $35314 */
@@ -126,7 +118,7 @@ L_03533A:
     if ((int32_t)rd32(m, r->a[3] + 0x3Cu) < 0) goto L_035358;          /* 0x03533A tst.l $3c(a3); 0x03533E bmi.b $35358 */
     wr16(m, r->a[2] + 0x58u, 1u);                                      /* 0x035340 move.w #$1, $58(a2) */
     push_long(m, r, 0x03534Cu);                                        /* 0x035346 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03534C:
     if ((uint16_t)r->d[2] >= 0x40u) {                                  /* 0x03534C cmpi.w #$40, d2; 0x035350 bcs.b $35358 */
         if ((r->d[6] & 0x80000000u) != 0u) goto L_03533A;              /* 0x035352 btst.b #$1f, d6; 0x035356 bne.b $3533a */
@@ -148,7 +140,7 @@ L_035376:
 L_03537E:
     wr16(m, r->a[2] + 0x58u, 0x1Bu);                                   /* 0x03537E move.w #$1b, $58(a2) */
     push_long(m, r, 0x03538Au);                                        /* 0x035384 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03538A:
     if ((r->d[6] & 0x20000000u) == 0u) return leave(r, 0x0337C8u);     /* 0x03538A btst.b #$1d, d6; 0x03538E beq.w $337c8 */
     if ((r->d[6] & 0x80000000u) == 0u) return leave(r, 0x0337C8u);     /* 0x035392 btst.b #$1f, d6; 0x035396 beq.w $337c8 */

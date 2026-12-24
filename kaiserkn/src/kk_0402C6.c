@@ -1,17 +1,6 @@
 /* ROM 0x0402C6: end-of-round/match sound-cue task: pick sound id 0x200/0x20C/0x20D from player-alive/round state, wait 10 frames, store id at A5+0x13AC, play via 0x096D0A, and exit task via 0x000CFE. */
 #include "kk_auto.h"
 
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    if ((rd8(m, a5 + 0x1398u) & 0x80u) == 0u &&                      /* 0x096D0A tst.b $1398(a5); 0x096D0E bmi.b $96d1a */
-        (rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                      /* 0x096D10 btst.b #6,$3156(a5); 0x096D16 bne.b $96d1a */
-        r->a[7] += 4u;                                               /* 0x096D18 rts */
-        return 0;
-    }
-    return Kk_096D1A(m, r);                                          /* 0x096D1A */
-}
-
 int Kk_0402C6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -44,7 +33,7 @@ L_040300:
     wr16(m, a5 + 0x13ACu, (uint16_t)r->d[0]);                        /* 0x040302 move.w d0,$13ac(a5) */
     push_word(m, r, (uint16_t)r->d[0]);                              /* 0x040306 move.w d0,-(a7) */
     push_long(m, r, 0x0004030Eu);                                    /* 0x040308 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                   /* 0x04030E addq.l #2,a7 */
     push_long(m, r, 0x00040314u);                                    /* 0x040310 jsr $cfe.w */
     r->pc = 0x000CFEu;

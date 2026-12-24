@@ -1,42 +1,20 @@
 /* ROM 0x001472: shared-credit coin handler (update coin 1/2, service credit, meter pulses, lockout). */
 #include "kk_auto.h"
 
-/* 0x097786 (not run in this copy, not counted here: validated in another file) */
-static int sub_097786(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d0_w = rd16(m, a5 + 0x30B0u);
-
-    r->a[0] = a5 + 0x302Eu;                                        /* 0x097786 lea.l $302e(a5),a0 */
-    wr8(m, r->a[0] + (uint32_t)(int32_t)(int16_t)d0_w,
-        rd8(m, r->a[7] + 4u));                                     /* 0x09778E move.b $4(a7),(a0,d0.w) */
-    d0_w = (uint16_t)(d0_w + 1u);                                  /* 0x097794 addq.w #$1,d0 */
-    if (d0_w == 0x0080u)                                           /* 0x097796 cmpi.w #$80,d0 ; 0x09779A bne.b $9779e */
-        d0_w = 0u;                                                 /* 0x09779C moveq #$0,d0 */
-    if (d0_w == rd16(m, a5 + 0x30B2u)) {                           /* 0x09779E cmp.w $30b2(a5),d0 ; 0x0977A2 bne.b $977a8 */
-        r->d[0] = 0u;                                              /* 0x0977A4 moveq #$0,d0 */
-    } else {
-        wr16(m, a5 + 0x30B0u, d0_w);                               /* 0x0977A8 move.w d0,$30b0(a5) */
-        r->d[0] = 1u;                                              /* 0x0977AC moveq #$1,d0 */
-    }
-    r->a[7] += 4u;                                                 /* 0x0977AE rts */
-    return 0;
-}
-
 /* 0x097672 / 0x097688 (not run in this copy, not counted here: validated in another file) */
 static int sub_097672_cmd(const f3mem_t *m, f3regs_t *r, uint8_t cmd, uint32_t ret1, uint32_t ret2)
 {
     r->a[7] -= 2u;                                                 /* move.b #cmd,-(a7) */
     wr8(m, r->a[7], cmd);
     push_long(m, r, ret1);                                         /* bsr.w $97786 */
-    if (sub_097786(m, r) < 0)
+    if (Kk_097786(m, r) < 0)
         return -1;
     r->a[7] += 2u;                                                 /* addq.l #$2,a7 */
 
     r->a[7] -= 2u;                                                 /* move.b #$ff,-(a7) */
     wr8(m, r->a[7], 0xFFu);
     push_long(m, r, ret2);                                         /* bsr.w $97786 */
-    if (sub_097786(m, r) < 0)
+    if (Kk_097786(m, r) < 0)
         return -1;
     r->a[7] += 2u;                                                 /* addq.l #$2,a7 */
     r->a[7] += 4u;                                                 /* rts */
@@ -99,24 +77,6 @@ static int sub_coin_slot(const f3mem_t *m, f3regs_t *r, uint32_t sw_off, uint32_
         }
     }
     r->a[7] += 4u;
-    return 0;
-}
-
-/* ROM 0x00171A: service switch credits A5-0x1E8C if < 9. */
-static int sub_00171A(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-
-    if (rd16(m, a5 - 0x1E6Eu) == 0u) {                             /* 0x00171A cmpi.w #$0,-$1e6e(a5) ; 0x001720 bne.b $1738 */
-        if (rd16(m, a5 - 0x1E8Cu) < 9u) {                          /* 0x001722 cmpi.w #$9,-$1e8c(a5) ; 0x001728 bcc.b $1738 */
-            wr16(m, a5 - 0x1E8Cu, (uint16_t)(rd16(m, a5 - 0x1E8Cu) + 1u)); /* 0x00172A addq.w #$1,-$1e8c(a5) */
-            wr8(m, a5 - 0x1E50u, (uint8_t)(rd8(m, a5 - 0x1E50u) + 1u));    /* 0x00172E addq.b #$1,-$1e50(a5) */
-            push_long(m, r, 0x00001738u);                          /* 0x001732 jsr $97688.l */
-            if (sub_097672_cmd(m, r, 0xE5u, 0x00097690u, 0x0009769Au) < 0)
-                return -1;
-        }
-    }
-    r->a[7] += 4u;                                                 /* 0x001738 rts */
     return 0;
 }
 
@@ -199,7 +159,7 @@ int Kk_001472(const f3mem_t *m, f3regs_t *r)
 
 coin_done:
     push_long(m, r, 0x000014B0u);                                  /* 0x0014AC jsr $171a(pc) */
-    if (sub_00171A(m, r) < 0)
+    if (Kk_00171A(m, r) < 0)
         return -1;
 
     push_long(m, r, 0x000014B4u);                                  /* 0x0014B0 jsr $17bc(pc) */

@@ -9,38 +9,6 @@
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* 0x096D0A: play sound: nothing while the sound is off (gate), else 0x096D1A */
-static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D0A tst.b $1398(a5) ; 0x096D0E bmi.b $96d1a */
-    if ((rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D10 btst.b #$6, $3156(a5) ; 0x096D16 bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]);                                        /* 0x096D18 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
-/* 0x005B2A: landing sound of the character (table 0x005B52) */
-static int sub_005B2A(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[0] = 0x005B52u;                                             /* 0x005B2A lea.l $5b52(pc), a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x56u));           /* 0x005B2E move.w $56(a2), d0 */
-    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + r->d[0]));      /* 0x005B32 add.w d0, d0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)r->d[0])); /* 0x005B34 move.w (a0, d0.w), d0 */
-    if ((int16_t)r->d[0] < 0) goto L_005B50;                         /* 0x005B38 bmi.b $5b50 */
-    r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 0x14u));           /* 0x005B3A move.w $14(a2), d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] - 6u));           /* 0x005B3E subq.w #$6, d1 */
-    if ((uint16_t)r->d[1] == 0u) goto L_005B46;                      /* 0x005B40 beq.b $5b46 */
-    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 0xF0u));        /* 0x005B42 addi.w #$f0, d0 */
-L_005B46:
-    push_word(m, r, (uint16_t)r->d[0]);                              /* 0x005B46 move.w d0, -(a7) */
-    CALL(sub_096D0A, 0x096D0Au, 0x005B4Eu);                           /* 0x005B48 jsr $96d0a.l */
-    r->a[7] += 2u;                                                   /* 0x005B4E addq.l #$2, a7 */
-L_005B50:
-    r->pc = rd32(m, r->a[7]);                                        /* 0x005B50 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_00CF62(const f3mem_t *m, f3regs_t *r)
 {
     if (r->pc == 0x00690Au) {           /* resumed inside 0x0066DE: finish it, then go on after its jsr */
@@ -113,7 +81,7 @@ L_00D056:
 L_00D05A:
     goto L_00D004;                                                   /* 0x00D05A bra.b $d004 */
 L_00D05C:
-    CALL(sub_005B2A, 0x005B2Au, 0x00D060u);                           /* 0x00D05C jsr $5b2a.w */
+    CALL(Kk_005B2A, 0x005B2Au, 0x00D060u);                           /* 0x00D05C jsr $5b2a.w */
     wr8(m, r->a[2], rd8(m, r->a[2]) & 0x7Fu);                        /* 0x00D060 bclr.b #$7, $0(a2) */
     wr8(m, r->a[2] + 3u, rd8(m, r->a[2] + 3u) & 0x7Fu);              /* 0x00D066 bclr.b #$7, $3(a2) */
     wr8(m, r->a[2] + 3u, rd8(m, r->a[2] + 3u) & 0xDFu);              /* 0x00D06C bclr.b #$5, $3(a2) */

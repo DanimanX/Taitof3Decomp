@@ -25,16 +25,6 @@ static void print_text(const f3mem_t *m, f3regs_t *r, uint32_t text)
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* 0x096D0A: play sound: nothing while the sound is off (gate), else 0x096D1A */
-static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D0A tst.b $1398(a5) ; 0x096D0E bmi.b $96d1a */
-    if ((rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D10 btst.b #$6, $3156(a5) ; 0x096D16 bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]);                                        /* 0x096D18 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_002230(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
@@ -44,7 +34,7 @@ int Kk_002230(const f3mem_t *m, f3regs_t *r)
     }
 L_002230:
     push_word(m, r, 1u);                                             /* 0x002230 move.w #$1, -(a7) */
-    CALL(sub_096D0A, 0x096D0Au, 0x00223Au);                           /* 0x002234 jsr $96d0a.l */
+    CALL(Kk_096D0A, 0x096D0Au, 0x00223Au);                           /* 0x002234 jsr $96d0a.l */
     r->a[7] += 2u;                                                   /* 0x00223A addq.l #$2, a7 */
     r->a[0] = 0x61C93Eu;                                             /* 0x00223C lea.l $61c93e.l, a0 */
     r->d[6] = set_word(r->d[6], 0x8100u);                            /* 0x002242 move.w #$8100, d6 */

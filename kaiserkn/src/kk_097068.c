@@ -1,30 +1,6 @@
 /* ROM 0x097068: queue the sound command 7 (sound number, two values, 0) for the voice of the sound in the stack, if that voice is on */
 #include "kk_auto.h"
 
-/* ROM 0x096C5C: copy the command at A5+0x76A2 (length byte first) to the sound ring A1+D1.w, 0x400 bytes long */
-static int sKk_096C5C(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    r->a[2] = a5 + 0x76A2u;                                            /* 0x096C5C lea.l $76a2(a5), a2 */
-    r->d[0] = 0u;                                                      /* 0x096C60 moveq #$0, d0 */
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[2]);               /* 0x096C62 move.b (a2)+, d0 */
-    r->a[2] += 1u;
-    wr8(m, r->a[1] + 0x00000000u + (uint32_t)(int32_t)(int16_t)r->d[1], (uint8_t)r->d[0]); /* 0x096C64 move.b d0, (a1, d1.w) */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] - 0x0001u)); /* 0x096C68 subq.w #$1, d0 */
-    goto L_096C70;                                                     /* 0x096C6A bra.b $96c70 */
-L_096C6C:
-    wr8(m, r->a[1] + 0x00000000u + (uint32_t)(int32_t)(int16_t)r->d[1], rd8(m, r->a[2])); /* 0x096C6C move.b (a2)+, (a1, d1.w) */
-    r->a[2] += 1u;
-L_096C70:
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + 0x0001u)); /* 0x096C70 addq.w #$1, d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] & 0x03FFu)); /* 0x096C72 andi.w #$3ff, d1 */
-    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 1u));             /* 0x096C76 dbra d0, $96c6c */
-    if ((uint16_t)r->d[0] != 0xFFFFu) goto L_096C6C;
-    r->a[7] += 4u;                                                     /* 0x096C7A rts  */
-    return 0;
-}
-
 int Kk_097068(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -66,7 +42,7 @@ L_0970B2:
     wr8(m, r->a[2], 0x00u);                                            /* 0x0970C8 move.b #$0, (a2)+ */
     r->a[2] += 1u;
     push_long(m, r, 0x000970D0u);                                      /* 0x0970CC bsr.w $96c5c */
-    if (sKk_096C5C(m, r) < 0) return -1;
+    if (Kk_096C5C(m, r) < 0) return -1;
     r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + (uint16_t)r->d[1])); /* 0x0970D0 add.w d1, d1 */
     wr16(m, r->a[1] + 0x480u, (uint16_t)r->d[1]);                      /* 0x0970D2 move.w d1, $480(a1) */
 L_0970D6:

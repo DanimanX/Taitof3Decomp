@@ -8,23 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
-/* ROM 0x02AA22 up to its first yield: action D0.w to A2+0x58, 8-frame counter in D1. */
-static int s_02AA22(const f3mem_t *m, f3regs_t *r)
-{
-    wr16(m, r->a[2] + 0x58u, (uint16_t)r->d[0]);                       /* 0x02AA22 move.w d0, $58(a2) */
-    r->d[1] = 7u;                                                      /* 0x02AA26 moveq #$8, d1; 0x02AA28 subq.w #$1, d1 */
-    push_long(m, r, 0x02AA32u);                                        /* 0x02AA2E jsr $2a8a2(pc) */
-    return yield_02A8A2(m, r);
-}
-
 int Kk_030732(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -71,7 +54,7 @@ L_030782:
     if ((int16_t)r->d[0] <= (int16_t)r->d[4]) goto L_0307B4;           /* 0x0307A4 cmp.w d4, d0; 0x0307A6 ble.b $307b4 */
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x0307A8 clr.w $58(a2) */
     push_long(m, r, 0x0307B2u);                                        /* 0x0307AC jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_0307B2:
     goto L_030782;                                                     /* 0x0307B2 bra.b $30782 */
 L_0307B4:
@@ -80,11 +63,11 @@ L_0307B4:
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 1u));             /* 0x0307B8 andi.w #$1, d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] + 4u));             /* 0x0307BC addq.w #$4, d0 */
     push_long(m, r, 0x0307C4u);                                        /* 0x0307BE jsr $2aa22.l */
-    return s_02AA22(m, r);
+    return (r->pc = 0x02AA22u, Kk_02AA22(m, r));
 L_0307C4:
     if ((int16_t)rd16(m, r->a[2] + 8u) >= 0x35) goto L_0307DA;         /* 0x0307C4 cmpi.w #$35, $8(a2); 0x0307CA bge.b $307da */
     push_long(m, r, 0x0307D2u);                                        /* 0x0307CC jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_0307D2:
     if ((int32_t)r->d[7] >= 0) return leave(r, 0x02FDDEu);             /* 0x0307D2 tst.l d7; 0x0307D4 bpl.w $2fdde */
     goto L_0307C4;                                                     /* 0x0307D8 bra.b $307c4 */
@@ -95,7 +78,7 @@ L_0307DA:
 L_0307E4:
     if ((int32_t)r->d[7] >= 0) return leave(r, 0x02FDDEu);             /* 0x0307E4 tst.l d7; 0x0307E6 bpl.w $2fdde */
     push_long(m, r, 0x0307F0u);                                        /* 0x0307EA jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_0307F0:
     goto L_0307E4;                                                     /* 0x0307F0 bra.b $307e4 */
 }

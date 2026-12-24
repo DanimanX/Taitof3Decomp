@@ -1,36 +1,6 @@
 /* ROM 0x008498: if Z=1 on entry, poll input via 0x0093AC, step/wrap D3.b within [1..D2.b] via bits 2/3 of D0, then emit tile (0x8530 + D3.b) to -(A0) and set D6.w = 0x8300. */
 #include "kk_auto.h"
 
-/* ROM 0x0093AC: poll and debounce service/test-mode input at A5+0x138B against A5+0x138A using repeat timer A5+0x27D8. */
-static int sKk_0093AC(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint8_t d0b = rd8(m, a5 + 0x138Bu);                            /* 0x0093AC move.b $138b(a5),d0 */
-    uint16_t cnt;
-
-    if ((d0b & 0x01u) == 0u || (d0b & 0x02u) == 0u) {              /* 0x0093B0..0x0093BA */
-        d0b |= 0x0Cu;                                              /* 0x0093BC ori.b #$c,d0 */
-    }
-
-    if (d0b != rd8(m, a5 + 0x138Au) || d0b == 0xFFu) {             /* 0x0093C0..0x0093D0 */
-        wr16(m, a5 + 0x27D8u, 0u);                                 /* 0x0093C6 clr.w $27d8(a5) */
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
-        r->a[7] += 4u;                                             /* 0x0093CA rts */
-        return 0;
-    }
-
-    cnt = (uint16_t)(rd16(m, a5 + 0x27D8u) + 1u);                  /* 0x0093D2 addq.w #$1,$27d8(a5) */
-    wr16(m, a5 + 0x27D8u, cnt);
-    if (cnt < 0x0019u) {                                           /* 0x0093D6..0x0093DC */
-        /* 0x0093E0 */
-        d0b = 0xFFu;
-    }
-
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
-    r->a[7] += 4u;                                                 /* 0x0093DE rts */
-    return 0;
-}
-
 int Kk_008498(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t d1 = r->d[1];
@@ -43,7 +13,7 @@ int Kk_008498(const f3mem_t *m, f3regs_t *r)
         uint8_t d2b;
 
         push_long(m, r, 0x0000849Eu);                              /* 0x00849A jsr $93ac(pc) */
-        sKk_0093AC(m, r);
+        Kk_0093AC(m, r);
         d0b = (uint8_t)r->d[0];
 
         if ((d0b & 0x04u) == 0u) {                                 /* 0x00849E..0x0084A2 btst.b #$2,d0 ; bne.b $84a6 */

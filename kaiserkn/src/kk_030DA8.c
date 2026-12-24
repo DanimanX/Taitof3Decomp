@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_030DA8(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -46,7 +38,7 @@ L_030DB2:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x030DCC clr.w $58(a2) */
     push_long(m, r, 0x030DD6u);                                        /* 0x030DD0 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_030DD6:
     goto L_030DB2;                                                     /* 0x030DD6 bra.b $30db2 */
 L_030DD8:
@@ -65,7 +57,7 @@ L_030DEA:
     if ((uint16_t)r->d[0] == 0u) return leave(r, 0x030F64u);           /* 0x030DF0 beq.w $30f64 */
 L_030DF4:
     push_long(m, r, 0x030DFAu);                                        /* 0x030DF4 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_030DFA:
     push_long(m, r, 0x030DFEu);                                        /* 0x030DFA jsr $1ffa.w */
     if (Kk_001FFA(m, r) < 0) return -1;
@@ -86,7 +78,7 @@ L_030E22:
     if ((uint16_t)r->d[0] == 0u) return leave(r, 0x030F64u);           /* 0x030E28 beq.w $30f64 */
 L_030E2C:
     push_long(m, r, 0x030E32u);                                        /* 0x030E2C jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_030E32:
     push_long(m, r, 0x030E36u);                                        /* 0x030E32 jsr $1ffa.w */
     if (Kk_001FFA(m, r) < 0) return -1;
@@ -107,7 +99,7 @@ L_030E5A:
     if ((uint16_t)r->d[0] == 0u) return leave(r, 0x030F64u);           /* 0x030E60 beq.w $30f64 */
 L_030E64:
     push_long(m, r, 0x030E6Au);                                        /* 0x030E64 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_030E6A:
     if ((int32_t)r->d[6] >= 0) return leave(r, 0x02FDDEu);             /* 0x030E6A tst.l d6; 0x030E6C bpl.w $2fdde */
     if ((int16_t)rd16(m, r->a[3] + 0x62u) > 0x16) return leave(r, 0x02FDDEu); /* 0x030E70 cmpi.w #$16, $62(a3); 0x030E76 bgt.w $2fdde */

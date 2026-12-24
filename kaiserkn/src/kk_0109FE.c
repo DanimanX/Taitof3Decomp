@@ -1,26 +1,6 @@
 /* ROM 0x0109FE: airborne fighter command/throw check (bit 7 of A2+0): check AI via Kk_0074EE, cancel to 0x0103D4 if bit 5 of A2+1 is set, else check range/input (0x007722/0x0077E4/0x007B0C -> 0x0121A6) or play sound 0xB2 via Kk_007C16, pick animation 0x36 (A2+0x34 == 0) or 0x40 (!= 0), and tail-jump to 0x005CC0. */
 #include "kk_auto.h"
 
-/* ROM 0x005CD6: initialize airborne attack state A2 via Kk_0066D0 and wait in Kk_0066DE. */
-static int sKk_005CD6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-
-    push_long(m, r, 0x00005CDAu);                                  /* 0x005CD6 jsr $66d0(pc) */
-    if (Kk_0066D0(m, r) < 0) {
-        return -1;
-    }
-    wr8(m, a2 + 3u, (uint8_t)(rd8(m, a2 + 3u) & ~0x04u));          /* 0x005CDA bclr.b #$2, $3(a2) */
-    wr16(m, a2 + 0x62u, 0u);                                       /* 0x005CE0 clr.w $62(a2) */
-    wr16(m, a2 + 0x10u, 0x000Bu);                                  /* 0x005CE4 move.w #$b, $10(a2) */
-    wr16(m, a2 + 0x54u, 0u);                                       /* 0x005CEA clr.w $54(a2) */
-    push_long(m, r, 0x005D0Au);                                    /* 0x005CEE bra.b $5d06 ; 0x005D06 jsr $66de(pc) */
-    r->pc = 0x0066DEu;
-    if (Kk_0066DE(m, r) < 0) return -1;
-    if (r->pc == 0x000A86u) return 0;   /* yielded: the task resumes at 0x005D0A */
-    return Kk_01558E(m, r);                                        /* the script is finished: the loop goes on at 0x005D0A, in 01558E */
-}
-
 int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -88,7 +68,7 @@ int Kk_0109FE(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((rd8(m, a2) & 0x80u) != 0u) {                              /* 0x005CC0..0x005CC6 btst.b #$7, $0(a2) ; beq.w $5b76 */
-        return sKk_005CD6(m, r);                                   /* 0x005CCA bra.w $5cd6 */
+        return (r->pc = 0x005CD6u, Kk_005CD6(m, r));                                   /* 0x005CCA bra.w $5cd6 */
     }
     /* 0x005B76 (not counted: impossible, bit 7 of (A2) was tested as set at the entry and nothing clears it) */
     return -1;

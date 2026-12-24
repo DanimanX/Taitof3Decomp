@@ -22,76 +22,6 @@ static void s_clr_vel(const f3mem_t *m, uint32_t a2)
     wr32(m, a2 + 0x40u, 0u);
 }
 
-/* 0x005FA4 */
-static int s_5fa4(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-
-    CALL(Kk_0066D0, 0x00005FA8u);                       /* 0x005FA4 */
-    s_clr_vel(m, a2);
-    wr16(m, a2 + 0x98u, 0u);
-    wr16(m, a2 + 0x9Au, 0u);
-    wr16(m, a2 + 0x9Eu, 0u);
-    wr16(m, a2 + 0xA0u, 0u);
-    wr16(m, a2 + 0xA2u, 0u);
-    wr16(m, a2 + 0x62u, 0u);
-    wr16(m, a2 + 0x10u, 0x000Au);
-    CALL(Kk_0076F0, 0x00005FDAu);                       /* 0x005FD6 */
-    wr16(m, a2 + 0x5Au, 0x000Bu);
-    if (!(rd8(m, a2 + 0x67u) & 0x02u))                  /* 0x005FE0 */
-        wr16(m, a2 + 0x5Au, 0x000Du);
-    CALL(Kk_0066D0, 0x00005FF2u);
-    wr16(m, a2 + 0x62u, rd16(m, a2 + 0x9Cu));
-    CALL(Kk_0066DE, 0x00005FFCu);
-    wr16(m, a2 + 0x9Cu, rd16(m, a2 + 0x62u));
-    return s_exit(m, r);                                /* 0x006002 */
-}
-
-/* 0x006016 */
-static int s_6016(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-
-    wr16(m, a2 + 0x5Au, 0x000Eu);                       /* 0x006016 */
-    CALL(Kk_0066D0, 0x00006020u);
-    wr16(m, a2 + 0x10u, 0x000Au);
-    wr16(m, a2 + 0x62u, rd16(m, a2 + 0x9Eu));
-    CALL(Kk_0066DE, 0x00006030u);                       /* 0x00602C */
-    wr16(m, a2 + 0x9Eu, rd16(m, a2 + 0x62u));
-    if (rd16(m, a2 + 0x5Eu) != 0u) {                    /* 0x006036 */
-        wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x10u));
-        wr16(m, a2 + 0x5Eu, 0u);
-        if (!(rd8(m, a2 + 0x67u) & 0x02u))
-            wr16(m, a2 + 0x9Au, 0x0032u);
-    }
-    return s_exit(m, r);                                /* 0x006054 */
-}
-
-/* 0x005A1A */
-static int s_5a1a(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-
-    wr16(m, a2 + 0x5Au, 0x000Au);                       /* 0x005A1A */
-    CALL(Kk_0066D0, 0x00005A24u);                       /* 0x005A20 */
-    if (rd16(m, a2 + 0xA0u) == 0u) {                    /* 0x005A24 */
-        uint16_t w = (uint16_t)(rd16(m, a2 + 0x0Cu) ^ 0x0100u);
-        r->d[0] = set_word(r->d[0], w);
-        wr16(m, a2 + 0x0Cu, w);
-        wr16(m, a2 + 0x10u, 0x000Au);
-    }
-    wr16(m, a2 + 0x62u, rd16(m, a2 + 0xA0u));           /* 0x005A3C */
-    CALL(Kk_0066DE, 0x00005A46u);
-    wr16(m, a2 + 0xA0u, rd16(m, a2 + 0x62u));
-    if (rd16(m, a2 + 0x5Eu) != 0u) {                    /* 0x005A4C */
-        wr8(m, a2, (uint8_t)(rd8(m, a2) & ~0x08u));
-        wr16(m, a2 + 0x5Eu, 0u);
-        if (rd8(m, a2) & 0x40u)
-            wr16(m, a2 + 0x9Au, 0x0032u);
-    }
-    return s_exit(m, r);                                /* 0x005A6A */
-}
-
 int Kk_012438(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];
@@ -102,7 +32,7 @@ int Kk_012438(const f3mem_t *m, f3regs_t *r)
     if (r->pc == 0x005768u) goto L_005768;
 L_005768:
     if (rd8(m, a2) & 0x08u)                             /* 0x005768 */
-        return s_5a1a(m, r);
+        return (r->pc = 0x005A1Au, Kk_005A1A(m, r));
     if (!(rd8(m, a5 + 0x3161u) & 0x20u)) {              /* 0x005772 */
         uint8_t b = (uint8_t)(~rd8(m, a2 + 0x67u) & 0x0Fu); /* 0x00577C..0x005782 */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | b;
@@ -114,21 +44,21 @@ L_005768:
     if (decide) {
         if (rd8(m, a2) & 0x10u) {                       /* 0x0057A2 */
             if (rd8(m, rd32(m, a2 + 0x6Cu)) & 0x20u)    /* 0x0057AA */
-                return s_5fa4(m, r);
+                return (r->pc = 0x005FA4u, Kk_005FA4(m, r));
             CALL(Kk_00774E, 0x000057BCu);
             if ((int16_t)r->d[0] <= 0x00C0)             /* 0x0057BC */
-                return s_5fa4(m, r);
-            return s_6016(m, r);
+                return (r->pc = 0x005FA4u, Kk_005FA4(m, r));
+            return (r->pc = 0x006016u, Kk_006016(m, r));
         }
         CALL(Kk_00774E, 0x000057CCu);                   /* 0x0057C8 */
         if ((int16_t)r->d[0] <= 0x00C0)
-            return s_5fa4(m, r);
+            return (r->pc = 0x005FA4u, Kk_005FA4(m, r));
         CALL(Kk_007722, 0x000057DAu);                   /* 0x0057D6 */
         if ((int16_t)r->d[0] <= 0x00C0 &&
             (rd8(m, rd32(m, a2 + 0x6Cu)) & 0x20u))      /* 0x0057E0 */
-            return s_5fa4(m, r);
+            return (r->pc = 0x005FA4u, Kk_005FA4(m, r));
     } else if (rd8(m, a2) & 0x10u) {                    /* 0x0057F0 */
-        return s_6016(m, r);
+        return (r->pc = 0x006016u, Kk_006016(m, r));
     }
 
     wr16(m, a2 + 0x5Au, 0x0003u);                       /* 0x0057FC */

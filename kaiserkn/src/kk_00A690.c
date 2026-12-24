@@ -27,17 +27,6 @@ static void sKk_0022B2(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x0022C8 rts */
 }
 
-/* ROM 0x00A770: region-gated (ROM 0x1FFFFE == 1) helper; returns immediately on this ROM (0x0003). */
-static int sKk_00A770(const f3mem_t *m, f3regs_t *r)
-{
-    if (rd16(m, 0x001FFFFEu) != 0x0001u) {                         /* 0x00A770..0x00A778 cmpi.w #$1, $1ffffe.l ; bne.b $a7ea */
-        r->a[7] += 4u;                                             /* 0x00A7EA rts */
-        return 0;
-    }
-    /* 0x00A77A..0x00A7E8 (not counted: impossible, the region word of this ROM is 3) */
-    return -1;
-}
-
 int Kk_00A690(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d7w;
@@ -64,7 +53,7 @@ int Kk_00A690(const f3mem_t *m, f3regs_t *r)
 
 L_00A690:
     push_long(m, r, 0x0000A694u);                                  /* 0x00A690 jsr $a770(pc) */
-    if (sKk_00A770(m, r) < 0) {
+    if ((r->pc = 0x00A770u, Kk_00A770(m, r)) < 0) {
         return -1;
     }
     push_word(m, r, 0x0001u);                                      /* 0x00A694 move.w #$1, -(a7) */
@@ -97,7 +86,7 @@ L_00A6A6:
     push_long(m, r, 0x0000A6BAu);                                  /* 0x00A6B6 jsr $22b2.w */
     sKk_0022B2(m, r);
     push_long(m, r, 0x0000A6CEu);                                  /* 0x00A6CA jsr $a770(pc) */
-    if (sKk_00A770(m, r) < 0) {
+    if ((r->pc = 0x00A770u, Kk_00A770(m, r)) < 0) {
         return -1;
     }
     push_word(m, r, 0x0001u);                                      /* 0x00A6CE move.w #$1, -(a7) */

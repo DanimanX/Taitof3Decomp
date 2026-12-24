@@ -11,18 +11,6 @@
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* 0x00E678: voice of the last hit (table 0x00E6F4) when the energy A2+0x60 is negative */
-static int sub_00E678(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int16_t)rd16(m, r->a[2] + 0x60u) >= 0) goto L_00E6C2;       /* 0x00E678 tst.w $60(a2) ; 0x00E67C bpl.b $e6c2 */
-    r->a[0] = 0x00E6F4u;                                             /* 0x00E67E lea.l $e6f4(pc), a0 */
-    r->pc = 0x00E6A0u; return Kk_00E6A0(m, r);                       /* 0x00E682 bra.b $e6a0 */
-L_00E6C2:
-    r->pc = rd32(m, r->a[7]);                                        /* 0x00E6C2 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_00D0DC(const f3mem_t *m, f3regs_t *r)
 {
     if (r->pc == 0x00690Au) {           /* resumed inside 0x0066DE: finish it, then go on after its jsr */
@@ -94,7 +82,7 @@ L_00D198:
     if ((rd8(m, r->a[2] + 3u) & 8u) != 0u) goto L_00D1BA;            /* 0x00D1A0 btst.b #$3, $3(a2) ; 0x00D1A6 bne.b $d1ba */
     if (rd16(m, r->a[2] + 0x62u) != 6u) goto L_00D1BA;               /* 0x00D1A8 cmpi.w #$6, $62(a2) ; 0x00D1AE bne.b $d1ba */
     wr8(m, r->a[2] + 3u, rd8(m, r->a[2] + 3u) | 0x08u);              /* 0x00D1B0 bset.b #$3, $3(a2) */
-    CALL(sub_00E678, 0x00E678u, 0x00D1BAu);                           /* 0x00D1B6 jsr $e678(pc) */
+    CALL(Kk_00E678, 0x00E678u, 0x00D1BAu);                           /* 0x00D1B6 jsr $e678(pc) */
 L_00D1BA:
     CALL(Kk_0066DE, 0x0066DEu, 0x00D1BEu);                           /* 0x00D1BA jsr $66de.w */
 L_00D1BE:

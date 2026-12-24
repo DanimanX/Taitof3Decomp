@@ -1,23 +1,6 @@
 /* ROM 0x05576C: scroll task: accumulate the velocity at A5+0x6348/0x634C several steps per frame until 0x633E reaches the limit at 0x6344. */
 #include "kk_auto.h"
 
-/* ROM 0x055FDE: D0.w = 0 on every other call while A5-0x1E96 is set, else 0xFFFF. */
-static void sub_055FDE(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    r->d[0] = set_word(r->d[0], 0xFFFFu);                          /* 0x055FDE move.w #$ffff,d0 */
-    if (rd16(m, a5 - 0x1E96u) != 0u) {                             /* 0x055FE2 tst.w ; beq */
-        uint8_t b = rd8(m, a5 + 0x635Eu);                          /* 0x055FEA btst #0 */
-        if ((b & 1u) == 0u) {
-            wr8(m, a5 + 0x635Eu, (uint8_t)(b | 1u));               /* 0x055FF2 bset */
-            r->d[0] = set_word(r->d[0], 0u);                       /* 0x055FF8 move.w #$0,d0 */
-        } else {
-            wr8(m, a5 + 0x635Eu, (uint8_t)(b & 0xFEu));            /* 0x055FFE bclr */
-        }
-    }
-    r->a[7] += 4u;                                                 /* 0x056004 rts */
-}
-
 int Kk_05576C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -47,7 +30,7 @@ L_05576C:
     if ((int8_t)rd8(m, a5 + 0x6346u) < 0)                          /* 0x055774 tst.b ; 0x055778 bpl */
         r->d[1] = set_word(r->d[1], 4u);                           /* 0x05577C move.w #$4,d1 */
     push_long(m, r, 0x00055784u);                                  /* 0x055780 jsr $55fde(pc) */
-    sub_055FDE(m, r);
+    Kk_055FDE(m, r);
     if ((uint8_t)r->d[0] == 0u)                                    /* 0x055784 tst.b d0 ; bne ; 0x055786 bne.b $5578a */
         r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] + 6u));     /* 0x055788 addq.w #$6,d1 */
     r->d[0] = rd32(m, a5 + 0x6348u);                               /* 0x05578A move.l */

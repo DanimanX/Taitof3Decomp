@@ -1,35 +1,6 @@
 /* ROM 0x096F9E: flush pending sound-command queues into DPRAM ring buffer at 0xC00000 */
 #include "kk_auto.h"
 
-/* ROM 0x096C5C: append length-prefixed packet at a5+0x76A2 to DPRAM ring (a1,d1) */
-static void helper_096C5C(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a1 = r->a[1];
-    uint32_t a2 = r->a[5] + 0x76A2u;                    /* 0x096C5C lea $76a2(a5),a2 */
-    uint32_t d1 = r->d[1];
-    uint32_t d0 = (uint32_t)rd8(m, a2++);               /* 0x096C60..0x096C62 moveq #0,d0; move.b (a2)+,d0 */
-    uint16_t w;
-
-    wr8(m, a1 + (uint32_t)(int16_t)(d1 & 0xFFFFu), (uint8_t)(d0 & 0xFFu)); /* 0x096C64 move.b d0,(a1,d1.w) */
-    d0 = (d0 & 0xFFFF0000u) | (uint16_t)((d0 & 0xFFFFu) - 1u); /* 0x096C68 subq.w #1,d0 */
-
-    for (;;) {                                          /* 0x096C6A bra.b 0x96c70 */
-        w = (uint16_t)(((d1 & 0xFFFFu) + 1u) & 0x03FFu); /* 0x096C70..0x096C72 addq.w #1,d1; andi.w #$3ff,d1 */
-        d1 = (d1 & 0xFFFF0000u) | w;
-        w = (uint16_t)(d0 & 0xFFFFu);
-        if (w == 0u) {                                  /* 0x096C76 dbra d0,0x96c6c */
-            d0 = (d0 & 0xFFFF0000u) | 0xFFFFu;
-            break;
-        }
-        d0 = (d0 & 0xFFFF0000u) | (uint16_t)(w - 1u);
-        wr8(m, a1 + (uint32_t)(int16_t)(d1 & 0xFFFFu), rd8(m, a2++)); /* 0x096C6C move.b (a2)+,(a1,d1.w) */
-    }
-    r->a[2] = a2;
-    r->d[0] = d0;
-    r->d[1] = d1;
-    r->a[7] += 4u;                                      /* 0x096C7A rts */
-}
-
 int Kk_096F9E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t save_sp = r->a[7];
@@ -68,7 +39,7 @@ int Kk_096F9E(const f3mem_t *m, f3regs_t *r)
                 r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3; r->d[4] = d4;
                 r->a[1] = a1; r->a[2] = a2;
                 push_long(m, r, 0x096FD4u);             /* 0x096FD0 bsr.w 0x96c5c */
-                helper_096C5C(m, r);
+                Kk_096C5C(m, r);
                 d0 = r->d[0]; d1 = r->d[1];
 
                 a2 = a5 + 0x76A2u;                      /* 0x096FD4 lea $76a2(a5),a2 */
@@ -77,7 +48,7 @@ int Kk_096F9E(const f3mem_t *m, f3regs_t *r)
                 r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3; r->d[4] = d4;
                 r->a[1] = a1; r->a[2] = a2;
                 push_long(m, r, 0x096FE2u);             /* 0x096FDE bsr.w 0x96c5c */
-                helper_096C5C(m, r);
+                Kk_096C5C(m, r);
                 d0 = r->d[0]; d1 = r->d[1];
             }
         }
@@ -117,7 +88,7 @@ L_096FF2:
                     r->d[0] = d0; r->d[1] = d1; r->d[2] = d2; r->d[3] = d3; r->d[4] = d4;
                     r->a[1] = a1; r->a[2] = a2; r->a[3] = a3;
                     push_long(m, r, 0x097028u);         /* 0x097024 bsr.w 0x96c5c */
-                    helper_096C5C(m, r);
+                    Kk_096C5C(m, r);
                     d0 = r->d[0]; d1 = r->d[1];
                 }
             }

@@ -52,24 +52,6 @@ static void sKk_00233C(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                     /* 0x002352 rts */
 }
 
-/* ROM 0x002344: emit units digit (D4.b + 0x30) to -(A0). */
-static void sKk_002344(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t d4 = r->d[4];
-    uint16_t d5w = 0x0030u;                            /* 0x002344 move.w #$30, d5 */
-    uint16_t d6w = (uint16_t)r->d[6];
-
-    d6w = (uint16_t)((d6w & 0xFF00u) | (d4 & 0x00FFu)); /* 0x002348 move.b d4, d6 */
-    d6w = (uint16_t)(d6w + d5w);                       /* 0x00234A add.w d5, d6 */
-    r->a[0] -= 2u;                                     /* 0x00234C move.w d6, -(a0) */
-    wr16(m, r->a[0], d6w);
-    d4 = (uint32_t)(int32_t)(int16_t)(d4 >> 16);       /* 0x00234E swap d4 ; 0x002350 ext.l d4 */
-    r->d[4] = d4;
-    r->d[5] = set_word(r->d[5], d5w);
-    r->d[6] = set_word(r->d[6], d6w);
-    r->a[7] += 4u;                                     /* 0x002352 rts */
-}
-
 /* ROM 0x0022F8: print unsigned byte D0.b as 3-digit decimal with space padding to -(A0). */
 static void sKk_0022F8(const f3mem_t *m, f3regs_t *r)
 {
@@ -91,7 +73,7 @@ static void sKk_0022F8(const f3mem_t *m, f3regs_t *r)
     sKk_00233C(m, r);
 
     push_long(m, r, 0x00002336u);                      /* 0x002334 bsr.b $2344 */
-    sKk_002344(m, r);
+    Kk_002344(m, r);
 
     r->d[4] = rd32(m, r->a[7] + 0u);                   /* 0x002336 movem.l (a7)+, d4-d7 */
     r->d[5] = rd32(m, r->a[7] + 4u);
@@ -99,17 +81,6 @@ static void sKk_0022F8(const f3mem_t *m, f3regs_t *r)
     r->d[7] = rd32(m, r->a[7] + 12u);
     r->a[7] += 16u;
     r->a[7] += 4u;                                     /* 0x00233A rts */
-}
-
-/* ROM 0x00A770: test-mode/region-1 helper (returns immediately when ROM word 0x1FFFFE != 1). */
-static int sKk_00A770(const f3mem_t *m, f3regs_t *r)
-{
-    if (rd16(m, 0x001FFFFEu) != 0x0001u) {             /* 0x00A770..0x00A778 cmpi.w #$1, $1ffffe.l ; bne.b $a7ea */
-        r->a[7] += 4u;                                 /* 0x00A7EA rts */
-        return 0;
-    }
-    /* 0x00A77A */
-    return -1; /* not counted: impossible, the region word of this ROM is 3 */
 }
 
 int Kk_00A6CA(const f3mem_t *m, f3regs_t *r)
@@ -130,7 +101,7 @@ int Kk_00A6CA(const f3mem_t *m, f3regs_t *r)
 
 L_00A6CA:
     push_long(m, r, 0x0000A6CEu);                      /* 0x00A6CA jsr $a770(pc) */
-    if (sKk_00A770(m, r) < 0) return -1;
+    if ((r->pc = 0x00A770u, Kk_00A770(m, r)) < 0) return -1;
     push_word(m, r, 0x0001u);                          /* 0x00A6CE move.w #$1, -(a7) */
     push_long(m, r, 0x0000A6D6u);                      /* 0x00A6D2 jsr $a86.w */
     r->pc = 0x000A86u;
@@ -178,7 +149,7 @@ L_00A6DE:
     push_long(m, r, 0x0000A680u);                      /* 0x00A67C jsr $22b2.w ("  INSERT COIN  ") */
     sKk_0022B2(m, r);
     push_long(m, r, 0x0000A694u);                      /* 0x00A690 jsr $a770(pc) */
-    if (sKk_00A770(m, r) < 0) return -1;
+    if ((r->pc = 0x00A770u, Kk_00A770(m, r)) < 0) return -1;
     push_word(m, r, 0x0001u);                          /* 0x00A694 move.w #$1, -(a7) */
     push_long(m, r, 0x0000A69Cu);                      /* 0x00A698 jsr $a86.w */
     r->pc = 0x000A86u;

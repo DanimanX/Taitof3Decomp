@@ -62,30 +62,6 @@ static int clear_layers(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x048196: initialize the low nibble in four video line blocks. */
-static int fill_line_attributes(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, r->d[4]);                       /* 0x048196 movem.l */
-    push_long(m, r, r->d[3]);
-    push_long(m, r, r->d[2]);
-    r->a[0] = 0x62B000u + (int16_t)rd16(m, r->a[5] - 0x7EF8u); /* 0x04819C..0x0481A2 */
-    uint16_t attributes = (uint16_t)r->d[0];
-    for (unsigned block = 0; block < 4; block++) { /* 0x04819A / 0x0481C6 / 0x0481D4 */
-        attributes = (uint16_t)((attributes << 4) | (attributes >> 12)); /* 0x0481A6 */
-        uint16_t nibble = attributes & 0xFu;        /* 0x0481A8..0x0481AA */
-        if (nibble != 0u) {                        /* 0x0481AE */
-            nibble |= rd16(m, r->a[0]) & 0xFFF0u;  /* 0x0481B0..0x0481B6 */
-            for (unsigned line = 0; line < 0xE0u; line++) /* 0x0481B8..0x0481BE */
-                wr16(m, r->a[0] + 2u * line, nibble);
-        }
-        r->d[1] = set_word(r->d[1], nibble);
-        r->a[0] += 0x200u;                         /* 0x0481C2 / 0x0481D0 */
-    }
-    r->d[0] = set_word(r->d[0], attributes);
-    r->a[7] += 16u;                                /* 0x0481CA..0x0481CE / 0x0481D8..0x0481DC */
-    return 0;
-}
-
 static uint32_t swap_words(uint32_t value)
 {
     return (value << 16) | (value >> 16);
@@ -144,187 +120,6 @@ static int set_scroll(const f3mem_t *m, f3regs_t *r)
     r->d[0] = set_word(r->d[0], position);
     wr16(m, r->a[5] - 0x7EBCu, position);          /* 0x06F9B4 */
     r->a[7] += 4u;                                /* 0x06F9B8 */
-    return 0;
-}
-
-/* ROM 0x048114 / 0x04813E: draw a terminated string using the corresponding font. */
-static int draw_text(const f3mem_t *m, f3regs_t *r, int wide)
-{
-    for (;;) {
-        const uint8_t ch = rd8(m, r->a[1]++);      /* 0x048114..0x048118 / 0x04813E..0x048142 */
-        r->d[0] = set_word(r->d[0], ch);
-        if (ch == 0u)
-            break;
-        if (call(m, r, wide ? 0x04813Eu : 0x048114u,
-                 wide ? Kk_048146 : Kk_04811C) < 0) /* 0x048112 / 0x04813C */
-            return -1;
-    }
-    r->a[7] += 4u;                                /* 0x04811A / 0x048144 */
-    return 0;
-}
-
-/* ROM 0x06FB16: format the rank number and its ordinal suffix. */
-static int draw_rank(const f3mem_t *m, f3regs_t *r)
-{
-    const uint16_t rank = (uint16_t)(r->d[7] + 1u); /* 0x06FB16..0x06FB20 */
-    r->d[4] = rank;
-    if (rank == 100u) {
-        r->a[1] = 0x06F9E2u;                      /* 0x06FB22 */
-        return draw_text(m, r, 0);                 /* 0x06FB26 */
-    }
-    r->a[0] -= 4u;
-    wr32(m, r->a[0], 0u);                          /* 0x06FB2C */
-    const uint16_t tens = rank / 10u;
-    const uint16_t ones = rank % 10u;
-    r->d[4] = ((uint32_t)ones << 16) | tens;       /* 0x06FB2E */
-    if (tens == 0u) {                              /* 0x06FB32 */
-        r->a[0] -= 4u;
-        wr32(m, r->a[0], 0u);                      /* 0x06FB62 */
-        r->d[4] = ((uint32_t)tens << 16) | (uint16_t)(ones - 1u); /* 0x06FB64..0x06FB66 */
-        r->a[1] = 0x06F9BAu + (int16_t)r->d[4] * 4; /* 0x06FB68 */
-        return draw_text(m, r, 0);                 /* 0x06FB6E */
-    }
-    r->d[0] = set_word(r->d[0], tens + '0');       /* 0x06FB34..0x06FB36 */
-    if (call(m, r, 0x06FB40u, Kk_04811C) < 0)      /* 0x06FB3A */
-        return -1;
-    r->d[4] = swap_words(r->d[4]);                /* 0x06FB40 */
-    r->d[0] = set_word(r->d[0], ones + '0');       /* 0x06FB42..0x06FB44 */
-    if (call(m, r, 0x06FB4Eu, Kk_04811C) < 0)      /* 0x06FB48 */
-        return -1;
-    r->d[0] = set_word(r->d[0], 'T');             /* 0x06FB4E */
-    if (call(m, r, 0x06FB58u, Kk_04811C) < 0)      /* 0x06FB52 */
-        return -1;
-    r->d[0] = set_word(r->d[0], 'H');             /* 0x06FB58 */
-    return Kk_04811C(m, r);                        /* 0x06FB5C */
-}
-
-/* ROM 0x06FB74: draw a two-digit victory or defeat count. */
-static int draw_count(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t count = r->d[2];
-    push_long(m, r, count);                        /* 0x06FB74 */
-    const uint32_t bounded = count > 99u ? 99u : count; /* 0x06FB76..0x06FB7E */
-    const uint16_t tens = (uint16_t)(bounded / 10u);
-    const uint16_t ones = (uint16_t)(bounded % 10u);
-    r->d[2] = ((uint32_t)ones << 16) | tens;        /* 0x06FB80 */
-    if (tens == 0u) {                             /* 0x06FB84..0x06FB86 */
-        r->a[0] -= 4u;
-        wr32(m, r->a[0], 0u);                      /* 0x06FB88 */
-    } else {
-        r->d[0] = set_word(r->d[0], tens + '0');   /* 0x06FB8C..0x06FB8E */
-        if (call(m, r, 0x06FB98u, Kk_04811C) < 0)  /* 0x06FB92 */
-            return -1;
-    }
-    r->d[0] = set_word(r->d[0], ones + '0');       /* 0x06FB98..0x06FB9E */
-    r->d[2] = rd32(m, r->a[7]);
-    r->a[7] += 4u;
-    return Kk_04811C(m, r);                        /* 0x06FBA2 */
-}
-
-/* 0x06FBA8 (not run in this copy, not counted here: validated in another file): draw an eight-digit score. */
-static int draw_score(const f3mem_t *m, f3regs_t *r)
-{
-    for (unsigned reg = 8; reg-- > 2;)             /* 0x06FBA8 movem.l */
-        push_long(m, r, r->d[reg]);
-    uint32_t score = r->d[2] > 99999999u ? 99999999u : r->d[2]; /* 0x06FBAC..0x06FBB4 */
-    uint16_t leading = ' ';                       /* 0x06FBC4 */
-    r->d[5] = 10u;                                 /* 0x06FBC0 */
-    for (uint32_t place = 10000000u; place > 1u; place /= 10u) { /* 0x06FBBA / 0x06FBE4..0x06FBE8 */
-        uint16_t digit = (uint16_t)(score / place);
-        if (digit != 0u)
-            leading = '0';                        /* 0x06FBC8..0x06FBD8 */
-        score %= place;                            /* 0x06FBCE / 0x06FBDC */
-        r->d[0] = set_word(r->d[0], leading + digit); /* 0x06FBD8..0x06FBDA */
-        if (call(m, r, 0x06FBE4u, Kk_04811C) < 0)  /* 0x06FBDE */
-            return -1;
-    }
-    r->d[0] = set_word(r->d[0], (uint16_t)(score + '0')); /* 0x06FBEC..0x06FBF0 */
-    if (call(m, r, 0x06FBF8u, Kk_04811C) < 0)      /* 0x06FBF2 */
-        return -1;
-    for (unsigned reg = 2; reg < 8; reg++) {        /* 0x06FBF8 */
-        r->d[reg] = rd32(m, r->a[7]);
-        r->a[7] += 4u;
-    }
-    r->a[7] += 4u;                                /* 0x06FBFC */
-    return 0;
-}
-
-/* ROM 0x06F9FE: redraw a ranking row as it enters view. */
-static int draw_row(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, r->a[2]);                      /* 0x06F9FE */
-    push_long(m, r, r->d[4]);
-    const uint16_t rank = (uint16_t)r->d[7];
-    const uint32_t row = 0x615F80u - ((rank & 0xFu) << 8); /* 0x06FA02..0x06FA10 */
-    const uint32_t record = r->a[5] + 0x6AACu + (int16_t)rank * 8; /* 0x06FA2C / 0x06FA72 */
-    const int score_mode = rd16(m, 0x1FFFFEu) == 1u; /* 0x06FA12..0x06FA1A */
-    r->a[2] = row;
-    r->a[0] = row + 0x54u;                        /* 0x06FA1C / 0x06FA62 */
-    push_long(m, r, score_mode ? 0x06FA24u : 0x06FA6Au); /* 0x06FA20 / 0x06FA66 */
-    const uint16_t color = rd16(m, 0x06FAFCu + (rank < 3u ? rank : 3u) * 2u); /* 0x06FB04..0x06FB0E */
-    r->d[0] = ((uint32_t)color << 16) | (rank < 3u ? r->d[0] >> 16 : 0u); /* 0x06FB0C..0x06FB12 */
-    r->a[7] += 4u;                                /* 0x06FB14 */
-    if (call(m, r, score_mode ? 0x06FA28u : 0x06FA6Eu, draw_rank) < 0) /* 0x06FA24 / 0x06FA6A */
-        return -1;
-    r->a[0] = row + (score_mode ? 0x3Cu : 0x40u);  /* 0x06FA28 / 0x06FA6E */
-    r->a[1] = record;
-    push_long(m, r, score_mode ? 0x06FA3Au : 0x06FA80u); /* 0x06FA34 / 0x06FA7A */
-    if (draw_text(m, r, 1) < 0)
-        return -1;
-    r->d[0] = swap_words(set_word(r->d[0], 0xC500u)); /* 0x06FA3A..0x06FA3E / 0x06FA80..0x06FA84 */
-    if (score_mode) {
-        r->a[0] = row + 0x24u;                     /* 0x06FA40 */
-        r->d[2] = rd32(m, record + 4u);            /* 0x06FA44 */
-        if (call(m, r, 0x06FA50u, draw_score) < 0) /* 0x06FA4C */
-            return -1;
-    } else {
-        r->a[0] = row + 0x28u;                     /* 0x06FA86 */
-        r->d[2] = rd8(m, record + 4u);             /* 0x06FA8A..0x06FA8C */
-        if (call(m, r, 0x06FA98u, draw_count) < 0) /* 0x06FA94 */
-            return -1;
-        r->d[0] = swap_words(set_word(r->d[0], 0xC4C0u)); /* 0x06FA98..0x06FA9C */
-        r->a[1] = 0x06FA56u;                       /* 0x06FA9E */
-        push_long(m, r, 0x06FAA8u);                /* 0x06FAA2 */
-        if (draw_text(m, r, 0) < 0)
-            return -1;
-        if ((uint16_t)r->d[2] != 1u) {             /* 0x06FAA8..0x06FAAC */
-            r->d[0] = set_word(r->d[0], 'S');      /* 0x06FAB0 */
-            if (call(m, r, 0x06FABAu, Kk_04811C) < 0) /* 0x06FAB4 */
-                return -1;
-        }
-        r->d[0] = swap_words(set_word(r->d[0], 0xC500u)); /* 0x06FABA..0x06FABE */
-        r->a[0] = row - 0x58u;                     /* 0x06FAC0 */
-        r->d[2] = (uint8_t)~rd8(m, record + 5u);    /* 0x06FAC4..0x06FACE */
-        if (call(m, r, 0x06FAD4u, draw_count) < 0) /* 0x06FAD0 */
-            return -1;
-        r->d[0] = swap_words(set_word(r->d[0], 0xC4C2u)); /* 0x06FAD4..0x06FAD8 */
-        r->a[1] = 0x06FA5Au;                       /* 0x06FADA */
-        push_long(m, r, 0x06FAE4u);                /* 0x06FADE */
-        if (draw_text(m, r, 0) < 0)
-            return -1;
-        if ((uint16_t)r->d[2] != 1u) {             /* 0x06FAE4..0x06FAE8 */
-            r->d[0] = set_word(r->d[0], 'S');      /* 0x06FAEC */
-            if (call(m, r, 0x06FAF6u, Kk_04811C) < 0) /* 0x06FAF0 */
-                return -1;
-        }
-    }
-    r->d[4] = rd32(m, r->a[7]);                    /* 0x06FA50 / 0x06FAF6 */
-    r->a[2] = rd32(m, r->a[7] + 4u);
-    r->a[7] += 12u;                               /* 0x06FA54 / 0x06FAFA */
-    return 0;
-}
-
-/* ROM 0x06F9E8: redraw ranks newly exposed by scrolling. */
-static int redraw_rows(const f3mem_t *m, f3regs_t *r)
-{
-    r->d[4] = set_word(r->d[4], ((uint16_t)r->d[3]) >> 5); /* 0x06F9E8..0x06F9EA */
-    while ((int16_t)r->d[7] >= (int16_t)r->d[4]) {          /* 0x06F9F8..0x06F9FA */
-        if ((int16_t)r->d[7] < (int16_t)r->d[6] &&         /* 0x06F9EE..0x06F9F0 */
-            call(m, r, 0x06F9F6u, draw_row) < 0)           /* 0x06F9F2 */
-            return -1;
-        r->d[7] = set_word(r->d[7], (uint16_t)(r->d[7] - 1u)); /* 0x06F9F6 */
-    }
-    r->a[7] += 4u;                                /* 0x06F9FC */
     return 0;
 }
 
@@ -426,7 +221,7 @@ L_F826:
         call(m, r, 0x06F83Eu, Kk_0003D2) < 0)      /* 0x06F83A */
         return -1; /* passes on the failure of a callee */
     r->d[0] = set_word(r->d[0], 0x2648u);          /* 0x06F83E */
-    if (call(m, r, 0x06F848u, fill_line_attributes) < 0) /* 0x06F842 */
+    if (call(m, r, 0x06F848u, Kk_048196) < 0) /* 0x06F842 */
         return -1;
     wr32(m, a5 - 0x7EBCu, 0u);                     /* 0x06F848 */
     push_word(m, r, 5u);                           /* 0x06F84C */
@@ -492,7 +287,7 @@ L_F8F4:
 L_F8FE:
     r->a[7] += 2u;                                /* 0x06F8FE */
     if (call(m, r, 0x06F904u, set_scroll) < 0 ||    /* 0x06F900 */
-        call(m, r, 0x06F908u, redraw_rows) < 0)    /* 0x06F904 */
+        call(m, r, 0x06F908u, Kk_06F9E8) < 0)    /* 0x06F904 */
         return -1;
     r->d[1] = 0x30000u;                           /* 0x06F908..0x06F90A */
     r->d[3] = swap_words(r->d[3]);                /* 0x06F90C */
@@ -511,7 +306,7 @@ L_F92E:
     r->a[7] += 2u;                                /* 0x06F92E */
     r->d[3] = 0u;                                 /* 0x06F930 */
     if (call(m, r, 0x06F936u, set_scroll) < 0 ||    /* 0x06F932 */
-        call(m, r, 0x06F93Au, redraw_rows) < 0)    /* 0x06F936 */
+        call(m, r, 0x06F93Au, Kk_06F9E8) < 0)    /* 0x06F936 */
         return -1;
     return wait_frame(m, r, 0xB4u, 0x06F942u);     /* 0x06F93A..0x06F93E */
 

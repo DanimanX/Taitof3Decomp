@@ -1,46 +1,6 @@
 /* ROM 0x0559F8: initialize fighter scroll offsets, set palette/sprite state and sound cue, and yield across three task frames (0x0559F8..0x055A7C). */
 #include "kk_auto.h"
 
-/* ROM 0x0557DA: update fighter effect/scroll helpers and yield one frame via jsr $A86. */
-static int sKk_0557DA(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[7] -= 8u;                                                 /* 0x0557DA movem.l d0/a0,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->a[0]);
-
-    push_long(m, r, 0x000557E2u);                                  /* 0x0557DE jsr $555b4(pc) */
-    if (Kk_0555B4(m, r) < 0) {
-        return -1;
-    }
-
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x0557E2 movem.l (a7)+,d0/a0 */
-    r->a[0] = rd32(m, r->a[7] + 4u);
-    r->a[7] += 8u;
-
-    r->a[7] -= 8u;                                                 /* 0x0557E6 movem.l d0/a0,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->a[0]);
-
-    push_long(m, r, 0x000557EEu);                                  /* 0x0557EA jsr $55606(pc) */
-    if (Kk_055606(m, r) < 0) {
-        return -1;
-    }
-
-    push_long(m, r, 0x000557F2u);                                  /* 0x0557EE jsr $5572c(pc) */
-    if (Kk_05572C(m, r) < 0) {
-        return -1;
-    }
-
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x0557F2 movem.l (a7)+,d0/a0 */
-    r->a[0] = rd32(m, r->a[7] + 4u);
-    r->a[7] += 8u;
-
-    push_word(m, r, 0x0001u);                                      /* 0x0557F6 move.w #$1,-(a7) */
-    push_long(m, r, 0x000557FEu);                                  /* 0x0557FA jsr $a86.w */
-    r->pc = 0x000A86u;
-    return 0;
-}
-
 int Kk_0559F8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -118,5 +78,5 @@ L_055A66:
     r->a[0] = r->a[3];                                             /* 0x055A72 movea.l a3,a0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0xFFu;                     /* 0x055A74 move.b #$ff,d0 */
     push_long(m, r, 0x00055A7Cu);                                  /* 0x055A78 jsr $557da(pc) */
-    return sKk_0557DA(m, r);
+    return (r->pc = 0x0557DAu, Kk_0557DA(m, r));
 }

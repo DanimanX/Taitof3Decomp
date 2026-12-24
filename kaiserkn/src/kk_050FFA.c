@@ -2,17 +2,6 @@
  * (0x04F388, 0x048A9C, 0x04D7E2) and move the layer positions at A5+0x465C / A5+0x4678 */
 #include "kk_auto.h"
 
-/* ROM 0x000478: fill one 0xE0-word line table with D0.w, A1 += 0x200. */
-static int sKk_000478(const f3mem_t *m, f3regs_t *r)
-{
-    for (unsigned i = 0; i < 0xE0u; i++, r->a[1] += 2u)                /* 0x000478..0x00047E move.w #$df, d1 ; move.w d0, (a1)+ ; dbra d1, $47c */
-        wr16(m, r->a[1], (uint16_t)r->d[0]);
-    r->d[1] = set_word(r->d[1], 0xFFFFu);
-    r->a[1] += 0x40u;                                                  /* 0x000482 lea.l $40(a1), a1 */
-    r->a[7] += 4u;                                                     /* 0x000486 rts */
-    return 0;
-}
-
 /* ROM 0x00041A: initialize line RAM 0x624000 from the table 0x000488, 0x620000 and 0x626000. */
 static int sKk_00041A(const f3mem_t *m, f3regs_t *r)
 {
@@ -31,19 +20,19 @@ L_000436:
     r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));                     /* 0x000436 move.w (a0)+, d0 */
     r->a[0] += 2u;
     push_long(m, r, 0x0000043Au);                                      /* 0x000438 bsr.b $478 */
-    if (sKk_000478(m, r) < 0) return -1;
+    if (Kk_000478(m, r) < 0) return -1;
     r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));                     /* 0x00043A move.w (a0)+, d0 */
     r->a[0] += 2u;
     push_long(m, r, 0x0000043Eu);                                      /* 0x00043C bsr.b $478 */
-    if (sKk_000478(m, r) < 0) return -1;
+    if (Kk_000478(m, r) < 0) return -1;
     r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));                     /* 0x00043E move.w (a0)+, d0 */
     r->a[0] += 2u;
     push_long(m, r, 0x00000442u);                                      /* 0x000440 bsr.b $478 */
-    if (sKk_000478(m, r) < 0) return -1;
+    if (Kk_000478(m, r) < 0) return -1;
     r->d[0] = set_word(r->d[0], rd16(m, r->a[0]));                     /* 0x000442 move.w (a0)+, d0 */
     r->a[0] += 2u;
     push_long(m, r, 0x00000446u);                                      /* 0x000444 bsr.b $478 */
-    if (sKk_000478(m, r) < 0) return -1;
+    if (Kk_000478(m, r) < 0) return -1;
     r->a[1] += 0x800u;                                                 /* 0x000446 lea.l $800(a1), a1 */
     r->d[3] = set_word(r->d[3], (uint16_t)(r->d[3] - 1u));             /* 0x00044A dbra d3, $436 */
     if ((uint16_t)r->d[3] != 0xFFFFu) goto L_000436;

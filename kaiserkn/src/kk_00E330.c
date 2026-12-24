@@ -2,16 +2,6 @@
  * wait on the spot until the script ends with task 0x26 every 8 frames, start of a high fall (0x00D124), pull to the X of the opponent. */
 #include "kk_auto.h"
 
-/* 0x096D0A: sound with the number at 4(SP); 0x096D1A does the work */
-static int sound_arg(const f3mem_t *m, f3regs_t *r)
-{
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) == 0u && (rd8(m, r->a[5] + 0x3156u) & 0x40u) == 0u) {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-        return 0;
-    }
-    return Kk_096D1A(m, r);
-}
-
 /* jump into another routine, whose rts goes back to our caller (older C does not set r->pc there) */
 static int tail(const f3mem_t *m, f3regs_t *r, int (*fn)(const f3mem_t *, f3regs_t *), uint32_t target)
 {
@@ -30,31 +20,6 @@ static int sKk_00E672(const f3mem_t *m, f3regs_t *r)
 
     r->a[0] = 0x00E6DCu;                                               /* 0x00E672..0x00E676 lea.l $e6dc(pc), a0 ; bra.b $e6a0 */
     return tail(m, r, Kk_00E6A0, 0x00E6A0u);
-}
-
-/* ROM 0x005B2A */
-static int sKk_005B2A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a2 = r->a[2];
-
-    r->a[0] = 0x005B52u;                                               /* 0x005B2A lea.l $5b52(pc), a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, a2 + 0x56u));                  /* 0x005B2E move.w $56(a2), d0 */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[0])); /* 0x005B32 add.w d0, d0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[0] + (uint32_t)((int32_t)(int16_t)r->d[0]))); /* 0x005B34 move.w (a0, d0.w), d0 */
-    if ((int16_t)(uint16_t)r->d[0] < 0) goto L_005B50;                 /* 0x005B38 bmi.b $5b50 */
-    r->d[1] = set_word(r->d[1], rd16(m, a2 + 0x14u));                  /* 0x005B3A move.w $14(a2), d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] - 0x0006u)); /* 0x005B3E subq.w #$6, d1 */
-    if ((uint16_t)r->d[1] == 0u) goto L_005B46;                        /* 0x005B40 beq.b $5b46 */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + 0x00F0u)); /* 0x005B42 addi.w #$f0, d0 */
-L_005B46:
-    push_word(m, r, (uint16_t)r->d[0]);                                /* 0x005B46 move.w d0, -(a7) */
-    push_long(m, r, 0x005B4Eu);                                        /* 0x005B48 jsr $96d0a.l */
-    if (sound_arg(m, r) < 0) return -1;
-    r->a[7] += 0x2u;                                                   /* 0x005B4E addq.l #$2, a7 */
-L_005B50:
-    r->pc = rd32(m, r->a[7]);                                          /* 0x005B50 rts */
-    r->a[7] += 4u;
-    return 0;
 }
 
 int Kk_00E330(const f3mem_t *m, f3regs_t *r)
@@ -96,7 +61,7 @@ L_00E38A:
     goto L_00E380;                                                     /* 0x00E38A bra.b $e380 */
 L_00E38C:
     push_long(m, r, 0x00E390u);                                        /* 0x00E38C jsr $5b2a.w */
-    if (sKk_005B2A(m, r) < 0) return -1;
+    if (Kk_005B2A(m, r) < 0) return -1;
     wr8(m, a2, (uint8_t)(rd8(m, a2) & 0x7Fu));                         /* 0x00E390 bclr.b #$7, $0(a2) */
     wr8(m, a2 + 0x01u, (uint8_t)(rd8(m, a2 + 0x01u) & 0xDFu));         /* 0x00E396 bclr.b #$5, $1(a2) */
     wr8(m, a2 + 0x03u, (uint8_t)(rd8(m, a2 + 0x03u) & 0x7Fu));         /* 0x00E39C bclr.b #$7, $3(a2) */

@@ -1,20 +1,6 @@
 /* ROM 0x03A03E: CPU AI main loop for character index 13; resets task stack, handles hitstun/wait yields via 0x02A8A2, and dispatches reactive AI actions via 0x03A7F6 -> 0x03A9A4. */
 #include "kk_auto.h"
 
-static int yield_03A03E(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t resume)
-{
-    push_word(m, r, frames);
-    push_long(m, r, resume);
-    r->pc = 0x000A86u;
-    return 0;
-}
-
-/* ROM 0x02A8A2: yield one task frame via jsr $A86. */
-static int sKk_02A8A2_yield(const f3mem_t *m, f3regs_t *r)
-{
-    return yield_03A03E(m, r, 0x0001u, 0x0002A8AAu);               /* 0x02A8A2..0x02A8A6 */
-}
-
 /* ROM 0x03A684: pick wait count 1..4 via PRNG and enter 0x02AB1E (yields 1 frame). */
 static int sKk_03A684(const f3mem_t *m, f3regs_t *r)
 {
@@ -71,7 +57,7 @@ L_03A03E:
 
 L_03A04C:
     push_long(m, r, 0x0003A052u);                                  /* 0x03A04C jsr $2a8a2.l */
-    return sKk_02A8A2_yield(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 
 L_03A052:
     if ((r->d[7] & (1u << 29)) != 0u) {                            /* 0x03A052..0x03A056 btst.l #$1d,d7 ; bne.b $3a04c */
@@ -83,7 +69,7 @@ L_03A052:
     if ((r->d[2] & 0x8000u) != 0u) {                               /* 0x03A05E..0x03A060 tst.w d2 ; bpl.b $3a06e */
         wr16(m, a2 + 0x58u, 1u);                                   /* 0x03A062 move.w #$1,$58(a2) */
         push_long(m, r, 0x0003A06Eu);                              /* 0x03A068 jsr $2a8a2.l */
-        return sKk_02A8A2_yield(m, r);
+        return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
     }
     if ((r->d[6] & (1u << 12)) != 0u) {                            /* 0x03A06E..0x03A072 btst.l #$c,d6 ; bne.w $3a728 */
         r->pc = 0x03A728u;                                         /* goes on in its own file */
@@ -98,14 +84,6 @@ static int leave(f3regs_t *r, uint32_t pc)
 {
     r->pc = pc;
     return 0;
-}
-
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
 }
 
 static int rts(const f3mem_t *m, f3regs_t *r)
@@ -180,14 +158,14 @@ L_03A03E:
     goto L_03A052;                                                     /* 0x03A04A bra.b $3a052 */
 L_03A04C:
     push_long(m, r, 0x03A052u);                                        /* 0x03A04C jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03A052:
     if ((r->d[7] & 0x20000000u) != 0u) goto L_03A04C;                  /* 0x03A052 btst.b #$1d, d7; 0x03A056 bne.b $3a04c */
     if ((r->d[7] & 0x80000000u) != 0u) goto L_03A04C;                  /* 0x03A058 btst.b #$1f, d7; 0x03A05C bne.b $3a04c */
     if ((int16_t)r->d[2] < 0) {                                        /* 0x03A05E tst.w d2; 0x03A060 bpl.b $3a06e */
         wr16(m, r->a[2] + 0x58u, 1u);                                  /* 0x03A062 move.w #$1, $58(a2) */
         push_long(m, r, 0x03A06Eu);                                    /* 0x03A068 jsr $2a8a2.l */
-        return yield_02A8A2(m, r);
+        return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
     }
 L_03A06E:
     if ((r->d[6] & 0x1000u) != 0u) return leave(r, 0x03A728u);         /* 0x03A06E btst.b #$c, d6; 0x03A072 bne.w $3a728 */

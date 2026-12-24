@@ -1,18 +1,6 @@
 /* ROM 0x002964: clear palette dirty flags (0x00) at A5-0x48C for the range packed in D0 (high word start, low word count). */
 #include "kk_auto.h"
 
-static int sKk_002956(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t d0 = r->d[0] & 0x1FFF1FFFu;                           /* 0x002956 andi.l #$1fff1fff,d0 */
-    uint16_t lo = (uint16_t)(d0 & 0xFFFFu);                        /* 0x00295C move.w d0,d1 */
-    uint16_t hi = (uint16_t)(d0 >> 16);                            /* 0x00295E swap d0 */
-    r->d[0] = (lo << 16) | hi;
-    r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)(lo + hi);       /* 0x002960 add.w d0,d1 */
-    (void)m;
-    r->a[7] += 4u;                                                 /* 0x002962 rts */
-    return 0;
-}
-
 int Kk_002964(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
@@ -26,7 +14,7 @@ int Kk_002964(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 8u, r->a[0]);
 
     push_long(m, r, 0x0000296Au);                                  /* 0x002968 bsr.b $2956 */
-    sKk_002956(m, r);
+    Kk_002956(m, r);
 
     d0_w = (uint16_t)(((uint16_t)((r->d[0] & 0xFFFFu) + 0x0Fu)) >> 4); /* 0x00296A..0x00296E */
     r->d[0] = (r->d[0] & 0xFFFF0000u) | d0_w;

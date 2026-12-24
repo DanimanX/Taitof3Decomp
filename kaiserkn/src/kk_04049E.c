@@ -1,44 +1,6 @@
 /* ROM 0x04049E: initialize round-intro player flags/palettes and drive the intro sequence delays. */
 #include "kk_auto.h"
 
-static int yield_04049E(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t resume)
-{
-    push_word(m, r, frames);
-    push_long(m, r, resume);
-    r->pc = 0x000A86u;
-    return 0;
-}
-
-/* ROM 0x04353C: save D2/D3, record player palette args, and yield one frame before uploading palettes. */
-static int sKk_04353C(const f3mem_t *m, f3regs_t *r)
-{
-    push_long(m, r, r->d[3]);                                       /* 0x04353C movem.l d2-d3,-(a7) */
-    push_long(m, r, r->d[2]);
-    r->d[2] = set_word(r->d[2], (uint16_t)r->d[0]);                /* 0x043540 move.w d0,d2 */
-    r->d[3] = set_word(r->d[3], (uint16_t)r->d[1]);                /* 0x043542 move.w d1,d3 */
-    return yield_04049E(m, r, 0x0001u, 0x0004354Cu);               /* 0x043544..0x043548 */
-}
-
-/* ROM 0x040E46: queue a palette upload (0x0027FA). While all 16 DMA slots are used the task waits one frame and tries again: it
- * leaves with r->pc = 0x000A86 and goes on at 0x040E54. Otherwise r->pc = the return address. */
-static int queue_040E46(const f3mem_t *m, f3regs_t *r)
-{
-    int free_slot = 0;
-    for (uint32_t i = 0; i < 16u; i++)
-        free_slot |= rd32(m, r->a[5] - 0x028Cu + i * 0x12u) == 0u;
-    push_long(m, r, 0x00040E4Au);                                       /* 0x040E46 jsr $27fa.w */
-    if (Kk_0027FA(m, r) < 0) return -1;
-    if (!free_slot) {                                                   /* 0x040E4A beq.b $40e58 */
-        push_word(m, r, 1u);                                            /* 0x040E4C move.w #$1, -(a7) */
-        push_long(m, r, 0x00040E54u);                                   /* 0x040E50 jsr $a86.w */
-        r->pc = 0x000A86u;
-        return 0;
-    }
-    r->pc = rd32(m, r->a[7]);                                           /* 0x040E58 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* ROM 0x03F374: kill task 0x15 and clear the per-round fighter timers. */
 static int sKk_03F374(const f3mem_t *m, f3regs_t *r)
 {
@@ -60,38 +22,12 @@ static int sKk_03F374(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u; return 0;                                            /* 0x03F3AE rts */
 }
 
-/* ROM 0x026242: fill $E0 words at A0 + the display offset with D0.w. */
-static int sKk_026242(const f3mem_t *m, f3regs_t *r)
-{
-    r->a[0] += (uint32_t)(int32_t)(int16_t)rd16(m, r->a[5] - 0x7EF8u);  /* 0x026242 adda.w -$7ef8(a5),a0 */
-    r->d[1] = set_word(r->d[1], 0x00DFu);                               /* 0x026246 move.w #$df,d1 */
-L_02624A:
-    wr16(m, r->a[0], (uint16_t)r->d[0]); r->a[0] += 2u;                 /* 0x02624A move.w d0,(a0)+ */
-    r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] - 1u));              /* 0x02624C dbra d1,$2624a */
-    if ((uint16_t)r->d[1] != 0xFFFFu) goto L_02624A;                    /* dbra taken */
-    r->a[7] += 4u; return 0;                                            /* 0x026250 rts */
-}
-
 /* ROM 0x02612A: fill five line-RAM blocks from the shadow words, then yield (returns 1) */
 static int sKk_02612A(const f3mem_t *m, f3regs_t *r)
 {
-    r->a[0] = 0x00626000u;                                              /* 0x02612A lea $626000.l,a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x40DAu));            /* 0x026130 move.w $40da(a5),d0 */
-    push_long(m, r, 0x00026138u); if (sKk_026242(m, r) < 0) return -1;  /* 0x026134 jsr $26242(pc) */
-    r->a[0] = 0x00626200u;                                              /* 0x026138 lea $626200.l,a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x40DCu));            /* 0x02613E move.w $40dc(a5),d0 */
-    push_long(m, r, 0x00026146u); if (sKk_026242(m, r) < 0) return -1;  /* 0x026142 jsr $26242(pc) */
-    r->a[0] = 0x00627200u;                                              /* 0x026146 lea $627200.l,a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x40DEu));            /* 0x02614C move.w $40de(a5),d0 */
-    push_long(m, r, 0x00026154u); if (sKk_026242(m, r) < 0) return -1;  /* 0x026150 jsr $26242(pc) */
-    r->a[0] = 0x00627400u;                                              /* 0x026154 lea $627400.l,a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x40E0u));            /* 0x02615A move.w $40e0(a5),d0 */
-    push_long(m, r, 0x00026162u); if (sKk_026242(m, r) < 0) return -1;  /* 0x02615E jsr $26242(pc) */
-    r->a[0] = 0x00627600u;                                              /* 0x026162 lea $627600.l,a0 */
-    r->d[0] = set_word(r->d[0], rd16(m, r->a[5] + 0x40E2u));            /* 0x026168 move.w $40e2(a5),d0 */
-    push_long(m, r, 0x00026170u); if (sKk_026242(m, r) < 0) return -1;  /* 0x02616C jsr $26242(pc) */
-    push_word(m, r, 0x0001u);                                           /* 0x026170 move.w #$1,-(a7) */
-    push_long(m, r, 0x00026178u); r->pc = 0x00000A86u; return 1; /* 0x026174 jsr $a86.w */
+    r->pc = 0x02612Au;
+    if (Kk_02612A(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
 /* ROM 0x040902: ending variant; only its first yield is needed here (returns 1) */
@@ -112,7 +48,7 @@ int Kk_04049E(const f3mem_t *m, f3regs_t *r)
     case 0x0406ACu: goto L_0406AC;
     case 0x00040E54u:                                                   /* the frame of the wait for a DMA slot is over */
         r->a[7] += 2u;                                                  /* 0x040E54 addq.l #$2, a7 ; 0x040E56 bra.b $40e46 */
-        if (queue_040E46(m, r) < 0) return -1;
+        if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1;
         switch (r->pc) {
         case 0x0004060Au:
             return Kk_04049E(m, r);
@@ -192,7 +128,7 @@ L_04049E:
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, a3 + 0xE8u);     /* 0x0404D6 move.b $e8(a3),d1 */
     }
     push_long(m, r, 0x000404DEu);                                   /* 0x0404DA jsr $4353c(pc) */
-    return sKk_04353C(m, r);
+    return (r->pc = 0x04353Cu, Kk_04353C(m, r));
 
 L_0404DE:
     if (rd8(m, r->a[5] + 0x45B7u) == 0u) goto L_040516;                 /* 0x0404DE tst.b $45b7(a5); 0x0404E2 beq $40516 */
@@ -277,7 +213,7 @@ L_0405EE:
     wr16(m, r->a[5] + 0x40DCu, 0x00FFu);                                /* 0x0405F4 move.w #$ff,$40dc(a5) */
     r->d[0] = 0x0740001Fu;                                              /* 0x0405FA move.l #$740001f,d0 */
     r->a[0] = 0x000A2E80u;                                              /* 0x040600 lea $a2e80.l,a0 */
-    push_long(m, r, 0x0004060Au); if (queue_040E46(m, r) < 0) return -1; /* 0x040606 jsr $40e46(pc) */
+    push_long(m, r, 0x0004060Au); if ((r->pc = 0x040E46u, Kk_040E46(m, r)) < 0) return -1; /* 0x040606 jsr $40e46(pc) */
     if (r->pc == 0x000A86u) return 0;
 L_04060A:
     push_word(m, r, 0x0001u);                                           /* 0x04060A move.w #$1,-(a7) */

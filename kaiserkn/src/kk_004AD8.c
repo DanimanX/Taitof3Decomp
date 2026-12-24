@@ -56,49 +56,6 @@ static int yield_frame(const f3mem_t *m, f3regs_t *r, uint16_t frames, uint32_t 
     return 0;
 }
 
-/* ROM 0x097068: Write a sound command packet to the sound CPU's ring buffer. */
-static int sound_command(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-    const uint32_t frame = r->a[7] - 20u;
-    wr32(m, frame, r->d[0]);                                          /* 0x097068 */
-    wr32(m, frame + 4u, r->d[1]);
-    wr32(m, frame + 8u, r->a[0]);
-    wr32(m, frame + 12u, r->a[1]);
-    wr32(m, frame + 16u, r->a[2]);
-    int16_t sound = (int16_t)rd16(m, frame + 0x18u);                  /* 0x09706C */
-    uint32_t table = rd32(m, a5 + 0x761Cu);                           /* 0x097070 */
-    uint32_t descriptor = rd32(m, table + (uint32_t)((int32_t)sound * 4)); /* 0x097074 */
-    descriptor += 1u;                                                 /* 0x097078 */
-    uint8_t code = rd8(m, descriptor);                                /* 0x09707C, 0x09707E */
-    if (rd8(m, a5 + 0x7622u + (code & 0x7Fu))) {                      /* 0x097080–0x09708C */
-        const uint32_t ring = 0xC00000u;                              /* 0x09708E */
-        uint16_t pos = rd16(m, ring + 0x480u) >> 1;                   /* 0x097094, 0x097098 */
-        if ((int8_t)rd8(m, frame + 0x1Du) < 0)                        /* 0x09709A, 0x09709E */
-            wr8(m, frame + 0x1Du, rd8(m, descriptor + 1u));           /* 0x0970A0 */
-        if ((int8_t)rd8(m, frame + 0x1Fu) < 0)                        /* 0x0970A6, 0x0970AA */
-            wr8(m, frame + 0x1Fu, rd8(m, descriptor + 1u));           /* 0x0970AC */
-
-        uint32_t packet = a5 + 0x76A2u;                               /* 0x0970B2 */
-        wr16(m, packet, 0x0789u);                                     /* 0x0970B6 */
-        wr8(m, packet + 2u, code);                                    /* 0x0970BA */
-        wr8(m, packet + 3u, rd8(m, frame + 0x1Du));                   /* 0x0970BC */
-        wr8(m, packet + 4u, rd8(m, frame + 0x1Fu));                   /* 0x0970C0 */
-        wr8(m, packet + 5u, rd8(m, frame + 0x1Bu));                   /* 0x0970C4 */
-        wr8(m, packet + 6u, 0u);                                      /* 0x0970C8 */
-        wr32(m, frame - 4u, 0x0970D0u);                               /* 0x0970CC */
-
-        /* ROM 0x096C5C: Copy the packet length and body into the ring. */
-        for (unsigned i = 0; i < 7; ++i) {                            /* 0x096C5C–0x096C7A */
-            wr8(m, ring + pos, rd8(m, packet + i));
-            pos = (uint16_t)((pos + 1u) & 0x3FFu);
-        }
-        wr16(m, ring + 0x480u, (uint16_t)(pos * 2u));                 /* 0x0970D0, 0x0970D2 */
-    }
-    r->a[7] += 4u;                                                    /* 0x0970D6, 0x0970DA */
-    return 0;
-}
-
 /* ROM 0x004FF4: Queue the match result sound. */
 static int result_sound(const f3mem_t *m, f3regs_t *r)
 {
@@ -107,7 +64,7 @@ static int result_sound(const f3mem_t *m, f3regs_t *r)
     push_word(m, r, rd16(m, a5 + 0x13AEu));                           /* 0x004FF8 */
     push_word(m, r, 0x3Cu);                                           /* 0x004FFC */
     push_word(m, r, rd16(m, a5 + 0x13ACu));                           /* 0x005000 */
-    if (call(m, r, 0x00500Au, sound_command) != 0) return -1;         /* 0x005004 */
+    if (call(m, r, 0x00500Au, Kk_097068) != 0) return -1;         /* 0x005004 */
     r->a[7] += 8u;                                                    /* 0x00500A */
     r->a[7] += 4u;                                                    /* 0x00500C */
     return 0;

@@ -23,16 +23,9 @@ static int start_select_task(const f3mem_t *m, f3regs_t *r, uint32_t task,
 /* ROM 0x040E46: queue an upload, yielding for a frame before retrying a full queue. */
 static int queue_palette(const f3mem_t *m, f3regs_t *r)
 {
-    push_long(m, r, 0x040E4Au); /* 0x040E46 jsr $27fa */
-    if (Kk_0027FA(m, r) != 0)
-        return -1;
-    if ((uint16_t)r->d[1] == 0xFFFFu) { /* 0x040E4A beq */
-        /* 0x040E4C-0x040E50 */
-        yield_frame(m, r, 0x040E54u);
-        return 1;
-    }
-    r->a[7] += 4u; /* 0x040E58 rts */
-    return 0;
+    r->pc = 0x040E46u;
+    if (Kk_040E46(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
 static void load_palette(const f3mem_t *m, f3regs_t *r,

@@ -8,14 +8,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_03AFCA(const f3mem_t *m, f3regs_t *r)
 {
     int borrow;
@@ -67,7 +59,7 @@ L_03B01E:
     if ((uint16_t)r->d[2] <= 0x4Au) goto L_03B066;                     /* 0x03B01E cmpi.w #$4a, d2; 0x03B022 bls.b $3b066 */
     wr16(m, r->a[2] + 0x58u, 1u);                                      /* 0x03B024 move.w #$1, $58(a2) */
     push_long(m, r, 0x03B030u);                                        /* 0x03B02A jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B030:
     goto L_03AFE2;                                                     /* 0x03B030 bra.b $3afe2 */
 L_03B032:
@@ -82,7 +74,7 @@ L_03B048:
     if ((int32_t)rd32(m, r->a[3] + 0x3Cu) < 0) goto L_03AFF8;          /* 0x03B052 tst.l $3c(a3); 0x03B056 bmi.b $3aff8 */
     wr8(m, r->a[2] + 0x67u, 0xF1u);                                    /* 0x03B058 move.b #$f1, $67(a2) */
     push_long(m, r, 0x03B064u);                                        /* 0x03B05E jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B064:
     goto L_03B048;                                                     /* 0x03B064 bra.b $3b048 */
 L_03B066:
@@ -95,7 +87,7 @@ L_03B06E:
     if ((r->d[6] & 0x80000000u) == 0u) return leave(r, 0x03A668u);     /* 0x03B06E btst.b #$1f, d6; 0x03B072 beq.w $3a668 */
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x03B076 clr.w $58(a2) */
     push_long(m, r, 0x03B080u);                                        /* 0x03B07A jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03B080:
     goto L_03B066;                                                     /* 0x03B080 bra.b $3b066 */
 L_03B082:

@@ -2,31 +2,6 @@
  * another one, 0x29 and 0x2A: falls and bounces; they end in reaction 0x1E or 0x1B (0x00CD80) or at the script pointer +0x78. */
 #include "kk_auto.h"
 
-/* jump into another routine, whose rts goes back to our caller (older C does not set r->pc there) */
-static int tail(const f3mem_t *m, f3regs_t *r, int (*fn)(const f3mem_t *, f3regs_t *), uint32_t target)
-{
-    uint32_t sp = r->a[7], ret = rd32(m, sp);
-
-    r->pc = target;
-    if (fn(m, r) < 0) return -1;
-    if (r->pc != 0x000A86u && r->a[7] == sp + 4u) r->pc = ret;
-    return 0;
-}
-
-/* ROM 0x00E678 */
-static int sKk_00E678(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a2 = r->a[2];
-
-    if ((int16_t)rd16(m, a2 + 0x60u) >= 0) goto L_00E6C2;              /* 0x00E678..0x00E67C tst.w $60(a2) ; bpl.b $e6c2 */
-    r->a[0] = 0x00E6F4u;                                               /* 0x00E67E..0x00E682 lea.l $e6f4(pc), a0 ; bra.b $e6a0 */
-    return tail(m, r, Kk_00E6A0, 0x00E6A0u);
-L_00E6C2:
-    r->pc = rd32(m, r->a[7]);                                          /* 0x00E6C2 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_00E020(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a2 = r->a[2];
@@ -100,7 +75,7 @@ L_00E0E6:
     if (rd8(m, r->a[5] + 0x139Au) == 0u) goto L_00E0F8;                /* 0x00E0E6..0x00E0EA tst.b $139a(a5) ; beq.b $e0f8 */
     if (rd16(m, a2 + 0x62u) != 0x0006u) goto L_00E0F8;                 /* 0x00E0EC..0x00E0F2 cmpi.w #$6, $62(a2) ; bne.b $e0f8 */
     push_long(m, r, 0x00E0F8u);                                        /* 0x00E0F4 jsr $e678(pc) */
-    if (sKk_00E678(m, r) < 0) return -1;
+    if (Kk_00E678(m, r) < 0) return -1;
 L_00E0F8:
     push_long(m, r, 0x00E0FCu);                                        /* 0x00E0F8 jsr $66de.w */
     r->pc = 0x0066DEu;

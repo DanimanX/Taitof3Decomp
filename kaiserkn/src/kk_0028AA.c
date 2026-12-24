@@ -22,20 +22,6 @@ static int sKk_0028E2(const f3mem_t *m, f3regs_t *r)
     return found ? 0 : 1;
 }
 
-/* ROM 0x0028F6: assign next non-zero task sequence ID (A5-0x490) to slot+4. */
-static int sKk_0028F6(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t id = (uint16_t)(rd16(m, a5 - 0x0490u) + 1u);          /* 0x0028F6 addq.w #$1,-$490(a5) */
-    if (id == 0u) {                                                /* 0x0028FA bne.b $2902 */
-        id = 1u;                                                   /* 0x0028FC move.w #$1,-$490(a5) */
-    }
-    wr16(m, a5 - 0x0490u, id);
-    wr16(m, r->a[1] + 4u, id);                                     /* 0x002902 move.w -$490(a5),$4(a1) */
-    r->a[7] += 4u;                                                 /* 0x002908 rts */
-    return 0;
-}
-
 int Kk_0028AA(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
@@ -60,7 +46,7 @@ int Kk_0028AA(const f3mem_t *m, f3regs_t *r)
             wr32(m, a1 + 0x12u, 0x0000298Au);                      /* 0x0028CA move.l #$298a,$12(a1) */
         }
         push_long(m, r, 0x000028D4u);                              /* 0x0028D2 bsr.b $28f6 */
-        sKk_0028F6(m, r);
+        Kk_0028F6(m, r);
         r->a[1] += 4u;                                             /* 0x0028D4 addq.l #$4,a1 */
         wr16(m, a5 - 0x048Eu, (uint16_t)(rd16(m, a5 - 0x048Eu) + 1u)); /* 0x0028D6 addq.w #$1,-$48e(a5) */
         r->d[1] = 0u;                                              /* 0x0028DA moveq #$0,d1 */

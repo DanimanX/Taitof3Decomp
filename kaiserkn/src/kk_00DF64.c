@@ -11,18 +11,6 @@
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* 0x00E678: voice of the last hit (table 0x00E6F4) when the energy A2+0x60 is negative */
-static int sub_00E678(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int16_t)rd16(m, r->a[2] + 0x60u) >= 0) goto L_00E6C2;       /* 0x00E678 tst.w $60(a2) ; 0x00E67C bpl.b $e6c2 */
-    r->a[0] = 0x00E6F4u;                                             /* 0x00E67E lea.l $e6f4(pc), a0 */
-    r->pc = 0x00E6A0u; return Kk_00E6A0(m, r);                       /* 0x00E682 bra.b $e6a0 */
-L_00E6C2:
-    r->pc = rd32(m, r->a[7]);                                        /* 0x00E6C2 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 /* 0x00E672: voice from the table at 0x00E6DC */
 static int sub_00E672(const f3mem_t *m, f3regs_t *r)
 {
@@ -81,7 +69,7 @@ L_00DFFA:
     if (rd32(m, r->a[2] + 8u) == 0u) goto L_00E018;                  /* 0x00DFFA tst.l $8(a2) ; 0x00DFFE beq.b $e018 */
     if (rd8(m, r->a[5] + 0x139Au) == 0u) goto L_00E012;              /* 0x00E000 tst.b $139a(a5) ; 0x00E004 beq.b $e012 */
     if (rd16(m, r->a[2] + 0x62u) != 6u) goto L_00E012;               /* 0x00E006 cmpi.w #$6, $62(a2) ; 0x00E00C bne.b $e012 */
-    CALL(sub_00E678, 0x00E678u, 0x00E012u);                           /* 0x00E00E jsr $e678(pc) */
+    CALL(Kk_00E678, 0x00E678u, 0x00E012u);                           /* 0x00E00E jsr $e678(pc) */
 L_00E012:
     CALL(Kk_0066DE, 0x0066DEu, 0x00E016u);                           /* 0x00E012 jsr $66de.w */
 L_00E016:

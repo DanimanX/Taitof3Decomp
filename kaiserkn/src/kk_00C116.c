@@ -314,34 +314,13 @@ static void sKk_002362(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;                                                 /* 0x002398 rts */
 }
 
-/* ROM 0x00C158: sum 16 words from A5+0x314C into D6.w. */
-static void sKk_00C158(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a0 = r->a[5] + 0x314Cu;                               /* 0x00C15C lea.l $314c(a5),a0 */
-    uint16_t d6w = 0u;
-    uint16_t d7w = 0x000Fu;
-
-    for (;;) {
-        d6w = (uint16_t)(d6w + rd16(m, a0));                       /* 0x00C160 add.w (a0)+,d6 */
-        a0 += 2u;
-        d7w = (uint16_t)(d7w - 1u);                                /* 0x00C162 dbra d7,$c160 */
-        if (d7w == 0xFFFFu) {
-            break;
-        }
-    }
-    r->d[6] = (uint32_t)d6w;
-    r->d[7] = (uint32_t)d7w;
-    r->a[0] = a0;
-    r->a[7] += 4u;                                                 /* 0x00C166 rts */
-}
-
 /* ROM 0x00C168: compute negated 15-word checksum at A5+0x316A. */
 static void sKk_00C168(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d6w;
 
     push_long(m, r, 0x0000C16Cu);                                  /* 0x00C168 jsr $c158(pc) */
-    sKk_00C158(m, r);
+    Kk_00C158(m, r);
     r->a[0] -= 2u;                                                 /* 0x00C16C sub.w -(a0),d6 */
     d6w = (uint16_t)((uint16_t)r->d[6] - rd16(m, r->a[0]));
     d6w = (uint16_t)(-(int16_t)d6w);                               /* 0x00C16E neg.w d6 */

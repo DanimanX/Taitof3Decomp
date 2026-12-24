@@ -1,46 +1,6 @@
 /* ROM 0x04FA7E: scroll of the stage and drawing of the tile columns that come in, a task body */
 #include "kk_auto.h"
 
-/* ROM 0x0481EE: clear the tile columns of the stage map */
-static int sKk_0481EE(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    r->d[0] = r->d[4];                                                 /* 0x0481EE move.l d4, d0 */
-    r->d[0] = (r->d[0] >> 16) | (r->d[0] << 16);                       /* 0x0481F0 swap d0 */
-    if (rd16(m, a5 - 0x7EFAu) == 0u) goto L_04821A;                    /* 0x0481F2..0x0481F6 tst.w -$7efa(a5) ; beq.b $4821a */
-    r->d[3] = set_word(r->d[3], (uint16_t)(0u - (uint16_t)r->d[3]));   /* 0x0481F8 neg.w d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + 0x00E0u)); /* 0x0481FA addi.w #$e0, d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + (uint16_t)r->d[3])); /* 0x0481FE add.w d3, d3 */
-    r->d[1] = (r->d[1] & 0xFFFFFF00u) | (uint8_t)r->d[4];              /* 0x048200 move.b d4, d1 */
-    r->d[1] = (r->d[1] & 0xFFFFFF00u) | (uint8_t)((uint8_t)r->d[1] - 0x80u); /* 0x048202 subi.b #$80, d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] << 8));   /* 0x048206 asl.w #$8, d1 */
-    r->d[3] = (uint32_t)((int32_t)(int16_t)r->d[1] * (int32_t)(int16_t)r->d[3]); /* 0x048208 muls.w d1, d3 */
-    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] - rd16(m, 0x000481DEu + (uint32_t)(int32_t)(int16_t)r->d[0] * 2u))); /* 0x04820A sub.w $481de(pc, d0.w), d2 */
-    r->d[2] = set_word(r->d[2], (uint16_t)(0u - (uint16_t)r->d[2]));   /* 0x04820E neg.w d2 */
-    r->d[0] = set_word(r->d[0], (uint16_t)r->d[4]);                    /* 0x048210 move.w d4, d0 */
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0u;                            /* 0x048212 clr.b d0 */
-    r->d[2] = (uint32_t)((uint32_t)(uint16_t)((uint16_t)r->d[0]) * (uint32_t)(uint16_t)r->d[2]); /* 0x048214 mulu.w d0, d2 */
-    r->d[2] = (uint32_t)(0u - r->d[2]);                                /* 0x048216 neg.l d2 */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x048218 rts  */
-    return 0;
-L_04821A:
-    r->d[3] = set_word(r->d[3], (uint16_t)(0u - (uint16_t)r->d[3]));   /* 0x04821A neg.w d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] - 0x0001u)); /* 0x04821C subq.w #$1, d3 */
-    r->d[3] = set_word(r->d[3], (uint16_t)((uint16_t)r->d[3] + (uint16_t)r->d[3])); /* 0x04821E add.w d3, d3 */
-    r->d[1] = (r->d[1] & 0xFFFFFF00u) | (uint8_t)r->d[4];              /* 0x048220 move.b d4, d1 */
-    r->d[1] = (r->d[1] & 0xFFFFFF00u) | (uint8_t)((uint8_t)r->d[1] - 0x80u); /* 0x048222 subi.b #$80, d1 */
-    r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] << 8));   /* 0x048226 asl.w #$8, d1 */
-    r->d[3] = (uint32_t)((int32_t)(int16_t)r->d[1] * (int32_t)(int16_t)r->d[3]); /* 0x048228 muls.w d1, d3 */
-    r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + rd16(m, 0x000481E6u + (uint32_t)(int32_t)(int16_t)r->d[0] * 2u))); /* 0x04822A add.w $481e6(pc, d0.w), d2 */
-    r->d[0] = set_word(r->d[0], (uint16_t)r->d[4]);                    /* 0x04822E move.w d4, d0 */
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0u;                            /* 0x048230 clr.b d0 */
-    r->d[2] = (uint32_t)((uint32_t)(uint16_t)((uint16_t)r->d[0]) * (uint32_t)(uint16_t)r->d[2]); /* 0x048232 mulu.w d0, d2 */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x048234 rts  */
-    return 0;
-}
-
-
 int Kk_04FA7E(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -61,7 +21,7 @@ L_04FA7E:
     r->d[4] = 0u;                                                      /* 0x04FA84 moveq #$0, d4 */
     r->d[4] = set_word(r->d[4], rd16(m, a5 + 0x5EA6u));                /* 0x04FA86 move.w $5ea6(a5), d4 */
     push_long(m, r, 0x0004FA90u);                                      /* 0x04FA8A jsr $481ee.l */
-    if (sKk_0481EE(m, r) < 0) return -1;
+    if (Kk_0481EE(m, r) < 0) return -1;
     r->a[1] = r->d[2];                                                 /* 0x04FA90 movea.l d2, a1 */
     r->d[7] = set_word(r->d[7], rd16(m, a5 + 0x5EA4u));                /* 0x04FA92 move.w $5ea4(a5), d7 */
     r->a[4] = rd32(m, 0x0004F80Cu + (uint32_t)(int32_t)(int16_t)r->d[7] * 4u); /* 0x04FA96 movea.l $fd74(a16, d7.w * 4), a4 */

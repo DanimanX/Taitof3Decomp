@@ -1,19 +1,6 @@
 /* ROM 0x040EA4: animated sprite effect task that plays sound 0x1F4 (when enabled), steps through byte table 0x040E6E drawing sprites 0x122E+id via 0x003E3C, yields via jsr $A86, spawns 0x040F1E/0x040F24 on 0xFE, and exits via jsr $CFE on 0xFF. */
 #include "kk_auto.h"
 
-/* ROM 0x096D0A: sound request gate; returns immediately when A5+0x1398 is non-negative and bit 6 of A5+0x3156 is clear. */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) >= 0 &&                       /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-        (rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                    /* 0x096D10..0x096D16 btst.b #$6,$3156(a5) ; bne.b $96d1a */
-        r->a[7] += 4u;                                             /* 0x096D18 rts */
-        return 0;
-    }
-    return Kk_096D1A(m, r);
-}
-
 int Kk_040EA4(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w, d7w;
@@ -28,7 +15,7 @@ int Kk_040EA4(const f3mem_t *m, f3regs_t *r)
 L_040EA4:
     push_word(m, r, 0x01F4u);                                      /* 0x040EA4 move.w #$1f4,-(a7) */
     push_long(m, r, 0x00040EAEu);                                  /* 0x040EA8 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) {
+    if (Kk_096D0A(m, r) < 0) {
         return -1;
     }
     r->a[7] += 2u;                                                 /* 0x040EAE addq.l #$2,a7 */

@@ -38,26 +38,6 @@ static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x002CAE: advance A0 by 4 and assign the next non-zero sequence id at A5-0x16C. */
-static void sKk_002CAE(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint16_t d1w;
-
-    r->a[0] += 4u;                                                 /* 0x002CAE addq.l #$4,a0 */
-    d1w = (uint16_t)(rd16(m, a5 - 0x016Cu) + 1u);                  /* 0x002CB0..0x002CB4 move.w -$16c(a5),d1 ; addq.w #$1,d1 */
-    if (d1w == 0u) {                                               /* 0x002CB6 bne.b $2cba */
-        /* 0x002CB8 (not run in this copy, not counted here: validated in another file) */
-        r->d[1] = 1u;
-        d1w = 1u;
-    } else {
-        r->d[1] = set_word(r->d[1], d1w);
-    }
-    wr16(m, a5 - 0x016Cu, d1w);                                    /* 0x002CBA move.w d1,-$16c(a5) */
-    wr16(m, r->a[0], d1w);                                         /* 0x002CBE move.w d1,(a0) */
-    r->a[7] += 4u;                                                 /* 0x002CC0 rts */
-}
-
 int Kk_002D50(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
@@ -75,7 +55,7 @@ int Kk_002D50(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[0] + 6u, r->d[0]);                                /* 0x002D5C bra.b $2d38 ; 0x002D38 move.l d0,$6(a0) */
     wr32(m, r->a[0] + 0x0Eu, rd32(m, r->a[7] + 4u));               /* 0x002D3C move.l $4(a7),$e(a0) */
     push_long(m, r, 0x00002D46u);                                  /* 0x002D42 jsr $2cae(pc) */
-    sKk_002CAE(m, r);
+    Kk_002CAE(m, r);
     wr32(m, r->a[0] - 4u, r->a[1]);                                /* 0x002D46 move.l a1,-$4(a0) */
     r->d[1] = 0u;                                                  /* 0x002D4A moveq #$0,d1 */
     r->a[7] += 4u;                                                 /* 0x002D4C bra.w $2c86 ; 0x002C86 addq.w #$4,a7 */

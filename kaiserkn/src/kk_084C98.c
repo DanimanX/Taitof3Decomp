@@ -8,77 +8,6 @@ static int sprite_error(const f3mem_t *m, f3regs_t *r)
     return Kk_003E1E(m, r);
 }
 
-/* ROM 0x096D0A: play a sound (id word at SP+4) if the demo sounds are on or a game runs; the rest is the shared 0x096D1A */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) >= 0 &&                     /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-        (rd8(m, r->a[5] + 0x3156u) & 0x40u) == 0u) {                  /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-        r->a[7] += 4u;                                                 /* 0x096D18 rts */
-        return 0;
-    }
-    r->pc = 0x096D1Au;
-    return Kk_096D1A(m, r) < 0 ? -1 : 0;
-}
-
-/* ROM 0x05C3F8 / 0x05C360: wipe message box rows when ROM word 0x1FFFFE != 1. */
-static int sKk_05C3F8(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x05C3F8 cmpi.w #$1,$1ffffe.l / 0x05C400 bne.w $5c360 */
-        /* 0x05C404 (not counted: impossible, the region word of this ROM is 3) */
-        return -1;
-    }
-    uint32_t sp = r->a[7];
-    r->a[7] = sp - 20u;                                            /* 0x05C360 movem.l d1-d2/a0-a2,-(a7) */
-    wr32(m, r->a[7] + 0u, r->d[1]);
-    wr32(m, r->a[7] + 4u, r->d[2]);
-    wr32(m, r->a[7] + 8u, r->a[0]);
-    wr32(m, r->a[7] + 12u, r->a[1]);
-    wr32(m, r->a[7] + 16u, r->a[2]);
-
-    uint32_t a0 = a5 + 0x672Au;                                    /* 0x05C374/0x05C388 lea.l $672a(a5),a0 */
-    r->a[0] = a0;
-    if ((int16_t)(r->d[0] & 0xFFFFu) < 0) {                        /* 0x05C364..0x05C366 */
-        wr16(m, a0, 0u);                                           /* 0x05C378 move.w #$0,(a0) */
-        wr32(m, a0 + 4u, 0x0005C67Fu);                             /* 0x05C37C..0x05C380 */
-    }
-    if ((int32_t)rd32(m, a0) >= 0) {                               /* 0x05C38C tst.l (a0) / 0x05C38E bmi.b $5c36e */
-        uint16_t d0w = rd16(m, a0);                                /* 0x05C390 move.w (a0),d0 */
-        r->d[0] = set_word(r->d[0], d0w);
-        if (d0w == 4u) {                                           /* 0x05C392..0x05C396 */
-            uint32_t d2 = 0u;
-            uint32_t a2 = 0u;
-            for (int row = 5; row >= 0; row--) {                   /* 0x05C39C..0x05C3BC */
-                uint32_t a1 = 0x0061C442u - (uint32_t)(int32_t)(int16_t)d2;
-                a2 = rd32(m, a0 + 4u);
-                for (int col = 0x27; col >= 0; col--) {            /* 0x05C3A8..0x05C3B4 */
-                    wr8(m, a1, rd8(m, a2));
-                    a1 -= 2u;
-                }
-                d2 += 0x80u;
-            }
-            wr16(m, a0, 0u);                                       /* 0x05C3C0 */
-            a2 += 1u;                                              /* 0x05C3C4 */
-            if (rd8(m, a2) == 0u) {                                /* 0x05C3C6..0x05C3C8 */
-                wr32(m, a0, 0xFFFFFFFFu);                          /* 0x05C3DA */
-                r->d[0] = set_word(r->d[0], 0xFFFFu);              /* 0x05C3E0 */
-                goto out;
-            }
-            wr32(m, a0 + 4u, a2);                                  /* 0x05C3CC */
-        }
-        wr16(m, a0, (uint16_t)(rd16(m, a0) + 1u));                 /* 0x05C3D0 addq.w #$1,(a0) */
-        r->d[0] = set_word(r->d[0], 0u);                           /* 0x05C3D2 move.w #$0,d0 */
-    }
-out:
-    r->d[1] = rd32(m, r->a[7] + 0u);                               /* 0x05C36E movem.l (a7)+,d1-d2/a0-a2 */
-    r->d[2] = rd32(m, r->a[7] + 4u);
-    r->a[0] = rd32(m, r->a[7] + 8u);
-    r->a[1] = rd32(m, r->a[7] + 12u);
-    r->a[2] = rd32(m, r->a[7] + 16u);
-    r->a[7] = sp + 4u;                                             /* 0x05C372 rts */
-    return 0;
-}
-
 /* ROM 0x0024D6: clear the text layer and its attribute rows. */
 static int sKk_0024D6(const f3mem_t *m, f3regs_t *r)
 {
@@ -113,7 +42,7 @@ L_084CA0:
     if ((int16_t)(r->d[0] & 0xFFFFu) < 0) {                        /* 0x084CA0 tst.w d0 / 0x084CA2 bpl.w $84d3e */
         r->d[0] = set_word(r->d[0], 0xFF00u);                      /* 0x084CA6 move.w #$ff00,d0 */
         push_long(m, r, 0x00084CB0u);                              /* 0x084CAA jsr $5c3f8.l */
-        if (sKk_05C3F8(m, r) < 0) {
+        if ((r->pc = 0x05C3F8u, Kk_05C3F8(m, r)) < 0) {
             return -1;
         }
         wr32(m, a2 + 0x10u, 0x00084CBCu);                          /* 0x084CB0 move.l #$84cbc,$10(a2) ; 0x084CB8 bra.w $84d3e */
@@ -127,7 +56,7 @@ L_084CBC:
     }
     r->d[0] = 0u;                                                  /* 0x084CCA moveq #$0,d0 */
     push_long(m, r, 0x00084CD2u);                                  /* 0x084CCC jsr $5c3f8.l */
-    if (sKk_05C3F8(m, r) < 0) {
+    if ((r->pc = 0x05C3F8u, Kk_05C3F8(m, r)) < 0) {
         return -1;
     }
     if ((int16_t)(r->d[0] & 0xFFFFu) >= 0) {                       /* 0x084CD2..0x084CD4 tst.w d0 ; bpl.b $84d3e */
@@ -199,7 +128,7 @@ L_084D3E:;
             if (snd != 0u) {                                       /* 0x084DB4 beq.b $84dc0 */
                 push_word(m, r, snd);                              /* 0x084DB6 move.w d0,-(a7) */
                 push_long(m, r, 0x00084DBEu);                      /* 0x084DB8 jsr $96d0a.l */
-                if (sKk_096D0A(m, r) < 0) {
+                if (Kk_096D0A(m, r) < 0) {
                     return -1;
                 }
                 r->a[7] += 2u;                                     /* 0x084DBE addq.l #$2,a7 */

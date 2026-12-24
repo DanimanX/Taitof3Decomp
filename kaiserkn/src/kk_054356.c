@@ -73,18 +73,6 @@ static int update_curtain(const f3mem_t *m, f3regs_t *r)
     return negative;
 }
 
-/* ROM 0x096D0A: play a sound (id word at SP+4) if the demo sounds are on or a game runs; the rest is the shared 0x096D1A */
-static int helper_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) >= 0 &&                     /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-        (rd8(m, r->a[5] + 0x3156u) & 0x40u) == 0u) {                  /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-        r->a[7] += 4u;                                                 /* 0x096D18 rts */
-        return 0;
-    }
-    r->pc = 0x096D1Au;
-    return Kk_096D1A(m, r) < 0 ? -1 : 0;
-}
-
 int Kk_054356(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -165,7 +153,7 @@ L_0543AA:
     wr16(m, a5 + 0x6364u, 0x020Au);                                    /* 0x0543B2 move.w #$20a, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x0543B8 move.w $6364(a5), -(a7) */
     push_long(m, r, 0x000543C2u);                                      /* 0x0543BC jsr $96d0a.l */
-    if (helper_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x0543C2 addq.l #$2, a7 */
     push_long(m, r, 0x00056ADEu);                                      /* 0x0543C4 move.l #$56ade, -(a7) */
     push_word(m, r, 0x0003u);                                          /* 0x0543CA move.w #$3, -(a7) */

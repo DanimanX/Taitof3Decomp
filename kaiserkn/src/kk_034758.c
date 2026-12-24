@@ -45,14 +45,6 @@ static int leave(f3regs_t *r, uint32_t pc)
     return 0;
 }
 
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 static int rts(const f3mem_t *m, f3regs_t *r)
 {
     r->pc = rd32(m, r->a[7]);
@@ -82,7 +74,7 @@ static int after_wait(const f3mem_t *m, f3regs_t *r)
     if ((rd8(m, r->a[2] + 0xCu) & 1u) != 0u) dx = (uint16_t)-dx;   /* 0x02A8E6, 0x02A8EC, 0x02A8EE */
     r->d[2] = set_word(r->d[2], dx);
     r->d[3] = set_word(r->d[3], (uint16_t)(rd16(m, r->a[3] + 8u) - rd16(m, r->a[2] + 8u))); /* 0x02A8F0, 0x02A8F4 */
-    if ((r->d[7] & 0x10u) != 0u) return yield_02A8A2(m, r);        /* 0x02A8F8, 0x02A8FC */
+    if ((r->d[7] & 0x10u) != 0u) return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));        /* 0x02A8F8, 0x02A8FC */
     r->d[0] = 0xFFFFFFFFu;                                         /* 0x02A8FE moveq #$ff, d0 */
     return rts(m, r);                                              /* 0x02A900 rts */
 }
@@ -113,7 +105,7 @@ L_03475C:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x034762 clr.w $58(a2) */
     push_long(m, r, 0x03476Cu);                                        /* 0x034766 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_03476C:
     if (rd16(m, r->a[3] + 0x5Au) == 0x37u) return leave(r, 0x035B8Cu); /* 0x03476C cmpi.w #$37, $5a(a3); 0x034772 beq.w $35b8c */
     if (rd16(m, r->a[3] + 0x5Cu) == 6u) return leave(r, 0x034FC6u);    /* 0x034776 cmpi.w #$6, $5c(a3); 0x03477C beq.w $34fc6 */
@@ -139,7 +131,7 @@ L_0347B8:
 L_0347C2:
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x0347C2 clr.w $58(a2) */
     push_long(m, r, 0x0347CCu);                                        /* 0x0347C6 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_0347CC:
     push_long(m, r, 0x0347D2u);                                        /* 0x0347CC jsr $33a20.l */
     if (!s_033A20(m, r)) {                                             /* 0x0347D2 beq.b $347fa */

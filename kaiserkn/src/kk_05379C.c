@@ -1,59 +1,6 @@
 /* ROM 0x05379C: game-over / continue / result wait task (yields via jsr $A86 at 0x0537A0, 0x0537D0, and 0x053812). */
 #include "kk_auto.h"
 
-/* 0x096D0A: play sound: nothing while the sound is off (gate), else 0x096D1A */
-static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0 ||                   /* 0x096D0A tst.b $1398(a5) ; 0x096D0E bmi.b $96d1a */
-        (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) {               /* 0x096D10 btst.b #$6, $3156(a5) ; 0x096D16 bne.b $96d1a */
-        r->pc = 0x096D1Au;
-        return Kk_096D1A(m, r);
-    }
-    r->a[7] += 4u;                                                 /* 0x096D18 rts */
-    return 0;
-}
-
-/* 0x054220 (not run in this copy, not counted here: validated in another file): set A5-0x1E96 to 0x0101 if (~A1[1] & 7) != 0 or (~A0[1] & 0xF0) != 0. */
-static void helper_054220(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-    uint8_t d0b;
-
-    push_long(m, r, r->d[0]);                                      /* 0x054220 movem.l d0, -(a7) */
-    d0b = (uint8_t)((uint8_t)(~rd8(m, r->a[1] + 1u)) & 0x07u);     /* 0x054224..0x05422A */
-    if (d0b == 0u) {                                               /* 0x05422E bne.b $5423c */
-        d0b = (uint8_t)((uint8_t)(~rd8(m, r->a[0] + 1u)) & 0xF0u); /* 0x054230..0x054236 */
-        if (d0b != 0u) {                                           /* 0x05423A beq.b $54242 */
-            wr16(m, a5 - 0x1E96u, 0x0101u);                        /* 0x05423C move.w #$101, -$1e96(a5) */
-        }
-    } else {
-        wr16(m, a5 - 0x1E96u, 0x0101u);                            /* 0x05423C move.w #$101, -$1e96(a5) */
-    }
-    r->d[0] = rd32(m, r->a[7]);                                    /* 0x054242 movem.l (a7)+, d0 */
-    r->a[7] += 4u;
-    r->a[7] += 4u;                                                 /* 0x054246 rts */
-}
-
-/* 0x05414A (not run in this copy, not counted here: validated in another file): clear A5-0x1E96 and poll input pairs (A2,A3) then (A0,A1) via 0x054220. */
-static void helper_05414A(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a5 = r->a[5];
-
-    wr16(m, a5 - 0x1E96u, 0u);                                     /* 0x05414A clr.w -$1e96(a5) */
-    push_long(m, r, r->a[1]);                                      /* 0x05414E movem.l a0-a1, -(a7) */
-    push_long(m, r, r->a[0]);
-    r->a[1] = r->a[3];                                             /* 0x054152 movea.l a3, a1 */
-    r->a[0] = r->a[2];                                             /* 0x054154 movea.l a2, a0 */
-    push_long(m, r, 0x0005415Au);                                  /* 0x054156 jsr $54220(pc) */
-    helper_054220(m, r);
-    r->a[0] = rd32(m, r->a[7]); r->a[7] += 4u;                     /* 0x05415A movem.l (a7)+, a0-a1 */
-    r->a[1] = rd32(m, r->a[7]); r->a[7] += 4u;
-    wr16(m, a5 - 0x1E96u, 0u);                                     /* 0x05415E clr.w -$1e96(a5) */
-    push_long(m, r, 0x00054166u);                                  /* 0x054162 jsr $54220(pc) */
-    helper_054220(m, r);
-    r->a[7] += 4u;                                                 /* 0x054166 rts */
-}
-
 int Kk_05379C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -77,7 +24,7 @@ L_0537A4:
     wr16(m, a5 + 0x6364u, 0x0202u);                                /* 0x0537A6 move.w #$202, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                        /* 0x0537AC move.w $6364(a5), -(a7) */
     push_long(m, r, 0x000537B6u);                                  /* 0x0537B0 jsr $96d0a.l */
-    if (sub_096D0A(m, r) < 0) {
+    if (Kk_096D0A(m, r) < 0) {
         return -1;
     }
     r->a[7] += 2u;                                                 /* 0x0537B6 addq.l #$2, a7 */
@@ -124,7 +71,7 @@ L_053816:
     r->a[7] += 2u;                                                 /* 0x053816 addq.l #$2, a7 */
     if (rd16(m, a5 - 0x1E96u) == 0u) {                             /* 0x053818..0x05381C tst.w -$1e96(a5) ; bne.b $53822 */
         push_long(m, r, 0x00053822u);                              /* 0x05381E jsr $5414a(pc) */
-        helper_05414A(m, r);
+        if (Kk_05414A(m, r) < 0) return -1;
     }
     push_long(m, r, 0x00053826u);                                  /* 0x053822 jsr $53d94(pc) */
     if (Kk_053D94(m, r) < 0) return -1;

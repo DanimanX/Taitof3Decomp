@@ -1,40 +1,6 @@
 /* ROM 0x04EFC2: tick soaring/diving stage object (A2); damp velocity, descend Y, switch to patrol state or perch state, and draw via Kk_003E3C. */
 #include "kk_auto.h"
 
-static int draw_04F0A0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-    uint32_t a3 = rd32(m, a2 - 8u);                                /* 0x04F0A0 movea.l -$8(a2),a3 */
-    uint16_t d2w, d0w, d3w;
-
-    r->a[3] = a3;
-    d2w = (uint16_t)(rd16(m, a2 + 4u) - rd16(m, a5 - 0x7EC4u));    /* 0x04F0A4..0x04F0A8 move.w $4(a2),d2 ; sub.w -$7ec4(a5),d2 */
-    r->d[2] = set_word(r->d[2], d2w);
-    d0w = (uint16_t)(d2w + 0x0030u);                               /* 0x04F0AC..0x04F0AE move.w d2,d0 ; addi.w #$30,d0 */
-    r->d[0] = set_word(r->d[0], d0w);
-    if (d0w > 0x01A0u) {                                           /* 0x04F0B2..0x04F0B6 cmpi.w #$1a0,d0 ; bhi.b $4f0f6 */
-        r->a[7] += 4u;                                             /* 0x04F0F6 rts */
-        return 0;
-    }
-
-    d3w = rd16(m, a2 + 8u);                                        /* 0x04F0B8 move.w $8(a2),d3 */
-    if ((int16_t)d3w < 0x0060) {                                   /* 0x04F0BC..0x04F0C0 cmpi.w #$60,d3 ; bge.b $4f0c6 */
-        d3w = 0x0060u;                                             /* 0x04F0C2 move.w #$60,d3 */
-    }
-    d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));                 /* 0x04F0C6 sub.w -$7ecc(a5),d3 */
-    r->d[3] = set_word(r->d[3], d3w);
-    r->d[4] = (uint32_t)rd16(m, a3 + 2u);                          /* 0x04F0CA..0x04F0CC moveq #$0,d4 ; move.w $2(a3),d4 */
-    r->d[5] = set_word(r->d[5], rd16(m, a3 + 4u));                 /* 0x04F0D0 move.w $4(a3),d5 */
-    if (rd8(m, a2 + 0x1Du) != 0u) {                                /* 0x04F0D4..0x04F0D8 tst.b $1d(a2) ; beq.b $4f0de */
-        r->d[5] ^= 0x0100u;                                        /* 0x04F0DA bchg.b #$8,d5 */
-    }
-    d0w = (uint16_t)((rd16(m, a2 + 2u) >> 8) & 3u);                /* 0x04F0DE..0x04F0E4 */
-    d0w = (uint16_t)(rd16(m, 0x0004ECB6u + (uint32_t)d0w * 2u) + rd16(m, a3)); /* 0x04F0E8..0x04F0EE */
-    r->d[0] = set_word(r->d[0], d0w);
-    return Kk_003E3C(m, r);                                        /* 0x04F0F0 jmp $3e3c.l */
-}
-
 static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
 {
     uint32_t a2 = r->a[2];
@@ -75,7 +41,7 @@ static int patrol_step(const f3mem_t *m, f3regs_t *r, int dir_neg)
     d0w = (uint16_t)(rd16(m, 0x0004F016u + (uint32_t)d0w * 2u) + 0x0060u); /* move.w $4f016(pc,d0.w*2),d0 ; addi.w #$60,d0 */
     r->d[0] = (d0 & 0xFFFF0000u) | d0w;
     wr16(m, a2 + 8u, d0w);                                         /* move.w d0,$8(a2) */
-    return draw_04F0A0(m, r);                                      /* bra.w $4f0a0 */
+    return Kk_04F0A0(m, r);                                      /* bra.w $4f0a0 */
 }
 
 int Kk_04EFC2(const f3mem_t *m, f3regs_t *r)
@@ -92,7 +58,7 @@ int Kk_04EFC2(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((rd8(m, a5 + 0x13A9u) & 1u) != 0u) {                       /* 0x04EFCA..0x04EFD0 btst.b #$0,$13a9(a5) ; bne.w $4f0a0 */
-        return draw_04F0A0(m, r);
+        return Kk_04F0A0(m, r);
     }
 
     {
@@ -112,7 +78,7 @@ int Kk_04EFC2(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2 + 0x1Du, (uint8_t)~rd8(m, a2 + 0x1Du));      /* 0x04EFF8 not.b $1d(a2) */
         }
         if ((int16_t)(y >> 16) >= 0x0060) {                        /* 0x04EFFC..0x04F002 cmpi.w #$60,$8(a2) ; bge.w $4f0a0 */
-            return draw_04F0A0(m, r);
+            return Kk_04F0A0(m, r);
         }
     }
 

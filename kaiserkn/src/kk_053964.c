@@ -1,30 +1,6 @@
 /* ROM 0x053964: end of a match, task body (goes on from 0x05367A..0x0540B0): 0x053964 / 0x053AD2 next match of the story, 0x053B74 / 0x053B96 / 0x053BE2 wait for the start button of the players, 0x053C94 continue screen, 0x053DC8..0x053F30 a new player, 0x053FCC game over, 0x054038 end of the stage */
 #include "kk_auto.h"
 
-/* ROM 0x096D0A: sound command (word in the stack), only when the sound is on: 0x096D1A */
-static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    if ((int8_t)rd8(m, a5 + 0x1398u) < 0) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D0A..0x096D0E tst.b $1398(a5) ; bmi.b $96d1a */
-    if ((rd8(m, a5 + 0x3156u) & 0x40u) != 0u) { const uint32_t ret = rd32(m, r->a[7]); if (Kk_096D1A(m, r) < 0) return -1; r->pc = ret; return 0; } /* 0x096D10..0x096D16 btst.b #$6, $3156(a5) ; bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x096D18 rts  */
-    return 0;
-}
-
-/* ROM 0x056C30: D0 = result code of the match (A5+0x631B) from the table 0x056C3E */
-static int sKk_056C30(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    r->d[0] = 0u;                                                      /* 0x056C30 moveq #$0, d0 */
-    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a5 + 0x631Bu);          /* 0x056C32 move.b $631b(a5), d0 */
-    r->d[0] = set_word(r->d[0], (uint16_t)((uint16_t)r->d[0] + (uint16_t)r->d[0])); /* 0x056C36 add.w d0, d0 */
-    r->d[0] = set_word(r->d[0], rd16(m, 0x00056C3Eu + (uint32_t)(int32_t)(int16_t)r->d[0])); /* 0x056C38 move.w $56c3e(pc, d0.w), d0 */
-    r->pc = rd32(m, r->a[7]); r->a[7] += 4u;                           /* 0x056C3C rts  */
-    return 0;
-}
-
 int Kk_053964(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -127,7 +103,7 @@ L_053990:
     wr16(m, a5 + 0x6364u, 0x0210u);                                    /* 0x05399A move.w #$210, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x0539A0 move.w $6364(a5), -(a7) */
     push_long(m, r, 0x000539AAu);                                      /* 0x0539A4 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x0539AA addq.l #$2, a7 */
     push_long(m, r, 0x000539B2u);                                      /* 0x0539AC jsr $6c556.l */
     r->pc = 0x0006C556u;
@@ -161,7 +137,7 @@ L_0539EA:
     wr16(m, a5 + 0x6364u, 0x0210u);                                    /* 0x0539EC move.w #$210, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x0539F2 move.w $6364(a5), -(a7) */
     push_long(m, r, 0x000539FCu);                                      /* 0x0539F6 jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x0539FC addq.l #$2, a7 */
     push_long(m, r, 0x00053A04u);                                      /* 0x0539FE jsr $6c556.l */
     r->pc = 0x0006C556u;
@@ -196,7 +172,7 @@ L_053A3A:
     wr16(m, a5 + 0x6364u, 0x0211u);                                    /* 0x053A42 move.w #$211, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x053A48 move.w $6364(a5), -(a7) */
     push_long(m, r, 0x00053A52u);                                      /* 0x053A4C jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x053A52 addq.l #$2, a7 */
     push_long(m, r, 0x00053A5Au);                                      /* 0x053A54 jsr $86d00.l */
     r->pc = 0x00086D00u;
@@ -237,7 +213,7 @@ L_053A88:
 L_053AA8:
     r->a[7] += 2u;                                                     /* 0x053AA8 addq.l #$2, a7 */
     push_long(m, r, 0x00053AAEu);                                      /* 0x053AAA jsr $56c30(pc) */
-    if (sKk_056C30(m, r) < 0) return -1;
+    if (Kk_056C30(m, r) < 0) return -1;
     wr32(m, a5 - 0x7EE4u, 0u);                                         /* 0x053AAE clr.l -$7ee4(a5) */
     wr32(m, a5 - 0x7EECu, 0u);                                         /* 0x053AB2 clr.l -$7eec(a5) */
     push_long(m, r, 0x00053ABCu);                                      /* 0x053AB6 jsr $6e56a.l */
@@ -295,7 +271,7 @@ L_053B1E:
     wr16(m, a5 + 0x6364u, 0x0211u);                                    /* 0x053B20 move.w #$211, $6364(a5) */
     push_word(m, r, rd16(m, a5 + 0x6364u));                            /* 0x053B26 move.w $6364(a5), -(a7) */
     push_long(m, r, 0x00053B30u);                                      /* 0x053B2A jsr $96d0a.l */
-    if (sKk_096D0A(m, r) < 0) return -1;
+    if (Kk_096D0A(m, r) < 0) return -1;
     r->a[7] += 2u;                                                     /* 0x053B30 addq.l #$2, a7 */
     push_long(m, r, 0x00053B38u);                                      /* 0x053B32 jsr $6c556.l */
     r->pc = 0x0006C556u;

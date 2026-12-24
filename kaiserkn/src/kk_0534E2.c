@@ -4,10 +4,9 @@
 /* ROM 0x000C34: kill the task slots of the number in the stack and start it again */
 static int sKk_000C34(const f3mem_t *m, f3regs_t *r)
 {
-    push_word(m, r, rd16(m, r->a[7] + 4u));                            /* 0x000C34 move.w $4(a7), -(a7) */
-    push_long(m, r, 0x00000C3Cu);                                      /* 0x000C38 jsr $b56(pc) */
-    if (Kk_000B56(m, r) < 0) return -1;
-    return Kk_000C3C(m, r);                                            /* 0x000C3C */
+    r->pc = 0x000C34u;
+    if (Kk_000C34(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 

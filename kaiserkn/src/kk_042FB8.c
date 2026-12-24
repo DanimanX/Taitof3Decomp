@@ -27,19 +27,9 @@ static int dma_slot_free(const f3mem_t *m, uint32_t a5)
 /* ROM 0x040E46: call Kk_0027FA; if Z=0 (queue full) yield one frame at 0x040E50, else return 0. */
 static int sKk_040E46(const f3mem_t *m, f3regs_t *r)
 {
-    int ok = dma_slot_free(m, r->a[5]);
-    push_long(m, r, 0x00040E4Au);                                  /* 0x040E46 jsr $27fa.w */
-    if (Kk_0027FA(m, r) < 0) {
-        return -1;
-    }
-    if (!ok) {                                                     /* 0x040E4A beq.b $40e58 */
-        push_word(m, r, 1u);                                       /* 0x040E4C move.w #$1,-(a7) */
-        push_long(m, r, 0x00040E54u);                              /* 0x040E50 jsr $a86.w */
-        r->pc = 0x000A86u;
-        return 1;
-    }
-    r->a[7] += 4u;                                                 /* 0x040E58 rts */
-    return 0;
+    r->pc = 0x040E46u;
+    if (Kk_040E46(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
 /* ROM 0x040E5A: call Kk_002812; if Z=0 (queue full) yield one frame at 0x040E64, else return 0. */

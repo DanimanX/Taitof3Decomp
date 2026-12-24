@@ -1,21 +1,6 @@
 /* ROM 0x032F88: AI distance branch; <=0x60 queues anim 0x0C, <=0x80 queues anim 0x10, >0x80 with A3+0x62 > 5 queues anim 0x0C, else sets D0.w=0x28, updates A2+0x67 via 0x02A770, clears A2+0x58, and yields via 0x02A8A2 (0x000A86). */
 #include "kk_auto.h"
 
-/* leave the segment at another ROM address (external branch, or a callee that can yield) */
-static int leave(f3regs_t *r, uint32_t pc)
-{
-    r->pc = pc;
-    return 0;
-}
-
-/* 0x02A8A2 up to its jsr $A86.w: give the frame back to the scheduler */
-static int yield_02A8A2(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 1u);                                           /* 0x02A8A2 move.w #$1, -(a7) */
-    push_long(m, r, 0x02A8AAu);                                    /* 0x02A8A6 jsr $a86.w */
-    return leave(r, 0x000A86u);
-}
-
 int Kk_032F88(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
@@ -33,7 +18,7 @@ L_032F54:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x032F68 clr.w $58(a2) */
     push_long(m, r, 0x032F72u);                                        /* 0x032F6C jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_032F72:
     r->d[0] = rd32(m, r->a[7]);                                        /* 0x032F72 movem.l (a7)+, d0 */
     r->a[7] += 4u;
@@ -59,7 +44,7 @@ L_032F9C:
     if (Kk_02A770(m, r) < 0) return -1;
     wr16(m, r->a[2] + 0x58u, 0u);                                      /* 0x032FB0 clr.w $58(a2) */
     push_long(m, r, 0x032FBAu);                                        /* 0x032FB4 jsr $2a8a2.l */
-    return yield_02A8A2(m, r);
+    return (r->pc = 0x02A8A2u, Kk_02A8A2(m, r));
 L_032FBA:
     r->d[0] = rd32(m, r->a[7]);                                        /* 0x032FBA movem.l (a7)+, d0 */
     r->a[7] += 4u;

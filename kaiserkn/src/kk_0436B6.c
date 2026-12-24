@@ -19,18 +19,9 @@ static int wait_frame(const f3mem_t *m, f3regs_t *r, uint32_t next)
 /* ROM 0x040E46: retry Kk_0027FA until it succeeds (yields on failure). */
 static int sKk_040E46(const f3mem_t *m, f3regs_t *r)
 {
-    push_long(m, r, 0x00040E4Au);                                  /* 0x040E46 jsr $27fa.w */
-    if (Kk_0027FA(m, r) < 0) {
-        return -1;
-    }
-    if (r->d[1] == 0u) {                                           /* 0x040E4A beq.b $40e58 */
-        r->a[7] += 4u;                                             /* 0x040E58 rts */
-        return 0;
-    }
-    push_word(m, r, 1u);                                           /* 0x040E4C move.w #$1,-(a7) */
-    push_long(m, r, 0x00040E54u);                                  /* 0x040E50 jsr $a86.w */
-    r->pc = 0x000A86u;
-    return 1;
+    r->pc = 0x040E46u;
+    if (Kk_040E46(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
 /* ROM 0x00A8FE / 0x00A974: one pass of the line-RAM fade (darken / brighten) at 0x626200 + (A5-0x7EF8).

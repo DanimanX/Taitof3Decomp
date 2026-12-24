@@ -15,78 +15,6 @@ static uint32_t s_divs_w(uint32_t dividend, int16_t divisor)
     return (((uint32_t)(uint16_t)(int16_t)rem) << 16) | (uint16_t)(int16_t)q;
 }
 
-/* ROM 0x04E4E0: find a free particle slot in A2+4.. (16 x 0x18) and initialize it. */
-static int helper_04E4E0(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a2 = r->a[2];
-    uint32_t a5 = r->a[5];
-    uint32_t a0 = a2 + 4u;                                         /* 0x04E4E2 lea.l $4(a2),a0 */
-    uint16_t d0w = 0x000Fu;                                        /* 0x04E4E0 moveq #$f,d0 */
-    uint32_t d0 = 0x0000000Fu;
-    uint32_t d1;
-    uint8_t found = 0u;
-
-    for (;;) {
-        if ((int16_t)rd16(m, a0) < 0) {                            /* 0x04E4E6..0x04E4E8 tst.w (a0) ; bmi.b $4e4f4 */
-            found = 1u;
-            break;
-        }
-        a0 += 0x18u;                                               /* 0x04E4EA lea.l $18(a0),a0 */
-        d0w = (uint16_t)(d0w - 1u);                                /* 0x04E4EE dbra d0,$4e4e6 */
-        if (d0w == 0xFFFFu) {
-            break;
-        }
-    }
-    r->a[0] = a0;
-    r->d[0] = set_word(d0, d0w);
-    if (found == 0u) {                                             /* 0x04E4F2 */
-        r->a[7] += 4u;
-        return 0;
-    }
-
-    wr16(m, a0, 0u);                                               /* 0x04E4F4 clr.w (a0) */
-    wr16(m, a0 + 0x0Eu, 0x0F42u);                                  /* 0x04E4F6 move.w #$f42,$e(a0) */
-    if ((rd8(m, a2 + 3u) & 0x02u) == 0u) {                         /* 0x04E4FC..0x04E502 btst.b #$1,$3(a2) ; bne.b $4e51e */
-        /* 0x04E504..0x04E51C (not run in this copy, not counted here: validated in another file) */
-        wr8(m, a0 + 0x16u, 0u);
-        d0 = (r->d[0] & 0xFFFFFF00u) | rd8(m, a5 + 0x5E9Au);
-        d0w = (uint16_t)(d0 & 0x001Fu);
-        if ((rd8(m, a2 + 3u) & 0x01u) != 0u) {
-            d0w = (uint16_t)(d0w + 0x0060u);
-        }
-    } else {
-        wr8(m, a0 + 0x16u, 0xFFu);                                 /* 0x04E51E st.b $16(a0) */
-        d0w = (uint16_t)((uint16_t)rd8(m, a5 + 0x5E9Au) + 0x0100u);/* 0x04E522..0x04E528 */
-        d0 = (uint32_t)d0w;
-    }
-    d0w = (uint16_t)(d0w + 0x0100u);                               /* 0x04E52C addi.w #$100,d0 */
-    r->d[0] = set_word(d0, d0w);
-    wr16(m, a0 + 2u, d0w);                                         /* 0x04E530 move.w d0,$2(a0) */
-
-    d1 = s_divs_w(0x00010000u, (int16_t)d0w);                      /* 0x04E534..0x04E53A move.l #$10000,d1 ; divs.w d0,d1 */
-    d1 = set_word(d1, (uint16_t)((-(int16_t)(uint16_t)d1) + 0x0100)); /* 0x04E53C..0x04E53E neg.w d1 ; addi.w #$100,d1 */
-    wr8(m, a0 + 0x0Cu, (uint8_t)d1);                               /* 0x04E542 move.b d1,$c(a0) */
-    wr8(m, a0 + 0x0Du, (uint8_t)d1);                               /* 0x04E546 move.b d1,$d(a0) */
-    wr32(m, a0 + 8u, 0xFFFFC000u);                                 /* 0x04E54A move.l #$ffffc000,$8(a0) */
-    wr32(m, a0 + 0x10u, 0u);                                       /* 0x04E552 clr.l $10(a0) */
-
-    d0w = 0xF600u;                                                 /* 0x04E556 move.w #$f600,d0 */
-    d1 = set_word(d1, rd16(m, a5 + 0x5E9Cu));                      /* 0x04E55A move.w $5e9c(a5),d1 */
-    d1 = set_word(d1, (uint16_t)((d1 & 0x01FFu) - 0x0080u));       /* 0x04E55E..0x04E562 andi.w #$1ff,d1 ; subi.w #$80,d1 */
-    if (rd8(m, a2 + 2u) == 0u) {                                   /* 0x04E566..0x04E56A tst.b $2(a2) ; bne.b $4e570 */
-        d0w = (uint16_t)(-(int16_t)d0w);                           /* 0x04E56C neg.w d0 */
-        d1 = set_word(d1, (uint16_t)(-(int16_t)(uint16_t)d1));     /* 0x04E56E neg.w d1 */
-    }
-    r->d[0] = set_word(r->d[0], d0w);
-    wr16(m, a0 + 0x14u, d0w);                                      /* 0x04E570 move.w d0,$14(a0) */
-    d1 = (uint32_t)(int32_t)(int16_t)(uint16_t)d1;                 /* 0x04E574 ext.l d1 */
-    d1 <<= 8;                                                      /* 0x04E576 asl.l #$8,d1 */
-    r->d[1] = d1;
-    wr32(m, a0 + 4u, d1);                                          /* 0x04E578 move.l d1,$4(a0) */
-    r->a[7] += 4u;                                                 /* 0x04E57C rts */
-    return 0;
-}
-
 /* ROM 0x04E9A4/0x04E9AA: project particle slot A4 to screen coords and queue sprite via Kk_003E3C. */
 static int helper_04E9A4(const f3mem_t *m, f3regs_t *r, uint16_t d4init)
 {
@@ -166,7 +94,7 @@ int Kk_04E4A0(const f3mem_t *m, f3regs_t *r)
             wr8(m, a2 + 3u, 0x0Fu);                                /* 0x04E4AA move.b #$f,$3(a2) */
             wr8(m, a2 + 2u, (rd16(m, a5 - 0x7EC4u) >= 0x0170u) ? 0xFFu : 0x00u); /* 0x04E4B0..0x04E4B6 cmpi.w #$170,-$7ec4(a5) ; scc.b $2(a2) */
             push_long(m, r, 0x0004E4BEu);                          /* 0x04E4BA jsr $4e4e0(pc) */
-            helper_04E4E0(m, r);
+            if (Kk_04E4E0(m, r) < 0) return -1;
 
             d0w = (uint16_t)((rd16(m, a5 + 0x5E9Bu) & 0x0007u) + 3u); /* 0x04E4BE..0x04E4C6 */
             r->d[0] = set_word(r->d[0], d0w);

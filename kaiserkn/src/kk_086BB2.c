@@ -1,34 +1,6 @@
 /* ROM 0x086BB2: ending/player-number selector debug task; clears display layers, sets up palette/VRAM, polls P1 input edges to cycle player index D7 (0..10), draws "PLAYER NO." + hex byte, and spawns selected ending task via table at 0x086B86. */
 #include "kk_auto.h"
 
-/* ROM 0x001FC6: fill D1/2 words at A0 with D0.w. */
-static void sKk_001FC6(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t fill = (uint16_t)(r->d[0] & 0xFFFFu);
-    uint32_t d1 = r->d[1] >> 1;                                    /* 0x001FC6 lsr.l #$1,d1 */
-    uint16_t cnt = (uint16_t)((d1 & 0xFFFFu) - 1u);                /* 0x001FC8 subq.w #$1,d1 */
-    uint32_t a0 = r->a[0];
-
-    for (;;) {
-        wr16(m, a0, fill);                                         /* 0x001FCA move.w d0,(a0)+ */
-        a0 += 2u;
-        cnt = (uint16_t)(cnt - 1u);                                /* 0x001FCC dbra d1,$1fca */
-        if (cnt == 0xFFFFu) {
-            break;
-        }
-    }
-    r->d[1] = (d1 & 0xFFFF0000u) | 0xFFFFu;
-    r->a[0] = a0;
-    r->a[7] += 4u;                                                 /* 0x001FD0 rts */
-}
-
-/* ROM 0x001FC4: clear D1 bytes (D1/2 words) at A0. */
-static void sKk_001FC4(const f3mem_t *m, f3regs_t *r)
-{
-    r->d[0] &= 0xFFFF0000u;                                        /* 0x001FC4 clr.w d0 */
-    sKk_001FC6(m, r);
-}
-
 /* ROM 0x0025CA: mask D1/2 words at A0 with 0xFE00. */
 static void sKk_0025CA(const f3mem_t *m, f3regs_t *r)
 {
@@ -57,11 +29,11 @@ static void sKk_0024D6(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00610000u;
     r->d[1] = 0x00001000u;
     push_long(m, r, 0x000024E8u);
-    sKk_001FC4(m, r);
+    Kk_001FC4(m, r);
     r->a[0] = 0x0062A000u;
     r->d[1] = 0x00000200u;
     r->d[0] = set_word(r->d[0], 0x003Fu);
-    sKk_001FC6(m, r);
+    Kk_001FC6(m, r);
 }
 
 /* ROM 0x0024FE: clear playfield 1 (0x611000) and line scroll 1 (0x62A200). */
@@ -70,11 +42,11 @@ static void sKk_0024FE(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00611000u;
     r->d[1] = 0x00001000u;
     push_long(m, r, 0x00002510u);
-    sKk_001FC4(m, r);
+    Kk_001FC4(m, r);
     r->a[0] = 0x0062A200u;
     r->d[1] = 0x00000200u;
     r->d[0] = set_word(r->d[0], 0x003Fu);
-    sKk_001FC6(m, r);
+    Kk_001FC6(m, r);
 }
 
 /* ROM 0x002526: clear playfield 2 (0x612000), line scroll 2 (0x62A400), and line RAM (0x624400/0x628400). */
@@ -83,12 +55,12 @@ static void sKk_002526(const f3mem_t *m, f3regs_t *r)
     r->a[0] = 0x00612000u;
     r->d[1] = 0x00001000u;
     push_long(m, r, 0x00002538u);
-    sKk_001FC4(m, r);
+    Kk_001FC4(m, r);
     r->a[0] = 0x0062A400u;
     r->d[1] = 0x00000200u;
     r->d[0] = set_word(r->d[0], 0x003Fu);
     push_long(m, r, 0x0000254Eu);
-    sKk_001FC6(m, r);
+    Kk_001FC6(m, r);
     r->a[0] = 0x00624400u;
     r->d[1] = 0x00000200u;
     push_long(m, r, 0x0000255Eu);
@@ -96,7 +68,7 @@ static void sKk_002526(const f3mem_t *m, f3regs_t *r)
     r->a[0] = (uint32_t)(0x00628400 + (int16_t)rd16(m, r->a[5] - 0x7EF8u));
     r->d[0] = set_word(r->d[0], 0x0080u);
     r->d[1] = 0x000001C0u;
-    sKk_001FC6(m, r);
+    Kk_001FC6(m, r);
 }
 
 /* ROM 0x00262A: clear playfields 0..3 and text layer. */
@@ -186,32 +158,9 @@ static void sKk_002362(const f3mem_t *m, f3regs_t *r)
 /* ROM 0x000B56: deactivate task slots matching stack arg0; yields to 0x000A86 if current slot header >= 0. */
 static int sKk_000B56(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t sp = r->a[7];
-    uint16_t id = rd16(m, sp + 4u);                                /* 0x000B5A move.w $c(a7), d0 */
-    uint32_t a6;
-
-    r->a[7] = sp - 8u;                                             /* 0x000B56 movem.l d0/a6, -(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->a[6]);
-
-    for (a6 = 0x00408162u; a6 < 0x0040E162u; a6 += 0x200u) {       /* 0x000B5E..0x000B7A */
-        if (rd16(m, a6) != 0u && rd16(m, a6 + 6u) == id) {         /* 0x000B64..0x000B6C */
-            wr16(m, a6, 0u);                                       /* 0x000B6E */
-        }
-    }
-
-    a6 = rd32(m, 0x0040E162u);                                     /* 0x000B7C */
-    r->d[0] = rd32(m, r->a[7] + 0u);                               /* 0x000B86 movem.l (a7)+, d0/a6 */
-    r->a[6] = rd32(m, r->a[7] + 4u);
-    if ((int16_t)rd16(m, a6 - 2u) >= 0) {                          /* 0x000B82..0x000B8A tst.w -$2(a6) ; bpl.b $b8e */
-        r->a[7] = sp;
-        wr16(m, r->a[7] + 4u, 1u);                                 /* 0x000B8E move.w #1, $4(a7) */
-        r->pc = 0x00000A86u;                                       /* 0x000B94 bra.w $a86 */
-        return 1;
-    }
-
-    r->a[7] = sp + 4u;                                             /* 0x000B8C rts */
-    return 0;
+    r->pc = 0x000B56u;
+    if (Kk_000B56(m, r) < 0) return -1;
+    return r->pc == 0x000A86u;   /* 1 = the frame wait was reached */
 }
 
 /* ROM 0x000CD2: deactivate matching task slots via 0x000B56, then fall through to Kk_000CDC. */

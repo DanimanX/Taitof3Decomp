@@ -1,40 +1,6 @@
 /* ROM 0x015B12: check charge inputs via 0x007864 and Kk_00786A, else play sounds 0xAE and 0x29, pick move 0x27 (0x015E86 if dist > 0x58) or 0x1D (0x015E06 if dist <= 0x58), and exit to 0x0153A4. */
 #include "kk_auto.h"
 
-static uint32_t set_byte(uint32_t d, uint8_t v) { return (d & 0xFFFFFF00u) | v; }
-
-/* ROM 0x007864: check down-up charge input in fighter A2 input history buffer (A2+0x70). */
-static int sKk_007864(const f3mem_t *m, f3regs_t *r)
-{
-    r->d[1] = 1u;                                                  /* 0x007864 moveq #$1,d1 */
-    r->d[2] = 0u;                                                  /* 0x007866 moveq #$0,d2 */
-    if ((rd8(m, r->a[2] + 2u) & 0x80u) != 0u) goto no;             /* 0x007882..0x007888 btst.b #$7,$2(a2) ; bne.b $78bc */
-    r->d[4] = set_word(r->d[4], 7u);                               /* 0x00788A move.w #$7,d4 */
-    r->a[0] = rd32(m, r->a[2] + 0x70u);                            /* 0x00788E movea.l $70(a2),a0 */
-    for (;;) {
-        r->d[3] = set_byte(r->d[3], (uint8_t)~rd8(m, r->a[0]));    /* 0x007892..0x007894 move.b (a0),d3 ; not.b d3 */
-        if ((r->d[3] & 1u) != 0u) break;                           /* 0x007896..0x007898 btst.l d2,d3 ; bne.b $78a2 */
-        r->a[0] += 1u;                                             /* 0x00789A addq.w #$1,a0 */
-        r->d[4] = set_word(r->d[4], (uint16_t)(r->d[4] - 1u));     /* 0x00789C dbra d4,$7892 */
-        if ((uint16_t)r->d[4] == 0xFFFFu) goto no;                 /* 0x0078A0 bra.b $78bc */
-    }
-    r->a[0] += 0x0Au;                                              /* 0x0078A2 adda.w #$a,a0 */
-    r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 0x0Au));      /* 0x0078A6 subi.w #$a,d0 */
-    do {
-        r->d[3] = set_byte(r->d[3], (uint8_t)~rd8(m, r->a[0]));    /* 0x0078AA..0x0078AC move.b (a0),d3 ; not.b d3 */
-        if ((r->d[3] & 2u) == 0u) goto no;                         /* 0x0078AE..0x0078B0 btst.l d1,d3 ; beq.b $78bc */
-        r->a[0] += 1u;                                             /* 0x0078B2 addq.w #$1,a0 */
-        r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] - 1u));     /* 0x0078B4 dbra d0,$78aa */
-    } while ((uint16_t)r->d[0] != 0xFFFFu);
-    r->d[0] = 1u;                                                  /* 0x0078B8 moveq #$1,d0 */
-    r->a[7] += 4u;                                                 /* 0x0078BA rts */
-    return 0;
-no:
-    r->d[0] = 0xFFFFFFFFu;                                         /* 0x0078BC moveq #$ff,d0 */
-    r->a[7] += 4u;                                                 /* 0x0078BE rts */
-    return 0;
-}
-
 /* ROM 0x015E06: run airborne/ascending attack loop for anim A2+0x5A with Y velocity D7, exiting to 0x0153A4. */
 static int sKk_015E06(const f3mem_t *m, f3regs_t *r)
 {
@@ -165,7 +131,7 @@ int Kk_015B12(const f3mem_t *m, f3regs_t *r)
 
     r->d[0] = set_word(r->d[0], 0x0046u);                          /* 0x015B12 move.w #$46,d0 */
     push_long(m, r, 0x00015B1Au);                                  /* 0x015B16 jsr $7864.w */
-    if (sKk_007864(m, r) < 0) return -1;
+    if (Kk_007864(m, r) < 0) return -1;
     if ((int16_t)(uint16_t)r->d[0] >= 0) {                         /* 0x015B1A..0x015B1C tst.w d0 ; bpl.w $16992 */
         r->pc = 0x016992u;                                         /* another routine (stack untouched) */
         return 0;

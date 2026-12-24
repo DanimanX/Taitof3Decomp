@@ -1,18 +1,6 @@
 /* ROM 0x04F858: map D0.w through 0x050B02 scale, (A5+0x5EA8) table and ROM table 0x04F842 into D0.w. */
 #include "kk_auto.h"
 
-/* ROM 0x050B02: scale (D0.w + 0x3C) by (A5+0x4656), shift left 4 and swap into D0. */
-static int helper_050B02(const f3mem_t *m, f3regs_t *r)
-{
-    uint16_t d0w = (uint16_t)((r->d[0] & 0xFFFFu) + 0x003Cu);      /* 0x050B02 addi.w #$3c,d0 */
-    int32_t prod = (int32_t)(int16_t)d0w * (int32_t)(int16_t)rd16(m, r->a[5] + 0x4656u); /* 0x050B06 muls.w $4656(a5),d0 */
-    uint32_t val = (uint32_t)prod << 4;                            /* 0x050B0A asl.l #$4,d0 */
-
-    r->d[0] = (val >> 16) | (val << 16);                           /* 0x050B0C swap d0 */
-    r->a[7] += 4u;                                                 /* 0x050B0E rts */
-    return 0;
-}
-
 int Kk_04F858(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -27,7 +15,7 @@ int Kk_04F858(const f3mem_t *m, f3regs_t *r)
     }
 
     push_long(m, r, 0x0004F862u);                                  /* 0x04F85E jsr $50b02(pc) */
-    helper_050B02(m, r);
+    Kk_050B02(m, r);
 
     idx = (int16_t)(r->d[0] & 0xFFFFu) >> 5;                       /* 0x04F862 asr.w #$5,d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)idx);

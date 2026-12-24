@@ -11,37 +11,6 @@ static inline uint32_t set_byte(uint32_t reg, uint8_t b) { return (reg & 0xFFFFF
         if (fn(m, r) < 0) return -1; \
         if (r->pc == 0x000A86u) return 0; } while (0)
 
-/* 0x096D0A: play sound: nothing while the sound is off (gate), else 0x096D1A */
-static int sub_096D0A(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int8_t)rd8(m, r->a[5] + 0x1398u) < 0) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D0A tst.b $1398(a5) ; 0x096D0E bmi.b $96d1a */
-    if ((rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) { r->pc = 0x096D1Au; return Kk_096D1A(m, r); } /* 0x096D10 btst.b #$6, $3156(a5) ; 0x096D16 bne.b $96d1a */
-    r->pc = rd32(m, r->a[7]);                                        /* 0x096D18 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
-/* 0x04D7D6: shock on the floor of kind D0 at x = D1: sound 0x1ED, then 0x04D7E2 */
-static int sub_04D7D6(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 0x1EDu);                                         /* 0x04D7D6 move.w #$1ed, -(a7) */
-    CALL(sub_096D0A, 0x096D0Au, 0x04D7E0u);                           /* 0x04D7DA jsr $96d0a.l */
-    r->a[7] += 2u;                                                   /* 0x04D7E0 addq.l #$2, a7 */
-    r->pc = 0x04D7E2u; return Kk_04D7E2(m, r);
-}
-
-/* 0x00E678: voice of the last hit (table 0x00E6F4) when the energy A2+0x60 is negative */
-static int sub_00E678(const f3mem_t *m, f3regs_t *r)
-{
-    if ((int16_t)rd16(m, r->a[2] + 0x60u) >= 0) goto L_00E6C2;       /* 0x00E678 tst.w $60(a2) ; 0x00E67C bpl.b $e6c2 */
-    r->a[0] = 0x00E6F4u;                                             /* 0x00E67E lea.l $e6f4(pc), a0 */
-    r->pc = 0x00E6A0u; return Kk_00E6A0(m, r);                       /* 0x00E682 bra.b $e6a0 */
-L_00E6C2:
-    r->pc = rd32(m, r->a[7]);                                        /* 0x00E6C2 rts */
-    r->a[7] += 4u;
-    return 0;
-}
-
 int Kk_00DE50(const f3mem_t *m, f3regs_t *r)
 {
     if (r->pc == 0x00690Au) {           /* resumed inside 0x0066DE: finish it, then go on after its jsr */
@@ -87,12 +56,12 @@ L_00DEBE:
     if (rd16(m, rd32(m, r->a[2] + 0x6Cu) + 0x56u) == 8u) goto L_00DEE8; /* 0x00DECA cmpi.w #$8, ([$6c, a2], $56) ; 0x00DED4 beq.b $dee8 */
     if ((uint16_t)r->d[7] != 0u) goto L_00DEF8;                      /* 0x00DED6 tst.w d7 ; 0x00DED8 bne.b $def8 */
     if (rd16(m, r->a[2] + 0x62u) != 6u) goto L_00DEF8;               /* 0x00DEDA cmpi.w #$6, $62(a2) ; 0x00DEE0 bne.b $def8 */
-    CALL(sub_00E678, 0x00E678u, 0x00DEE6u);                           /* 0x00DEE2 jsr $e678(pc) */
+    CALL(Kk_00E678, 0x00E678u, 0x00DEE6u);                           /* 0x00DEE2 jsr $e678(pc) */
     goto L_00DEF8;                                                   /* 0x00DEE6 bra.b $def8 */
 L_00DEE8:
     if ((uint16_t)r->d[7] == 0u) goto L_00DEF8;                      /* 0x00DEE8 tst.w d7 ; 0x00DEEA beq.b $def8 */
     if (rd16(m, r->a[2] + 0x62u) != 4u) goto L_00DEF8;               /* 0x00DEEC cmpi.w #$4, $62(a2) ; 0x00DEF2 bne.b $def8 */
-    CALL(sub_00E678, 0x00E678u, 0x00DEF8u);                           /* 0x00DEF4 jsr $e678(pc) */
+    CALL(Kk_00E678, 0x00E678u, 0x00DEF8u);                           /* 0x00DEF4 jsr $e678(pc) */
 L_00DEF8:
     CALL(Kk_0066DE, 0x0066DEu, 0x00DEFCu);                           /* 0x00DEF8 jsr $66de.w */
 L_00DEFC:
@@ -105,7 +74,7 @@ L_00DEFE:
     wr16(m, r->a[5] + 0x6166u, 0x10u);                               /* 0x00DF16 move.w #$10, $6166(a5) */
     r->d[0] = 0u;                                                    /* 0x00DF1C moveq #$0, d0 */
     r->d[1] = set_word(r->d[1], rd16(m, r->a[2] + 4u));              /* 0x00DF1E move.w $4(a2), d1 */
-    CALL(sub_04D7D6, 0x04D7D6u, 0x00DF28u);                           /* 0x00DF22 jsr $4d7d6.l */
+    CALL(Kk_04D7D6, 0x04D7D6u, 0x00DF28u);                           /* 0x00DF22 jsr $4d7d6.l */
     r->d[0] = set_byte(r->d[0], (uint8_t)(rd8(m, r->a[2] + 0x84u))); /* 0x00DF28 move.b $84(a2), d0 */
     r->d[0] = set_word(r->d[0], (uint16_t)(r->d[0] & 1u));           /* 0x00DF2C andi.w #$1, d0 */
     r->d[0] = (r->d[0] << 16) | (r->d[0] >> 16);                     /* 0x00DF30 swap d0 */

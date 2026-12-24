@@ -1,27 +1,6 @@
 /* ROM 0x00282E: clear all 8 palette fade tasks via 0x00276A, flush dirty entries in A5-0x48C..A5-0x28D to Palette RAM 0x440000 via DMA queue 0x002D7A, and clear the dirty table. */
 #include "kk_auto.h"
 
-/* ROM 0x00276A: clear the 8 palette fade task slots at A5-0x1E30 (stride 0x19A). */
-static void sKk_00276A(const f3mem_t *m, f3regs_t *r)
-{
-    uint32_t a0 = r->a[5] - 0x1E30u;                               /* 0x00276A lea.l -$1e30(a5), a0 */
-    uint16_t d0w = 7u;                                             /* 0x00276E moveq #$7, d0 */
-
-    for (;;) {
-        wr32(m, a0, 0u);                                           /* 0x002770 clr.l (a0) */
-        wr16(m, a0 + 4u, 0u);                                      /* 0x002772 clr.w $4(a0) */
-        a0 += 0x19Au;                                              /* 0x002776 lea.l $19a(a0), a0 */
-        d0w = (uint16_t)(d0w - 1u);                                /* 0x00277A dbra d0, $2770 */
-        if (d0w == 0xFFFFu) {
-            break;
-        }
-    }
-
-    r->a[0] = a0;
-    r->d[0] = 0x0000FFFFu;
-    r->a[7] += 4u;                                                 /* 0x00277E rts */
-}
-
 /* ROM 0x002C92: find first free 0x12-byte DMA slot in A5-0x28C.. (saving A0-A1 on stack); returns 0 if found (Z=1), 1 if full (Z=0). */
 static int sKk_002C92(const f3mem_t *m, f3regs_t *r)
 {
@@ -103,7 +82,7 @@ int Kk_00282E(const f3mem_t *m, f3regs_t *r)
     wr32(m, r->a[7] + 4u, r->a[2]);
 
     push_long(m, r, 0x00002836u);                                  /* 0x002832 jsr $276a(pc) */
-    sKk_00276A(m, r);
+    Kk_00276A(m, r);
 
     a2 = a5 - 0x028Cu;                                             /* 0x002836 lea.l -$28c(a5), a2 */
     d2w = 0x01FFu;                                                 /* 0x00283A move.w #$1ff, d2 */

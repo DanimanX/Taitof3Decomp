@@ -15,21 +15,6 @@ static int play_sound(const f3mem_t *m, f3regs_t *r, uint16_t sound, uint32_t re
     return 0;
 }
 
-/* 0x04D7D6: spark effect of kind D0 at x = D1: sound 0x1ED (0x096D0A plays it only when 0x1398 or
- * 0x3156 of A5 allow it), then falls into 0x04D7E2 */
-static int spark(const f3mem_t *m, f3regs_t *r)
-{
-    push_word(m, r, 0x01EDu);                                          /* 0x04D7D6 move.w #$1ed, -(a7) */
-    push_long(m, r, 0x04D7E0u);                                        /* 0x04D7DA jsr $96d0a.l */
-    if ((rd8(m, r->a[5] + 0x1398u) & 0x80u) != 0u || (rd8(m, r->a[5] + 0x3156u) & 0x40u) != 0u) {
-        if (Kk_096D1A(m, r) < 0) return -1;
-    } else {
-        r->a[7] += 4u;                                                 /* 0x096D18 rts (not run in this copy, not counted here: validated in another file) */
-    }
-    r->a[7] += 2u;                                                     /* 0x04D7E0 addq.l #$2, a7 */
-    return Kk_04D7E2(m, r);
-}
-
 int Kk_01920C(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a2 = r->a[2];
@@ -173,7 +158,7 @@ L_0193E4:
     r->d[0] = 0x0u;                                                    /* 0x0193E4 moveq #$0, d0 */
     r->d[1] = set_word(r->d[1], rd16(m, a2 + 0x04u));                  /* 0x0193E6 move.w $4(a2), d1 */
     push_long(m, r, 0x0193F0u);                                        /* 0x0193EA jsr $4d7d6.l */
-    if (spark(m, r) < 0) return -1;
+    if (Kk_04D7D6(m, r) < 0) return -1;
 L_0193F0:
     wr16(m, a2 + 0x5Au, 0x0052u);                                      /* 0x0193F0 move.w #$52, $5a(a2) */
     push_long(m, r, 0x0193FAu);                                        /* 0x0193F6 jsr $66d0.w */

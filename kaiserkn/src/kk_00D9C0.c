@@ -1,15 +1,6 @@
 /* ROM 0x00D9C0: reaction to a hit: the fighter is thrown up and falls (table at 0x00CD98); 0x0066DE = one frame */
 #include "kk_auto.h"
 
-/* ROM 0x00E678: sound of table 0x00E6F4 when the fighter is beaten */
-static int sKk_00E678(const f3mem_t *m, f3regs_t *r)
-{
-
-    if ((int16_t)rd16(m, r->a[2] + 0x60u) >= 0) { r->a[7] += 4u; return 0; } /* 0x00E678..0x00E67C tst.w $60(a2) ; bpl.b $e6c2 */
-    r->a[0] = 0x0000E6F4u;                                             /* 0x00E67E lea.l $e6f4(pc), a0 */
-    { r->pc = 0x0000E6A0u; return Kk_00E6A0(m, r); }                   /* 0x00E682 bra.b $e6a0 */
-}
-
 int Kk_00D9C0(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -75,7 +66,7 @@ L_00DA70:
     if (rd16(m, r->a[2] + 0x62u) != 0x0006u) goto L_00DA8A;            /* 0x00DA78..0x00DA7E cmpi.w #$6, $62(a2) ; bne.b $da8a */
     wr8(m, r->a[2] + 0x3u, (uint8_t)(rd8(m, r->a[2] + 0x3u) | 0x8u));  /* 0x00DA80 bset.b #$3, $3(a2) */
     push_long(m, r, 0x0000DA8Au);                                      /* 0x00DA86 jsr $e678(pc) */
-    if (sKk_00E678(m, r) < 0) return -1;
+    if (Kk_00E678(m, r) < 0) return -1;
 L_00DA8A:
     r->a[0] = rd32(m, r->a[2] + 0xAAu);                                /* 0x00DA8A movea.l $aa(a2), a0 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x56u));             /* 0x00DA8E move.w $56(a2), d0 */
@@ -158,7 +149,7 @@ L_00DB6C:
     if (rd16(m, r->a[2] + 0x62u) != 0x0006u) goto L_00DB86;            /* 0x00DB74..0x00DB7A cmpi.w #$6, $62(a2) ; bne.b $db86 */
     wr8(m, r->a[2] + 0x3u, (uint8_t)(rd8(m, r->a[2] + 0x3u) | 0x8u));  /* 0x00DB7C bset.b #$3, $3(a2) */
     push_long(m, r, 0x0000DB86u);                                      /* 0x00DB82 jsr $e678(pc) */
-    if (sKk_00E678(m, r) < 0) return -1;
+    if (Kk_00E678(m, r) < 0) return -1;
 L_00DB86:
     r->a[0] = rd32(m, r->a[2] + 0xAAu);                                /* 0x00DB86 movea.l $aa(a2), a0 */
     r->d[0] = set_word(r->d[0], rd16(m, r->a[2] + 0x56u));             /* 0x00DB8A move.w $56(a2), d0 */

@@ -54,35 +54,6 @@ static int enter(const f3mem_t *m, f3regs_t *r, uint32_t ret, uint32_t entry, in
     return fn(m, r);
 }
 
-/* ROM 0x002CCE: queue a fill of D0 + 1 words of D1 at A1 (handler 0x002DE2) */
-static int sKk_002CCE(const f3mem_t *m, f3regs_t *r)
-{
-    const uint32_t a5 = r->a[5];
-
-    push_long(m, r, r->d[1]);                                       /* 0x002CCE move.l d1, -(a7) */
-    push_long(m, r, 0x00002CD2u);                                   /* 0x002CD0 bsr.b $2c92 */
-    pop_long(m, r, &r->d[1]);                                       /* 0x002C92 move.l (a7)+, d1 */
-    push_long(m, r, r->a[1]);                                       /* 0x002C94 movem.l a0-a1, -(a7) */
-    push_long(m, r, r->a[0]);
-    push_long(m, r, r->d[1]);                                       /* 0x002C98 move.l d1, -(a7) */
-    r->a[0] = a5 - 0x028Cu;                                         /* 0x002C9A lea.l -$28c(a5), a0 */
-    r->d[1] = 0x0000000Fu;                                          /* 0x002C9E moveq #$f, d1 */
-    while (rd32(m, r->a[0]) != 0u) {                                /* 0x002CA0..0x002CA2 tst.l (a0) ; beq.b $2cac */
-        r->a[0] += 0x12u;                                           /* 0x002CA4 lea.l $12(a0), a0 */
-        if (!dbra(&r->d[1])) {                                      /* 0x002CA8 dbra d1, $2ca0 */
-            r->a[7] += 4u;                                          /* 0x002CAC rts, then 0x002CD2 bne.b $2cfa */
-            pop_long(m, r, &r->a[0]);                               /* 0x002CFA movem.l (a7)+, a0-a1 */
-            pop_long(m, r, &r->a[1]);
-            pop_long(m, r, &r->d[1]);                               /* 0x002CFE movem.l (a7)+, d1 */
-            r->a[7] += 4u;                                          /* 0x002D02 rts */
-            return 0;
-        }
-    }
-    r->a[7] += 4u;                                                  /* 0x002CAC rts */
-    r->a[1] = 0x00002DE2u;                                          /* 0x002CD4 lea.l $2de2(pc), a1 */
-    return Kk_002CD8(m, r);
-}
-
 int Kk_064D44(const f3mem_t *m, f3regs_t *r)
 {
     const uint32_t a5 = r->a[5];
@@ -132,7 +103,7 @@ L_064D80:
     r->a[1] += (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u);   /* 0x064D8E adda.w -$7ef8(a5), a1 */
     r->d[0] = 0x00000088u;                                          /* 0x064D92 move.l #$88, d0 */
     r->d[1] = set_word(r->d[1], 0x0FF0u);                           /* 0x064D98 move.w #$ff0, d1 */
-    if (call(m, r, 0x00064DA2u, sKk_002CCE) < 0) return -1;         /* 0x064D9C jsr $2cce.l */
+    if (call(m, r, 0x00064DA2u, Kk_002CCE) < 0) return -1;         /* 0x064D9C jsr $2cce.l */
     return yield(m, r, 0x0001u, 0x00064DAAu);                       /* 0x064DA2..0x064DA6 move.w #$1, -(a7) ; jsr $a86.w */
 L_064DAA:
     r->a[7] += 2u;                                                  /* 0x064DAA addq.l #$2, a7 */

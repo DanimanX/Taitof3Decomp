@@ -4,15 +4,9 @@
 /* ROM 0x000C34: deactivate existing task slots matching arg0 via Kk_000B56, then fall through to Kk_000C3E. */
 static int sKk_000C34(const f3mem_t *m, f3regs_t *r)
 {
-    uint16_t id = rd16(m, r->a[7] + 4u);
-
-    push_word(m, r, id);                                           /* 0x000C34 move.w $4(a7), -(a7) */
-    push_long(m, r, 0x00000C3Cu);                                  /* 0x000C38 jsr $b56(pc) */
-    if (Kk_000B56(m, r) < 0) {
-        return -1;
-    }
-    r->a[7] += 2u;                                                 /* 0x000C3C addq.l #$2, a7 */
-    return Kk_000C3E(m, r);                                        /* 0x000C3E fallthrough */
+    r->pc = 0x000C34u;
+    if (Kk_000C34(m, r) < 0) return -1;
+    return r->pc == 0x000A86u ? -1 : 0;   /* a yield here has no resume point in this file */
 }
 
 int Kk_03F44C(const f3mem_t *m, f3regs_t *r)

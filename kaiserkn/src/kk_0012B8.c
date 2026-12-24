@@ -60,7 +60,8 @@ L_00045E:
 
 int Kk_0012B8(const f3mem_t *m, f3regs_t *r)
 {
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x0012D4u: goto L_0012D4;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x001324u: goto L_001324;          /* the endless loop */
     case 0x00132Cu: r->pc = 0x001324u; return 0;                     /* 0x00132C bra.b $1324 */
     default: break;
@@ -71,6 +72,7 @@ int Kk_0012B8(const f3mem_t *m, f3regs_t *r)
     CALL(Kk_000364, 0x000364u, 0x0012CEu);                           /* 0x0012C8 jsr $364.l */
     r->a[0] = 0x001361u;                                             /* 0x0012CE lea.l $1361(pc), a0 */
     r->a[3] -= r->a[3];                                              /* 0x0012D2 suba.l a3, a3 */
+L_0012D4:
     r->a[1] = 0x440000u;                                             /* 0x0012D4 lea.l $440000.l, a1 */
     wr16(m, r->a[1], 0u);                                            /* 0x0012DA move.w #$0, (a1) */
     wr16(m, r->a[1] + 2u, 0u);                                       /* 0x0012DE move.w #$0, $2(a1) */

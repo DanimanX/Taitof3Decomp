@@ -147,6 +147,7 @@ L_01649C:
         r->d[6] = rd32(m, r->a[7]);                         /* 0x01649C */
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[3] = rd32(m, r->a[7] + 8u);
+        a3 = r->a[3];                                       /* other tasks ran in between: the entry value of A3 is not the opponent */
         r->a[7] += 12u;
         if ((uint16_t)r->d[7] == 0xFFFFu) {                 /* 0x0164A0, 0x0164A4 */
             r->d[7] = 0xFFFFFFFEu;                         /* 0x0164A8 */

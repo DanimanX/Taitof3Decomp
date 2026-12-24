@@ -164,5 +164,6 @@ int Kk_0027FA(const f3mem_t *m, f3regs_t *r)
         r->a[0] = rd32(m, r->a[7] + 4u);                           /* 0x00280C movem.l (a7)+,d0/a0 */
     }
     r->a[7] = sp + 4u;                                             /* 0x002808..0x00280A / 0x002810 rts */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | (r->sr & 8u) | (z_neq == 0 ? 4u : 0u)); /* its flags: a beq / bmi after the rts reads them */
     return 0;
 }

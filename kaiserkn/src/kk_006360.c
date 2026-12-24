@@ -1,3 +1,4 @@
+/* ROM 0x00656A: also translated in this file (lines with its addresses) */
 /* ROM 0x0063C8: also translated in this file (lines with its addresses) */
 /* ROM 0x006360: air throw of A3 by A2: hold it along the offsets of A1 until the script ends or 0x50 frames pass, release it, then go to the landing 0x005D4A. */
 #include "kk_auto.h"

@@ -41,8 +41,10 @@ L_0334EC:
     goto L_0334D6;                                                     /* 0x0334F4 bra.w $334d6 */
 L_0334F8:
     r->d[0] = set_word(r->d[0], 0xFFFFu);                              /* 0x0334F8 move.w #$ffff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x0334FC rts */
 L_0334FE:
     r->d[0] = set_word(r->d[0], 0u);                                   /* 0x0334FE move.w #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x033502 rts */
 }

@@ -225,6 +225,8 @@ int Kk_004CD4(const f3mem_t *m, f3regs_t *r)
     uint16_t count, progress, offset;
 
     switch (r->pc) {
+    case 0x053560u: goto L_053560;
+    case 0x00A974u: goto L_00A974;
     case 0x004CF2u: r->pc = 0x004EE0u; return 0; /* 0x004CF2 */
     case 0x064EAEu:
     case 0x064EC2u:
@@ -251,6 +253,7 @@ int Kk_004CD4(const f3mem_t *m, f3regs_t *r)
     if ((int16_t)r->d[7] < 0) { /* 0x004CE2-0x004CE4 */
         if (rd8(m, a5 + 0x13CBu) != 0u) { /* 0x004CE6-0x004CEA */
             push_long(m, r, 0x004CF2u); /* 0x004CEC */
+L_00A974:
             r->d[3] = 0u; /* 0x00A974 */
             r->d[4] = 15u; /* 0x00A976 */
             r->d[5] = set_word(r->d[5], 31u); /* 0x00A978 */
@@ -347,6 +350,7 @@ update_players:
     push_long(m, r, r->a[1]); /* 0x05355C movem.l */
     push_long(m, r, r->d[1]);
     push_long(m, r, r->d[0]);
+L_053560:
     push_long(m, r, 0x053566u); /* 0x053560 */
 
     /* ROM 0x064E96: upload the first group of inter-round palettes. */

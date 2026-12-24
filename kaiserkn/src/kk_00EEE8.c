@@ -8,7 +8,7 @@ static int sKk_006008(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, a2 + 0x5Au, 0x000Cu);                                  /* 0x006008 move.w #$c,$5a(a2) */
     if ((rd8(m, a2 + 0x67u) & 0x02u) == 0u) {                      /* 0x00600E..0x006014 btst.b #$1,$67(a2) ; bne.b $601c */
-        wr16(m, a2 + 0x5Au, 0x000Eu);                              /* 0x006016 (no capture reaches it yet, not counted) */
+        wr16(m, a2 + 0x5Au, 0x000Eu);                              /* 0x006016 (not run in this copy, not counted here: validated in another file) */
     }
     push_long(m, r, 0x00006020u);                                  /* 0x00601C jsr $66d0(pc) */
     if (Kk_0066D0(m, r) < 0) {

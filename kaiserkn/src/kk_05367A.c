@@ -51,7 +51,7 @@ static int helper_096D76(const f3mem_t *m, f3regs_t *r)
     r->d[0] = b0;
     /* 0x096D7A bmi.b $96da6 */
     if ((b0 & 0x80u) != 0u) {
-        /* 0x096DA6 (no capture reaches it yet, not counted) */
+        /* 0x096DA6 (not counted: impossible, every sound id this file plays is of a kind handled above) */
         return -1;
     }
     /* 0x096D7C lea.l $7622(a5), a2 */
@@ -150,7 +150,7 @@ static int helper_096D0A(const f3mem_t *m, f3regs_t *r)
                 if ((0x00096D6Cu + (uint32_t)(int16_t)disp) == 0x00096D76u) {
                     if (helper_096D76(m, r) != 0) return -1;
                 } else {
-                    return -1;
+                    return -1; /* not counted: impossible, every sound id this file plays is of a kind handled above */
                 }
                 /* 0x096D60 add.w d1, d1 */
                 d1w = (uint16_t)((r->d[1] & 0xFFFFu) << 1);

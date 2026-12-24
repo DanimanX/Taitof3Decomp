@@ -59,7 +59,7 @@ static int sub_051984(const f3mem_t *m, f3regs_t *r)
             }
         }
     } else {
-        /* 0x0519E8..0x051A0E (no capture reaches it yet, not counted) */
+        /* 0x0519E8..0x051A0E (not counted: impossible, the texts drawn before have set $6314 to FFFF) */
         return -1;
     }
 
@@ -106,6 +106,6 @@ int Kk_0515CC(const f3mem_t *m, f3regs_t *r)
             return q < 0 ? -1 : 0;                                 /* 1: yielded in 0x051A14 */
         }
     }
-    /* 0x0518BC jmp $515ee.l (no capture reaches it yet) */
+    /* 0x0518BC jmp $515ee.l (not counted: impossible, the text is longer than one letter, so drawing it yields) */
     return -1;
 }

@@ -75,9 +75,11 @@ L_034CAC:
     goto L_034C72;                                                     /* 0x034CAC bra.w $34c72 */
 L_034CB0:
     r->d[0] = set_word(r->d[0], 0xFFFFu);                              /* 0x034CB0 move.w #$ffff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x034CB4 rts */
 L_034CB6:
     r->d[0] = set_word(r->d[0], 0u);                                   /* 0x034CB6 move.w #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x034CBA rts */
 L_034CBC:
     push_long(m, r, 0x034CC0u);                                        /* 0x034CBC jsr $1ff4.w */

@@ -7,8 +7,11 @@ int Kk_00EE4C(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
     uint32_t target;
 
+    if (r->pc == 0x00EE56u) goto L_00EE56;                         /* the states come back here (bra/bpl) */
+
     wr16(m, a2 + 0x1Au, 0u);                                       /* 0x00EE4C clr.w $1a(a2) */
     wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) & ~0x04u));          /* 0x00EE50 bclr.b #$2,$1(a2) */
+L_00EE56:
     d0w = rd16(m, a2 + 0x58u);                                     /* 0x00EE56 move.w $58(a2),d0 */
     d0w = (uint16_t)(d0w + d0w);                                   /* 0x00EE5A add.w d0,d0 */
     d0w = rd16(m, 0x0000EE64u + (uint32_t)(int32_t)(int16_t)d0w);  /* 0x00EE5C move.w $ee64(pc,d0.w),d0 */

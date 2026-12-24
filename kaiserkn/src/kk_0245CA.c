@@ -96,6 +96,7 @@ int Kk_0245CA(const f3mem_t *m, f3regs_t *r)
     const uint32_t a3 = r->a[3];
     int16_t d0, cmp_x;
 
+    if (r->pc == 0x0002418Eu) goto L_02418E;         /* the restart jump of the other parts of this task */
     if (r->pc != 0x000245CAu) return -1;
 
     /* 0x0245CA  bra.w $2418e */

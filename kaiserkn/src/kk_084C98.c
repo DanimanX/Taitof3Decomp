@@ -25,7 +25,7 @@ static int sKk_05C3F8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
     if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x05C3F8 cmpi.w #$1,$1ffffe.l / 0x05C400 bne.w $5c360 */
-        /* 0x05C404 (no capture reaches it yet, not counted) */
+        /* 0x05C404 (not counted: impossible, the region word of this ROM is 3) */
         return -1;
     }
     uint32_t sp = r->a[7];

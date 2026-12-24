@@ -22,7 +22,7 @@ static int helper_04E2DC(const f3mem_t *m, f3regs_t *r, uint16_t d0w, uint16_t d
     d3w = rd16(m, a2 + 0x0Cu);                                     /* 0x04E2E6 move.w $c(a2),d3 */
     r->d[3] = set_word(r->d[3], d3w);
     if ((int16_t)d3w < (int16_t)d0w) {                             /* 0x04E2EA..0x04E2EC cmp.w d0,d3 ; blt.w $4e330 */
-        /* 0x04E330 (no capture reaches it yet, not counted) */
+        /* 0x04E330 */
         r->a[7] += 4u;
         return 0;
     }

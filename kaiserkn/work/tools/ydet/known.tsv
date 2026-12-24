@@ -1,0 +1,26 @@
+# findings that are harmless, with the reason; class = result-1 (caller right when the helper says "yielded" with 1), real, forced, old-66DE, unseen (never run, read)
+# class	file	callee	reason
+result-1	kk_004224.c	call	the helper returns 1 when it yields and the caller tests it
+result-1	kk_00532C.c	sKk_000C_task	the helper returns 1 when it yields and the caller tests it
+result-1	kk_0137B4.c	frame	the helper returns 1 when it yields and the caller tests it
+result-1	kk_015D30.c	frame	the helper returns 1 when it yields and the caller tests it
+result-1	kk_011D38.c	frame	the helper returns 1 when it yields and the caller tests it
+result-1	kk_040314.c	queue_palette	the helper returns 1 when it yields and the caller tests it
+result-1	kk_0515C0.c	sub_051984	the helper returns 1 when it yields and the caller tests it
+result-1	kk_0515C6.c	sub_051984	the helper returns 1 when it yields and the caller tests it
+result-1	kk_0515CC.c	sub_051984	the helper returns 1 when it yields and the caller tests it
+result-1	kk_055856.c	Kk_00505C	the helper returns 1 when it yields and the caller tests it
+result-1	kk_086BB2.c	sKk_000CD2	the helper returns 1 when it yields and the caller tests it
+result-1	kk_086BB2.c	sKk_000C4C	the helper returns 1 when it yields and the caller tests it
+result-1	kk_086D18.c	spawn_screen	the helper returns 1 when it yields and the caller tests it
+real	kk_034758.c	yield_02A8A2	runs a round of the scheduler on purpose when the same task is next (same_task_again); its captures cover several frames
+real	kk_034758.c	span	runs a round of the scheduler on purpose when the same task is next (same_task_again); its captures cover several frames
+real	kk_034758.c	after_wait	runs a round of the scheduler on purpose when the same task is next (same_task_again); its captures cover several frames
+unseen	kk_034758.c	span	runs a round of the scheduler on purpose when the same task is next (same_task_again); its captures cover several frames
+unseen	kk_034758.c	after_wait	runs a round of the scheduler on purpose when the same task is next (same_task_again); its captures cover several frames
+unseen	kk_0515C0.c	sub_051984	the helper returns 1 when it yields and the caller tests it
+unseen	kk_0515C6.c	sub_051984	the helper returns 1 when it yields and the caller tests it
+unseen	kk_0515CC.c	sub_051984	the helper returns 1 when it yields and the caller tests it
+unseen	kk_04F898.c	wait_for_palette	the helper returns 1 when it yields and the caller tests it
+unseen	kk_00A62C.c	Kk_029BAE	the next statement is return 0
+unseen	kk_02A8A2.c	Kk_0302E0	callback(): its caller tests r->pc right after it

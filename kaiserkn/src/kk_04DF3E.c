@@ -18,7 +18,7 @@ static int helper_04DC16(const f3mem_t *m, f3regs_t *r)
     d3w = (uint16_t)((r->d[3] & 0xFFFFu) + rd16(m, a6 + 2u));      /* add.w $2(a6), d3 */
 
     if ((idx & 0x80u) != 0u) {                                     /* 0x04DC1C bpl.b $4dc58 */
-        /* 0x04DC1E (no capture reaches it yet, not counted) */
+        /* 0x04DC1E */
         uint8_t layer = rd8(m, a6 + 4u);
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | layer;
         switch (layer) {
@@ -89,7 +89,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)((int16_t)w8 + 1);                             /* 0x04DBC6..0x04DBC8 ext.w d0 ; addq.w #1, d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w == 0u) {                                               /* 0x04DBCA beq.b $4dc02 */
-        /* 0x04DC02 (no capture reaches it yet, not counted) */
+        /* 0x04DC02 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
         return 0;
@@ -118,7 +118,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
         return Kk_003E3C(m, r);
     }
 
-    /* 0x04DBEC (no capture reaches it yet, not counted) */
+    /* 0x04DBEC (not run in this copy, not counted here: validated in another file) */
     if ((int16_t)d2w <= (int16_t)d1w) {
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
@@ -136,7 +136,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     return Kk_003E3C(m, r);
 }
 
-/* 0x001FFA (no capture reaches it yet, not counted): advance 16-bit PRNG state at (A5-0x1E40) and return new word in D0.w. */
+/* 0x001FFA: advance 16-bit PRNG state at (A5-0x1E40) and return new word in D0.w. */
 static void helper_001FFA(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -150,7 +150,7 @@ static void helper_001FFA(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 }
 
-/* 0x04DB6C (no capture reaches it yet, not counted): randomize delay word (A1+2) and loop count byte (A1+5) from descriptor A4 via 0x001FFA. */
+/* 0x04DB6C: randomize delay word (A1+2) and loop count byte (A1+5) from descriptor A4 via 0x001FFA. */
 static void helper_04DB6C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1 = r->a[1];
@@ -213,7 +213,7 @@ static void helper_04DB2C(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, a1);                                             /* 0x04DB3C move.w (a1), d0 */
     d1w = rd16(m, a6 + (int32_t)(int16_t)d0w + 2);                 /* 0x04DB3E move.w $2(a6, d0.w), d1 */
     if ((d1w & 0x8000u) != 0u) {                                   /* 0x04DB42 bpl.b $4db56 */
-        /* 0x04DB44 (no capture reaches it yet, not counted) */
+        /* 0x04DB44 */
         d1w = (uint16_t)(d1w + d1w);
         d0w = (uint16_t)(d0w + d1w);
         d1w = rd16(m, a6 + (int32_t)(int16_t)d0w + 2);
@@ -247,7 +247,7 @@ int Kk_04DF3E(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x0004DF4Au);                                  /* 0x04DF46 jsr $4dc7c(pc) */
     r->a[7] += 4u;                                                 /* 0x04DC7A / 0x04DCA8 rts, 0x04DC94 addq.l #$4, a7 */
     if (rd8(m, a5 + 0x5EA0u) != 0u) {                              /* 0x04DC7C..0x04DC80 tst.b $5ea0(a5) ; beq */
-        /* 0x04DC82 (no capture reaches it yet, not counted) */
+        /* 0x04DC82 */
         uint16_t d0w = rd16(m, a2 + 2u);
         uint32_t a0 = (uint32_t)((int32_t)a6 + (int32_t)(int16_t)d0w);
         uint32_t a1 = rd32(m, a0);

@@ -1,3 +1,4 @@
+/* ROM 0x00F508: also translated in this file (lines with its addresses) */
 /* ROM 0x00F4C6, 0x00F50A: fighter move handler (bpl target of 0x00F6EE): sounds 0xAE/0x83 via Kk_007C16, check facing/X-distance via Kk_0076F0/Kk_007722, select animation 0x1D (<= 0x65) or 0x27 (> 0x65), tail-jump to 0x005B76 (0x00F50A is the operand word of the jmp $5b76.w at 0x00F508). */
 #include "kk_auto.h"
 

@@ -47,7 +47,8 @@ int Kk_005A74(const f3mem_t *m, f3regs_t *r)
         if (r->pc == 0x000A86u) return 0;
         if (r->pc != 0x005A70u && r->pc != 0x005B10u) return 0;   /* rts to another caller of 0x0066DE */
     }
-    switch (r->pc) {                /* a yield (jsr $a86 inside a callee) resumes here */
+    switch (r->pc) {
+    case 0x005B04u: goto L_005B04;                /* a yield (jsr $a86 inside a callee) resumes here */
     case 0x005A70u: goto L_005A70;          /* landing: waits for the script or a turn-around */
     case 0x005B10u: goto L_005B10;
     default: break;
@@ -87,6 +88,7 @@ L_005AF6:
     wr8(m, r->a[2], rd8(m, r->a[2]) & 0x7Fu);                        /* 0x005AF6 bclr.b #$7, $0(a2) */
     wr16(m, r->a[2] + 0x5Eu, 0u);                                    /* 0x005AFC clr.w $5e(a2) */
     r->a[0] = rd32(m, r->a[2] + 0x78u);                              /* 0x005B00 movea.l $78(a2), a0 */
+L_005B04:
     r->pc = r->a[0];                                                 /* 0x005B04 jmp (a0) */
     return 0;
 L_005B06:

@@ -37,8 +37,10 @@ int Kk_039FE6(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)(d0w + rd16(m, a2 + 0x60u));                   /* 0x039FFE add.w $60(a2),d0 */
     if ((int16_t)d0w < 0) {                                        /* 0x03A002 bmi.b $3a006 */
         r->d[0] = set_word(d0, d0w);
+        r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                  /* its flags: a beq / bmi after the rts reads them */
     } else {
         r->d[0] = 0u;                                              /* 0x03A004 moveq #0,d0 */
+        r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     }
 
     r->a[7] += 4u;                                                 /* 0x03A006 rts */

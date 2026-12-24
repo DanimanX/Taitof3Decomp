@@ -26,6 +26,7 @@ int Kk_004224(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a1;
 
     switch (r->pc) {
+    case 0x004234u: goto L_004234;
     case 0x004244u: goto L_004244;
     case 0x004224u:
         goto L_004224;
@@ -49,6 +50,7 @@ L_004224:
     if (rd8(m, a5 + 0x13CBu) == 0u) {                              /* 0x004228, 0x00422C */
         if (call(m, r, 0x004234u, Kk_029792) < 0) return -1;       /* 0x00422E jsr $29792.l */
     }
+L_004234:
     wr8(m, a5 + 0x1398u, 1u);                                      /* 0x004234 move.b #$1,$1398(a5) */
     wr8(m, a5 + 0x13CEu, 0u);                                      /* 0x00423A sf.b $13ce(a5) */
     {

@@ -41,6 +41,7 @@ L_035098:
     }
     if ((r->d[6] & 0x20000000u) != 0u) goto L_03508E;                  /* 0x0350A8 btst.b #$1d, d6; 0x0350AC bne.w $3508e */
     r->d[0] = set_word(r->d[0], 0u);                                   /* 0x0350B0 clr.w d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
 L_0350B2:
     return rts(m, r);                                                  /* 0x0350B2 rts */
 }

@@ -32,10 +32,12 @@ L_03506C:
     if ((uint16_t)r->d[2] <= rd16(m, r->a[0] + 2u) &&              /* 0x03506C cmp.w $2(a0),d2 ; 0x035070 bhi.w $35082 */
         (uint16_t)r->d[3] <= rd16(m, r->a[0] + 4u)) {              /* 0x035074 cmp.w $4(a0),d3 ; 0x035078 bhi.w $35082 */
         r->d[0] = set_word(r->d[0], 0xFFFFu);                      /* 0x03507C move.w #$ffff,d0 ; 0x035080 bra.b $3508c */
+        r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u); /* its flags: a beq / bmi after the rts reads them */
     } else {
         if ((r->d[6] & 0x80000000u) != 0u)                         /* 0x035082 btst.l #$1f,d6 */
             goto L_035062;                                         /* 0x035086 bne.w $35062 */
         r->d[0] = set_word(r->d[0], 0u);                           /* 0x03508A clr.w d0 */
+        r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u); /* its flags: a beq / bmi after the rts reads them */
     }
     r->pc = 0x0003508Cu;                                           /* Stop before the return instruction. */
     return 0;

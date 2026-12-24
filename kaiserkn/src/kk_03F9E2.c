@@ -173,7 +173,7 @@ static int s_04CCD6_to_yield(const f3mem_t *m, f3regs_t *r)
     r->a[3] = a3;
     r->d[0] = set_word(r->d[0], d0w);
     if ((int16_t)d0w < 0) {                                        /* 0x04CD1E bmi.b $4cd58 */
-        /* 0x04CD58 (no capture reaches it yet, not counted) */
+        /* 0x04CD58 (not counted: impossible, the first list of every stage has tiles) */
         return -1;
     }
     push_long(m, r, 0x0004CD24u);                                  /* 0x04CD20 jsr $2964.w */

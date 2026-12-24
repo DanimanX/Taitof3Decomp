@@ -90,7 +90,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
             }
             r->a[7] += 4u;                                         /* 0x096F4C rts */
         } else if (tgt == 0x00096F4Eu) {
-            /* 0x096F4E (no capture reaches it yet, not counted) */
+            /* 0x096F4E */
             uint16_t idx = (uint16_t)((((int16_t)rd8(m, r->a[0]) - 1) << 3));
             idx = (uint16_t)((idx & 0xFF00u) | (uint8_t)((uint8_t)idx + rd8(m, r->a[0] + 2u)));
             uint32_t p3 = a5 + 0x7C0Eu + (uint32_t)(int32_t)(int16_t)idx * 2u;
@@ -111,7 +111,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
             }
             r->a[7] += 4u;                                         /* 0x096F88 rts */
         } else if (tgt == 0x00096F8Au) {
-            /* 0x096F8A (no capture reaches it yet, not counted) */
+            /* 0x096F8A (not counted: impossible, the table holds only the handlers above) */
             r->a[7] += 4u;                                         /* 0x096F8A rts */
         } else {
             return -1;

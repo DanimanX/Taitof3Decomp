@@ -35,15 +35,19 @@ L_03A5EA:
         }
     }
     r->d[0] = 0u;                                                      /* 0x03A61A moveq #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x03A61C rts */
 L_03A61E:
     r->d[0] = 1u;                                                      /* 0x03A61E moveq #$1, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 0u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x03A620 rts */
 L_03A622:
     r->d[0] = 2u;                                                      /* 0x03A622 moveq #$2, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 0u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x03A624 rts */
 L_03A626:
     r->d[0] = 3u;                                                      /* 0x03A626 moveq #$3, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 0u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x03A628 rts */
 L_03A62A:
     r->d[0] = 1u;                                                      /* 0x03A62A moveq #$1, d0 */

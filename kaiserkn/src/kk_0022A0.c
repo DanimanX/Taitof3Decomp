@@ -6,6 +6,15 @@ static inline uint32_t set_byte(uint32_t reg, uint32_t b) { return (reg & 0xFFFF
 
 int Kk_0022A0(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x0022BCu) {
+        const uint32_t next = (r->a[1] + 1u) & ~1u;                  /* 0x0022BC exg d6, a1 ; 0x0022BE addq.l #$1, d6 ; 0x0022C0 bclr.b #$0, d6 */
+
+        wr32(m, r->a[7], next);                                      /* 0x0022C4 move.l d6, (a7) */
+        r->a[1] = next;                                              /* 0x0022C6 exg d6, a1 */
+        r->pc = next;                                                /* 0x0022C8 rts */
+        r->a[7] += 4u;
+        return 0;
+    }
     if (r->pc == 0x0022AEu) {
         r->pc = 0x0022BCu;                                           /* 0x0022AE bra.w $22bc */
         return 0;

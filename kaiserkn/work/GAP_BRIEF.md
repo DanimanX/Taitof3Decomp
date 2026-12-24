@@ -150,3 +150,7 @@ For each run: read the ROM and the C; make a MAME capture that really goes there
 wrong or missing, fix it (`gap.py fix`, or accept). A new capture whose C is already right adds no bytes: `gap.py accept` refuses it, so in
 that case split the comment so that each branch has its own line and address, and use `gap.py fix` only when the old C fails. If neither
 installs, leave the capture, and list it as "capture only: FUNC TAG" in the report; the orchestrator registers those.
+
+## Machine load (24-12 00:20)
+8 cores, load 40: everybody slows everybody. Start every bulk run (long runs, sweeps, fuzzing, closure runs) with `nice -n 15`, and at most 3 of them
+at a time per worker. Captures, gap.py and the full test stay at normal priority.

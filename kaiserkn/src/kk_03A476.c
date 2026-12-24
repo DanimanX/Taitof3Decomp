@@ -47,8 +47,11 @@ int Kk_03A476(const f3mem_t *m, f3regs_t *r)
     if (approach(m, r)) return 0;
 
 L_03A48E:
-    /* 0x03A48E bne $3a668: D0 = -1 here. The beq side is only
-     * reached after the approach loop resumes in 0x02ABFA. */
+    if (r->d[0] == 0u) {                                    /* 0x03A48E bne.w $3a668: the approach gave up (moveq #$0, d0) */
+        r->pc = rd32(m, r->a[7]);                           /* 0x03A492 rts */
+        r->a[7] += 4u;
+        return 0;
+    }
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0xFBu;              /* 0x03A668 move.b #$fb,d0 */
     if (rd8(m, r->a[2] + 0x0Cu) & 1u)                       /* 0x03A66C btst #0,$c(a2) ; 0x03A672 beq */
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | 0xF7u;          /* 0x03A674 move.b #$f7,d0 */

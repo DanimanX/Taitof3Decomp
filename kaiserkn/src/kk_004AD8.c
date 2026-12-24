@@ -307,6 +307,7 @@ int Kk_004AD8(const f3mem_t *m, f3regs_t *r)
     const uint32_t a3 = r->a[3];
     const uint32_t a5 = r->a[5];
     switch (r->pc) {
+    case 0x004C24u: goto L_004C24;
     case 0x004C38u: goto L_004C38;
     case 0x004BBEu: goto L_004BBE;
     case 0x004AD8u: break;

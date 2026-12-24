@@ -23,12 +23,12 @@ static int helper_04DC16(const f3mem_t *m, f3regs_t *r)
         switch (layer) {                                           /* 0x04DC22 jmp ([$5dc06, pc, d1.w * 4]) */
         case 0u:
         case 2u:
-            /* 0x04DC28 (no capture reaches it yet, not counted) */
+            /* 0x04DC28 (not run in this copy, not counted here: validated in another file) */
             d2w = (uint16_t)(d2w - rd16(m, a5 - 0x7EC4u));
             d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7ECCu));
             break;
         case 1u:
-            /* 0x04DC38 (no capture reaches it yet, not counted) */
+            /* 0x04DC38 (not run in this copy, not counted here: validated in another file) */
             d2w = (uint16_t)(d2w - rd16(m, a5 - 0x7ED4u));
             d3w = (uint16_t)(d3w - rd16(m, a5 - 0x7EDCu));
             break;
@@ -45,7 +45,7 @@ static int helper_04DC16(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x04DC58 (no capture reaches it yet, not counted) */
+    /* 0x04DC58 (not run in this copy, not counted here: validated in another file) */
     d2w = (uint16_t)(d2w - 0x00A0u);
     d2w = (uint16_t)(d2w - rd16(m, a5 - 0x7EC4u));
     d1w = (uint16_t)(r->d[1] & 0xFFFFu);
@@ -91,7 +91,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     d0w = (uint16_t)((int16_t)w8 + 1);                             /* 0x04DBC6..0x04DBC8 ext.w d0 ; addq.w #1, d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w == 0u) {                                               /* 0x04DBCA beq.b $4dc02 */
-        /* 0x04DC02 (no capture reaches it yet, not counted) */
+        /* 0x04DC02 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
         return 0;
@@ -104,7 +104,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
         d0w = (uint16_t)(-(int16_t)d0w);                           /* 0x04DBD6 neg.w d0 */
         r->d[0] = set_word(r->d[0], d0w);
         if ((int16_t)d2w <= (int16_t)d0w) {                        /* 0x04DBD8..0x04DBDA cmp.w d0, d2 ; ble */
-            /* 0x04DC02 (no capture reaches it yet, not counted) */
+            /* 0x04DC02 (not run in this copy, not counted here: validated in another file) */
             r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
             r->a[7] += 6u;
             return 0;
@@ -112,7 +112,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
         d1w = (uint16_t)(-(int16_t)d1w + 0x0140);                  /* 0x04DBDC..0x04DBDE neg.w d1 ; addi.w #$140, d1 */
         r->d[1] = set_word(r->d[1], d1w);
         if ((int16_t)d2w >= (int16_t)d1w) {                        /* 0x04DBE2..0x04DBE4 cmp.w d1, d2 ; bge */
-            /* 0x04DC02 (no capture reaches it yet, not counted) */
+            /* 0x04DC02 (not run in this copy, not counted here: validated in another file) */
             r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
             r->a[7] += 6u;
             return 0;
@@ -122,7 +122,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
         return Kk_003E3C(m, r);                                    /* 0x04DBE8 jmp $3e3c.w */
     }
 
-    /* 0x04DBEC (no capture reaches it yet, not counted) */
+    /* 0x04DBEC (not run in this copy, not counted here: validated in another file) */
     if ((int16_t)d2w <= (int16_t)d1w) {
         r->d[0] = set_word(r->d[0], rd16(m, r->a[7]));
         r->a[7] += 6u;
@@ -140,7 +140,7 @@ static int helper_04DBA4(const f3mem_t *m, f3regs_t *r)
     return Kk_003E3C(m, r);
 }
 
-/* 0x001FFA (no capture reaches it yet, not counted) */
+/* 0x001FFA (not run in this copy, not counted here: validated in another file) */
 static void helper_001FFA(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -154,7 +154,7 @@ static void helper_001FFA(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
 }
 
-/* 0x04DB6C (no capture reaches it yet, not counted) */
+/* 0x04DB6C (not run in this copy, not counted here: validated in another file) */
 static void helper_04DB6C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1 = r->a[1];
@@ -207,7 +207,7 @@ static void helper_04DB2C(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x04DB6A rts */
         return;
     }
-    /* 0x04DB36 (no capture reaches it yet, not counted) */
+    /* 0x04DB36 (not run in this copy, not counted here: validated in another file) */
     b = (uint8_t)(rd8(m, a1 + 4u) - 1u);
     wr8(m, a1 + 4u, b);
     if (b != 0u) {
@@ -254,7 +254,7 @@ int Kk_04DF04(const f3mem_t *m, f3regs_t *r)
     }
 
     if ((rd8(m, a5 + 0x13A5u) & 1u) != 0u) {                       /* 0x04DF14..0x04DF28 bra $4df22 ; btst #0,$13a5(a5) ; beq $4df4a */
-        /* 0x04DF2A (no capture reaches it yet, not counted) */
+        /* 0x04DF2A */
         r->a[7] += 4u;                                             /* rts */
         return 0;
     }

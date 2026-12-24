@@ -12,6 +12,7 @@ static inline uint32_t set_byte(uint32_t reg, uint8_t b) { return (reg & 0xFFFFF
 
 int Kk_00434C(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x004376u) goto L_004376;
     r->a[0] = r->a[5] + 0x31CCu;                                     /* 0x00434C lea.l $31cc(a5), a0 */
     r->a[1] = r->a[5] + 0x33CCu;                                     /* 0x004350 lea.l $33cc(a5), a1 */
     if (rd8(m, r->a[5] + 0x139Bu) == 0u) goto L_00435E;              /* 0x004354 tst.b $139b(a5) ; 0x004358 beq.b $435e */

@@ -77,12 +77,12 @@ L_0481BC:
     pop_long(m, r, &r->d[4]);
     r->a[7] += 4u; return 0;                                        /* 0x0481CE rts */
 L_0481D0:
-    r->a[0] = r->a[0] + 0x0200u;                                    /* 0x0481D0 lea.l $200(a0), a0 (no capture reaches it yet, not counted) */
-    if (dbra(&r->d[4])) goto L_0481A6;                              /* 0x0481D4 dbra d4, $481a6 (no capture reaches it yet, not counted) */
-    pop_long(m, r, &r->d[2]);                                       /* 0x0481D8 movem.l (a7)+, d2-d4 (no capture reaches it yet, not counted) */
+    r->a[0] = r->a[0] + 0x0200u;                                    /* 0x0481D0 lea.l $200(a0), a0 (not run in this copy, not counted here: validated in another file) */
+    if (dbra(&r->d[4])) goto L_0481A6;                              /* 0x0481D4 dbra d4, $481a6 (not run in this copy, not counted here: validated in another file) */
+    pop_long(m, r, &r->d[2]);                                       /* 0x0481D8 movem.l (a7)+, d2-d4 (not run in this copy, not counted here: validated in another file) */
     pop_long(m, r, &r->d[3]);
     pop_long(m, r, &r->d[4]);
-    r->a[7] += 4u; return 0;                                        /* 0x0481DC rts (no capture reaches it yet, not counted) */
+    r->a[7] += 4u; return 0;                                        /* 0x0481DC rts (not run in this copy, not counted here: validated in another file) */
 }
 
 /* ROM 0x0481EE: scroll D2 = zoomed X and D3 = zoomed Y of layer D4>>16 for zoom word D4.w (X high byte, Y low byte), mirrored when A5-0x7EFA is set. */

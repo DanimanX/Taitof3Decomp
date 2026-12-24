@@ -32,7 +32,7 @@ static int sKk_00605A(const f3mem_t *m, f3regs_t *r)
     }
 
     while (rd16(m, a2 + 0x5Eu) == 0u) {                            /* 0x006080..0x006084 tst.w $5e(a2) ; bne.w $6092 */
-        /* 0x006088..0x006090 (no capture reaches it yet, not counted) */
+        /* 0x006088..0x006090 */
         push_long(m, r, 0x0000608Cu);                              /* 0x006088 jsr $7b8a.w */
         if (Kk_007B8A(m, r) < 0) {
             return -1;

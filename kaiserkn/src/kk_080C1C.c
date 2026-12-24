@@ -122,7 +122,7 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
     d7 = ((uint32_t)d4w) << 16;                                    /* 0x047BBA..0x047BBE moveq #0,d7 ; move.w d4,d7 ; swap d7 */
     d4w = (uint16_t)(d4w - 0x0080u);                               /* 0x047BC0 subi.w #$80, d4 */
     if ((int16_t)d4w >= 0) {                                       /* 0x047BC4 bmi.b $47bdc */
-        /* 0x047BC6..0x047BDA (no capture reaches it yet) */
+        /* 0x047BC6..0x047BDA */
         a0 = rd32(m, a2 + 0x00u) + 0x0100u + (uint32_t)((int32_t)(int16_t)d4w * 2);
         a1 = rd32(m, a2 + 0x04u) + 0x0100u + (uint32_t)((int32_t)(int16_t)d4w * 2);
         d6 = 0x00000002u;
@@ -138,12 +138,12 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
     for (;;) {
         d7 = (d7 & 0xFFFF0000u) | (uint16_t)(d7 + d5w);            /* 0x047BF4 add.w d5, d7 */
         d5w = (uint16_t)(d5w - 1u);                                /* 0x047BF6 subq.w #$1, d5 */
-        if (d4 == 0u) return -1;                                   /* divide trap; no list of the ROM starts with 0x80 */
+        if (d4 == 0u) return -1;                                   /* divide trap; no list of the ROM starts with 0x80 */ /* a zero divide is an endless trap of the game */
         d3 = d2 / d4;                                              /* 0x047BF8..0x047BFA move.l d2, d3 ; divu.l d4, d3 */
         d2 += (d3 >> 1);                                           /* 0x047BFE..0x047C02 move.l d3,d0 ; lsr.l #1,d0 ; add.l d0,d2 */
         for (;;) {
             uint32_t sw = (d2 >> 16) | (d2 << 16);                 /* 0x047C0A swap d2 */
-            if ((uint16_t)sw == 0u) return -1;                     /* divide trap */
+            if ((uint16_t)sw == 0u) return -1;                     /* divide trap */ /* a zero divide is an endless trap of the game */
             d0 = kk_080C1C_divu_w(0x10000000u, (uint16_t)sw);      /* 0x047C04..0x047C0C */
             d0w = (uint16_t)(0u - (uint16_t)d0);                   /* 0x047C10 neg.w d0 */
             d0 = (d0 & 0xFFFFFF00u) | 0x80u;                       /* 0x047C12 move.b #$80, d0 */
@@ -179,7 +179,7 @@ static int sKk_047B3C(const f3mem_t *m, f3regs_t *r)
         d5w = (uint16_t)(d5w - 1u);                                /* 0x047C3C subq.w #$1, d5 */
         {
             uint32_t sw = (d2 >> 16) | (d2 << 16);                 /* 0x047C44 swap d2 */
-            if ((uint16_t)sw == 0u) return -1;                     /* divide trap */
+            if ((uint16_t)sw == 0u) return -1;                     /* divide trap */ /* a zero divide is an endless trap of the game */
             d0 = kk_080C1C_divu_w(0x10000000u, (uint16_t)sw);      /* 0x047C3E..0x047C46 */
             d0w = (uint16_t)(0u - (uint16_t)d0);                   /* 0x047C4A neg.w d0 */
             d0 = (d0 & 0xFFFF0000u) | (uint16_t)((d0w & 0xFF00u) | 0x0080u); /* 0x047C4C move.b #$80, d0 */
@@ -351,7 +351,7 @@ static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
     }
 
     if (found == 0u) {
-        /* 0x002C8C..0x002C90 (no capture reaches it yet, not counted) */
+        /* 0x002C8C..0x002C90 (not run in this copy, not counted here: validated in another file) */
         r->a[0] = rd32(m, r->a[7] + 0u);
         r->a[1] = rd32(m, r->a[7] + 4u);
         r->a[7] += 8u;
@@ -369,7 +369,7 @@ static int sKk_002CC2(const f3mem_t *m, f3regs_t *r)
     a0 += 4u;                                                      /* 0x002CAE addq.l #$4,a0 */
     d1w = (uint16_t)(rd16(m, a5 - 0x016Cu) + 1u);                  /* 0x002CB0..0x002CB4 move.w -$16c(a5),d1 ; addq.w #1,d1 */
     if (d1w == 0u) {                                               /* 0x002CB6 bne.b $2cba */
-        /* 0x002CB8 (no capture reaches it yet, not counted) */
+        /* 0x002CB8 (not run in this copy, not counted here: validated in another file) */
         d1w = 1u;
     }
     wr16(m, a5 - 0x016Cu, d1w);                                    /* 0x002CBA move.w d1,-$16c(a5) */

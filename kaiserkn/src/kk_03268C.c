@@ -55,8 +55,10 @@ L_0326E2:
     goto L_0326BC;                                                     /* 0x0326E2 bra.w $326bc */
 L_0326E6:
     r->d[0] = set_word(r->d[0], 0xFFFFu);                              /* 0x0326E6 move.w #$ffff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x0326EA rts */
 L_0326EC:
     r->d[0] = set_word(r->d[0], 0u);                                   /* 0x0326EC move.w #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x0326F0 rts */
 }

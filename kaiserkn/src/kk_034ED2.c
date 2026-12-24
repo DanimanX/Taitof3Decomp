@@ -48,8 +48,10 @@ int Kk_034ED2(const f3mem_t *m, f3regs_t *r)
 
     if ((int16_t)(uint16_t)r->d[0] < (int16_t)rd16(m, a2 + 0x132u)) { /* 0x034EE6..0x034EEA cmp.w $132(a2), d0 ; blt.w $34ef4 */
         r->d[0] = set_word(r->d[0], 0u);                           /* 0x034EF4 clr.w d0 */
+        r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     } else {
         r->d[0] = set_word(r->d[0], 0xFFFFu);                      /* 0x034EEE move.w #$ffff, d0 */
+        r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                  /* its flags: a beq / bmi after the rts reads them */
     }
     r->a[7] += 4u;                                                 /* 0x034EF2/0x034EF6 rts */
     return 0;

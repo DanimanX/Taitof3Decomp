@@ -49,14 +49,6 @@ static int divu_w(uint32_t *d, uint16_t by)
     return 0;
 }
 
-static int divs_w(uint32_t *d, uint16_t by)
-{
-    int64_t n = (int32_t)*d, q = n / (int16_t)by;
-    if (q < -32768 || q > 32767) return 1;
-    *d = ((uint32_t)(n % (int16_t)by) << 16) | (uint16_t)q;
-    return 0;
-}
-
 int Kk_041664(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];

@@ -1,3 +1,4 @@
+/* ROM 0x03A494: also translated in this file (lines with its addresses) */
 /* ROM 0x03A4A4: choose a timed wait or one of two attack paths up to the first frame yield. */
 #include "kk_auto.h"
 
@@ -30,6 +31,16 @@ static int entry_03A4A4(const f3mem_t *m, f3regs_t *r)
 {
     switch (r->pc) {
     case 0x03A4A4u: break;
+    /* 0x03A4CC jumps into its own pointer list (jmp, not jmp through the pointer): the CPU runs the longs 0x03A494-0x03A4A3
+     * as "ori.b #imm,d3" and falls into 0x03A4A4 */
+    case 0x03A494u: r->d[3] |= 0x3Eu;                       /* 0x03A494 ori.b #$3e, d3 */
+        /* fall through */
+    case 0x03A498u: r->d[3] |= 0x50u;                       /* 0x03A498 ori.b #$50, d3 */
+        /* fall through */
+    case 0x03A49Cu: r->d[3] |= 0xCCu;                       /* 0x03A49C ori.b #$cc, d3 */
+        /* fall through */
+    case 0x03A4A0u: r->d[3] |= 0xDAu;                       /* 0x03A4A0 ori.b #$da, d3 */
+        break;
     case 0x03A40Au: goto L_03A40A;   /* entry: handler in the weight table 0x03A1B8 */
     default: return -1;
     }

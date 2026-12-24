@@ -63,8 +63,10 @@ L_034C40:
     goto L_034C1A;                                                     /* 0x034C40 bra.w $34c1a */
 L_034C44:
     r->d[0] = set_word(r->d[0], 0xFFFFu);                              /* 0x034C44 move.w #$ffff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x034C48 rts */
 L_034C4A:
     r->d[0] = set_word(r->d[0], 0u);                                   /* 0x034C4A move.w #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x034C4E rts */
 }

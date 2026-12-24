@@ -79,6 +79,7 @@ int Kk_002BC8(const f3mem_t *m, f3regs_t *r)
     uint8_t d3b, d0b;
     uint32_t d7;
 
+    if (r->pc == 0x002CCEu) { if (sKk_002CCE(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     if (acc > 0) {                                                 /* 0x002BC8 tst.w $16(a2) ; 0x002BCC ble.w $2b22 */
         wr16(m, a2 + 0x16u, (uint16_t)(acc - 0x10));               /* 0x002BD0 subi.w #$10,$16(a2) */
         r->a[7] += 4u;                                             /* 0x002BD6 rts */

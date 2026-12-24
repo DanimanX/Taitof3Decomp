@@ -342,6 +342,8 @@ int Kk_0043A4(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x00A8FEu: return sKk_00A8FE(m, r);
+    case 0x000C34u: { if (sKk_000C34(m, r) < 0) return -1; r->pc = rd32(m, r->a[7] - 4u); return 0; }   /* back at the address that its rts took */
     case 0x0043A4u: goto L_0043A4;
     case 0x0043E4u: goto L_0043E4;                                 /* next round: from 0x004C48 */
     case 0x004476u: goto L_004476;

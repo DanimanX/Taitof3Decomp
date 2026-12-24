@@ -54,6 +54,7 @@ L_02AAB2:
 L_02A4EE:
     r->a[7] += 6u;                                                   /* 0x02A4EE addq.l #$6, a7 */
     r->d[0] = 0u;                                                    /* 0x02A4F0 moveq #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                  /* its flags: a beq / bmi after the rts reads them */
     r->pc = rd32(m, r->a[7]);                                        /* 0x02A4F2 rts */
     r->a[7] += 4u;
     return 0;

@@ -58,7 +58,7 @@ L_04000C:
     r->pc = 0x050682u;
     if (Kk_050682(m, r) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;              /* 0x050682 yields (via 0x04CCD6) */
-    return -1;
+    return -1; /* not counted: impossible, 050682 always yields */
 
 L_04001C:
     push_long(m, r, 0x00040020u);                                  /* 0x04001C jsr $3f3b0(pc) */

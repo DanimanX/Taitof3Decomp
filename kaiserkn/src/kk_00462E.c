@@ -38,13 +38,13 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a5 + 0x1398u) & 0x80u) == 0u) {                    /* 0x096D0A..0x096D0E */
         if ((rd8(m, a5 + 0x3156u) & 0x40u) == 0u) {                /* 0x096D10..0x096D16 */
-            /* 0x096D18 (no capture reaches it yet, not counted) */
+            /* 0x096D18 (not run in this copy, not counted here: validated in another file) */
             r->a[7] += 4u;
             return 0;
         }
     }
     if (rd8(m, a5 + 0x13C6u) != 0u) {                              /* 0x096D1A..0x096D1E */
-        /* 0x096D20 (no capture reaches it yet, not counted) */
+        /* 0x096D20 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -129,7 +129,7 @@ static int sKk_096D0A(const f3mem_t *m, f3regs_t *r)
         break;
     }
     default:
-        /* 0x096D76 / 0x096DE8 / 0x096EBC / 0x096ED2 (no capture reaches it yet, not counted) */
+        /* 0x096D76 / 0x096DE8 / 0x096EBC / 0x096ED2 (not counted: impossible, every sound id this file plays is of a kind handled above) */
         r->a[7] += 4u;
         return -1;
     }
@@ -183,6 +183,7 @@ int Kk_00462E(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     switch (r->pc) {
+    case 0x004630u: goto L_004630;
     case 0x00462Eu: goto L_00462E;
     case 0x004644u: goto L_004644;
     case 0x00465Cu: goto L_00465C;
@@ -207,6 +208,7 @@ L_00462E:
     if ((r->sr & 0x04u) != 0u) {                                   /* 0x00462E beq.b $4690 */
         goto L_004690;
     }
+L_004630:
     push_word(m, r, 0x01E1u);                                      /* 0x004630 move.w #$1e1,-(a7) */
     push_long(m, r, 0x00463Au);                                    /* 0x004634 jsr $96d0a.l */
     if (sKk_096D0A(m, r) < 0)

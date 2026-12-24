@@ -12,7 +12,7 @@ int Kk_00506E(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x005078u);                                    /* 0x005074 jsr $b56.w */
     r->pc = 0x000B56u;
     if (Kk_000B56(m, r) != 0) {
-        return -1;                                                 /* yield path in 0x000B56 (no capture reaches it yet, not counted) */
+        return -1;                                                 /* yield path in 0x000B56 (passes on the failure of a callee) */
     }
     if (r->pc == 0x000A86u) return 0;                          /* this task stopped its own group */
     r->pc = 0x005078u;                                             /* 0x005078 next segment */

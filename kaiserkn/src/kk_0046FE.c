@@ -109,7 +109,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
             }
             r->a[7] += 4u;                                         /* 0x096F4C rts */
         } else if (tgt == 0x00096F4Eu) {
-            /* 0x096F4E (no capture reaches it yet, not counted) */
+            /* 0x096F4E (not run in this copy, not counted here: validated in another file) */
             uint16_t idx = (uint16_t)((((int16_t)rd8(m, r->a[0]) - 1) << 3));
             idx = (uint16_t)((idx & 0xFF00u) | (uint8_t)((uint8_t)idx + rd8(m, r->a[0] + 2u)));
             uint32_t p3 = a5 + 0x7C0Eu + (uint32_t)(int32_t)(int16_t)idx * 2u;
@@ -130,7 +130,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
             }
             r->a[7] += 4u;                                         /* 0x096F88 rts */
         } else if (tgt == 0x00096F8Au) {
-            /* 0x096F8A (no capture reaches it yet, not counted) */
+            /* 0x096F8A (not counted: impossible, the table holds only the handlers above) */
             r->a[7] += 4u;                                         /* 0x096F8A rts */
         } else {
             return -1;
@@ -180,6 +180,7 @@ int Kk_0046FE(const f3mem_t *m, f3regs_t *r)
     uint32_t a0;
 
     switch (r->pc) {
+    case 0x004714u: goto L_004714;
     case 0x0046FEu: goto L_0046FE;
     case 0x004744u: goto L_004744;
     case 0x00474Au: goto L_00474A;
@@ -198,6 +199,7 @@ L_0046FE:
     push_long(m, r, 0x00004714u);                                  /* 0x004710 jsr $5226(pc) */
     if (Kk_005226(m, r) < 0)
         return -1;
+L_004714:
     a0 = 0x00626200u + (uint32_t)(int32_t)(int16_t)rd16(m, a5 - 0x7EF8u); /* 0x004714..0x00471A */
     d0w = 0x00DFu;                                                 /* 0x00471E move.w #$df,d0 */
     d1w = 0x00F0u;                                                 /* 0x004722 move.w #$f0,d1 */

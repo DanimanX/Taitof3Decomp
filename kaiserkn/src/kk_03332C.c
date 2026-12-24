@@ -69,5 +69,6 @@ L_033364:
     r->d[1] = set_word(r->d[1], (uint16_t)(r->d[1] - 1u));             /* 0x033368 subq.w #$1, d1 */
     if ((int16_t)r->d[1] >= 0) goto L_033352;                          /* 0x03336A tst.w d1; 0x03336C bpl.w $33352 */
     r->d[0] = set_word(r->d[0], 0xFFFFu);                              /* 0x033370 move.w #$ffff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                  /* its flags: a beq / bmi after the rts reads them */
     return rts(m, r);                                                  /* 0x033374 rts */
 }

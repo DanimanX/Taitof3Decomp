@@ -19,7 +19,7 @@ instruction address (0xADDR comment) that sits on a line no passing capture exec
   gap.py fix FUNC draft.c      accept a BUG FIX that adds no bytes: a capture must fail with the
         installed C and pass with the draft
   gap.py safe FUNC DRAFT        install an edit that no capture can tell apart yet (caller test, comment): all captures must still pass
-  gap.py register FUNC TAG     make a capture a permanent test when the INSTALLED C passes it (C was right, only the capture was missing)
+  gap.py register FUNC TAG..   make captures a permanent test when the INSTALLED C passes it (C was right, only the capture was missing)
   gap.py drop FUNC TAG         delete one of YOUR gap captures that is not installed
   gap.py fulltest              (orchestrator) incremental full test"""
 import collections, fcntl, glob, os, re, shutil, subprocess, sys, tempfile, time, resource
@@ -151,7 +151,7 @@ def make_ar(ar, o):
     sys.exit("ar failed 5 times")
 
 
-def run_all(func, src, cov=True):
+def run_all(func, src, cov=True, only=None):
     """{prefix: (ok, n, undec, tail)}, executed-line map of src (or None), error"""
     c = subprocess.run(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function", *IQ, "-c", src,
                         "-o", "/dev/null"], capture_output=True, text=True)
@@ -166,7 +166,7 @@ def run_all(func, src, cov=True):
         ar = f"{T}/others.a"
         make_ar(ar, others)
         res = {}
-        for k, (pfx, mode) in enumerate(captures(func)):
+        for k, (pfx, mode) in enumerate(x for x in captures(func) if only is None or x[0] in only):
             exe = f"{T}/t{k}"
             c = subprocess.run(["cc", "-std=c11", "-O1", "-w", *(["--coverage"] if cov else []), *IQ, *DEFS, f"-DFN1=Kk_{func}",
                                 '-DFN1_ADDR=""', f'-DFN1_DIR="{pfx}"', "-DFN1_SEG" if mode == "seg" else "-DFN1_FULL",
@@ -365,19 +365,28 @@ def callers_ok(func, src):
     return ok
 
 
-def register(func, tag):
-    """make a gap capture a permanent test when the INSTALLED C passes it (for captures that prove code already right)"""
-    src = f"kaiserkn/src/kk_{func}.c"; pfx = f"{RAM}/gap_{func}_{tag}"
-    mode = next((x[2] for x in rows(MAP) if x[:2] == [func, tag]), None)
-    if mode is None: print("no such capture in gap_map.tsv"); return 1
+def register(func, *tags):
+    """make gap captures a permanent test when the INSTALLED C passes them (for captures that prove code already right)"""
+    src = f"kaiserkn/src/kk_{func}.c"; pfx = {t: f"{RAM}/gap_{func}_{t}" for t in tags}; bad = 0
+    mode = {x[1]: x[2] for x in rows(MAP) if x[0] == func}
+    for t in [t for t in tags if t not in mode]: print(f"REFUSED {func} {t}: no such capture in gap_map.tsv"); pfx.pop(t); bad = 1
+    if not pfx: return 1
+    t0 = os.path.getmtime(src)
+    res, _, err = run_all(func, src, cov=False, only=set(pfx.values()))       # only the new ones, outside the lock: others can go on
+    good = []
+    for t, p in pfx.items():
+        r = (res or {}).get(p)
+        if r is None or r[0] != r[1] or not r[1] or r[2]: print(f"REFUSED {func} {t}: {r and r[:3]} {err[-300:] if err else ''}"); bad = 1
+        else: good.append((t, p, r))
     with Lock("kaiserkn/work/night/.vlock"):
-        res, _, err = run_all(func, src, cov=False)
-        r = next((v for p, v in (res or {}).items() if os.path.basename(p) == os.path.basename(pfx)), None)
-        if r is None or r[0] != r[1] or not r[1] or r[2]: print(f"REFUSED {func} {tag}: {r and r[:3]} {err[-300:] if err else ''}"); return 1
+        if os.path.getmtime(src) != t0: print(f"REFUSED {func}: the src file changed meanwhile, register again"); return 1
         inc = open(INC).read()
-        if f'"{pfx}"' in inc: print("already registered"); return 0
-        put(INC, inc + f'    {{ "Kk 0x{func} {tag} gap", "{pfx}", Kk_{func}, {"SEGREGS" if mode == "seg" else "FULLREGS"} }},\n')
-    print(f"REGISTERED {func} {tag} {r[0]}/{r[1]}"); return 0
+        for t, p, r in good:
+            if f'"{p}"' in inc: print("already registered", func, t); continue
+            inc += f'    {{ "Kk 0x{func} {t} gap", "{p}", Kk_{func}, {"SEGREGS" if mode[t] == "seg" else "FULLREGS"} }},\n'
+            print(f"REGISTERED {func} {t} {r[0]}/{r[1]}")
+        put(INC, inc)
+    return bad
 
 
 def fulltest():
@@ -407,6 +416,6 @@ if __name__ == "__main__":
     elif a[:1] == ["fix"] and len(a) == 3: sys.exit(accept(a[1], a[2], fix=True))
     elif a[:1] == ["safe"] and len(a) == 3: sys.exit(accept(a[1], a[2], safe=True))
     elif a[:1] == ["drop"] and len(a) == 3: drop(a[1], a[2])
-    elif a[:1] == ["register"] and len(a) == 3: sys.exit(register(a[1], a[2]))
+    elif a[:1] == ["register"] and len(a) >= 3: sys.exit(register(a[1], *a[2:]))
     elif a == ["fulltest"]: sys.exit(fulltest())
     else: sys.exit(__doc__)

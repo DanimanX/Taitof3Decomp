@@ -13,7 +13,7 @@ int Kk_0442B0(const f3mem_t *m, f3regs_t *r)
     if (rd16(m, 0x001FFFFEu) != 1u) {                              /* 0x0442B8..0x0442C0 cmpi.w #1,$1ffffe.l ; beq.b $442c4 */
         d0s = (int16_t)(d0s + 2);                                  /* 0x0442C2 addq.w #2,d0 */
     }
-    /* 0x0442C0 beq.b $442c4 (no capture reaches Japan region == 1 yet, not counted) */
+    /* 0x0442C0 beq.b $442c4 taken (not counted: impossible, the region word of this ROM is 3) */
 
     d0w = rd16(m, 0x0004429Cu + (uint32_t)((int32_t)d0s * 2));     /* 0x0442C4 move.w $4429c(pc,d0.w*2),d0 */
     d2w = rd16(m, 0x000442A4u + (uint32_t)((int32_t)d7s * 2));     /* 0x0442C8 move.w $442a4(pc,d7.w*2),d2 */

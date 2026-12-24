@@ -39,7 +39,7 @@ static int helper_04DAF6(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
     w = rd16(m, a1 + 2u);                                          /* 0x04DAFA tst.w $2(a1) */
     if (w != 0u) {                                                 /* 0x04DAFE bne.b $4db24 */
-        /* 0x04DB24 (no capture reaches it yet, not counted) */
+        /* 0x04DB24 (not run in this copy, not counted here: validated in another file) */
         wr16(m, a1 + 2u, (uint16_t)(w - 1u));
         r->d[0] = 0xFFFFFFFFu;
         r->a[7] += 4u;
@@ -51,7 +51,7 @@ static int helper_04DAF6(const f3mem_t *m, f3regs_t *r)
         r->a[7] += 4u;                                             /* 0x04DB22 rts */
         return 0;
     }
-    /* 0x04DB06 (no capture reaches it yet, not counted) */
+    /* 0x04DB06 (not run in this copy, not counted here: validated in another file) */
     d0w = rd16(m, a1);
     d1w = rd16(m, a6 + (int32_t)(int16_t)d0w + 2);
     if ((d1w & 0x8000u) != 0u) {
@@ -83,7 +83,7 @@ static int helper_04E2DC(const f3mem_t *m, f3regs_t *r, uint16_t d0w, uint16_t d
     d2w = rd16(m, a2 + 0x0Au);                                     /* 0x04E2DC move.w $a(a2),d2 */
     r->d[2] = set_word(r->d[2], d2w);
     if ((int16_t)d2w > (int16_t)d1w) {                             /* 0x04E2E0..0x04E2E2 cmp.w d1,d2 ; bgt.w $4e330 */
-        /* 0x04E330 (no capture reaches it yet, not counted) */
+        /* 0x04E330 */
         r->a[7] += 4u;
         return 0;
     }
@@ -91,7 +91,7 @@ static int helper_04E2DC(const f3mem_t *m, f3regs_t *r, uint16_t d0w, uint16_t d
     d3w = rd16(m, a2 + 0x0Cu);                                     /* 0x04E2E6 move.w $c(a2),d3 */
     r->d[3] = set_word(r->d[3], d3w);
     if ((int16_t)d3w < (int16_t)d0w) {                             /* 0x04E2EA..0x04E2EC cmp.w d0,d3 ; blt.w $4e330 */
-        /* 0x04E330 (no capture reaches it yet, not counted) */
+        /* 0x04E330 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -102,11 +102,11 @@ static int helper_04E2DC(const f3mem_t *m, f3regs_t *r, uint16_t d0w, uint16_t d
     d4 *= (uint32_t)rd16(m, a6 + 4u);                              /* 0x04E2FA mulu.w $4(a6),d4 */
     d4w = (uint16_t)((d4 & 0xFFFFu) + d3w);                        /* 0x04E2FE add.w d3,d4 */
     if ((int16_t)d3w > (int16_t)d1w) {                             /* 0x04E300..0x04E302 cmp.w d1,d3 ; ble.b $4e306 */
-        /* 0x04E304 (no capture reaches it yet, not counted) */
+        /* 0x04E304 */
         d3w = d1w;
     }
     if ((int16_t)d2w < (int16_t)d0w) {                             /* 0x04E306..0x04E308 cmp.w d0,d2 ; bge.b $4e30c */
-        /* 0x04E30A (no capture reaches it yet, not counted) */
+        /* 0x04E30A (not run in this copy, not counted here: validated in another file) */
         d2w = d0w;
     }
     d4w = (uint16_t)(d4w - d3w);                                   /* 0x04E30C sub.w d3,d4 */

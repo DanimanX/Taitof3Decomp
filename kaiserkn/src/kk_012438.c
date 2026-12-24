@@ -4,7 +4,7 @@
 /* jsr $66de yields at 0x006906 (move.w #1,-(a7) ; jsr $a86), ending the segment there;
  * SP still at the callee level tells the yield apart from a failing sub-call. */
 #define CALL(fn, ret) do { uint32_t sp_ = r->a[7]; push_long(m, r, (ret)); \
-    if (fn(m, r) < 0) { if (fn != Kk_0066DE || r->a[7] != sp_ - 4u) return -1; \
+    if (fn(m, r) < 0) { if (fn != Kk_0066DE || r->a[7] != sp_ - 4u) return -1; /* passes on a failure below 0066DE (the stack is not back at this call) */ \
         push_word(m, r, 1u); push_long(m, r, 0x0000690Au); r->pc = 0x000A86u; return 0; } } while (0)
 
 static int s_exit(const f3mem_t *m, f3regs_t *r)

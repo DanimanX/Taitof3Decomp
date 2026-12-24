@@ -157,7 +157,11 @@ L_0347CC:
             if (Kk_02AA50(m, r) < 0) return -1;
             if (r->pc == 0x000A86u) return 0;
             r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
+        } else {                                                       /* Z of the btst.b; N of the last cmpi.w in 0x033A20 */
+            r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u | (((uint16_t)(rd16(m, r->a[3] + 0x5Cu) - 8u) & 0x8000u) != 0u ? 8u : 0u));
         }
+    } else {
+        r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                    /* Z of the cmpi.w in 0x033A20: a beq after the rts reads it */
     }
 L_0347FA:
     return rts(m, r);                                                  /* 0x0347FA rts */

@@ -4,7 +4,7 @@
 /* jsr $66de yields at 0x006906 (move.w #1,-(a7) ; jsr $a86), ending the segment there;
  * SP still at the callee level tells the yield apart from a failing sub-call. */
 #define CALL(fn, ret) do { uint32_t sp_ = r->a[7]; push_long(m, r, (ret)); \
-    if (fn(m, r) < 0) { if (fn != Kk_0066DE || r->a[7] != sp_ - 4u) return -1; /* passes on a failure below 0066DE (the stack is not back at this call) */ \
+    if (fn(m, r) < 0) { if (fn != Kk_0066DE || r->a[7] != sp_ - 4u) return -1; \
         push_word(m, r, 1u); push_long(m, r, 0x0000690Au); r->pc = 0x000A86u; return 0; } } while (0)
 
 static int s_exit(const f3mem_t *m, f3regs_t *r)
@@ -99,6 +99,8 @@ int Kk_012438(const f3mem_t *m, f3regs_t *r)
     int decide = 0;
 
     /* 0x012438 jmp $5768.w */
+    if (r->pc == 0x005768u) goto L_005768;
+L_005768:
     if (rd8(m, a2) & 0x08u)                             /* 0x005768 */
         return s_5a1a(m, r);
     if (!(rd8(m, a5 + 0x3161u) & 0x20u)) {              /* 0x005772 */

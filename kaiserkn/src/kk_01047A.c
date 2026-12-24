@@ -56,5 +56,6 @@ static int sKk_005690(const f3mem_t *m, f3regs_t *r)
 
 int Kk_01047A(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x005690u) return sKk_005690(m, r);
     return sKk_005690(m, r);                                       /* 0x01047A jmp $5690.w */
 }

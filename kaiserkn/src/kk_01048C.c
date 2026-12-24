@@ -106,5 +106,6 @@ L_57FC:
 
 int Kk_01048C(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x005768u) return sKk_005768(m, r);
     return sKk_005768(m, r);                                       /* 0x01048C jmp $5768.w */
 }

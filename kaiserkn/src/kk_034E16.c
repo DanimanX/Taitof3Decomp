@@ -109,6 +109,7 @@ L_034EC2:
     r->sr = (uint16_t)(r->d[0] == 0u ? 4u : (r->d[0] >> 28) & 8u);
 L_034ECC:
     r->d[1] = set_word(r->d[1], 0xFFFFu);                              /* 0x034ECC move.w #$ffff, d1 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                         /* its flags: a beq after the rts reads them */
 L_034ED0:
     return rts(m, r);                                                  /* 0x034ED0 rts */
 }

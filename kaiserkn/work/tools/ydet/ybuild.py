@@ -2,14 +2,17 @@
 import sys,os,glob,subprocess,re,bisect
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,'kaiserkn/work/tools'); import gap
-Z='kaiserkn/work/tools/ydet'; T='build/ydet'; os.makedirs(T+'/o',exist_ok=True); out=sys.argv[1] if len(sys.argv)>1 else T+'/ydet'
+Z='kaiserkn/work/tools/ydet'; T='build/ydet'; os.makedirs(T+'/o',exist_ok=True); os.makedirs(T+'/src',exist_ok=True); out=sys.argv[1] if len(sys.argv)>1 else T+'/ydet'
 F=['-std=gnu11','-O1','-g1','-w','-fno-inline','-fno-ipa-cp','-fno-ipa-icf','-fno-ipa-sra','-fno-partial-inlining','-fno-optimize-sibling-calls','-no-pie','-fno-pie','-finstrument-functions',*gap.IQ]
 rep={}
 for d in filter(None,os.environ.get('DRAFTS','').split(',')): rep[re.search(r'kk_\w{6}',d)[0]]=d
 H=max(os.path.getmtime(f) for f in glob.glob('include/*.h')+glob.glob('kaiserkn/include/*.h')+['kaiserkn/src/kk_auto.h'])
 def cc(f):
     b=os.path.basename(f)[:-2]; src=rep.get(b,f); o=f'{T}/o/{b}{"_ctl" if b in rep else ""}.o'
-    if not os.path.exists(o) or os.path.getmtime(o)<max(os.path.getmtime(src),H if b in rep else 0): subprocess.run(['cc',*F,'-c',src,'-o',o],check=True)
+    c=src if b in rep else f'{T}/src/{b}.c'; d=open(src,'rb').read()      # the build and ysum.py use this copy: the live file may change during a run
+    new=b not in rep and (not os.path.exists(c) or open(c,'rb').read()!=d)
+    if new: open(c,'wb').write(d)
+    if new or not os.path.exists(o) or os.path.getmtime(o)<max(os.path.getmtime(c),H): subprocess.run(['cc',*F,'-c',c,'-o',o],check=True)
     return o
 with ThreadPoolExecutor(6) as ex: O=list(ex.map(cc,sorted(glob.glob('kaiserkn/src/kk_*.c'))))
 ar=out+'.a'

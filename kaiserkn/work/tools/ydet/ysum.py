@@ -29,7 +29,7 @@ for l in open(H+'/known.tsv'):
     if l.strip() and l[0]!='#': c,f,t,why=l.rstrip('\n').split('\t'); K[c,f,t]=why
 src={}
 def text(f):
-    if f not in src: src[f]=open('kaiserkn/src/'+f).read().split('\n')
+    if f not in src: src[f]=open(Y+'/src/'+f).read().split('\n')
     return src[f]
 def visible(at,c):   # does the source show what happens after a yield at this call?
     m=re.match(r'(kk_\w+\.c):(\d+)',at)

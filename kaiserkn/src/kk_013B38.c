@@ -14,6 +14,8 @@ int Kk_013B38(const f3mem_t *m, f3regs_t *r)
     uint32_t a2 = r->a[2];
 
     /* 0x013B38 jmp $5690.w */
+    if (r->pc == 0x005690u) goto L_005690;
+L_005690:
     wr16(m, a2 + 0x5Au, 0x0001u);                       /* 0x005690 */
     r->d[0] = rd32(m, a2 + 0x44u);                      /* 0x005696 ; bra $5708 */
 

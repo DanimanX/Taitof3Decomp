@@ -13,6 +13,7 @@
 000360	a	seg
 000366	m0378	seg
 000366	n0378	seg
+000366	t0378	seg
 000366	w0378	seg
 000366	zpc	seg
 0003D2	flip	full
@@ -87,6 +88,7 @@
 0012B8	b	seg
 0012B8	c	seg
 0012B8	n12d4	seg
+0012B8	t12d4	seg
 001372	btn	full
 0013BA	a	seg
 0013BA	b	seg
@@ -137,6 +139,7 @@
 00190E	a	seg
 00190E	b	seg
 00190E	n1914	seg
+00190E	t1914	seg
 00190E	w1914	seg
 001930	ia	seg
 001954	a	seg
@@ -212,6 +215,7 @@
 002076	pa	seg
 0021E8	m22b2	seg
 0021E8	n22b2	seg
+0021E8	t22b2	seg
 00220C	z1	seg
 002230	stop	seg
 002230	z2	seg
@@ -266,7 +270,6 @@
 0029FA	full	full
 0029FA	same	full
 0029FA	sd	seg
-002A7A	lfa	full
 002A9A	lfa	full
 002AC4	dec	full
 002ADC	sd	seg
@@ -286,13 +289,18 @@
 002BF0	wait	full
 002C34	hdl	full
 002C34	run	full
+002C68	lfa	full
 002C68	nat1	full
 002CAE	zw	full
+002CC2	lfa	full
 002CC2	nat4	full
+002CCE	inj	full
 002CD8	sr	full
+002D2C	inj	full
 002D5E	ia	seg
 002D5E	ib	seg
 002D5E	ic	seg
+002D8A	inj	full
 002DCE	zw	full
 002E18	ia	seg
 002E28	ia	seg
@@ -352,6 +360,7 @@
 0043A4	rounda	seg
 0043A4	roundb	seg
 0043A4	st2	seg
+0043A4	t0c34	seg
 0043A4	wait	seg
 0043A4	zw	seg
 00462E	aa	seg
@@ -456,15 +465,18 @@
 0055F6	a	seg
 0055F6	b	seg
 0055F6	lfa	seg
+00569C	inj	seg
 005854	res	seg
 005854	yqa	seg
 005854	zj	seg
+0058B8	inj	seg
 005946	a	seg
 005946	b	seg
 005946	ent	seg
 005946	lfa	seg
 005946	n5a0c	seg
 005946	ret	seg
+005A0E	inj	seg
 005A1A	res	seg
 005A1A	yqa	seg
 005A1A	zj	seg
@@ -472,6 +484,7 @@
 005A74	lfa	seg
 005A74	n5b04	seg
 005A74	ret	seg
+005B2A	nat3	full
 005B7A	ja	seg
 005B7A	y3jump	seg
 005B7A	y3two	seg
@@ -488,6 +501,7 @@
 005CC0	yqa	seg
 005CC0	zk	seg
 005CC0	zp	seg
+005CD6	inj	seg
 005D1C	yqa	seg
 005D1C	zj	seg
 005D4A	yqa	seg
@@ -507,6 +521,7 @@
 005FA4	res	seg
 005FA4	yqa	seg
 005FA4	zk	seg
+006008	inj	seg
 006016	res	seg
 006016	yqa	seg
 006016	zk	seg
@@ -603,6 +618,7 @@
 0077F0	nat1	full
 007802	long	full
 007802	seq	full
+007864	inj	full
 00786A	a	seg
 007900	ia	seg
 007904	a	seg
@@ -1112,6 +1128,7 @@
 00E330	lfb	seg
 00E330	lfc	seg
 00E330	lfd	seg
+00E330	lfe	seg
 00E330	s2	seg
 00E48A	a	seg
 00E48A	b	seg
@@ -1164,11 +1181,13 @@
 00EF1A	y3resume	seg
 00EF5A	n58a2	seg
 00EF5A	res	seg
+00EF5A	t58a2	seg
 00EF5A	yqa	seg
 00EF5A	zk	seg
 00EF5A	zp	seg
 00EF6A	n58b8	seg
 00EF6A	res	seg
+00EF6A	t58b8	seg
 00EF6A	yqa	seg
 00EF6A	zk	seg
 00EF6A	zp	seg
@@ -1181,14 +1200,13 @@
 00EFC6	lfa	seg
 00EFC6	lfb	full
 00EFC6	n5b6e	seg
-00EFC6	n5ca8	seg
-00EFC6	p5ca8	seg
 00EFC6	sb	seg
 00EFC6	sc	seg
 00EFC6	sd	seg
 00EFC6	sxa	seg
 00EFC6	yqa	seg
 00EFC6	yqb	seg
+00EFC6	z5ca8	seg
 00EFC6	zk	seg
 00EFC6	zp	seg
 00EFC6	zs	seg
@@ -1308,7 +1326,9 @@
 0101EE	g1	full
 0101EE	g2	seg
 0101EE	lfa	seg
+0101EE	lfb	seg
 0101EE	n0262	seg
+0101EE	t0262	seg
 010204	a	seg
 010204	zw	seg
 010306	a	seg
@@ -1349,6 +1369,7 @@
 01054A	lfa	seg
 01054A	n58cc	seg
 01054A	res	seg
+01054A	t58cc	seg
 01054A	yqa	seg
 01054A	yqb	seg
 01054A	yqc	seg
@@ -1368,6 +1389,7 @@
 010680	j2	seg
 010680	lfa	seg
 010680	n068a	seg
+010680	t068a	seg
 0106F2	zp	seg
 010712	yqa	seg
 010712	zk	seg
@@ -1497,6 +1519,7 @@
 011148	lfa	seg
 011152	lfa	seg
 01115C	lfa	seg
+01115C	lfb	seg
 011166	g0	seg
 01125C	lfa	seg
 01126C	lfa	seg
@@ -1510,6 +1533,7 @@
 011380	g1	seg
 011380	lfa	seg
 011380	n138c	seg
+011380	t138c	seg
 011474	yqa	seg
 011474	zp	seg
 011500	a	seg
@@ -1541,6 +1565,7 @@
 011CF0	jb	seg
 011CF0	k0	seg
 011CF0	n1d02	seg
+011CF0	t1d02	seg
 011CF0	yqa	seg
 011CF0	zp	seg
 011CF0	zs	seg
@@ -1625,6 +1650,7 @@
 012956	g1	seg
 012956	j0	seg
 012956	j1	seg
+012956	k5ca8	seg
 012956	n5ca8	seg
 012956	p5ca8	seg
 01296A	h0	seg
@@ -1662,6 +1688,7 @@
 012E74	lfa	seg
 012E74	m1ff4	seg
 012E74	n1ff4	seg
+012E74	t1ff4	seg
 012EB4	g0	seg
 012EF8	ent	seg
 012EF8	g0	seg
@@ -1689,6 +1716,7 @@
 01378C	g0	seg
 0137B4	g0	seg
 0137B4	p37bc	seg
+0137B4	u37bc	seg
 0137B4	zpp	seg
 0138F6	g0	seg
 0138F6	g1	seg
@@ -1779,6 +1807,7 @@
 013BDC	res	seg
 013BDC	sa	seg
 013BDC	syl	seg
+013BDC	t58cc	seg
 013BDC	yqa	seg
 013BDC	zk	seg
 013BF2	x4a	seg
@@ -1873,6 +1902,7 @@
 014A5E	za	seg
 014A68	g0	seg
 014A68	n4a70	seg
+014A68	t4a70	seg
 014B44	g0	seg
 014B5E	strong	seg
 014B5E	za	seg
@@ -2056,6 +2086,7 @@
 015D30	zpp	seg
 015E86	g0	seg
 015E86	lfa	seg
+015E86	lfb	seg
 015F0E	sxa	seg
 015F0E	yqa	seg
 015F0E	zk	seg
@@ -2074,10 +2105,10 @@
 015FA4	zx	seg
 015FE8	g0	seg
 015FE8	g1	seg
-016052	n5ccc	seg
-016052	n6056	seg
 016052	rj0	seg
 016052	yqa	seg
+016052	z5ccc	seg
+016052	z6056	seg
 016066	g0	seg
 01606E	j1	seg
 01606E	zpp	seg
@@ -2112,6 +2143,7 @@
 0162BC	rj1	seg
 01642C	a	seg
 01642C	zw	seg
+0164BA	lfa	seg
 0164C4	g1	seg
 0164C4	lfa	seg
 0164CE	g1	seg
@@ -2136,6 +2168,7 @@
 016648	n1	seg
 016648	n6696	seg
 016648	slow	seg
+016648	t6696	seg
 016772	a	seg
 0167B2	x4a	seg
 0167C6	q0	seg
@@ -2269,6 +2302,7 @@
 016D64	x4a	seg
 016DB8	n6df0	seg
 016DB8	sa	seg
+016DB8	t6df0	seg
 016DB8	x4a	seg
 016DB8	yqa	seg
 016DB8	zp	seg
@@ -2426,6 +2460,7 @@
 0189F4	g1	seg
 0189F4	g2	seg
 018A5A	n8a5c	seg
+018A5A	t8a5c	seg
 018A82	g0	seg
 018A82	g1	seg
 018A82	g2	seg
@@ -2474,6 +2509,7 @@
 01A0E0	na0ea	seg
 01A0E0	rj0	seg
 01A0E0	rj1	seg
+01A0E0	ta0ea	seg
 01A182	g0	seg
 01A186	yqa	seg
 01A186	yqb	seg
@@ -2603,6 +2639,7 @@
 01B4A4	g0	seg
 01B4A4	nb4b2	seg
 01B4A4	sg	seg
+01B4A4	tb4b2	seg
 01B598	g0	seg
 01B598	g1	seg
 01B598	g10	seg
@@ -2652,6 +2689,7 @@
 01BA14	yld	seg
 01BAF0	g1	seg
 01BAF0	nbafa	seg
+01BAF0	tbafa	seg
 01BB6E	a	seg
 01BBD4	a	seg
 01BC3A	g0	seg
@@ -2713,6 +2751,7 @@
 01C4A0	g0	seg
 01C4EE	nc532	seg
 01C4EE	sg	seg
+01C4EE	vc532	seg
 01C4EE	yqa	seg
 01C4EE	yqb	seg
 01C51E	a	seg
@@ -3091,6 +3130,7 @@
 02404C	c	seg
 02404C	e	seg
 02404C	ent	seg
+02404C	lga	seg
 02404C	n418e	seg
 02404C	res	seg
 0241DC	a	seg
@@ -3102,6 +3142,7 @@
 0244AC	back	seg
 0244AC	ent	seg
 0244AC	lfa	seg
+0244AC	lga	seg
 0244AC	rb	seg
 0244AC	rent	seg
 0245CA	ge1	seg
@@ -3182,10 +3223,12 @@
 027994	a	seg
 027BBA	a	seg
 027D8E	a	full
+027D8E	lga	full
 027FB2	a	seg
 028176	a	seg
 028176	y2tbl	seg
 02820A	lfa	full
+02820A	lga	full
 0283BC	a	seg
 0283BC	b	seg
 0283BC	y2tbl	seg
@@ -3227,6 +3270,11 @@
 02A8A2	g1	seg
 02A8A2	hk	seg
 02A8A2	hy	seg
+02A8A2	lga	seg
+02A8A2	lgb	seg
+02A8A2	lgc	seg
+02A8A2	lgd	seg
+02A8A2	lge	seg
 02A8A2	na8be	seg
 02A8A2	res	seg
 02A902	g0	seg
@@ -3240,6 +3288,7 @@
 02AB1E	cb	seg
 02AB1E	g0	seg
 02AB1E	ge1	seg
+02AB1E	lga	seg
 02AB1E	zya	seg
 02AB1E	zye	seg
 02AB1E	zyf	seg
@@ -3352,7 +3401,6 @@
 02BF50	z4b0	seg
 02BFDA	g0	seg
 02BFDA	lfa	seg
-02BFDA	lfb	full
 02BFDA	nc01a	seg
 02C032	g0	seg
 02C068	g0	seg
@@ -3445,12 +3493,9 @@
 02D6B4	lfa	full
 02D6B4	lfb	seg
 02D6F0	g0	seg
-02D6F0	lfb	seg
 02D740	g0	seg
-02D740	lfb	seg
 02D784	en	seg
 02D784	g0	seg
-02D784	lfb	seg
 02D832	g0	seg
 02D86C	g0	seg
 02D894	g0	seg
@@ -3596,8 +3641,8 @@
 02FFF8	lfa	seg
 030074	lfa	seg
 030074	mga	seg
-030074	n00a2	seg
 030074	r3cxwait	seg
+030074	z00a2	seg
 0300B8	cpa	seg
 0300B8	lfa	seg
 030100	r3cxresume	seg
@@ -3646,6 +3691,7 @@
 030E8E	n0f64	seg
 030FBC	e0	seg
 030FBC	ent	seg
+030FBC	lga	seg
 030FBC	n0ffc	seg
 030FBC	rj0	seg
 030FBC	rj1	seg
@@ -3762,10 +3808,8 @@
 03332C	cpa	seg
 03332C	cpb	seg
 033376	cpa	seg
-033376	lfa	seg
 0333F0	cpa	seg
 03342C	cpa	seg
-03342C	lfa	seg
 033486	cpa	seg
 0334B6	cpa	seg
 0334B6	lfa	full
@@ -3798,11 +3842,9 @@
 033788	cpa	seg
 033788	lfa	seg
 0337C8	a	seg
-0337C8	m380c	seg
 0337C8	n37e0	seg
 0337C8	n37ee	seg
 0337C8	n3806	seg
-0337C8	n380c	seg
 0337C8	o380c	seg
 03386E	a	seg
 033872	cpa	seg
@@ -3817,7 +3859,6 @@
 033AE4	cpb	seg
 033AE4	lfa	seg
 033C00	cpa	seg
-033C00	lfa	seg
 033C26	cpa	seg
 033C38	cpa	seg
 033C38	ent	seg
@@ -3852,7 +3893,6 @@
 034418	cpa	seg
 034442	cpa	seg
 0344F0	cpa	seg
-0344F0	lfa	seg
 03469A	cpa	seg
 03469A	ent	seg
 0346F6	cpa	seg
@@ -3862,6 +3902,8 @@
 034758	cpa	seg
 034758	cpb	seg
 034758	ent	seg
+034758	lga	seg
+034758	lgb	seg
 034758	rj0	seg
 034758	rj2	seg
 034758	rj3	seg
@@ -4038,8 +4080,8 @@
 037AF6	cpa	seg
 037AF6	n7b4a	seg
 037B62	lfa	full
-037B62	n7b98	seg
 037B62	r3cxroll	seg
+037B62	z7b98	seg
 037CF0	cpa	seg
 037CF0	lfa	full
 037D0C	zp	seg
@@ -4085,7 +4127,7 @@
 03877E	cpb	seg
 03888A	cpa	seg
 03888A	cpb	seg
-03888A	n895c	seg
+03888A	z895c	seg
 038966	cpa	seg
 038A02	cpa	seg
 038A02	n8a30	seg
@@ -4099,7 +4141,7 @@
 038BF8	cpa	seg
 038C74	cpa	seg
 038CE4	cpa	seg
-038CE4	lfa	full
+038CE4	lfa	seg
 038CE4	lfb	seg
 038CE4	n8e6c	seg
 038D28	cpa	seg
@@ -4196,6 +4238,7 @@
 03A4A4	zsq3	seg
 03A4A4	zsq4	seg
 03A4DA	na514	seg
+03A4DA	ta514	seg
 03A548	cpa	seg
 03A56C	a	seg
 03A57C	cpa	seg
@@ -4308,6 +4351,7 @@
 03C8F2	hitc	full
 03C8F2	hitd	full
 03C8F2	hite	full
+03C8F2	lga	full
 03CA00	air	full
 03CA2C	lfa	full
 03CA2C	mga	full
@@ -4333,6 +4377,8 @@
 03D3EE	b	full
 03D45E	sprk	seg
 03D502	zbx	full
+03D534	inj	full
+03D58A	inj	full
 03D5E0	bufa	seg
 03D5E0	bufb	seg
 03D5E0	bufc	seg
@@ -4396,6 +4442,7 @@
 03F9E2	skipc	seg
 03F9E2	skipd	seg
 03FFBE	go	seg
+03FFDC	lfa	seg
 040004	ret	seg
 040026	r3cxcall	seg
 040026	ret	seg
@@ -4457,6 +4504,7 @@
 040C8C	y3	seg
 040DAC	r0	seg
 040DAC	r1	seg
+040E46	inj	full
 040E92	lfa	seg
 040E92	snd	seg
 040EA4	snd	seg
@@ -4467,6 +4515,7 @@
 0410FC	end20	seg
 0410FC	endneg	seg
 0410FC	lfa	seg
+0410FC	lga	seg
 0410FC	low	seg
 041278	a	seg
 041278	b	seg
@@ -4639,6 +4688,7 @@
 042F0A	rega	seg
 042F0A	side	full
 042F4E	lfa	seg
+042F4E	lga	seg
 042F4E	waita	seg
 042F4E	waitb	seg
 042FB8	fulla	seg
@@ -4740,6 +4790,7 @@
 04435C	ini	seg
 04435C	key	seg
 04435C	keyb	seg
+04435C	lga	seg
 04435C	menua	seg
 04435C	menub	seg
 04435C	menuc	seg
@@ -4798,6 +4849,7 @@
 047B66	ovf	full
 047B66	qi	seg
 047BA4	lfa	seg
+047BA4	lfb	seg
 047BA4	ovf	seg
 047BA4	qi	seg
 047CA0	lfa	seg
@@ -4832,7 +4884,6 @@
 048626	lfa	full
 048626	ovf	full
 048690	lfa	seg
-048690	lfb	full
 048690	mga	full
 048690	ovf	full
 04870A	a	seg
@@ -4856,6 +4907,7 @@
 04CD5A	a	seg
 04CD5A	ent	seg
 04CD5A	full	seg
+04CD5A	lga	seg
 04CD5A	qk	seg
 04CDBC	a	seg
 04CDBC	b	seg
@@ -4894,6 +4946,7 @@
 04D422	zw	full
 04D51E	lfa	full
 04D55C	a	seg
+04D7D6	inj	full
 04D7E2	nd564	seg
 04D7E2	neg	full
 04D7E2	oth	full
@@ -4910,9 +4963,12 @@
 04DA2C	qf	seg
 04DA8E	a	seg
 04DAB2	wrap	full
+04DAF6	lfa	seg
 04DAF6	nat1	full
 04DB2C	a	seg
+04DBA4	nat1	full
 04DBB6	a	seg
+04DC16	lfa	full
 04DC16	nat1	full
 04DC7C	a	seg
 04DCAA	ga	seg
@@ -4930,14 +4986,12 @@
 04DD8A	nc	seg
 04DDE0	dc	seg
 04DE96	dc	seg
-04DED8	lfa	full
 04DED8	nc	seg
 04DF16	a	seg
 04DF16	b	seg
 04DF16	c	seg
 04DF3E	gj	seg
 04DF3E	gn	full
-04DF3E	lfa	full
 04DF6A	a	seg
 04DF6A	b	seg
 04E0C8	a	seg
@@ -4962,7 +5016,9 @@
 04E3EE	xc	seg
 04E3EE	xd	seg
 04E476	lfa	full
+04E476	lga	full
 04E4A0	lfa	full
+04E4A0	lga	full
 04E4A0	zw	full
 04E4D2	a	seg
 04E4D2	b	seg
@@ -4976,9 +5032,11 @@
 04E80E	a	seg
 04E80E	b	seg
 04E8EE	lfa	full
+04E8EE	lga	full
 04E8EE	zw	full
 04E9A4	a	seg
 04E9AA	lfa	full
+04E9AA	lga	full
 04EAA2	lfa	full
 04EAE6	lfa	full
 04EB26	lfa	full
@@ -4990,16 +5048,19 @@
 04EB98	lfa	full
 04EBD0	a	seg
 04EBD0	b	seg
+04EC56	lfa	full
 04EC56	nat1	full
 04ECBE	lfa	full
-04ECDA	lfa	full
 04ED00	ned46	seg
 04ED84	syn	full
 04ED9A	syn	full
 04EE16	lfa	full
 04EE2E	lfa	full
 04EF4C	lfa	full
+04EFF8	lga	full
 04EFF8	rj0	full
+04F0A0	inj	full
+04F0F8	inj	full
 04F162	a	full
 04F262	a	seg
 04F268	lfa	full
@@ -5015,6 +5076,7 @@
 04F898	ent	seg
 04F898	idle	seg
 04F898	lfa	seg
+04F898	lga	seg
 04FA36	lfa	seg
 04FA7E	a	seg
 04FA7E	b	seg
@@ -5167,7 +5229,7 @@
 054356	txt	seg
 054520	a	seg
 054520	b	seg
-054520	n4620	seg
+054520	z4620	seg
 05469E	d	seg
 05469E	e	seg
 05469E	f	seg
@@ -5914,6 +5976,8 @@
 096D1A	typ	full
 096D76	lfa	full
 096E2C	lfa	full
+096EBC	inj	full
+096ED4	nat1	full
 096F16	zw	full
 096F16	zx	full
 096F4E	lfa	full

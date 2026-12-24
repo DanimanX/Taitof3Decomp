@@ -61,6 +61,9 @@ Per routine: bytes gained, what is left and why. Then general findings that help
 ## Findings so far
 
 - Installed C that fails a new capture: `gap.py fix FUNC draft.c` installs a bug fix that adds no bytes.
+- Only `gap.py check` tests without installing. `safe`, `fix` and `accept` all INSTALL the draft when it passes.
+- `line_cov.py` counts the lines behind a call that always yields apart ("unreachable: callee always yields", from `always_yield.tsv`): do not try to
+  capture them, and do not take them out of the C.
 - Task scripts: HOOK 000276, P_play2500, `MODE=seg EXIT=000A86 F3_NOIRQ=1 F3_INJECT_REGS=PC=<all resume points>`: ~22 pairs in 7 s.
 - Branches on flags left by a callee: capture with F3_SRCOL=1 (r->sr = real SR at the start).
 - Cutscene script vars: 41670E (FFFFFFFF = text ended, D0=FFFF; else 41670E=00060000,416712=0,416720=ptr to the byte 05C6D8 returns:

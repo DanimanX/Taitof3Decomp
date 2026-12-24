@@ -122,5 +122,6 @@ L_56F6:
 
 int Kk_012434(const f3mem_t *m, f3regs_t *r)
 {
+    if (r->pc == 0x00569Cu) return sKk_00569C(m, r);
     return sKk_00569C(m, r);                                       /* 0x012434 jmp $569c.w */
 }

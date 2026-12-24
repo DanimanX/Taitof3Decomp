@@ -98,6 +98,8 @@ int Kk_013B34(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
 
     /* 0x013B34 jmp $5606.w */
+    if (r->pc == 0x005606u) goto L_005606;
+L_005606:
     if (rd8(m, a2) & 0x10u)                             /* 0x005606 */
         return s_6008(m, r);
     if (rd8(m, a2) & 0x08u)                             /* 0x005610 */

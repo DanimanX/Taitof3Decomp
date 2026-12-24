@@ -44,7 +44,7 @@ int Kk_096F4E(const f3mem_t *m, f3regs_t *r)
     a3 = a5 + 0x7C0Eu + (uint32_t)((int32_t)(int16_t)idx * 2);     /* 0x096F5C lea.l $7c0e(a5,d0.w*2),a3 */
     r->a[3] = a3;
     if (rd16(m, a3) == 0u) {                                       /* 0x096F62..0x096F64 tst.w (a3) ; beq.b $96f88 */
-        /* 0x096F88 (no capture reaches it yet, not counted) */
+        /* 0x096F88 */
         r->a[7] += 4u;                                             /* 0x096F88 rts */
         return 0;
     }

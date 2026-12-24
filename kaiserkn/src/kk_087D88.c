@@ -76,7 +76,7 @@ L_087D88:
     return 0;
 
 L_087E0A:
-    /* 0x087E0A (no capture reaches it yet, not counted) */
+    /* 0x087E0A */
     a6 = r->a[6];
     r->a[7] += 2u;                                                 /* 0x087E0A addq.l #$2, a7 */
     d6w = (uint16_t)(0u - rd16(m, a6 - 0x148u));                   /* 0x087E0C..0x087E10 */

@@ -221,7 +221,7 @@ static int draw_count(const f3mem_t *m, f3regs_t *r)
     return Kk_04811C(m, r);                        /* 0x06FBA2 */
 }
 
-/* 0x06FBA8 (no capture reaches it yet, not counted): draw an eight-digit score. */
+/* 0x06FBA8 (not run in this copy, not counted here: validated in another file): draw an eight-digit score. */
 static int draw_score(const f3mem_t *m, f3regs_t *r)
 {
     for (unsigned reg = 8; reg-- > 2;)             /* 0x06FBA8 movem.l */
@@ -424,7 +424,7 @@ L_F826:
         call(m, r, 0x06F836u, Kk_002618) < 0 ||    /* 0x06F832 */
         call(m, r, 0x06F83Au, Kk_0026BA) < 0 ||    /* 0x06F836 */
         call(m, r, 0x06F83Eu, Kk_0003D2) < 0)      /* 0x06F83A */
-        return -1;
+        return -1; /* passes on the failure of a callee */
     r->d[0] = set_word(r->d[0], 0x2648u);          /* 0x06F83E */
     if (call(m, r, 0x06F848u, fill_line_attributes) < 0) /* 0x06F842 */
         return -1;

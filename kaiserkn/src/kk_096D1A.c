@@ -1,7 +1,7 @@
 /* ROM 0x096D1A: dispatch sound-command script by ID (SP+4) to DPRAM 0xC00000 ring buffer. */
 #include "kk_auto.h"
 
-/* 0x096C5C (no capture reaches it yet, not counted): copy length-prefixed command packet from A5+0x76A2 into DPRAM ring buffer (A1 + D1.w & 0x3FF). */
+/* 0x096C5C: copy length-prefixed command packet from A5+0x76A2 into DPRAM ring buffer (A1 + D1.w & 0x3FF). */
 static int sKk_096C5C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1 = r->a[1];
@@ -29,7 +29,7 @@ static int sKk_096C5C(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x096D76 (no capture reaches it yet, not counted): sound script command type 0 (set channel & send 0x0381 + 0x0486 packets). */
+/* 0x096D76: sound script command type 0 (set channel & send 0x0381 + 0x0486 packets). */
 static int sKk_096D76(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -124,7 +124,7 @@ static int sKk_096DE8(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x096EBC (no capture reaches it yet, not counted): copy raw length-prefixed command bytes from A0 into DPRAM ring buffer (A1 + D1.w & 0x3FF). */
+/* 0x096EBC (not run in this copy, not counted here: validated in another file): copy raw length-prefixed command bytes from A0 into DPRAM ring buffer (A1 + D1.w & 0x3FF). */
 static int sKk_096EBC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -158,7 +158,7 @@ int Kk_096D1A(const f3mem_t *m, f3regs_t *r)
     uint32_t a1, a0;
 
     if (rd8(m, a5 + 0x13C6u) != 0u) {                 /* 0x096D1A..0x096D1E tst.b $13c6(a5) ; beq.b $96d22 */
-        /* 0x096D20 (no capture reaches it yet, not counted) */
+        /* 0x096D20 */
         r->a[7] += 4u;
         return 0;
     }

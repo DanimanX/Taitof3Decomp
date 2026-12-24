@@ -25,7 +25,7 @@ int Kk_087756(const f3mem_t *m, f3regs_t *r)
     }
 
 L_087756:
-    /* 0x087756 (no capture reaches it yet, not counted) */
+    /* 0x087756 */
     push_word(m, r, 0x003Cu);                                      /* 0x087756 move.w #$3c, -(a7) */
     push_long(m, r, 0x0008775Eu);                                  /* 0x08775A jsr $a86.w */
     r->pc = 0x000A86u;

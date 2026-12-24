@@ -27,6 +27,7 @@ L_02AC26:
     return tail(m, r, Kk_02ABB0, 0x02ABB0u);                         /* 0x02AC2C bra.b $2abb0 */
 L_02A516:
     r->d[0] = 0xFFFFFFFFu;                                           /* 0x02A516 moveq #$ff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                      /* its flags: a beq / bmi after the rts reads them */
     r->pc = rd32(m, r->a[7]);                                        /* 0x02A518 rts */
     r->a[7] += 4u;
     return 0;

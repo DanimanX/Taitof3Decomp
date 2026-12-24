@@ -23,7 +23,7 @@ L0891EA:
     /* 0x0891EA move.l d3, d0 */ r->d[0] = r->d[3];
     /* 0x0891EC lsr.l #$8, d0 */ r->d[0] = (uint32_t)r->d[0] >> 0x8u;
     /* 0x0891EE move.l #$10000, d1 */ r->d[1] = 0x00010000u;
-    /* 0x0891F4 divu.w d0, d1 */ { uint64_t v = (uint32_t)r->d[1], divisor = (uint16_t)(uint16_t)r->d[0]; if (!divisor) return -1; uint64_t q = v / divisor; if (q <= 65535u) r->d[1] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; }
+    /* 0x0891F4 divu.w d0, d1 */ { uint64_t v = (uint32_t)r->d[1], divisor = (uint16_t)(uint16_t)r->d[0]; if (!divisor) return -1; uint64_t q = v / divisor; if (q <= 65535u) r->d[1] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; } /* a zero divide is an endless trap of the game */
     /* 0x0891F6 neg.w d1 */ r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)(0u - (uint16_t)r->d[1]);
     /* 0x0891F8 addi.w #$100, d1 */ r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[1] + 0x100u);
     /* 0x0891FC move.w d1, d0 */ r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[1]);

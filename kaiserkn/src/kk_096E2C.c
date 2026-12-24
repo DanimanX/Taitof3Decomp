@@ -91,7 +91,7 @@ int Kk_096E2C(const f3mem_t *m, f3regs_t *r)
     d0 = (uint16_t)d0w;
     if (d0w >= 0) {                                                /* 0x096EAE bmi.b $96eb8 */
         if (d0w == 0) {                                            /* 0x096EB0 bne.b $96eb4 */
-            /* 0x096EB2 (no capture reaches it yet, not counted) */
+            /* 0x096EB2 (not run in this copy, not counted here: validated in another file) */
             d0w = 1;
         }
         d0 = (uint32_t)((int32_t)d0w * 0x003C);                    /* 0x096EB4 muls.w #$3c,d0 */

@@ -48,7 +48,7 @@ int Kk_0976F2(const f3mem_t *m, f3regs_t *r)
     uint16_t d0w;
 
     if (idx == rd16(m, a5 + 0x30B0u)) {                            /* 0x0976F6..0x0976FA cmp.w $30b0(a5),d0 ; beq.b $97728 */
-        /* 0x097728 (no capture reaches it yet, not counted) */
+        /* 0x097728 */
         r->d[0] = 0u;                                              /* 0x097728 moveq #$0,d0 */
         r->a[7] += 4u;                                             /* 0x09772A rts */
         return 0;

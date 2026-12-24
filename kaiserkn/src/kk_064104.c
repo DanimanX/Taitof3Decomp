@@ -11,7 +11,7 @@ static int sKk_05C3F8(const f3mem_t *m, f3regs_t *r)
 
     if (rd16(m, 0x001FFFFEu) == 1u) {                              /* 0x05C3F8..0x05C400 cmpi.w #$1,$1ffffe.l ; bne.w $5c360 */
         /* 0x05C404..0x05C492 (region==1 path; ROM is 3, not reached) */
-        return -1;
+        return -1; /* not counted: impossible, the region word of this ROM is 3 */
     }
 
     r->a[7] -= 20u;                                                /* 0x05C360 movem.l d1-d2/a0-a2,-(a7) */

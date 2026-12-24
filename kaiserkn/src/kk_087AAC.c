@@ -251,12 +251,12 @@ L087D1C:
     /* 0x087D32 move.w #$200, d1 */ r->d[1] = (r->d[1] & 0xFFFF0000u) | (uint16_t)(0x200u);
     /* 0x087D36 move.l -$1c(a6), d2 */ r->d[2] = rd32(m, r->a[6] - 0x1Cu);
     /* 0x087D3A sub.l $7608(a5), d2 */ r->d[2] = r->d[2] - rd32(m, r->a[5] + 0x7608u);
-    /* 0x087D3E divs.w d1, d2 */ { int64_t v = (int32_t)r->d[2], divisor = (int16_t)(uint16_t)r->d[1]; if (!divisor) return -1; int64_t q = v / divisor; if (q >= -32768 && q <= 32767) r->d[2] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; }
+    /* 0x087D3E divs.w d1, d2 */ { int64_t v = (int32_t)r->d[2], divisor = (int16_t)(uint16_t)r->d[1]; if (!divisor) return -1; int64_t q = v / divisor; if (q >= -32768 && q <= 32767) r->d[2] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; } /* impossible, the divisor is the constant 0x200 */
     /* 0x087D40 neg.w d2 */ r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)(0u - (uint16_t)r->d[2]);
     /* 0x087D42 addi.w #$a0, d2 */ r->d[2] = (r->d[2] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[2] + 0xA0u);
     /* 0x087D46 move.l #$ffff9000, d3 */ r->d[3] = 0xFFFF9000u;
     /* 0x087D4C sub.l $45c4(a5), d3 */ r->d[3] = r->d[3] - rd32(m, r->a[5] + 0x45C4u);
-    /* 0x087D50 divs.w d1, d3 */ { int64_t v = (int32_t)r->d[3], divisor = (int16_t)(uint16_t)r->d[1]; if (!divisor) return -1; int64_t q = v / divisor; if (q >= -32768 && q <= 32767) r->d[3] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; }
+    /* 0x087D50 divs.w d1, d3 */ { int64_t v = (int32_t)r->d[3], divisor = (int16_t)(uint16_t)r->d[1]; if (!divisor) return -1; int64_t q = v / divisor; if (q >= -32768 && q <= 32767) r->d[3] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; } /* impossible, the divisor is the constant 0x200 */
     /* 0x087D52 addi.w #$80, d3 */ r->d[3] = (r->d[3] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[3] + 0x80u);
     /* 0x087D56 move.l #$100, d4 */ r->d[4] = 0x100u;
     /* 0x087D5C move.w #$334, d5 */ r->d[5] = (r->d[5] & 0xFFFF0000u) | (uint16_t)(0x334u);

@@ -45,7 +45,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
             uint8_t idx = rd8(m, a0 + 0x0Fu);                      /* 0x05FBC8..0x05FBCA */
             r->d[1] = (uint32_t)idx;
             if (idx == rd8(m, a0 + 0x0Eu)) {                       /* 0x05FBCE..0x05FBD2 */
-                /* 0x05FBD2 (no capture reaches it yet, not counted) */
+                /* 0x05FBD2 (not run in this copy, not counted here: validated in another file) */
                 goto draw;
             }
         }
@@ -54,7 +54,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
         a2 = rd32(m, a0 + 6u);                                     /* 0x05FBDE movea.l $6(a0),a2 */
         r->a[2] = a2;
         if ((int16_t)rd16(m, a2) < 0) {                            /* 0x05FBE2..0x05FBE4 tst.w (a2) ; bpl.w $5fc0a */
-            /* 0x05FBE8 (no capture reaches it yet, not counted) */
+            /* 0x05FBE8 */
             if ((int32_t)r->d[0] < 0) {
                 wr32(m, a0 + 6u, rd32(m, a0 + 6u) - 2u);
                 wr8(m, a0 + 0x0Fu, (uint8_t)(rd8(m, a0 + 0x0Fu) - 1u));

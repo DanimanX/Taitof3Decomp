@@ -47,7 +47,7 @@ int Kk_06EEDE(const f3mem_t *m, f3regs_t *r)
     int i, rc;
 
     if (rd8(m, a5 + 0x6A7Cu) == 0u) {                              /* 0x06EEDE..0x06EEE2 tst.b $6a7c(a5) ; beq.w $6ef68 */
-        /* 0x06EF68 (no capture reaches it yet, not counted) */
+        /* 0x06EF68 */
         for (i = 4; i >= 0; i--) push_long(m, r, r->a[i]);         /* 0x06EF68 movem.l d0-d7/a0-a4,-(a7) */
         for (i = 7; i >= 0; i--) push_long(m, r, r->d[i]);
 

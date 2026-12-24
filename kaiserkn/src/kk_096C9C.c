@@ -1,7 +1,7 @@
 /* ROM 0x096C9C: tick 2x8 timed sound-effect slots at A5+0x7C0E/7BFF and queue expired 0x058F commands to sound DPRAM 0xC00000 via 0x096C5C. */
 #include "kk_auto.h"
 
-/* 0x096C5C (no capture reaches it yet, not counted): copy length-prefixed command packet from A5+0x76A2 into DPRAM ring buffer (A1 + D1.w & 0x3FF). */
+/* 0x096C5C: copy length-prefixed command packet from A5+0x76A2 into DPRAM ring buffer (A1 + D1.w & 0x3FF). */
 static int sKk_096C5C(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1 = r->a[1];

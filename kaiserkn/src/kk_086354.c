@@ -29,7 +29,7 @@ L086364:
     /* 0x086372 add.w (a3)+, d0 */ r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[0] + rd16(m, r->a[3])); r->a[3] += 2u;
     /* 0x086374 eori.w #$3f, d0 */ r->d[0] = (r->d[0] & 0xFFFF0000u) | (uint16_t)((uint16_t)r->d[0] ^ 0x3Fu);
     /* 0x086378 move.w d0, (a4)+ */ wr16(m, r->a[4], (uint16_t)r->d[0]); r->a[4] += 2u;
-    /* 0x08637A divs.w d7, d1 */ { int64_t v = (int32_t)r->d[1], divisor = (int16_t)(uint16_t)r->d[7]; if (!divisor) return -1; int64_t q = v / divisor; if (q >= -32768 && q <= 32767) r->d[1] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; }
+    /* 0x08637A divs.w d7, d1 */ { int64_t v = (int32_t)r->d[1], divisor = (int16_t)(uint16_t)r->d[7]; if (!divisor) return -1; int64_t q = v / divisor; if (q >= -32768 && q <= 32767) r->d[1] = ((uint32_t)(v % divisor) << 16) | (uint16_t)q; } /* a zero divide is an endless trap of the game */
     /* 0x08637C addi.b #$80, d1 */ r->d[1] = (r->d[1] & 0xFFFFFF00u) | (uint8_t)((uint8_t)r->d[1] + 0x80u);
     /* 0x086380 move.b d1, $1(a1) */ wr8(m, r->a[1] + 0x1u, (uint8_t)r->d[1]);
     /* 0x086384 addq.w #$2, a1 */ r->a[1] = r->a[1] + (int16_t)0x2u;

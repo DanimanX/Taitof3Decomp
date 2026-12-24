@@ -11,11 +11,11 @@ static int sKk_097786(const f3mem_t *m, f3regs_t *r)
     wr8(m, a0 + (int16_t)d0w, rd8(m, r->a[7] + 4u));               /* 0x09778E move.b $4(a7),(a0,d0.w) */
     d0w = (uint16_t)(d0w + 1u);                                    /* 0x097794 addq.w #$1,d0 */
     if (d0w == 0x0080u) {                                          /* 0x097796..0x09779A cmpi.w #$80,d0 ; bne.b $9779e */
-        /* 0x09779C (no capture reaches it yet, not counted) */
+        /* 0x09779C (not run in this copy, not counted here: validated in another file) */
         d0w = 0u;
     }
     if (d0w == rd16(m, a5 + 0x30B2u)) {                            /* 0x09779E..0x0977A2 cmp.w $30b2(a5),d0 ; bne.b $977a8 */
-        /* 0x0977A4 (no capture reaches it yet, not counted) */
+        /* 0x0977A4 (not run in this copy, not counted here: validated in another file) */
         r->d[0] = 0u;
     } else {
         wr16(m, a5 + 0x30B0u, d0w);                                /* 0x0977A8 move.w d0,$30b0(a5) */
@@ -75,7 +75,7 @@ static int sKk_0977B0(const f3mem_t *m, f3regs_t *r)
 
     d2w = (uint16_t)(d2w - d3w);                                   /* 0x09780C sub.w d3,d2 */
     while ((int16_t)d2w > 0) {                                     /* 0x09780E..0x097812 cmpi.w #$0,d2 ; ble.b $9781a */
-        /* 0x097814 (no capture reaches it yet, not counted) */
+        /* 0x097814 (not run in this copy, not counted here: validated in another file) */
         wr8(m, a0, (uint8_t)d1w);
         a0 += 1u;
         d2w = (uint16_t)(d2w - 1u);
@@ -89,7 +89,7 @@ static int sKk_0977B0(const f3mem_t *m, f3regs_t *r)
         }
         d3w = (uint16_t)(d3w - 1u);                                /* 0x097826 subq.w #$1,d3 */
         if (d3w == 4u) {                                           /* 0x097828..0x09782C cmpi.w #$4,d3 ; bne.b $97838 */
-            /* 0x09782E (no capture reaches it yet, not counted) */
+            /* 0x09782E (not run in this copy, not counted here: validated in another file) */
             d4 = 1000u;
             d5 = d7;
         } else {

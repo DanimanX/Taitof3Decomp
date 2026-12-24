@@ -59,7 +59,7 @@ int Kk_096D76(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x00096DA4u);                              /* 0x096DA0 bsr.w $96c5c */
         sKk_096C5C(m, r);
     } else {
-        /* 0x096DA6 (no capture reaches it yet, not counted) */
+        /* 0x096DA6 (not run in this copy, not counted here: validated in another file) */
         uint8_t ch = (uint8_t)(b0 & 0x7Fu);                        /* 0x096DA6 andi.b #$7f,d0 */
         a2 = a5 + 0x7622u;                                         /* 0x096DAA lea.l $7622(a5),a2 */
         wr8(m, (uint32_t)((int32_t)a2 + (int32_t)(int16_t)(uint16_t)ch), b0); /* 0x096DAE */

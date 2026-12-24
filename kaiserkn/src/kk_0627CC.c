@@ -24,7 +24,7 @@ static int sKk_05E6FA(const f3mem_t *m, f3regs_t *r)
 
     d1 = (d1 & 0xFFFFFF00u) | rd8(m, a0);                       /* 0x05E698 move.b (a0),d1 */
     if ((int8_t)(d1 & 0xFFu) < (int8_t)rd8(m, a0 + 1u)) {       /* 0x05E69A..0x05E69E cmp.b $1(a0),d1 ; blt.w $5e6ee */
-        /* 0x05E6EE (no capture reaches it yet, not counted) */
+        /* 0x05E6EE */
         goto L_05E6EE;
     }
 
@@ -53,7 +53,7 @@ static int sKk_05E6FA(const f3mem_t *m, f3regs_t *r)
         wr8(m, a0 + 5u, v);
         d1 = (d1 & 0xFFFFFF00u) | v;                            /* 0x05E6CC move.b $5(a0),d1 */
         if (v == rd8(m, a0 + 7u)) {                             /* 0x05E6D0..0x05E6D4 cmp.b $7(a0),d1 ; beq.w $5e6de */
-            /* 0x05E6DE (no capture reaches it yet, not counted) */
+            /* 0x05E6DE (not run in this copy, not counted here: validated in another file) */
             d0 = set_word(d0, cnt);
             goto L_05E6DE;
         }

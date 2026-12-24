@@ -76,7 +76,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
     wr32(m, sp + 36u, r->a[4]);
 
     if ((int32_t)r->d[0] < 0) {                                    /* 0x05DE74..0x05DE76 tst.l d0 ; bmi.w $5de84 */
-        /* 0x05DE84 (no capture reaches it yet, not counted) */
+        /* 0x05DE84 (not counted: impossible, D0 is a constant whose sign does not lead here) */
         return -1;
     }
 
@@ -89,7 +89,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
     a2 = rd32(m, a1);                                              /* 0x05DF38 movea.l (a1), a2 */
     r->a[2] = a2;
     if ((int32_t)a1 < 0) {                                         /* 0x05DF3A..0x05DF3C tst.l (a0) ; bmi.w $5e03e */
-        /* 0x05E03E (no capture reaches it yet, not counted) */
+        /* 0x05E03E (not run in this copy, not counted here: validated in another file) */
         r->d[0] = (r->d[0] & 0xFFFF0000u) | 0xFFFFu;
         wr32(m, a0, rd32(m, a0) + 4u);
         goto L_05DFCE;
@@ -143,7 +143,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
         goto L_05DFCE;
     }
 
-    /* 0x05DFDC..0x05E014 (no capture reaches it yet, not counted) */
+    /* 0x05DFDC..0x05E014 (not run in this copy, not counted here: validated in another file) */
     wr8(m, a0 + 4u, 0u);
     r->d[0] = (r->d[0] & 0xFFFF0000u) | rd16(m, a0 + 0x0Eu);
     push_long(m, r, 0x0005DFECu);
@@ -168,7 +168,7 @@ static int sKk_05DE70(const f3mem_t *m, f3regs_t *r)
     wr32(m, a0 + 0x0Au, d2);
 
 L_05E018:
-    /* 0x05E018..0x05DF20 (no capture reaches it yet, not counted) */
+    /* 0x05E018..0x05DF20 */
     wr8(m, a0 + 5u, (uint8_t)(rd8(m, a0 + 5u) - 1u));
     if (rd8(m, a0 + 5u) != 0u) {
         wr16(m, a0 + 0x0Eu, rd16(m, a2 + 2u));
@@ -230,7 +230,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
     int16_t w;
 
     if (rd8(m, a5 + 0x67C2u) == 0x44u) {                           /* 0x05FB8A..0x05FB90 cmpi.b #$44,$67c2(a5) ; beq.w $5fc46 */
-        /* 0x05FC46 (no capture reaches it yet, not counted) */
+        /* 0x05FC46 (not run in this copy, not counted here: validated in another file) */
         r->a[7] += 4u;
         return 0;
     }
@@ -272,7 +272,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
                     wr32(m, a0 + 6u, cur - 2u);                    /* 0x05FBEE subq.l #$2,$6(a0) */
                     wr8(m, a0 + 0x0Fu, (uint8_t)(step - 1u));      /* 0x05FBF2 subq.b #$1,$f(a0) */
                 } else {
-                    /* 0x05FBFA..0x05FC06 (no capture reaches it yet, not counted) */
+                    /* 0x05FBFA..0x05FC06 (not run in this copy, not counted here: validated in another file) */
                     wr32(m, a0 + 6u, rd32(m, a0 + 0x0Au));
                     wr8(m, a0 + 0x0Fu, 0u);
                 }

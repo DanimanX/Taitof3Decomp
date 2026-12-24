@@ -14,7 +14,7 @@ static int callback(const f3mem_t *m, f3regs_t *r, uint32_t fn)
 {
     r->pc = fn;
     switch (fn) {
-    case 0x02A516u: r->d[0] = 0xFFFFFFFFu; r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0; /* 0x02A516 moveq #-1,d0 */
+    case 0x02A516u: r->d[0] = 0xFFFFFFFFu; r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u); r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0; /* 0x02A516 moveq #-1,d0 */
     case 0x02A518u: r->pc = rd32(m, r->a[7]); r->a[7] += 4u; return 0;   /* 0x02A518 rts */
     case 0x02B3E6u: return Kk_02B3E6(m, r);
     case 0x02B3A0u: return Kk_02B3A0(m, r);
@@ -58,16 +58,19 @@ L_02AB7C:
     push_long(m, r, 0x02AB96u);                                      /* 0x02AB90 jsr ([$100, a2]) */
     if (callback(m, r, rd32(m, r->a[2] + 0x100u)) < 0) return -1;
     if (r->pc == 0x000A86u) return 0;                                /* the callback waits: the task goes on inside it */
+    if (r->pc == 0x03A9A4u) return 0;                                /* 0x03A7F6 does not come back: its dispatcher 0x03A9A4 goes on */
 L_02AB96:
     if (r->d[0] == 0u) goto L_02A500;                                /* 0x02AB96 beq.w $2a500 */
     r->pc = 0x02AB9Au; return 0;
 L_02A500:
     r->d[0] = 0u;                                                    /* 0x02A500 moveq #$0, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 4u);                      /* its flags: a beq / bmi after the rts reads them */
     r->pc = rd32(m, r->a[7]);                                        /* 0x02A502 rts */
     r->a[7] += 4u;
     return 0;
 L_02A516:
     r->d[0] = 0xFFFFFFFFu;                                           /* 0x02A516 moveq #$ff, d0 */
+    r->sr = (uint16_t)((r->sr & 0xFFF0u) | 8u);                      /* its flags: a beq / bmi after the rts reads them */
     r->pc = rd32(m, r->a[7]);                                        /* 0x02A518 rts */
     r->a[7] += 4u;
     return 0;

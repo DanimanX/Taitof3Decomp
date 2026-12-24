@@ -63,7 +63,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
     r->a[1] = a1;
 
     if ((int16_t)d1w >= (int16_t)rd16(m, a1)) {                    /* 0x05FBB6..0x05FBBC */
-        /* 0x05FBC0 (no capture reaches it yet, not counted) */
+        /* 0x05FBC0 (not run in this copy, not counted here: validated in another file) */
         if ((int8_t)rd8(m, a0 + 0x0Eu) < 0 ||
             rd8(m, a0 + 0x0Fu) != rd8(m, a0 + 0x0Eu)) {
             uint32_t cur = rd32(m, a0 + 6u) + 2u;

@@ -11,7 +11,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
     int i;
 
     if (rd8(m, a5 + 0x67C2u) == 0x44u) {                           /* 0x05FB8A..0x05FB90 */
-        /* 0x05FC46 (no capture reaches it yet, not counted) */
+        /* 0x05FC46 */
         r->a[7] += 4u;
         return 0;
     }
@@ -44,7 +44,7 @@ static int sKk_05FB8A(const f3mem_t *m, f3regs_t *r)
                     wr32(m, a0 + 6u, cur - 2u);                    /* 0x05FBEE */
                     wr8(m, a0 + 0x0Fu, (uint8_t)(step - 1u));      /* 0x05FBF2 */
                 } else {
-                    /* 0x05FBFA (no capture reaches it yet, not counted) */
+                    /* 0x05FBFA (not run in this copy, not counted here: validated in another file) */
                     wr32(m, a0 + 6u, rd32(m, a0 + 0x0Au));
                     wr8(m, a0 + 0x0Fu, 0u);
                 }

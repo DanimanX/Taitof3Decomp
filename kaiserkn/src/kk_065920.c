@@ -47,7 +47,7 @@ static void send_sound_command(const f3mem_t *m, f3regs_t *r, uint16_t command,
     copy_sound_command(m, r);
 }
 
-/* 0x096DE8 (no capture reaches it yet, not counted): queue channel commands. */
+/* 0x096DE8 (not run in this copy, not counted here: validated in another file): queue channel commands. */
 static void start_channel_sound(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t desc = r->a[0];
@@ -59,7 +59,7 @@ static void start_channel_sound(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u; /* 0x096E2A */
 }
 
-/* 0x096D76 (no capture reaches it yet, not counted) */
+/* 0x096D76 (not run in this copy, not counted here: validated in another file) */
 static void start_sample(const f3mem_t *m, f3regs_t *r)
 {
     uint8_t id = rd8(m, r->a[0]); /* 0x096D76-0x096D7A */
@@ -77,7 +77,7 @@ static void start_sample(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u; /* 0x096DA4 or 0x096DE6 */
 }
 
-/* 0x096EBC (no capture reaches it yet, not counted) */
+/* 0x096EBC (not run in this copy, not counted here: validated in another file) */
 static void copy_sound_bytes(const f3mem_t *m, f3regs_t *r)
 {
     uint8_t count = rd8(m, r->a[0]++); /* 0x096EBC-0x096EC0 */
@@ -153,7 +153,7 @@ static int start_sound(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x096F16 (no capture reaches it yet, not counted) */
+/* 0x096F16 (not run in this copy, not counted here: validated in another file) */
 static void stop_sample(const f3mem_t *m, f3regs_t *r)
 {
     uint8_t slot = rd8(m, r->a[0]) & 0x7Fu; /* 0x096F16-0x096F1A */

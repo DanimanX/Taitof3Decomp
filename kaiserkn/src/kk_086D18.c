@@ -31,7 +31,7 @@ static void sKk_096C5C(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc,
     r->a[7] += 4u;                                                 /* 0x096C7A rts */
 }
 
-/* 0x096ED4 (no capture reaches it yet, not counted): dispatch sound stop/cancel command (SP+4). */
+/* 0x096ED4: dispatch sound stop/cancel command (SP+4). */
 static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -117,7 +117,7 @@ static int sKk_096ED4(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x00262A (no capture reaches it yet, not counted): clear three tile layers and reset line tables. */
+/* 0x00262A: clear three tile layers and reset line tables. */
 static int sKk_00262A(const f3mem_t *m, f3regs_t *r)
 {
     static const uint32_t caller[] = {0x00262Eu, 0x002632u, 0x002636u};

@@ -1,2 +1,10 @@
 /* pbobble3 test table: { "Pb 0x<ADDR> ...", "pbobble3/work/ram/<prefix>_<ADDR>", Pb_<ADDR>, FULLREGS }, */
     { "Pb 0x002DC2 auto", "pbobble3/work/ram/fn_002DC2", Pb_002DC2, FULLREGS },
+    { "Pb 0x0029DE auto", "pbobble3/work/ram/fn_0029DE", Pb_0029DE, FULLREGS },
+    { "Pb 0x002A14 auto", "pbobble3/work/ram/fn_002A14", Pb_002A14, FULLREGS },
+    { "Pb 0x002A70 auto", "pbobble3/work/ram/fn_002A70", Pb_002A70, FULLREGS },
+    { "Pb 0x002ACA auto", "pbobble3/work/ram/fn_002ACA", Pb_002ACA, FULLREGS },
+    { "Pb 0x002AFA auto", "pbobble3/work/ram/fn_002AFA", Pb_002AFA, FULLREGS },
+    { "Pb 0x002B98 auto", "pbobble3/work/ram/fn_002B98", Pb_002B98, FULLREGS },
+    { "Pb 0x002C7E auto", "pbobble3/work/ram/fn_002C7E", Pb_002C7E, FULLREGS },
+    { "Pb 0x002C9C auto", "pbobble3/work/ram/fn_002C9C", Pb_002C9C, FULLREGS },

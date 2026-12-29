@@ -12,5 +12,13 @@
 #include "../../src/auto/fn_call_frames.h"   /* push_long, push_word, set_word */
 /* BEGIN generated */
 int Pb_002DC2(const f3mem_t *m, f3regs_t *r); /* ROM 0x002DC2 */
+int Pb_0029DE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0029DE */
+int Pb_002A14(const f3mem_t *m, f3regs_t *r); /* ROM 0x002A14 */
+int Pb_002A70(const f3mem_t *m, f3regs_t *r); /* ROM 0x002A70 */
+int Pb_002ACA(const f3mem_t *m, f3regs_t *r); /* ROM 0x002ACA */
+int Pb_002AFA(const f3mem_t *m, f3regs_t *r); /* ROM 0x002AFA */
+int Pb_002B98(const f3mem_t *m, f3regs_t *r); /* ROM 0x002B98 */
+int Pb_002C7E(const f3mem_t *m, f3regs_t *r); /* ROM 0x002C7E */
+int Pb_002C9C(const f3mem_t *m, f3regs_t *r); /* ROM 0x002C9C */
 /* END generated */
 #endif

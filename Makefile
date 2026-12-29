@@ -93,6 +93,10 @@ coverage-gunlock:
 coverage-kaiserkn:
 	python3 scripts/coverage_game.py kaiserkn "Kaiser Knuckle"
 
+.PHONY: coverage-pbobble3
+coverage-pbobble3:
+	python3 scripts/coverage_game.py pbobble3 "Puzzle Bobble 3"
+
 .PHONY: coverage-bublbob2
 coverage-bublbob2:
 	python3 scripts/coverage_game.py bublbob2 "Bubble Bobble II"
@@ -120,6 +124,16 @@ build/test_gunlock: tests/test_fn.c tests/capture.h gunlock/tests/fn_auto.inc gu
 .PHONY: test-gunlock
 test-gunlock: build/test_gunlock
 	timeout 1800 ./build/test_gunlock 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1
+
+# Puzzle Bobble 3 (pbobble3): register-level routines in pbobble3/src, tested against
+# pbobble3/work/ram captures (run from the repository root). FULLREGS + stack.
+PB_SRC := $(wildcard pbobble3/src/*.c)
+build/test_pbobble3: tests/test_fn.c tests/capture.h pbobble3/tests/fn_auto.inc pbobble3/src/pb_auto.h $(PB_SRC) build/libf3.a
+	$(CC) $(CFLAGS) -Wno-type-limits -Wno-unused-function -iquote src/auto -DCMP_STACK -DGAME_INC='"../pbobble3/tests/fn_auto.inc"' -DGAME_HDR='"../pbobble3/src/pb_auto.h"' \
+	  -DGAME_ROM='"pbobble3/work/maincpu.bin"' -o $@ tests/test_fn.c $(PB_SRC) build/libf3.a
+.PHONY: test-pbobble3
+test-pbobble3: build/test_pbobble3
+	timeout 1800 ./build/test_pbobble3 2>&1 | grep -v '^f3mem' | head -c 20000000 | tail -1
 
 # Kaiser Knuckle (kaiserkn): register-level routines in kaiserkn/src, tested against
 # kaiserkn/work/ram captures (run from the repository root). FULLREGS + stack.

@@ -1,4 +1,4 @@
-/* ROM 0x04F7EA: start 4 sequential palette-fade slots via mid-entry 0x003090, advancing A0 by $40 and D1.w by 1 between calls. */
+/* partial 0x04F7EA: start 4 sequential palette-fade slots via mid-entry 0x003090, advancing A0 by $40 and D1.w by 1 between calls. */
 #include "pb_auto.h"
 
 /* ROM 0x003090: mid-function entry of 0x003078; set target to white table 0x32FA, shift D0.w, call Pb_002F00, and unwind A6 frame. */

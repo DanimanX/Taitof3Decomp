@@ -1,4 +1,4 @@
-/* ROM 0x0901C0: queue four consecutive 16-color palette fade-in slots starting at palette index D1 over 2^D2 steps to A0. */
+/* partial 0x0901C0: queue four consecutive 16-color palette fade-in slots starting at palette index D1 over 2^D2 steps to A0. */
 #include "pb_auto.h"
 
 /* ROM 0x002FF4: allocate a palette-fade slot to fade from black (ROM 0x31FA) to arg0 over 2^arg2 steps for arg3 colors at palette index arg1. */

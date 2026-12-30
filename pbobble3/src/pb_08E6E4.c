@@ -1,4 +1,4 @@
-/* ROM 0x08E6E4: register 9 tile/animation entries (0x1A7..0x1AF) via 0x002FC8. */
+/* partial 0x08E6E4: register 9 tile/animation entries (0x1A7..0x1AF) via 0x002FC8. */
 #include "pb_auto.h"
 
 typedef struct {

@@ -1,4 +1,4 @@
-/* ROM 0x0AD2D4: update and draw mode-2 playfield ceiling bar, chain/pulley sprites, and drop/rise motion. */
+/* partial 0x0AD2D4: update and draw mode-2 playfield ceiling bar, chain/pulley sprites, and drop/rise motion. */
 #include "pb_auto.h"
 
 /* ROM 0x0AE0E8: advance animation timer/frame on object A0 for table entry D2.w -> A1/D2.w. */

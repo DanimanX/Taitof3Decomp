@@ -1,4 +1,4 @@
-/* ROM 0x080C06: advance directional sequence step (recording direction in A5-0x444
+/* partial 0x080C06: advance directional sequence step (recording direction in A5-0x444
  * and advancing expected next direction in A5-0x446: 8->2->4->1->8). */
 #include "pb_auto.h"
 

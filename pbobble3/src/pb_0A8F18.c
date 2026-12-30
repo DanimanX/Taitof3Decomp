@@ -457,7 +457,7 @@ static int sub_0ACFDA(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AD2D4: VS pressure meter (only active when 41F76E == 2) */
+/* partial 0x0AD2D4: VS pressure meter (only active when 41F76E == 2) */
 static int sub_0AD2D4(const f3mem_t *m, f3regs_t *r)
 {
     if (rd16(m, 0x0041F76Eu) == 2u) {               /* 0x0AD2D4 */
@@ -1620,7 +1620,7 @@ after_spr:
     return 0;
 }
 
-/* ROM 0x0ABDAE: batch-render board bubbles from A4 grid */
+/* partial 0x0ABDAE: batch-render board bubbles from A4 grid */
 static int sub_0ABDAE(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t row, col, d0w;
@@ -1905,7 +1905,7 @@ draw_at:
     return 0;
 }
 
-/* ROM 0x0ACD18: update and render active shot/falling bubbles in A3 list */
+/* partial 0x0ACD18: update and render active shot/falling bubbles in A3 list */
 static int sub_0ACD18(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t cnt;
@@ -2119,7 +2119,7 @@ static int sub_0AFA34(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0A9F80: round clear / game over / continue overlays */
+/* partial 0x0A9F80: round clear / game over / continue overlays */
 static int sub_0A9F80(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t m6c = rd16(m, 0x0041F76Cu);

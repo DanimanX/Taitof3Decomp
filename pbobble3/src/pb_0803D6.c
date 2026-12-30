@@ -1,4 +1,4 @@
-/* ROM 0x0803D6: draw CREDIT / FREE PLAY / ENJOY / blank status text to the
+/* partial 0x0803D6: draw CREDIT / FREE PLAY / ENJOY / blank status text to the
  * text plane at 0x61CE3C depending on game state and coin settings. */
 #include "pb_auto.h"
 

@@ -39,7 +39,7 @@ static int sub_002FF4(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0901C0: queue four consecutive 16-color palette fade-in slots starting at palette index D1 over 2^D2 steps to A0. */
+/* partial 0x0901C0: queue four consecutive 16-color palette fade-in slots starting at palette index D1 over 2^D2 steps to A0. */
 static int sub_0901C0(const f3mem_t *m, f3regs_t *r)
 {
     static const uint32_t ret_pcs[4] = {

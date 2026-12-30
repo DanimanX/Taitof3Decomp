@@ -1,4 +1,4 @@
-/* ROM 0x0AB84C: draw VS-mode win-gem indicators for P1/P2 (via 0x0AE036/0x0AE0BE and Pb_002A70) and "VS" label via Pb_0A9BF8. */
+/* partial 0x0AB84C: draw VS-mode win-gem indicators for P1/P2 (via 0x0AE036/0x0AE0BE and Pb_002A70) and "VS" label via Pb_0A9BF8. */
 #include "pb_auto.h"
 
 /* ROM 0x0AE0BE: look up static sprite entry in table 0x0C80DC[D2.w] without advancing animation. */

@@ -989,7 +989,7 @@ static int sub_0AC052(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0ABDAE: draw all active grid bubbles in A4 row-by-row via Pb_002C7E and Pb_002C9C. */
+/* partial 0x0ABDAE: draw all active grid bubbles in A4 row-by-row via Pb_002C7E and Pb_002C9C. */
 static int sub_0ABDAE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t save_sp = r->a[7] - 20u;
@@ -2145,7 +2145,7 @@ static int sub_0AB2CA(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AADEC: draw HUD (ROUND, P1/P2 labels, scores, INSERT COIN/PRESS START prompts). */
+/* partial 0x0AADEC: draw HUD (ROUND, P1/P2 labels, scores, INSERT COIN/PRESS START prompts). */
 static int sub_0AADEC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t save_sp = r->a[7] - 8u;

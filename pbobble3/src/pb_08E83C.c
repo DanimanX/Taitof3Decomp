@@ -1,4 +1,4 @@
-/* ROM 0x08E83C: decrement object timer word A4+0x28; while non-negative, re-arm
+/* partial 0x08E83C: decrement object timer word A4+0x28; while non-negative, re-arm
  * state pointer (A6) to 0x08E83C, otherwise play sound 0xB0 via Pb_003C72,
  * reset timer to 0x1D, and advance state pointer (A6) to 0x08E85E. */
 #include "pb_auto.h"

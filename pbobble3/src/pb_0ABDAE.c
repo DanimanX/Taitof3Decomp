@@ -1,4 +1,4 @@
-/* ROM 0x0ABDAE: Draw ceiling bar and full 15-row playfield bubble grid. */
+/* partial 0x0ABDAE: Draw ceiling bar and full 15-row playfield bubble grid. */
 #include "pb_auto.h"
 
 /* ROM 0x0AE008: Add playfield scroll offset and submit sprite via 0x002A70. */

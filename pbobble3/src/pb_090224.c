@@ -1,7 +1,7 @@
 /* ROM 0x090224: start palette fade-out for stage sprite/BG palettes pointed to by table A4. */
 #include "pb_auto.h"
 
-/* ROM 0x090340: queue four consecutive 16-color palette fade-out slots starting at palette index D1 over 2^D2 steps from A0. */
+/* partial 0x090340: queue four consecutive 16-color palette fade-out slots starting at palette index D1 over 2^D2 steps from A0. */
 static int sub_090340(const f3mem_t *m, f3regs_t *r)
 {
     static const uint32_t ret_pcs[4] = {

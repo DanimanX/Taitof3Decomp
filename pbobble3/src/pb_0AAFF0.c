@@ -196,7 +196,7 @@ static void draw_bcd_digit(const f3mem_t *m, f3regs_t *r, uint8_t d3b, uint32_t 
     r->d[0] = set_word(r->d[0], (uint16_t)((r->d[0] & 0xFFFFu) + 8u));
 }
 
-/* ROM 0x0AB2D2: draw 8-digit BCD score at A2 with leading-zero suppression. */
+/* partial 0x0AB2D2: draw 8-digit BCD score at A2 with leading-zero suppression. */
 static int sub_0AB2D2(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a2 = r->a[2];

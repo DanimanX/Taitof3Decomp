@@ -1,4 +1,4 @@
-/* ROM 0x08D282: draw region-2 continue prompt if ROM word 0x1FFFFE == 2, else restore regs and return. */
+/* partial 0x08D282: draw region-2 continue prompt if ROM word 0x1FFFFE == 2, else restore regs and return. */
 #include "pb_auto.h"
 
 int Pb_08D282(const f3mem_t *m, f3regs_t *r)

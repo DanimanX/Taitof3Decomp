@@ -1,4 +1,4 @@
-/* ROM 0x0049C8: formatted sprintf(dst, fmt, va_args) supporting %d/%i/%u/%x/%X/%o/%b/%p/%P/%s/%c/%n/%B/%D and flags/width/precision, delegating formatting epilogue to Pb_00504E. */
+/* partial 0x0049C8: formatted sprintf(dst, fmt, va_args) supporting %d/%i/%u/%x/%X/%o/%b/%p/%P/%s/%c/%n/%B/%D and flags/width/precision, delegating formatting epilogue to Pb_00504E. */
 #include "pb_auto.h"
 
 static uint32_t rotl32(uint32_t v, uint32_t n)

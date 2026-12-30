@@ -1,4 +1,4 @@
-/* ROM 0x0A19AE: tick high-score name entry via Pb_0B650C and advance to state 0x17 on completion. */
+/* partial 0x0A19AE: tick high-score name entry via Pb_0B650C and advance to state 0x17 on completion. */
 #include "pb_auto.h"
 
 /* ROM 0x0A9326: map ASCII character D0.b and font style D1.b to sprite data pointer A1. */

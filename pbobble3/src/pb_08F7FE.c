@@ -1,4 +1,4 @@
-/* ROM 0x08F7FE: advance credit/continue step at A5+0x2FDC when A5+0x2FE0 is set, and draw prompt strings via 0x08F8FA (or sprites if ROM 0x1FFFFE == 1). */
+/* partial 0x08F7FE: advance credit/continue step at A5+0x2FDC when A5+0x2FE0 is set, and draw prompt strings via 0x08F8FA (or sprites if ROM 0x1FFFFE == 1). */
 #include "pb_auto.h"
 
 /* ROM 0x08F8FA: iterate null-terminated string pointer list at A0, calling Pb_08A8A8 and stepping Y (D1) by 0x10. */

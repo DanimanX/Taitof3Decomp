@@ -1,4 +1,4 @@
-/* ROM 0x0A19D6: tick continue timer at 0x41F7DA, trigger sound/clear hooks at 0xF0/0xF1 or end-of-timer at 0x1E0, and draw via Pb_0AA012. */
+/* partial 0x0A19D6: tick continue timer at 0x41F7DA, trigger sound/clear hooks at 0xF0/0xF1 or end-of-timer at 0x1E0, and draw via Pb_0AA012. */
 #include "pb_auto.h"
 
 /* ROM 0x0AA012: draw screen overlay for current game state (0x41F772). */

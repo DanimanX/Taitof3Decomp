@@ -277,7 +277,7 @@ static int sPb_0A842A(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AADEC: draw HUD status/prompts for P1 and P2 (including live state 2). */
+/* partial 0x0AADEC: draw HUD status/prompts for P1 and P2 (including live state 2). */
 static int sPb_0AADEC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];

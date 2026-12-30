@@ -1,4 +1,4 @@
-/* ROM 0x0A1702: tick continue countdown / challenger join handler and run per-frame game loop objects. */
+/* partial 0x0A1702: tick continue countdown / challenger join handler and run per-frame game loop objects. */
 #include "pb_auto.h"
 
 /* ROM 0x000F1E: advance 32-bit LCG RNG at A5-0x250A and return high word in D0. */
@@ -901,7 +901,7 @@ after_anim:
     return 0;
 }
 
-/* ROM 0x0ABDAE: draw ceiling + static board bubbles in A4. */
+/* partial 0x0ABDAE: draw ceiling + static board bubbles in A4. */
 static int sPb_0ABDAE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
@@ -2069,7 +2069,7 @@ static int sPb_0AB078_or_7E(const f3mem_t *m, f3regs_t *r, uint16_t d1w)
     return rc;
 }
 
-/* ROM 0x0AADEC: draw HUD headers ("ROUND", credits, continue timer) for P1/P2. */
+/* partial 0x0AADEC: draw HUD headers ("ROUND", credits, continue timer) for P1/P2. */
 static int sPb_0AADEC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];

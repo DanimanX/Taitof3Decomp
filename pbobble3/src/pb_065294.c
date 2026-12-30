@@ -1,4 +1,4 @@
-/* ROM 0x065294: compile 8 priority sprite buckets into flat hardware sprite entries at *(A5+0x1DE6). */
+/* partial 0x065294: compile 8 priority sprite buckets into flat hardware sprite entries at *(A5+0x1DE6). */
 #include "pb_auto.h"
 
 static inline uint32_t pb_swap32(uint32_t v)

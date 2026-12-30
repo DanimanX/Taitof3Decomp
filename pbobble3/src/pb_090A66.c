@@ -1,4 +1,4 @@
-/* ROM 0x090A66: draw 20 RLE tilemap columns into VRAM 0x613000..0x61304C using palette 0x0024 via Pb_0053A0. */
+/* partial 0x090A66: draw 20 RLE tilemap columns into VRAM 0x613000..0x61304C using palette 0x0024 via Pb_0053A0. */
 #include "pb_auto.h"
 
 int Pb_090A66(const f3mem_t *m, f3regs_t *r)

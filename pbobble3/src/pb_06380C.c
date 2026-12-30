@@ -1,4 +1,4 @@
-/* ROM 0x06380C: initialize legacy table pointer at A5-0x7EB4 (0x40014C) and unpack entries from 0x007996 into 0x400810/0x400E90 if "TAITO   " header at 0x400808 is absent. */
+/* partial 0x06380C: initialize legacy table pointer at A5-0x7EB4 (0x40014C) and unpack entries from 0x007996 into 0x400810/0x400E90 if "TAITO   " header at 0x400808 is absent. */
 #include "pb_auto.h"
 
 int Pb_06380C(const f3mem_t *m, f3regs_t *r)

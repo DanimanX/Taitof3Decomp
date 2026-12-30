@@ -1,4 +1,4 @@
-/* ROM 0x090340: queue four consecutive 16-color palette fade-out slots starting at palette index D1 over 2^D2 steps from A0. */
+/* partial 0x090340: queue four consecutive 16-color palette fade-out slots starting at palette index D1 over 2^D2 steps from A0. */
 #include "pb_auto.h"
 
 int Pb_090340(const f3mem_t *m, f3regs_t *r)

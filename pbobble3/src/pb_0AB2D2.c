@@ -1,4 +1,4 @@
-/* ROM 0x0AB2D2: Draw 8-digit BCD score from (A2) at X=D0.w, Y=D1.w with leading-zero suppression. */
+/* partial 0x0AB2D2: Draw 8-digit BCD score from (A2) at X=D0.w, Y=D1.w with leading-zero suppression. */
 #include "pb_auto.h"
 
 /* ROM 0x0A9326: Map ASCII character D0.b and font bank D1.b to glyph sprite pointer A1. */

@@ -1,4 +1,4 @@
-/* ROM 0x0B357E: look up neighbor bubble color byte in D1.b for slot A1 and direction D0.b (0xFF if out of bounds). */
+/* partial 0x0B357E: look up neighbor bubble color byte in D1.b for slot A1 and direction D0.b (0xFF if out of bounds). */
 #include "pb_auto.h"
 
 /* ROM 0x0B375C: classify bubble slot A1's grid boundary/row-parity case (0..8) into D1.w. */

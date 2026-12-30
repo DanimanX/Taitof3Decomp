@@ -1,4 +1,4 @@
-/* ROM 0x0AE492: update character voice/SFX and draw character animation frame and sub-effects for object A0 with palette/sprite index D2.w. */
+/* partial 0x0AE492: update character voice/SFX and draw character animation frame and sub-effects for object A0 with palette/sprite index D2.w. */
 #include "pb_auto.h"
 
 static int call_0AE004(const f3mem_t *m, f3regs_t *r, uint32_t ret_addr)

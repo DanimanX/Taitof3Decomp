@@ -1,4 +1,4 @@
-/* ROM 0x0ACD18: update and draw all active playfield bubble/effect objects in list A3. */
+/* partial 0x0ACD18: update and draw all active playfield bubble/effect objects in list A3. */
 #include "pb_auto.h"
 
 /* 0x0AE092 (no capture reaches it yet, not counted): fetch frame pointer A1 (for frame D3.w) and base ID D2.w for animation index D2.w. */

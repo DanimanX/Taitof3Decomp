@@ -1,4 +1,4 @@
-/* ROM 0x080C7A: check directional sequence step without updating A5-0x444
+/* partial 0x080C7A: check directional sequence step without updating A5-0x444
  * (advances expected next direction in A5-0x446: 8->2->4->1->8). */
 #include "pb_auto.h"
 

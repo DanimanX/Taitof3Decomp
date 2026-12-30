@@ -1,4 +1,4 @@
-/* ROM 0x0632AC: flush active slots in A5-0x6152 / A5-0x6171 by queueing 0x058F packets via Pb_062F4A into sound DPRAM 0xC00000. */
+/* partial 0x0632AC: flush active slots in A5-0x6152 / A5-0x6171 by queueing 0x058F packets via Pb_062F4A into sound DPRAM 0xC00000. */
 #include "pb_auto.h"
 
 int Pb_0632AC(const f3mem_t *m, f3regs_t *r)

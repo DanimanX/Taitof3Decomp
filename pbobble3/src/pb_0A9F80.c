@@ -1,4 +1,4 @@
-/* ROM 0x0A9F80: draw player character/gauge sprites and continue countdown
+/* partial 0x0A9F80: draw player character/gauge sprites and continue countdown
  * ("CONTINUE" + digit) for versus/continue/clear phases via 0x41F76C/0x41F772. */
 #include "pb_auto.h"
 

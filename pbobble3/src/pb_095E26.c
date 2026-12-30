@@ -1,4 +1,4 @@
-/* ROM 0x095E26: draw background grid via 0x095F7E and UI tilemap panels via Pb_0053A0. */
+/* partial 0x095E26: draw background grid via 0x095F7E and UI tilemap panels via Pb_0053A0. */
 #include "pb_auto.h"
 
 static int draw_tile_block(const f3mem_t *m, f3regs_t *r, uint32_t src,

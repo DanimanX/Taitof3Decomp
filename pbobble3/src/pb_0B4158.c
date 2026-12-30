@@ -1,4 +1,4 @@
-/* ROM 0x0B4158: probe hex neighbor slots around grid cell A1 via 0x0B1494 (order depends on 0x41F82B) until an empty slot is found, then commit A2 to 0x41F694 and update 0x41F857. */
+/* partial 0x0B4158: probe hex neighbor slots around grid cell A1 via 0x0B1494 (order depends on 0x41F82B) until an empty slot is found, then commit A2 to 0x41F694 and update 0x41F857. */
 #include "pb_auto.h"
 
 /* ROM 0x0B4CBE: compute grid slot pointer A1 = A4 + (D2.b * width(0x41F828) + D1.b) * 16. */

@@ -104,7 +104,7 @@ static int pb_0A9BF8(const f3mem_t *m, f3regs_t *r)
     }
 }
 
-/* ROM 0x0AB2D2: Draw 8-digit BCD score from (A2) at (D0.w, D1.w) with zero suppression. */
+/* partial 0x0AB2D2: Draw 8-digit BCD score from (A2) at (D0.w, D1.w) with zero suppression. */
 static int pb_0AB2D2(const f3mem_t *m, f3regs_t *r)
 {
     static const uint32_t ret1_tbl[8] = {

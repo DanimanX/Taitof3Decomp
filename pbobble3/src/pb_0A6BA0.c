@@ -1,4 +1,4 @@
-/* ROM 0x0A6BA0: start/initialize round state, bubble grid, player objects, and transition to gameplay loop Pb_0A0C98. */
+/* partial 0x0A6BA0: start/initialize round state, bubble grid, player objects, and transition to gameplay loop Pb_0A0C98. */
 #include "pb_auto.h"
 
 /* ROM 0x0A77DC: initialize bubble grid (0x413610 or 0x4148D0) and level metadata from level layout tables. */

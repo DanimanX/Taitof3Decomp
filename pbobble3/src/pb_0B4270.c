@@ -1,4 +1,4 @@
-/* ROM 0x0B4270: probe hex neighbors ({5,3,0,2,1} if 0x41F82B!=0 else {3,5,2,0,1}) around grid slot A1 via 0x0B1494 until an empty slot is found, then store slot in 0x41F694 and update angle flag 0x41F857 at 0x0B4346. */
+/* partial 0x0B4270: probe hex neighbors ({5,3,0,2,1} if 0x41F82B!=0 else {3,5,2,0,1}) around grid slot A1 via 0x0B1494 until an empty slot is found, then store slot in 0x41F694 and update angle flag 0x41F857 at 0x0B4346. */
 #include "pb_auto.h"
 
 /* ROM 0x0B4CBE: compute grid slot address A1 = A4 + ((D2.b * width + D1.b) << 4). */

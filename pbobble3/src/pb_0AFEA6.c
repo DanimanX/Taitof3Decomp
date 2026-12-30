@@ -1552,7 +1552,7 @@ static int pb_0B1F9C(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0B1970: Check star-bubble group matches if any star bubbles exist. */
+/* partial 0x0B1970: Check star-bubble group matches if any star bubbles exist. */
 static int pb_0B1970(const f3mem_t *m, f3regs_t *r)
 {
     if (rd8(m, r->a[0] + 0x8Eu) != 0u) {
@@ -1999,7 +1999,7 @@ static int pb_0B032C(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0B4EBE: Step projectile position (+0x0C, +0x0E) by 16.16 fixed-point velocity (+0x20, +0x24). */
+/* partial 0x0B4EBE: Step projectile position (+0x0C, +0x0E) by 16.16 fixed-point velocity (+0x20, +0x24). */
 static int pb_0B4EBE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -2029,7 +2029,7 @@ static int pb_0B4EBE(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0B39F8: Reflect projectile off side walls and ceiling/floor bounds. */
+/* partial 0x0B39F8: Reflect projectile off side walls and ceiling/floor bounds. */
 static int pb_0B39F8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];

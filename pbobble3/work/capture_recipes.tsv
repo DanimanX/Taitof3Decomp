@@ -684,3 +684,5 @@
 0A2A28	P_play2500	inj:0803CC N=12 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/01ac4ced-692f-4fb5-93bf-8e5f21579964/scratch/pokesets_0A2A28.txt
 0A6FF0	P_play2500	inj:0803CC N=12 MAXF=60 F3_NOIRQ=1
 0A1518	P_play2500	inj:0803CC N=12 MAXF=60 F3_NOIRQ=1 F3_POKE8=40AFE4=1
+0B3816	P_play2500	inj:0803CC N=10 MAXF=40 F3_NOIRQ=1 F3_INJECT_REGS=A4=413610,A1=413DF0,D2=000E
+064F34	P_play2500	inj:0803CC N=8 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/ac4b69b9-a043-43ec-883c-b1a277335b2e/scratch/pokesets_064F34_v3.txt

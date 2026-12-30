@@ -660,3 +660,20 @@
 0A1FBE	P_play2500	inj:0803CC N=14 MAXF=80 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/ac4b69b9-a043-43ec-883c-b1a277335b2e/scratch/pokesets_0A1FBE_v2.txt
 064F34	P_play2500	inj:0803CC N=8 MAXF=100 F3_NOIRQ=1 F3_POKE8=40013F=01,409DE8=50
 0A2772	P_play2500	inj:0803CC N=16 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/8404c1ee-88c9-4a3d-9527-ce95d0b94133/scratch/pokesets_0A2772.txt
+064F34	P_play2500	inj:0803CC N=12 MAXF=120 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/ac4b69b9-a043-43ec-883c-b1a277335b2e/scratch/pokesets_064F34.txt
+064F34	P_play2500	inj:0803CC N=12 MAXF=100 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/ac4b69b9-a043-43ec-883c-b1a277335b2e/scratch/pokesets_064F34_v2.txt
+0A1FBE	P_play2500	inj:0803CC N=12 MAXF=100 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/ac4b69b9-a043-43ec-883c-b1a277335b2e/scratch/pokesets_0A1FBE_v3.txt
+0A61C2	P_play2500	inj:0803CC N=16 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/01ac4ced-692f-4fb5-93bf-8e5f21579964/scratch/pokesets_0A61C2.txt
+0A69F6	P_play2500	inj:0803CC N=12 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/01ac4ced-692f-4fb5-93bf-8e5f21579964/scratch/pokesets_0A69F6.txt
+0A1D8A	P_play2500	inj:0803CC N=14 MAXF=60 F3_NOIRQ=1 F3_EXIT=0A1AB6 F3_INJECT_ABORT=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/f654b706-e4e9-473f-af6e-2fc2f33fff9c/scratch/pokesets_0A1D8A.txt
+095E26	P_play2500	inj:0803CC N=4 MAXF=40 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/01ac4ced-692f-4fb5-93bf-8e5f21579964/scratch/pokesets_095E26.txt
+0B0FCE	P_play2500	inj:0803CC N=12 MAXF=60 F3_NOIRQ=1 F3_INJECT_REGS=A4=00413610|004148D0 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/f654b706-e4e9-473f-af6e-2fc2f33fff9c/scratch/pokesets_0B0FCE.txt
+0ABAA4	P_play2500	inj:0803CC N=12 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/01ac4ced-692f-4fb5-93bf-8e5f21579964/scratch/pokesets_0ABAA4.txt
+0A1FBE	P_play3500	inj:0803CC N=6 MAXF=40 F3_NOIRQ=1
+0A1FBE	P_play5000	inj:0803CC N=6 MAXF=40 F3_NOIRQ=1
+0AF6D4	P_play2500	inj:0803CC N=16 MAXF=60 F3_NOIRQ=1 F3_INJECT_REGS=A0=413410 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/01ac4ced-692f-4fb5-93bf-8e5f21579964/scratch/pokesets_0AF6D4.txt
+0A1FBE	P_play7000	inj:0803CC N=6 MAXF=40 F3_NOIRQ=1
+0A1FBE	V_vs3000	inj:0803CC N=6 MAXF=40 F3_NOIRQ=1
+064F34	P_play2500	inj:0803CC N=12 MAXF=100 F3_NOIRQ=1 F3_POKE8=40013F=01,409DE8=50
+0A1FBE	P_play2500	inj:0803CC N=6 MAXF=40 F3_NOIRQ=1
+0A1FBE	P_play2500	inj:0803CC N=8 MAXF=40 F3_NOIRQ=1 F3_POKE8=40AFE4=01

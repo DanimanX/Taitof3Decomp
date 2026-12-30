@@ -544,5 +544,12 @@ int Pb_00190E(const f3mem_t *m, f3regs_t *r); /* ROM 0x00190E */
 int Pb_0A1362(const f3mem_t *m, f3regs_t *r); /* ROM 0x0A1362 */
 int Pb_0B0884(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B0884 */
 int Pb_0B1DB6(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B1DB6 */
+int Pb_001B4C(const f3mem_t *m, f3regs_t *r); /* ROM 0x001B4C */
+int Pb_003D38(const f3mem_t *m, f3regs_t *r); /* ROM 0x003D38 */
+int Pb_00573C(const f3mem_t *m, f3regs_t *r); /* ROM 0x00573C */
+int Pb_006D66(const f3mem_t *m, f3regs_t *r); /* ROM 0x006D66 */
+int Pb_09C6A8(const f3mem_t *m, f3regs_t *r); /* ROM 0x09C6A8 */
+int Pb_0AA93E(const f3mem_t *m, f3regs_t *r); /* ROM 0x0AA93E */
+int Pb_0B08C4(const f3mem_t *m, f3regs_t *r); /* ROM 0x0B08C4 */
 /* END generated */
 #endif

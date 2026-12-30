@@ -41,7 +41,7 @@ static int sPb_0021AA(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0A65FC: update BGM/track request words 0x41F7F2/0x41F7F4. */
+/* partial 0x0A65FC: update BGM/track request words 0x41F7F2/0x41F7F4. */
 static int sPb_0A65FC(const f3mem_t *m, f3regs_t *r)
 {
     int16_t req = (int16_t)rd16(m, 0x0041F7F2u);

@@ -1035,3 +1035,4 @@
     { "Pb 0x08D238 auto", "pbobble3/work/ram/fn_08D238", Pb_08D238, FULLREGS },
     { "Pb 0x098A74 auto", "pbobble3/work/ram/fn_098A74", Pb_098A74, FULLREGS },
     { "Pb 0x0B36F6 auto", "pbobble3/work/ram/fn_0B36F6", Pb_0B36F6, FULLREGS },
+    { "Pb 0x000B60 auto", "pbobble3/work/ram/fn_000B60", Pb_000B60, FULLREGS },

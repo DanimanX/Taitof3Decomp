@@ -307,7 +307,7 @@ static int sub_0A842A(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AFEA6: compact active bubble/drop lists, run grid/shooter physics when active, and play queued SFX. */
+/* partial 0x0AFEA6: compact active bubble/drop lists, run grid/shooter physics when active, and play queued SFX. */
 static int sub_0AFEA6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t save_sp;
@@ -469,7 +469,7 @@ done_2f0:
     return 0;
 }
 
-/* ROM 0x0B5062: handle player aim input (left/right rotation) or demo/CPU mode. */
+/* partial 0x0B5062: handle player aim input (left/right rotation) or demo/CPU mode. */
 static int sub_0B5062(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -1358,7 +1358,7 @@ done_ae15c:
     return 0;
 }
 
-/* ROM 0x0AE492: animate and draw character mascot sprite for player A0. */
+/* partial 0x0AE492: animate and draw character mascot sprite for player A0. */
 static int sub_0AE492(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];

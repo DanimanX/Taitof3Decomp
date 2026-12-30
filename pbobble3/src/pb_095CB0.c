@@ -81,7 +81,7 @@ static int sub_0949DA(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x095D76: draw 1P Puzzle mode overlay panel and text. */
+/* partial 0x095D76: draw 1P Puzzle mode overlay panel and text. */
 static int sub_095D76(const f3mem_t *m, f3regs_t *r)
 {
     int rc;
@@ -124,7 +124,7 @@ static int sub_095D76(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x095DCE: draw 1P vs CPU mode overlay panel and text. */
+/* partial 0x095DCE: draw 1P vs CPU mode overlay panel and text. */
 static int sub_095DCE(const f3mem_t *m, f3regs_t *r)
 {
     int rc;

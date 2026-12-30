@@ -79,3 +79,15 @@ going with the next function if one is impossible.
 
 Never delete files under pbobble3/work/ram (captures are the repo's tests), and
 never use rm with wildcards or -r.
+
+## Partial helpers (rule added 29-12, important)
+
+`/* ROM 0xSUB: ... */` makes the WHOLE routine count as decompiled. Put it above a
+static helper only when you translated at least most of its instructions (more than
+half of its bytes in functions.tsv, ideally all). If the helper covers only the path
+your captures run, write `/* partial 0xSUB: ... */` instead: it stays in the queue
+and gets its own file later. Also, before writing a helper, look in
+pbobble3/src/pb_auto.h: if Pb_SUB is declared there, call it, never copy it.
+In your own routine, translate every branch you can read in the listing whose
+callees exist, not only the captured ones; mark the lines no capture runs with
+`(no capture reaches it yet, not counted)`.

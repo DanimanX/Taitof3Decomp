@@ -207,7 +207,7 @@ static int pb_0AE004(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AF6D4: Draw extra overlay sprite for character 5 (returns immediately otherwise). */
+/* partial 0x0AF6D4: Draw extra overlay sprite for character 5 (returns immediately otherwise). */
 static int pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -221,7 +221,7 @@ static int pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AE492: Advance character animation script, play SFX, and draw character sprite. */
+/* partial 0x0AE492: Advance character animation script, play SFX, and draw character sprite. */
 static int pb_0AE492(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];

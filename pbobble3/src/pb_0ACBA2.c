@@ -130,7 +130,7 @@ static int sub_0AE0E8(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AC604: animate next-bubble preview A0+0x11 in mode 2 using character pose tables. */
+/* partial 0x0AC604: animate next-bubble preview A0+0x11 in mode 2 using character pose tables. */
 static int sub_0AC604(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];

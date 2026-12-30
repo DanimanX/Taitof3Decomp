@@ -84,6 +84,7 @@ verify_dir() { # dir [keep]: accept every bit-exact draft, then ONE full test;
 }
 commit_push() {
   git status --short pbobble3/src | grep -q . || return 0
+  python3 pbobble3/work/tools/thin.py > $N/.thin 2>&1
   make -s coverage-pbobble3 > $N/.cov 2>&1
   local pct; pct=$(grep -o 'decompiled [0-9.]*%' $N/.cov | grep -o '[0-9.]*')
   if [ -s pbobble3/work/inj_recipes.tsv ]; then
@@ -142,7 +143,7 @@ lane() { # name preferred-tool
     t=$(pick $pref)
     if [ -z "$t" ]; then sleep 300; continue; fi
     chunk=$(take $CHUNK | tr '\n' ' ')
-    [ -z "${chunk// }" ] && { say "$L: queue empty, waiting"; sleep 600; continue; }
+    [ -z "${chunk// }" ] && { say "$L: queue empty, waiting"; sleep 90; continue; }
     k=$((k + 1)); log=$N/logs/${L}_$k.$t.log
     say "$L: $t round $k: $chunk"
     backup_ram

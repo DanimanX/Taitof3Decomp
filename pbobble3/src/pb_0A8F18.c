@@ -571,7 +571,7 @@ static int sub_0AF15E(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AF6D4: character 5 overlay animation (no-op unless +0x3F(A0) == 5) */
+/* partial 0x0AF6D4: character 5 overlay animation (no-op unless +0x3F(A0) == 5) */
 static int sub_0AF6D4(const f3mem_t *m, f3regs_t *r)
 {
     push_long(m, r, r->d[2]);                       /* 0x0AF6D4 */
@@ -585,7 +585,7 @@ static int sub_0AF6D4(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AE492: advance and draw character animation */
+/* partial 0x0AE492: advance and draw character animation */
 static int sub_0AE492(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -966,7 +966,7 @@ draw_warn:
     return 0;
 }
 
-/* ROM 0x0B3CC6: raycast aim guide to find target bubble/ceiling */
+/* partial 0x0B3CC6: raycast aim guide to find target bubble/ceiling */
 static int sub_0B3CC6(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0, a2, a3, a4;
@@ -1047,7 +1047,7 @@ done:
     return 0;
 }
 
-/* ROM 0x0B4EBE: advance fixed-point velocity of guide particle A0 */
+/* partial 0x0B4EBE: advance fixed-point velocity of guide particle A0 */
 static int sub_0B4EBE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -1077,7 +1077,7 @@ static int sub_0B4EBE(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0B39F8: bounce guide particle A0 off playfield walls and ceiling */
+/* partial 0x0B39F8: bounce guide particle A0 off playfield walls and ceiling */
 static int sub_0B39F8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
@@ -2105,7 +2105,7 @@ static int sub_0ACFB6(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AFA34: win/character extra overlay (only active when +0x3F(A0) == 5) */
+/* partial 0x0AFA34: win/character extra overlay (only active when +0x3F(A0) == 5) */
 static int sub_0AFA34(const f3mem_t *m, f3regs_t *r)
 {
     push_long(m, r, r->d[2]);                       /* 0x0AFA34 */

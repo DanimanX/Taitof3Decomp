@@ -200,7 +200,7 @@ static int sub_08E94A(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x08EA20: draw title character 1 sprite. */
+/* partial 0x08EA20: draw title character 1 sprite. */
 static int sub_08EA20(const f3mem_t *m, f3regs_t *r)
 {
     push_word(m, r, 0u);                            /* 0x08EA20 */
@@ -216,7 +216,7 @@ static int sub_08EA20(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x08EA62: draw title character 2 sprite. */
+/* partial 0x08EA62: draw title character 2 sprite. */
 static int sub_08EA62(const f3mem_t *m, f3regs_t *r)
 {
     push_word(m, r, 1u);                            /* 0x08EA62 */
@@ -232,7 +232,7 @@ static int sub_08EA62(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x08EB1C: draw 3 left-side title character sprites at X = $8(A4) + offset. */
+/* partial 0x08EB1C: draw 3 left-side title character sprites at X = $8(A4) + offset. */
 static int sub_08EB1C(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0 = rd16(m, r->a[4] + 0x08u);         /* 0x08EB1C */

@@ -192,7 +192,7 @@ static int sub_0AA390_exact(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AA3B4: draw alternate player character sprites from 0x0AA844. */
+/* partial 0x0AA3B4: draw alternate player character sprites from 0x0AA844. */
 static int sub_0AA3B4(const f3mem_t *m, f3regs_t *r)
 {
     uint8_t idx = rd8(m, r->a[0] + 0x3Fu);           /* 0x0AA3BC */
@@ -201,7 +201,7 @@ static int sub_0AA3B4(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AA4E8: draw continue-screen character sprites using 0x41F874/0x41F873. */
+/* partial 0x0AA4E8: draw continue-screen character sprites using 0x41F874/0x41F873. */
 static int sub_0AA4E8(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t tbl = (rd8(m, 0x41F875u) != 0u) ? 0x000AA718u : 0x000AA640u; /* 0x0AA4E8..0x0AA4F8 */

@@ -33,3 +33,4 @@
 0B21A2	V_vs3000	inj:0803CC N=18 MAXF=100 F3_NOIRQ=1 F3_INJECT_REGS=D0=00000000,A1=413910 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/1b0da4cf-78d0-41c6-b4de-71ef36ee4936/scratch/pokesets_0B21A2.txt
 0AE15C	P_play2500	inj:0803CC N=16 MAXF=100 F3_INJECT_REGS=A0=413410 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/f78a5d85-9df0-4442-9319-ae68bd4b86d8/scratch/pokesets_0AE15C.txt
 0B608E	V_vs3000	inj:0803CC N=20 MAXF=60 F3_POKE8=41F76D=02,41F86C=00,41F86D=00,413611=02,4148D1=02
+0B608E	V_vs3000	inj:0803CC N=20 MAXF=60 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/e331198a-6c42-443e-9bc1-58823e56463e/scratch/pokesets_0B608E.txt

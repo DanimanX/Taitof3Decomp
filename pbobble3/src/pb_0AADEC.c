@@ -1,4 +1,4 @@
-/* partial 0x0AADEC: draw HUD status/prompts for P1 and P2 (if 0x40796A set):
+/* ROM 0x0AADEC: draw HUD status/prompts for P1 and P2 (if 0x40796A set):
  * round/score or coin/start/continue/game-over prompts via 0x08D1D2/0x0027E2. */
 #include "pb_auto.h"
 

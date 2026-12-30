@@ -734,3 +734,7 @@
     { "Pb 0x08C4B8 auto", "pbobble3/work/ram/fn_08C4B8", Pb_08C4B8, FULLREGS },
     { "Pb 0x08D828 auto", "pbobble3/work/ram/fn_08D828", Pb_08D828, FULLREGS },
     { "Pb 0x08ED0C auto", "pbobble3/work/ram/fn_08ED0C", Pb_08ED0C, FULLREGS },
+    { "Pb 0x067008 auto", "pbobble3/work/ram/fn_067008", Pb_067008, FULLREGS },
+    { "Pb 0x0A2C4C auto", "pbobble3/work/ram/fn_0A2C4C", Pb_0A2C4C, FULLREGS },
+    { "Pb 0x0AACE0 auto", "pbobble3/work/ram/fn_0AACE0", Pb_0AACE0, FULLREGS },
+    { "Pb 0x0ACDC6 auto", "pbobble3/work/ram/fn_0ACDC6", Pb_0ACDC6, FULLREGS },

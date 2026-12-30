@@ -1,0 +1,40 @@
+/* ROM 0x08E6E4: register 9 tile/animation entries (0x1A7..0x1AF) via 0x002FC8. */
+#include "pb_auto.h"
+
+typedef struct {
+    uint32_t ret_pc;
+    uint16_t id;
+    uint32_t arg1;
+    uint32_t arg2;
+} reg_entry_t;
+
+int Pb_08E6E4(const f3mem_t *m, f3regs_t *r)
+{
+    static const reg_entry_t entries[] = {
+        { 0x0008E702u, 0x01A7u, 0x0008F2D8u, 0x000830F4u }, /* 0x08E6E4 */
+        { 0x0008E724u, 0x01A8u, 0x0008F2D8u, 0x0008B11Cu }, /* 0x08E706 */
+        { 0x0008E746u, 0x01A9u, 0x0008F318u, 0x00084334u }, /* 0x08E728 */
+        { 0x0008E768u, 0x01AAu, 0x0008F358u, 0x000838B4u }, /* 0x08E74A */
+        { 0x0008E78Au, 0x01ABu, 0x0008F398u, 0x000837B4u }, /* 0x08E76C */
+        { 0x0008E7ACu, 0x01ADu, 0x0008F3D8u, 0x00083534u }, /* 0x08E78E */
+        { 0x0008E7CEu, 0x01ACu, 0x0008F418u, 0x00083AB4u }, /* 0x08E7B0 */
+        { 0x0008E7F0u, 0x01AEu, 0x0008F458u, 0x00083DF4u }, /* 0x08E7D2 */
+        { 0x0008E812u, 0x01AFu, 0x0008F498u, 0x00083974u }, /* 0x08E7F4 */
+    };
+    unsigned i;
+    int rc;
+
+    for (i = 0u; i < 9u; i++) {
+        push_word(m, r, 0x0010u);
+        push_word(m, r, 0x0005u);
+        push_word(m, r, entries[i].id);
+        push_long(m, r, entries[i].arg1);
+        push_long(m, r, entries[i].arg2);
+        push_long(m, r, entries[i].ret_pc);
+        if ((rc = Pb_002FC8(m, r)) < 0) return rc;
+        r->a[7] += 14u;
+    }
+
+    r->a[7] += 4u;                                 /* 0x08E816 rts */
+    return 0;
+}

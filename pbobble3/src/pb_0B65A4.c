@@ -460,7 +460,7 @@ static int sub_0B6658(const f3mem_t *m, f3regs_t *r, uint32_t a0, uint32_t a2)
     return 0;
 }
 
-/* ROM 0x0B662E: draw 1P ranking table. */
+/* partial 0x0B662E: draw 1P ranking table. */
 static int sub_0B662E(const f3mem_t *m, f3regs_t *r)
 {
     wr16(m, 0x0041F76Cu, 1u);

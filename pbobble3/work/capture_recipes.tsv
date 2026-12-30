@@ -527,3 +527,5 @@
 04CD40	P_play2500	inj:0803CC N=12 MAXF=60 F3_NOIRQ=1 F3_POKE32=40AEFE=00012345,40AF02=00100000,40AF06=00500000
 0019F4	P_play2500	inj:0803CC N=20 MAXF=60 F3_NOIRQ=1 F3_INJECT_REGS=D0=12345678|AABBCCDD,D1=CAFEBABE|DEADBEEF F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/8ceb65ad-fe66-42a1-bfeb-a99ed20de517/scratch/pokesets_0019F4.txt
 0A1F1E	P_play2500	inj:0803CC N=15 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/486623da-3104-4e7c-bf5b-1549fa419c23/scratch/pokesets_0A1F1E.txt
+0A1F1E	P_play2500	inj:0803CC N=16 MAXF=60 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/486623da-3104-4e7c-bf5b-1549fa419c23/scratch/pokesets_0A1F1E.txt
+0A1F1E	P_play2500	inj:0803CC N=15 MAXF=100 F3_NOIRQ=1 F3_POKESETS=/home/danimanx/.gemini/antigravity-cli/brain/486623da-3104-4e7c-bf5b-1549fa419c23/scratch/pokesets_0A1F1E.txt

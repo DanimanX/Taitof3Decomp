@@ -26,4 +26,15 @@ for p, s in S.items():
         return m[0]
     t = re.sub(r"ROM 0x([0-9A-Fa-f]{6})(?=:)", r, s)
     if t != s: open(p, "w").write(t)
-print("relabelled", n)
+# routines with their own file: same rule, both ways (label in the .c and in pb_auto.h), so the count follows the code
+H = "pbobble3/src/pb_auto.h"; h = h0 = open(H).read(); o = []
+for a in sorted(own & set(F)):
+    x = f"0x{a:06X}"; new = "partial" if thin(a) else "ROM"
+    if new == "partial": o.append(x)
+    h = re.sub(rf"/\* (?:ROM|partial) {x} \*/", f"/* {new} {x} */", h)
+    for q in glob.glob("pbobble3/src/pb_*.c"):
+        s = open(q).read(); own_file = q.endswith(f"pb_{a:06X}.c")
+        t = re.sub(rf"\bROM {x}\b", f"partial {x}", s) if new == "partial" else (re.sub(rf"\bpartial {x}\b", f"ROM {x}", s) if own_file else s)
+        if t != s: open(q, "w").write(t)
+if h != h0: open(H, "w").write(h)
+print("relabelled", n, "| own files under half:", len(o), *o)

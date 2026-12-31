@@ -1,4 +1,4 @@
-/* partial 0x0049C8: formatted sprintf(dst, fmt, va_args) supporting %d/%i/%u/%x/%X/%o/%b/%p/%P/%s/%c/%n/%B/%D and flags/width/precision, delegating formatting epilogue to Pb_00504E. */
+/* ROM 0x0049C8: formatted sprintf(dst, fmt, va_args) supporting %d/%i/%u/%x/%X/%o/%b/%p/%P/%s/%c/%n/%B/%D and flags/width/precision, delegating formatting epilogue to Pb_00504E. */
 #include "pb_auto.h"
 
 static uint32_t rotl32(uint32_t v, uint32_t n)
@@ -72,6 +72,7 @@ int Pb_0049C8(const f3mem_t *m, f3regs_t *r)
                 break;                              /* 0x00504A bra.w $49dc */
             }
             d0 = set_word(d0, (uint16_t)(d0 * 2u)); /* 0x004A00 add.w d0, d0 */
+            /* DATA 0x004A1A-0x004AD9: 96-entry PC-relative signed word jump table for ASCII 0x20..0x7F */
             off = rd16(m, 0x00004A1Au + (uint32_t)(int32_t)(int16_t)(uint16_t)d0);
             target = 0x00004A1Au + (uint32_t)(int32_t)(int16_t)off; /* 0x004A02..0x004A06 */
 

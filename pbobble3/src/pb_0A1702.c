@@ -1,4 +1,4 @@
-/* partial 0x0A1702: tick continue countdown / challenger join handler and run per-frame game loop objects. */
+/* ROM 0x0A1702: tick continue countdown / challenger join handler and run per-frame game loop objects. */
 #include "pb_auto.h"
 
 /* ROM 0x000F1E: advance 32-bit LCG RNG at A5-0x250A and return high word in D0. */
@@ -2201,6 +2201,242 @@ static int sPb_0AADEC(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* 0x003EAC (no capture reaches it yet, not counted) */
+static int sPb_003EAC_helper(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint32_t sp = r->a[7];
+    uint32_t save_sp = sp - 32u;
+    uint32_t a1 = 0x00C00000u;
+    uint16_t d1w, d2w, d3w;
+    int rc;
+
+    r->a[7] = save_sp;
+    wr32(m, save_sp + 0u, r->d[0]);
+    wr32(m, save_sp + 4u, r->d[1]);
+    wr32(m, save_sp + 8u, r->d[2]);
+    wr32(m, save_sp + 12u, r->d[3]);
+    wr32(m, save_sp + 16u, r->d[4]);
+    wr32(m, save_sp + 20u, r->a[0]);
+    wr32(m, save_sp + 24u, r->a[1]);
+    wr32(m, save_sp + 28u, r->a[2]);
+
+    r->a[1] = a1;
+    d1w = (uint16_t)(rd16(m, a1 + 0x480u) >> 1);
+    r->d[1] = set_word(r->d[1], d1w);
+    r->d[3] = 0u;
+    r->d[0] = 0u;
+    d2w = 0x007Fu;
+    d3w = 0u;
+
+    for (;;) {
+        uint32_t a2 = a5 - 0x1B54u;
+        uint32_t idx = (uint32_t)(int32_t)(int16_t)d3w;
+        uint8_t d4b = rd8(m, a2 + idx);
+
+        r->d[4] = (r->d[4] & 0xFFFFFF00u) | d4b;
+        r->a[2] = a2;
+        if (d4b != 0u) {
+            wr8(m, a2 + idx, 0u);
+            a2 = a5 - 0x1AD4u;
+            wr16(m, a2, 0x0486u);
+            wr8(m, a2 + 2u, d4b);
+            wr8(m, a2 + 3u, 0u);
+            r->a[2] = a2 + 4u;
+            push_long(m, r, 0x00003EE2u);
+            if ((rc = Pb_003C32(m, r)) < 0) return rc;
+
+            a2 = a5 - 0x1AD4u;
+            wr16(m, a2, 0x0382u);
+            wr8(m, a2 + 2u, d4b);
+            r->a[2] = a2 + 3u;
+            push_long(m, r, 0x00003EF0u);
+            if ((rc = Pb_003C32(m, r)) < 0) return rc;
+        }
+        d3w = (uint16_t)(d3w + 1u);
+        r->d[3] = set_word(r->d[3], d3w);
+        if (d2w-- == 0u) break;
+    }
+
+    d1w = (uint16_t)(r->d[1] & 0xFFFFu);
+    d1w = (uint16_t)(d1w + d1w);
+    wr16(m, a1 + 0x480u, d1w);
+
+    r->d[0] = rd32(m, save_sp + 0u);
+    r->d[1] = rd32(m, save_sp + 4u);
+    r->d[2] = rd32(m, save_sp + 8u);
+    r->d[3] = rd32(m, save_sp + 12u);
+    r->d[4] = rd32(m, save_sp + 16u);
+    r->a[0] = rd32(m, save_sp + 20u);
+    r->a[1] = rd32(m, save_sp + 24u);
+    r->a[2] = rd32(m, save_sp + 28u);
+    r->a[7] = sp + 4u;
+    return 0;
+}
+
+/* 0x003E00 (no capture reaches it yet, not counted) */
+static int sPb_003E00_helper(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint32_t sp = r->a[7];
+    uint32_t save_sp = sp - 24u;
+    uint32_t a1 = 0x00C00000u;
+    uint32_t a0;
+    uint16_t d0w, d1w;
+    int rc;
+
+    r->a[7] = save_sp;
+    wr32(m, save_sp + 0u, r->d[0]);
+    wr32(m, save_sp + 4u, r->d[1]);
+    wr32(m, save_sp + 8u, r->d[2]);
+    wr32(m, save_sp + 12u, r->a[0]);
+    wr32(m, save_sp + 16u, r->a[1]);
+    wr32(m, save_sp + 20u, r->a[2]);
+
+    d0w = rd16(m, save_sp + 0x1Cu);
+    r->a[1] = a1;
+    d1w = (uint16_t)(rd16(m, a1 + 0x480u) >> 1);
+    r->d[1] = set_word(r->d[1], d1w);
+
+    a0 = rd32(m, a5 - 0x1B5Cu);
+    a0 = rd32(m, a0 + (uint32_t)((int32_t)(int16_t)d0w * 4));
+    d0w = rd8(m, a0);
+    a0 += 1u;
+    r->a[0] = a0;
+
+    d0w = rd16(m, 0x00003E38u + (uint32_t)((int32_t)(int16_t)d0w * 2));
+    r->d[0] = (uint32_t)d0w;
+    push_long(m, r, 0x00003E2Cu);
+    switch (0x00003E38u + (uint32_t)(int32_t)(int16_t)d0w) {
+    case 0x00003E42u: {
+        uint8_t ch = (uint8_t)(rd8(m, a0) & 0x7Fu);
+        uint32_t a2 = a5 - 0x1B54u;
+        uint8_t d2b = rd8(m, a2 + ch);
+
+        r->d[0] = (uint32_t)ch;
+        r->d[2] = (r->d[2] & 0xFFFFFF00u) | d2b;
+        r->a[2] = a2;
+        if (d2b != 0u) {
+            wr8(m, a2 + ch, 0u);
+            a2 = a5 - 0x1AD4u;
+            wr16(m, a2, 0x0486u);
+            wr8(m, a2 + 2u, d2b);
+            wr8(m, a2 + 3u, 0u);
+            r->a[2] = a2 + 4u;
+            push_long(m, r, 0x00003E6Au);
+            if ((rc = Pb_003C32(m, r)) < 0) return rc;
+
+            a2 = a5 - 0x1AD4u;
+            wr16(m, a2, 0x0382u);
+            wr8(m, a2 + 2u, d2b);
+            r->a[2] = a2 + 3u;
+            push_long(m, r, 0x00003E78u);
+            if ((rc = Pb_003C32(m, r)) < 0) return rc;
+        }
+        r->a[7] += 4u;
+        break;
+    }
+    case 0x00003E7Au:
+        if ((rc = Pb_003E7A(m, r)) < 0) return rc;
+        break;
+    case 0x00003EAAu:
+        r->a[7] += 4u;
+        break;
+    default:
+        return -1;
+    }
+
+    d1w = (uint16_t)(r->d[1] & 0xFFFFu);
+    d1w = (uint16_t)(d1w + d1w);
+    wr16(m, a1 + 0x480u, d1w);
+
+    r->d[0] = rd32(m, save_sp + 0u);
+    r->d[1] = rd32(m, save_sp + 4u);
+    r->d[2] = rd32(m, save_sp + 8u);
+    r->a[0] = rd32(m, save_sp + 12u);
+    r->a[1] = rd32(m, save_sp + 16u);
+    r->a[2] = rd32(m, save_sp + 20u);
+    r->a[7] = sp + 4u;
+    return 0;
+}
+
+/* 0x0A3122 (no capture reaches it yet, not counted) */
+static int sPb_0A3122_helper(const f3mem_t *m, f3regs_t *r)
+{
+    int16_t snd = (int16_t)rd16(m, 0x0041F7F2u);
+    int rc;
+
+    if (snd <= 0) {
+        push_long(m, r, 0x000A3120u);
+        if ((rc = sPb_003EAC_helper(m, r)) < 0) return rc;
+        r->a[7] += 4u;
+        return 0;
+    }
+
+    push_word(m, r, (uint16_t)snd);
+    push_long(m, r, 0x000A3138u);
+    if ((rc = sPb_003E00_helper(m, r)) < 0) return rc;
+    r->a[7] += 2u;
+    r->a[7] += 4u;
+    return 0;
+}
+
+/* Challenger-join helper for 0x0A173C..0x0A179A, 0x0A17AE..0x0A180C, 0x0A182C..0x0A188A, 0x0A189E..0x0A18FC. */
+static int challenger_join(const f3mem_t *m, f3regs_t *r, uint8_t tag, uint32_t score_addr,
+                           uint32_t ret1, uint32_t ret2, uint32_t ret3, uint32_t ret4,
+                           uint32_t ret5, uint32_t ret6)
+{
+    uint32_t save_sp = r->a[7] - 16u;
+    int rc;
+
+    r->a[7] = save_sp;                              /* movem.l d0-d1/a0-a1, -(a7) */
+    wr32(m, save_sp + 0u, r->d[0]);
+    wr32(m, save_sp + 4u, r->d[1]);
+    wr32(m, save_sp + 8u, r->a[0]);
+    wr32(m, save_sp + 12u, r->a[1]);
+
+    r->d[0] = set_word(r->d[0], rd16(m, 0x0041F776u));
+    push_word(m, r, (uint16_t)r->d[0]);
+    r->a[7] -= 2u;
+    wr8(m, r->a[7], tag);                           /* move.b #tag, -(a7) */
+    push_long(m, r, ret1);                          /* jsr $2176.l */
+    if ((rc = Pb_002176(m, r)) < 0) return rc;
+    r->a[7] += 4u;
+
+    push_long(m, r, ret2);                          /* bsr.w $a3246 */
+    if ((rc = Pb_0A3246(m, r)) < 0) return rc;
+    push_long(m, r, r->a[1]);
+    r->a[7] -= 2u;
+    wr8(m, r->a[7], tag);
+    push_long(m, r, ret3);                          /* jsr $22c4.l */
+    if ((rc = Pb_0022C4(m, r)) < 0) return rc;
+    r->a[7] += 6u;
+
+    push_long(m, r, ret4);                          /* bsr.w $a31d6 */
+    if ((rc = Pb_0A31D6(m, r)) < 0) return rc;
+    push_long(m, r, r->a[1]);
+    r->a[7] -= 2u;
+    wr8(m, r->a[7], tag);
+    push_long(m, r, ret5);                          /* jsr $22c4.l */
+    if ((rc = Pb_0022C4(m, r)) < 0) return rc;
+    r->a[7] += 6u;
+
+    r->d[0] = rd32(m, save_sp + 0u);                /* movem.l (a7)+, d0-d1/a0-a1 */
+    r->d[1] = rd32(m, save_sp + 4u);
+    r->a[0] = rd32(m, save_sp + 8u);
+    r->a[1] = rd32(m, save_sp + 12u);
+    r->a[7] = save_sp + 16u;
+
+    wr8(m, 0x0041F865u, 0u);
+    wr8(m, 0x0041F863u, 1u);
+    wr32(m, score_addr, 0u);
+    push_long(m, r, ret6);                          /* bsr.w $a12e2 */
+    if ((rc = Pb_0A12E2(m, r)) < 0) return rc;
+    wr8(m, 0x00407B90u, 0u);
+    r->a[7] += 4u;                                  /* rts */
+    return 0;
+}
+
 int Pb_0A1702(const f3mem_t *m, f3regs_t *r)
 {
     uint8_t d0b;
@@ -2212,20 +2448,47 @@ int Pb_0A1702(const f3mem_t *m, f3regs_t *r)
         wr8(m, 0x0041F85Bu, 9u);                    /* 0x0A170E */
         wr8(m, 0x0041F85Cu, 0x45u);                 /* 0x0A1716 */
     }
-    if (rd8(m, 0x0041F861u) == 1u || rd8(m, 0x0041F861u) == 2u) {
-        return -1;
+    if (rd8(m, 0x0041F861u) == 1u) {                /* 0x0A171E..0x0A1726 */
+        if (rd8(m, 0x0041F85Eu) != 2u) {            /* 0x0A172A..0x0A1732 */
+            wr8(m, 0x0041F85Eu, 1u);                /* 0x0A1734 */
+            /* 0x0A173C..0x0A179A */
+            return challenger_join(m, r, 0u, 0x0041F6B0u,
+                                   0x000A1752u, 0x000A1758u, 0x000A1764u,
+                                   0x000A176Au, 0x000A1776u, 0x000A1794u);
+        }
+        wr8(m, 0x0041F858u, rd8(m, 0x0041F859u));   /* 0x0A179C */
+        wr8(m, 0x0041F85Eu, 1u);                    /* 0x0A17A6 */
+        /* 0x0A17AE..0x0A180C */
+        return challenger_join(m, r, 0u, 0x0041F6B0u,
+                               0x000A17C4u, 0x000A17CAu, 0x000A17D6u,
+                               0x000A17DCu, 0x000A17E8u, 0x000A1806u);
+    }
+    if (rd8(m, 0x0041F861u) == 2u) {                /* 0x0A180E..0x0A1816 */
+        if (rd8(m, 0x0041F85Eu) != 1u) {            /* 0x0A181A..0x0A1822 */
+            wr8(m, 0x0041F85Eu, 2u);                /* 0x0A1824 */
+            /* 0x0A182C..0x0A188A */
+            return challenger_join(m, r, 1u, 0x0041F6B4u,
+                                   0x000A1842u, 0x000A1848u, 0x000A1854u,
+                                   0x000A185Au, 0x000A1866u, 0x000A1884u);
+        }
+        wr8(m, 0x0041F859u, rd8(m, 0x0041F858u));   /* 0x0A188C */
+        wr8(m, 0x0041F85Eu, 2u);                    /* 0x0A1896 */
+        /* 0x0A189E..0x0A18FC */
+        return challenger_join(m, r, 1u, 0x0041F6B4u,
+                               0x000A18B4u, 0x000A18BAu, 0x000A18C6u,
+                               0x000A18CCu, 0x000A18D8u, 0x000A18F6u);
     }
 
-    /* 0x0A18FE */
+    /* 0x0A18FE..0x0A1930 */
     {
         int dec = 1;
-        if (rd8(m, 0x0041F85Eu) == 1u) {
-            if ((rd8(m, 0x00407955u) & 0x10u) != 0u) dec = 0;
-        } else if (rd8(m, 0x0041F85Eu) == 2u) {
-            if ((rd8(m, 0x00407959u) & 0x10u) != 0u) dec = 0;
+        if (rd8(m, 0x0041F85Eu) == 1u) {            /* 0x0A18FE..0x0A1906 */
+            if ((rd8(m, 0x00407955u) & 0x10u) != 0u) dec = 0; /* 0x0A1908..0x0A1912 */
+        } else if (rd8(m, 0x0041F85Eu) == 2u) {     /* 0x0A1914..0x0A191C */
+            if ((rd8(m, 0x00407959u) & 0x10u) != 0u) dec = 0; /* 0x0A191E..0x0A1926 */
         }
         if (dec) {
-            uint8_t c = rd8(m, 0x0041F85Cu);
+            uint8_t c = rd8(m, 0x0041F85Cu);        /* 0x0A1928..0x0A1930 */
             wr8(m, 0x0041F85Cu, (uint8_t)(c - 1u));
             dec = (c == 0u) ? 1 : 0;
         } else {
@@ -2237,12 +2500,18 @@ int Pb_0A1702(const f3mem_t *m, f3regs_t *r)
             push_long(m, r, 0x000A193Cu);           /* 0x0A1936 jsr $3c72.l */
             rc = Pb_003C72(m, r); if (rc < 0) return rc;
             r->a[7] += 2u;                          /* 0x0A193C */
-            n = rd8(m, 0x0041F85Bu);
+            n = rd8(m, 0x0041F85Bu);                /* 0x0A1940..0x0A1948 */
             wr8(m, 0x0041F85Bu, (uint8_t)(n - 1u));
             if (n == 0u) {
-                return -1;
+                push_long(m, r, 0x000A194Eu);       /* 0x0A194A bsr.w $a3122 */
+                rc = sPb_0A3122_helper(m, r); if (rc < 0) return rc;
+                wr16(m, 0x0041F7DAu, 0u);           /* 0x0A194E clr.w $41f7da.l */
+                wr16(m, 0x0041F774u, 0u);           /* 0x0A1954 clr.w $41f774.l */
+                wr16(m, 0x0041F772u, 0x000Bu);      /* 0x0A195A move.w #$b, $41f772.l */
+                wr8(m, 0x00407B90u, 0u);            /* 0x0A1962..0x0A1968 clr.b $407b90.l ; bra.b $a1972 */
+            } else {
+                wr8(m, 0x0041F85Cu, 0x45u);         /* 0x0A196A */
             }
-            wr8(m, 0x0041F85Cu, 0x45u);             /* 0x0A196A */
         }
     }
 

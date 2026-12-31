@@ -1,4 +1,4 @@
-/* partial 0x099EF4: portrait entry wait state; poll sync bit 0 of A5-0x3EE or abort via 0x09A018 when A5+0x30E2 != 0. */
+/* ROM 0x099EF4: portrait entry wait state; poll sync bit 0 of A5-0x3EE or abort via 0x09A018 when A5+0x30E2 != 0. */
 #include "pb_auto.h"
 
 int Pb_099EF4(const f3mem_t *m, f3regs_t *r)

@@ -1137,3 +1137,7 @@
     { "Pb 0x094A36 seg 094AB4", "pbobble3/work/ram/seg_094AB4", Pb_094A36, SEGREGS },
     { "Pb 0x094A36 seg 094AD2", "pbobble3/work/ram/seg_094AD2", Pb_094A36, SEGREGS },
     { "Pb 0x094A36 seg 094AD4", "pbobble3/work/ram/seg_094AD4", Pb_094A36, SEGREGS },
+    { "Pb 0x006FCE seg 006FCE", "pbobble3/work/ram/seg_006FCE", Pb_006FCE, SEGREGS },
+    { "Pb 0x006FCE seg 006FD4", "pbobble3/work/ram/seg_006FD4", Pb_006FCE, SEGREGS },
+    { "Pb 0x063F70 auto", "pbobble3/work/ram/fn_063F70", Pb_063F70, FULLREGS },
+    { "Pb 0x0A1FBE auto", "pbobble3/work/ram/fn_0A1FBE", Pb_0A1FBE, FULLREGS },

@@ -1,4 +1,4 @@
-/* partial 0x0A2342: record scores/names via serial packets, transition game/continue state, and run frame update 0x0A2B0C. */
+/* ROM 0x0A2342: record scores/names via serial packets, transition game/continue state, and run frame update 0x0A2B0C. */
 #include "pb_auto.h"
 
 /* ROM 0x0A13A8: update active player score mirrors at 0x41F6B0/0x41F6B4 (or clear when 0x41F863 != 0). */
@@ -907,6 +907,7 @@ int Pb_0A2342(const f3mem_t *m, f3regs_t *r)
             wr32(m, r->a[7] + 4u, r->d[1]);
             wr32(m, r->a[7] + 8u, r->a[0]);
             wr32(m, r->a[7] + 12u, r->a[1]);
+            /* 0x0A2368..0x0A23B6 */
             if ((rc = send_player_packets(m, r, 0x00413410u, 0u,
                                           0x000A2386u, 0x000A238Cu, 0x000A2398u,
                                           0x000A23AAu, 0x000A23B6u)) < 0) return rc;
@@ -915,6 +916,7 @@ int Pb_0A2342(const f3mem_t *m, f3regs_t *r)
             r->a[0] = rd32(m, r->a[7] + 8u);
             r->a[1] = rd32(m, r->a[7] + 12u);
             r->a[7] += 16u;
+            /* 0x0A23BC bra.b $a2422 ; 0x0A2422 bra.w $a24ce */
         } else {
             if ((rd8(m, 0x0041F83Du) & 0x10u) != 0u) { /* 0x0A23BE..0x0A23C6 btst.b #$4, $41f83d.l ; bne.w $a2572 */
                 wr16(m, 0x0041F772u, 0x001Fu);      /* 0x0A2572 move.w #$1f, $41f772.l */
@@ -927,6 +929,7 @@ int Pb_0A2342(const f3mem_t *m, f3regs_t *r)
             wr32(m, r->a[7] + 4u, r->d[1]);
             wr32(m, r->a[7] + 8u, r->a[0]);
             wr32(m, r->a[7] + 12u, r->a[1]);
+            /* 0x0A23CE..0x0A241C */
             if ((rc = send_player_packets(m, r, 0x00413510u, 1u,
                                           0x000A23ECu, 0x000A23F2u, 0x000A23FEu,
                                           0x000A2410u, 0x000A241Cu)) < 0) return rc;
@@ -935,6 +938,7 @@ int Pb_0A2342(const f3mem_t *m, f3regs_t *r)
             r->a[0] = rd32(m, r->a[7] + 8u);
             r->a[1] = rd32(m, r->a[7] + 12u);
             r->a[7] += 16u;
+            /* 0x0A2422 bra.w $a24ce */
         }
     } else {
         r->a[7] -= 16u;                             /* 0x0A2426 movem.l d0-d1/a0-a1, -(a7) */
@@ -942,6 +946,7 @@ int Pb_0A2342(const f3mem_t *m, f3regs_t *r)
         wr32(m, r->a[7] + 4u, r->d[1]);
         wr32(m, r->a[7] + 8u, r->a[0]);
         wr32(m, r->a[7] + 12u, r->a[1]);
+        /* 0x0A242A..0x0A24C8 */
         if ((rc = send_player_packets(m, r, 0x00413410u, 0u,
                                       0x000A2448u, 0x000A244Eu, 0x000A245Au,
                                       0x000A246Cu, 0x000A2478u)) < 0) return rc;
@@ -965,6 +970,7 @@ int Pb_0A2342(const f3mem_t *m, f3regs_t *r)
         wr8(m, 0x00407B90u, 0u);                    /* 0x0A24EE clr.b $407b90.l */
         push_long(m, r, 0x000A24F8u);               /* 0x0A24F4 bsr.w $a3122 */
         if ((rc = sub_0A3122(m, r)) < 0) return rc;
+        /* 0x0A24F8 bra.b $a256e */
     } else {
         wr8(m, 0x0041F85Bu, 9u);                    /* 0x0A24FA move.b #$9, $41f85b.l */
         wr8(m, 0x0041F85Cu, 0x45u);                 /* 0x0A2502 move.b #$45, $41f85c.l */
@@ -973,7 +979,7 @@ int Pb_0A2342(const f3mem_t *m, f3regs_t *r)
         wr8(m, 0x0041F875u, 0u);                    /* 0x0A2516 clr.b $41f875.l */
         wr8(m, 0x0041F873u, rd8(m, 0x0041F85Eu));   /* 0x0A251C move.b $41f85e.l, $41f873.l */
         if (rd8(m, 0x0041F85Eu) == 1u) {            /* 0x0A2526..0x0A252E cmpi.b #$1, $41f85e.l ; bne.b $a2538 */
-            r->a[0] = 0x00413410u;                  /* 0x0A2530 lea.l $413410.l, a0 */
+            r->a[0] = 0x00413410u;                  /* 0x0A2530 lea.l $413410.l, a0 ; 0x0A2536 bra.b $a253e */
         } else {
             r->a[0] = 0x00413510u;                  /* 0x0A2538 lea.l $413510.l, a0 */
         }

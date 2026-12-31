@@ -1100,3 +1100,6 @@
     { "Pb 0x0A65D6 auto", "pbobble3/work/ram/fn_0A65D6", Pb_0A65D6, FULLREGS },
     { "Pb 0x0A6B66 auto", "pbobble3/work/ram/fn_0A6B66", Pb_0A6B66, FULLREGS },
     { "Pb 0x0B2590 auto", "pbobble3/work/ram/fn_0B2590", Pb_0B2590, FULLREGS },
+    { "Pb 0x009F7C seg 009F7C", "pbobble3/work/ram/seg_009F7C", Pb_009F7C, SEGREGS },
+    { "Pb 0x009F7C seg 009FE2", "pbobble3/work/ram/seg_009FE2", Pb_009F7C, SEGREGS },
+    { "Pb 0x06637C seg 06637C", "pbobble3/work/ram/seg_06637C", Pb_06637C, SEGREGS },

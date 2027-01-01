@@ -1,13 +1,13 @@
 # Decompilation coverage — Puzzle Bobble 3 (maincpu)
 
-**92.9% decompiled · 7.1% remaining**  
-`█████████████████████████████████████░░░`
+**95.0% decompiled · 5.0% remaining**  
+`██████████████████████████████████████░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1504 / 1602 | 144,714 / 155,788 | **92.9%** |
-| …of which verified bit-exact vs MAME | 1230 | 123,908 | 79.5% |
-| **Remaining** | 98 | 11,074 | **7.1%** |
+| Decompiled to C | 1505 / 1602 | 147,990 / 155,788 | **95.0%** |
+| …of which verified bit-exact vs MAME | 1231 | 127,184 | 81.6% |
+| **Remaining** | 97 | 7,798 | **5.0%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -22,7 +22,7 @@
 | `0x070000` | 3/7 | 1,002 |  16.0% | `███░░░░░░░░░░░░░░░░░` |
 | `0x080000` | 281/284 | 16,406 |  98.1% | `████████████████████` |
 | `0x090000` | 272/275 | 17,500 |  98.6% | `████████████████████` |
-| `0x0A0000` | 239/244 | 43,780 |  91.4% | `██████████████████░░` |
+| `0x0A0000` | 240/244 | 43,780 |  98.9% | `████████████████████` |
 | `0x0B0000` | 145/147 | 21,640 |  99.1% | `████████████████████` |
 
 Code bytes = instruction bytes of the 1602 Ghidra functions in maincpu (155,788 of 159,352 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`pbobble3/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `pbobble3/src/`. Regenerate with `make coverage-pbobble3`.

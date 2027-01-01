@@ -1279,3 +1279,6 @@
     { "Pb 0x080A2C seg 080A2E", "pbobble3/work/ram/seg_080A2E", Pb_080A2C, SEGREGS },
     { "Pb 0x00086C auto", "pbobble3/work/ram/fn_00086C", Pb_00086C, FULLREGS },
     { "Pb 0x0044E4 auto", "pbobble3/work/ram/fn_0044E4", Pb_0044E4, FULLREGS },
+    { "Pb 0x000694 auto", "pbobble3/work/ram/fn_000694", Pb_000694, FULLREGS },
+    { "Pb 0x0007C0 auto", "pbobble3/work/ram/fn_0007C0", Pb_0007C0, FULLREGS },
+    { "Pb 0x000830 auto", "pbobble3/work/ram/fn_000830", Pb_000830, FULLREGS },

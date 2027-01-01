@@ -1364,3 +1364,4 @@
     { "Pb 0x0956F0 seg 095700", "pbobble3/work/ram/seg_095700", Pb_0956F0, SEGREGS },
     { "Pb 0x0956F0 seg 095704", "pbobble3/work/ram/seg_095704", Pb_0956F0, SEGREGS },
     { "Pb 0x0A2580 auto", "pbobble3/work/ram/fn_0A2580", Pb_0A2580, FULLREGS },
+    { "Pb 0x0638CA auto", "pbobble3/work/ram/fn_0638CA", Pb_0638CA, FULLREGS },

@@ -1,4 +1,4 @@
-/* partial 0x06380C: initialize legacy table pointer at A5-0x7EB4 (0x40014C) and unpack entries from 0x007996 into 0x400810/0x400E90 if "TAITO   " header at 0x400808 is absent. */
+/* ROM 0x06380C: UNVERIFIED (the open branch 063832-0638C4 walks a pointer table at 007996/00810E that holds code in this ROM): initialize legacy table pointer at A5-0x7EB4 (0x40014C) and unpack entries from 0x007996 into 0x400810/0x400E90 if "TAITO   " header at 0x400808 is absent. */
 #include "pb_auto.h"
 
 int Pb_06380C(const f3mem_t *m, f3regs_t *r)
@@ -18,59 +18,85 @@ int Pb_06380C(const f3mem_t *m, f3regs_t *r)
 
     wr32(m, a5 - 0x7EB4u, 0x00400810u);             /* 0x063810 move.l #$400810, -$7eb4(a5) */
 
-    if (rd32(m, 0x00400808u) != 0x54414954u ||      /* 0x063818..0x06382E cmpi.l #"TAIT", $400808 ; cmpi.l #"O   ", $40080c */
-        rd32(m, 0x0040080Cu) != 0x4F202020u) {
-        /* 0x063832..0x0638C0 (no capture reaches it yet, not counted) */
-        uint32_t a0 = 0x00007996u;
-        uint32_t a1 = 0x00400810u;
-        uint32_t a2 = 0x00400E90u;
-        uint16_t d7w = rd16(m, 0x0000810Eu);
+    if (rd32(m, 0x00400808u) != 0x54414954u ||      /* 0x063818..0x063822 cmpi.l #"TAIT", $400808 ; bne.b $63832 */
+        rd32(m, 0x0040080Cu) != 0x4F202020u) {      /* 0x063824..0x06382E cmpi.l #"O   ", $40080c ; beq.w $638c4 */
+        uint32_t a0 = 0x00007996u;                  /* 0x063846 lea.l $7996.l, a0 */
+        uint32_t a1 = 0x00400810u;                  /* 0x06384C lea.l $400810.l, a1 */
+        uint32_t a2 = 0x00400E90u;                  /* 0x063852 lea.l $400e90.l, a2 */
+        uint16_t d7w = rd16(m, 0x0000810Eu);        /* 0x063858 move.w $810e.l, d7 */
 
-        wr32(m, 0x00400808u, 0x54414954u);
-        wr32(m, 0x0040080Cu, 0x4F202020u);
+        wr32(m, 0x00400808u, 0x54414954u);          /* 0x063832 move.l #$54414954, $400808.l */
+        wr32(m, 0x0040080Cu, 0x4F202020u);          /* 0x06383C move.l #$4f202020, $40080c.l */
 
-        if ((int16_t)d7w >= 0) {
+        if ((int16_t)d7w >= 0) {                    /* 0x06385E bmi.w $638c4 */
             do {
                 uint32_t a3;
                 uint16_t d0w;
                 int16_t disp;
                 uint32_t target;
 
-                wr32(m, a1, a2);
+                wr32(m, a1, a2);                    /* 0x063862 move.l a2, (a1)+ */
                 a1 += 4u;
-                a3 = rd32(m, a0);
+                a3 = rd32(m, a0);                   /* 0x063864 movea.l (a0)+, a3 */
                 a0 += 4u;
 
-                d0w = (uint16_t)rd8(m, a3);
-                disp = (int16_t)rd16(m, 0x00063876u + (uint32_t)d0w * 2u);
-                target = (uint32_t)(0x00063876u + (int32_t)disp);
+                d0w = (uint16_t)rd8(m, a3);         /* 0x063866..0x063868 moveq #0, d0 ; move.b (a3), d0 */
+                disp = (int16_t)rd16(m, 0x00063876u + (uint32_t)d0w * 2u); /* 0x06386A move.w $63876(pc, d0.w*2), d0 */
+                /* 0x06386E..0x063870 nop ; nop */
+                target = (uint32_t)(0x00063876 + (int32_t)disp); /* 0x063872 jmp $63876(pc, d0.w) */
+                /* DATA 0x063876-0x06387F: 5-word PC-relative jump table */
 
                 switch (target) {
                 case 0x00063880u:
-                    d0w = 2u;
-                    break;
+                    d0w = 2u;                       /* 0x063880 moveq #$2, d0 */
+                    do {
+                        wr8(m, a2++, rd8(m, a3++)); /* 0x063882 move.b (a3)+, (a2)+ */
+                        d0w = (uint16_t)(d0w - 1u); /* 0x063884 dbra d0, $63882 */
+                    } while (d0w != 0xFFFFu);
+                    break;                          /* 0x063888 bra.w $638c0 */
                 case 0x0006388Cu:
-                    d0w = 3u;
-                    break;
+                    d0w = 3u;                       /* 0x06388C moveq #$3, d0 */
+                    do {
+                        wr8(m, a2++, rd8(m, a3++)); /* 0x06388E move.b (a3)+, (a2)+ */
+                        d0w = (uint16_t)(d0w - 1u); /* 0x063890 dbra d0, $6388e */
+                    } while (d0w != 0xFFFFu);
+                    break;                          /* 0x063894 bra.w $638c0 */
                 case 0x00063898u:
-                    d0w = 7u;
-                    break;
+                    d0w = 7u;                       /* 0x063898 moveq #$7, d0 */
+                    do {
+                        wr8(m, a2++, rd8(m, a3++)); /* 0x06389A move.b (a3)+, (a2)+ */
+                        d0w = (uint16_t)(d0w - 1u); /* 0x06389C dbra d0, $6389a */
+                    } while (d0w != 0xFFFFu);
+                    break;                          /* 0x0638A0 bra.w $638c0 */
                 case 0x000638A4u:
-                    d0w = (uint16_t)(1u + rd8(m, a3 + 1u));
-                    break;
+                    d0w = 1u;                       /* 0x0638A4 moveq #$1, d0 */
+                    /* 0x0638A6..0x0638AC moveq #0, d1 ; move.b 1(a3), d1 ; add.w d1, d0 */
+                    d0w = (uint16_t)(d0w + (uint16_t)rd8(m, a3 + 1u));
+                    r->d[1] = (uint32_t)rd8(m, a3 + 1u);
+                    do {
+                        wr8(m, a2++, rd8(m, a3++)); /* 0x0638AE move.b (a3)+, (a2)+ */
+                        d0w = (uint16_t)(d0w - 1u); /* 0x0638B0 dbra d0, $638ae */
+                    } while (d0w != 0xFFFFu);
+                    break;                          /* 0x0638B4 bra.w $638c0 */
                 case 0x000638B8u:
-                    d0w = 1u;
+                    d0w = 1u;                       /* 0x0638B8 moveq #$1, d0 */
+                    do {
+                        wr8(m, a2++, rd8(m, a3++)); /* 0x0638BA move.b (a3)+, (a2)+ */
+                        d0w = (uint16_t)(d0w - 1u); /* 0x0638BC dbra d0, $638ba */
+                    } while (d0w != 0xFFFFu);
                     break;
                 default:
-                    return -1;
+                    r->d[0] = (uint32_t)(uint16_t)disp;
+                    r->d[7] = set_word(r->d[7], d7w);
+                    r->a[0] = a0;
+                    r->a[1] = a1;
+                    r->a[2] = a2;
+                    r->a[3] = a3;
+                    r->pc = target;
+                    return 0;
                 }
 
-                do {
-                    wr8(m, a2++, rd8(m, a3++));
-                    d0w = (uint16_t)(d0w - 1u);
-                } while (d0w != 0xFFFFu);
-
-                d7w = (uint16_t)(d7w - 1u);
+                d7w = (uint16_t)(d7w - 1u);         /* 0x0638C0 dbra d7, $63862 */
             } while (d7w != 0xFFFFu);
         }
     }

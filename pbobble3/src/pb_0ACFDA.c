@@ -197,7 +197,7 @@ static int sub_draw_char_sprite(const f3mem_t *m, f3regs_t *r, uint32_t tbl,
         push_long(m, r, (uint32_t)(ret1 + 0x2Au));
         sub_0AE0BE(m, r);
         push_long(m, r, (uint32_t)(ret2 + 0x2Au));
-        if (sub_0ADFE2_flip(m, r, 1u, 0x000ADFEAu) < 0)
+        if (sub_0ADFE2_flip(m, r, 0u, 0x000ADFEAu) < 0)
             return -1;
     }
 

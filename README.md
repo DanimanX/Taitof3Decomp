@@ -116,14 +116,14 @@ Per-bank map: [`kaiserkn/docs/COVERAGE.md`](kaiserkn/docs/COVERAGE.md). Code byt
 <!-- coverage:pbobble3:start -->
 ### Decompilation progress — Puzzle Bobble 3 (`pbobble3`)
 
-**99.2% decompiled · 0.8% remaining**  
+**99.4% decompiled · 0.6% remaining**  
 `████████████████████████████████████████`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1589 / 1602 | 154,504 / 155,788 | **99.2%** |
-| …of which verified bit-exact vs MAME | 1237 | 127,864 | 82.1% |
-| **Remaining** | 13 | 1,284 | **0.8%** |
+| Decompiled to C | 1591 / 1602 | 154,790 / 155,788 | **99.4%** |
+| …of which verified bit-exact vs MAME | 1239 | 128,150 | 82.3% |
+| **Remaining** | 11 | 998 | **0.6%** |
 
 Per-bank map: [`pbobble3/docs/COVERAGE.md`](pbobble3/docs/COVERAGE.md). Code bytes = instruction bytes of the 1602 Ghidra functions in maincpu (155,788 of 159,352 disassembled bytes). The function list comes from Ghidra seeded with every PC MAME executed in traced play (`pbobble3/work/functions.tsv`). A function counts as decompiled when its entry is annotated `ROM 0x…` in `pbobble3/src/`. Regenerate with `make coverage-pbobble3`.
 <!-- coverage:pbobble3:end -->

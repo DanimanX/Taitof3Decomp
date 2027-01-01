@@ -29,9 +29,17 @@ static int sub_08F8FA(const f3mem_t *m, f3regs_t *r)
 /* DATA 0x08F87A-0x08F8A1: 10-entry sprite pointer table for region == 1 */
 int Pb_08F7FE(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t entry_pc = r->pc;
     uint32_t a5 = r->a[5];
     uint16_t idx;
     uint32_t ptr;
+
+    switch (entry_pc) {
+    case 0x0008F826u:
+        goto L_08F826; /* impossible test: 0x001FFFFE is ROM (0x0003 != 1); game never reaches here */
+    default:
+        break;
+    }
 
     if (rd8(m, a5 + 0x2FE0u) != 0u) {                   /* 0x08F7FE..0x08F802 tst.b $2fe0(a5) ; beq.b $8f81a */
         wr8(m, a5 + 0x2FE0u, 0u);                       /* 0x08F804 sf.b $2fe0(a5) */
@@ -43,6 +51,7 @@ int Pb_08F7FE(const f3mem_t *m, f3regs_t *r)
     }
 
     if (rd16(m, 0x001FFFFEu) == 1u) {                   /* 0x08F81A..0x08F822 cmpi.w #$1, $1ffffe.l ; bne.w $8f8a2 */
+L_08F826:
         push_word(m, r, 0x0000u);                       /* 0x08F826 move.w #$0, -(a7) */
         push_word(m, r, 0x014Bu);                       /* 0x08F82A move.w #$14b, -(a7) */
         push_word(m, r, 0x0018u);                       /* 0x08F82E move.w #$18, -(a7) */
@@ -70,6 +79,9 @@ int Pb_08F7FE(const f3mem_t *m, f3regs_t *r)
                 return -1;
             }
             r->a[7] += 14u;                             /* 0x08F874 lea.l $e(a7), a7 */
+        }
+        if (entry_pc != 0u) {
+            r->pc = rd32(m, r->a[7]);
         }
         r->a[7] += 4u;                                  /* 0x08F878 rts */
         return 0;

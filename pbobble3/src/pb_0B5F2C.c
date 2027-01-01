@@ -174,6 +174,7 @@ int Pb_0B5F2C(const f3mem_t *m, f3regs_t *r)
         uint8_t b1 = rd8(m, a0 + 1u);
         if (b1 != 0u) {                             /* 0x0B5F5E..0x0B5F62 */
             wr8(m, a0 + 1u, (uint8_t)(b1 - 1u));    /* 0x0B5F64 */
+            goto L_0B5F90;                          /* 0x0B5F6A */
         } else {
             d1w = rd16(m, a0 + 8u);                 /* 0x0B5F6C move.w $8(a0), d1 */
             /* DATA 0x0B5FB8-0x0B5FF5: 62-byte step table read by 0x0B5F70 move.b $b5fb8(pc, d1.w), d1 (0x80 sentinel at 0x0B5FF4, 0xFF pad at 0x0B5FF5). */
@@ -181,6 +182,7 @@ int Pb_0B5F2C(const f3mem_t *m, f3regs_t *r)
             r->d[1] = (r->d[1] & 0xFFFFFF00u) | d1b;
             if (d1b == 0x80u) {                     /* 0x0B5F74..0x0B5F78 */
                 wr16(m, 0x0041F7CAu, (uint16_t)(rd16(m, 0x0041F7CAu) + 1u)); /* 0x0B5F7A */
+                goto L_0B5F90;                      /* 0x0B5F82 */
             } else {
                 d1w = (uint16_t)(int16_t)(int8_t)d1b; /* 0x0B5F84 ext.w d1 */
                 r->d[1] = set_word(r->d[1], d1w);
@@ -188,6 +190,7 @@ int Pb_0B5F2C(const f3mem_t *m, f3regs_t *r)
                 wr16(m, a0 + 8u, (uint16_t)(rd16(m, a0 + 8u) + 1u)); /* 0x0B5F8A */
             }
         }
+    L_0B5F90:
         a0 += 0x10u;                                /* 0x0B5F90 */
     }
     r->d[0] = set_word(r->d[0], 0xFFFFu);

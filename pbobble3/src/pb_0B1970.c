@@ -33,11 +33,22 @@ static int sub_0B1494(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, r->d[2]);
     push_long(m, r, r->d[0]);
 
-    if ((rd8(m, 0x0041F838u) & 0x02u) == 0u) {          /* 0x0B1498..0x0B14A0 */
-        tbl = ((rd8(m, a1 + 5u) & 0x01u) != 0u) ? 0x000B1500u : 0x000B150Cu;
+    if ((rd8(m, 0x0041F838u) & 0x02u) == 0u) {          /* 0x0B1498..0x0B14A0 btst.b #$1, $41f838.l ; bne.b $b14ac */
+        if ((rd8(m, a1 + 5u) & 0x01u) != 0u) {          /* 0x0B14A2..0x0B14A8 btst.b #$0, $5(a1) ; bne.b $b14bc */
+            tbl = 0x000B1500u;                          /* 0x0B14BC lea.l $b1500.l, a2 */
+        } else {                                        /* 0x0B14AA bra.b $b14b4 */
+            tbl = 0x000B150Cu;                          /* 0x0B14B4 lea.l $b150c.l, a2 */
+            goto L_0B14C2;                              /* 0x0B14BA bra.b $b14c2 */
+        }
     } else {
-        tbl = ((rd8(m, a1 + 5u) & 0x01u) == 0u) ? 0x000B1500u : 0x000B150Cu;
+        if ((rd8(m, a1 + 5u) & 0x01u) == 0u) {          /* 0x0B14AC..0x0B14B2 btst.b #$0, $5(a1) ; beq.b $b14bc */
+            tbl = 0x000B1500u;                          /* 0x0B14BC lea.l $b1500.l, a2 */
+        } else {
+            tbl = 0x000B150Cu;                          /* 0x0B14B4 lea.l $b150c.l, a2 */
+            goto L_0B14C2;                              /* 0x0B14BA bra.b $b14c2 */
+        }
     }
+L_0B14C2:
     r->a[2] = tbl;
 
     dir = (int16_t)(int8_t)r->d[0];                     /* 0x0B14C2 ext.w d0 */
@@ -47,15 +58,29 @@ static int sub_0B1494(const f3mem_t *m, f3regs_t *r)
     r->d[1] = (r->d[1] & 0xFFFFFF00u) | (uint8_t)col;
     r->d[2] = (r->d[2] & 0xFFFFFF00u) | (uint8_t)row;
 
-    if ((uint8_t)row < 0x0Fu && row >= 0 && col >= 0 && (uint8_t)col < rd8(m, 0x0041F828u)) { /* 0x0B14D4..0x0B14E8 */
-        push_long(m, r, 0x000B14EEu);                   /* 0x0B14EA bsr.w $b4cbe */
-        sub_0B4CBE(m, r);
-        r->a[2] = r->a[1];                              /* 0x0B14EE movea.l a1, a2 */
-        r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, r->a[2] + 2u); /* 0x0B14F0 move.b $2(a2), d1 */
-    } else {
-        r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0xFFu;      /* 0x0B14F6 move.b #$ff, d1 */
+    if ((uint8_t)row >= 0x0Fu) {                        /* 0x0B14D4..0x0B14D8 cmpi.b #$f, d2 ; bcc.b $b14f6 */
+        goto L_0B14F6;
+    }
+    if (row < 0) {                                      /* 0x0B14DA..0x0B14DC tst.b d2 ; bmi.b $b14f6 */
+        goto L_0B14F6;
+    }
+    if (col < 0) {                                      /* 0x0B14DE..0x0B14E0 tst.b d1 ; bmi.b $b14f6 */
+        goto L_0B14F6;
+    }
+    if ((uint8_t)col >= rd8(m, 0x0041F828u)) {          /* 0x0B14E2..0x0B14E8 cmp.b $41f828.l, d1 ; bcc.b $b14f6 */
+        goto L_0B14F6;
     }
 
+    push_long(m, r, 0x000B14EEu);                       /* 0x0B14EA bsr.w $b4cbe */
+    sub_0B4CBE(m, r);
+    r->a[2] = r->a[1];                                  /* 0x0B14EE movea.l a1, a2 */
+    r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, r->a[2] + 2u); /* 0x0B14F0 move.b $2(a2), d1 */
+    goto L_0B14FA;                                      /* 0x0B14F4 bra.b $b14fa */
+
+L_0B14F6:
+    r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0xFFu;          /* 0x0B14F6 move.b #$ff, d1 */
+
+L_0B14FA:
     r->d[0] = rd32(m, r->a[7] + 0u);                    /* 0x0B14FA movem.l (a7)+, d0/d2/a1 */
     r->d[2] = rd32(m, r->a[7] + 4u);
     r->a[1] = rd32(m, r->a[7] + 8u);
@@ -69,28 +94,28 @@ static void expand_neighbor(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc, int 
     uint32_t a2;
     uint8_t grp;
 
-    push_long(m, r, ret_pc);                            /* bsr.w $b1494 */
+    push_long(m, r, ret_pc);                            /* 0x0B1A60, 0x0B1AE4 bsr.w $b1494 */
     sub_0B1494(m, r);
     a2 = r->a[2];
-    if ((uint8_t)r->d[1] != rd8(m, 0x0041F84Bu)) {      /* cmp.b $41f84b.l, d1 ; bne */
+    if ((uint8_t)r->d[1] != rd8(m, 0x0041F84Bu)) {      /* 0x0B1A64..0x0B1A6A, 0x0B1AE8..0x0B1AEE cmp.b $41f84b.l, d1 ; bne */
         return;
     }
-    if ((rd8(m, a2 + 1u) & 0x80u) != 0u) {              /* btst.b #$7, $1(a2) ; bne */
+    if ((rd8(m, a2 + 1u) & 0x80u) != 0u) {              /* 0x0B1A6C..0x0B1A72, 0x0B1AF0..0x0B1AF6 btst.b #$7, $1(a2) ; bne */
         return;
     }
-    if ((rd8(m, a2 + 1u) & 0x40u) != 0u) {              /* btst.b #$6, $1(a2) ; bne */
+    if ((rd8(m, a2 + 1u) & 0x40u) != 0u) {              /* 0x0B1A74..0x0B1A7A, 0x0B1AF8..0x0B1AFE btst.b #$6, $1(a2) ; bne */
         return;
     }
     if (set_changed) {
         wr8(m, 0x0041F827u, 1u);                        /* 0x0B1B00 move.b #$1, $41f827.l */
     }
-    wr8(m, a2, (uint8_t)(rd8(m, a2) | 0x02u));          /* bset.b #$1, (a2) */
-    wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) | 0x40u)); /* bset.b #$6, $1(a2) */
-    grp = rd8(m, 0x0041F825u);                          /* moveq #$0, d1 ; move.b $41f825.l, d1 */
+    wr8(m, a2, (uint8_t)(rd8(m, a2) | 0x02u));          /* 0x0B1A7C, 0x0B1B08 bset.b #$1, (a2) */
+    wr8(m, a2 + 1u, (uint8_t)(rd8(m, a2 + 1u) | 0x40u)); /* 0x0B1A80, 0x0B1B0C bset.b #$6, $1(a2) */
+    grp = rd8(m, 0x0041F825u);                          /* 0x0B1A86..0x0B1A88, 0x0B1B12..0x0B1B14 moveq #$0, d1 ; move.b $41f825.l, d1 */
     r->d[1] = grp;
-    wr8(m, a2 + 3u, grp);                               /* move.b d1, $3(a2) */
-    r->a[2] = 0x0041F78Eu;                              /* lea.l $41f78e.l, a2 */
-    wr8(m, 0x0041F78Eu + (uint32_t)grp, (uint8_t)(rd8(m, 0x0041F78Eu + (uint32_t)grp) + 1u));
+    wr8(m, a2 + 3u, grp);                               /* 0x0B1A8E, 0x0B1B1A move.b d1, $3(a2) */
+    r->a[2] = 0x0041F78Eu;                              /* 0x0B1A92, 0x0B1B1E lea.l $41f78e.l, a2 */
+    wr8(m, 0x0041F78Eu + (uint32_t)grp, (uint8_t)(rd8(m, 0x0041F78Eu + (uint32_t)grp) + 1u)); /* 0x0B1A98, 0x0B1B24 addi.b #$1, (a2, d1.w) */
 }
 
 int Pb_0B1970(const f3mem_t *m, f3regs_t *r)
@@ -143,12 +168,17 @@ int Pb_0B1970(const f3mem_t *m, f3regs_t *r)
         a1 = a4;                                        /* 0x0B19BE movea.l a4, a1 */
         d0w = rd16(m, 0x0041F788u);                     /* 0x0B19C0 move.w $41f788.l, d0 */
         for (;;) {
-            if ((rd8(m, a1) & 0x80u) != 0u &&
-                (rd8(m, a1) & 0x02u) != 0u &&
-                (rd8(m, a1 + 1u) & 0x80u) == 0u) {      /* 0x0B19C6..0x0B19D8 */
+            if ((rd8(m, a1) & 0x80u) == 0u) {           /* 0x0B19C6..0x0B19CA btst.b #$7, (a1) ; beq.b $b19dc */
+                goto L_0B19DC;
+            }
+            if ((rd8(m, a1) & 0x02u) == 0u) {           /* 0x0B19CC..0x0B19D0 btst.b #$1, (a1) ; beq.b $b19dc */
+                goto L_0B19DC;
+            }
+            if ((rd8(m, a1 + 1u) & 0x80u) == 0u) {      /* 0x0B19D2..0x0B19D8 btst.b #$7, $1(a1) ; beq.w $b1a32 */
                 found = 1;
                 break;
             }
+L_0B19DC:
             a1 += 0x10u;                                /* 0x0B19DC adda.l #$10, a1 */
             d0w = (uint16_t)(d0w - 1u);                 /* 0x0B19E2 dbra d0, $b19c6 */
             if (d0w == 0xFFFFu) {
@@ -206,9 +236,13 @@ int Pb_0B1970(const f3mem_t *m, f3regs_t *r)
                 a1 = a4;                                /* 0x0B1AAC movea.l a4, a1 */
                 d0w = rd16(m, 0x0041F788u);             /* 0x0B1AAE move.w $41f788.l, d0 */
                 for (;;) {
-                    if ((rd8(m, a1) & 0x80u) != 0u &&
-                        (rd8(m, a1 + 1u) & 0x80u) == 0u &&
-                        (rd8(m, a1 + 1u) & 0x40u) != 0u) { /* 0x0B1AB4..0x0B1ACC */
+                    if ((rd8(m, a1) & 0x80u) == 0u) {   /* 0x0B1AB4..0x0B1AB8 btst.b #$7, (a1) ; beq.w $b1b32 */
+                        goto L_0B1B32;
+                    }
+                    if ((rd8(m, a1 + 1u) & 0x80u) != 0u) { /* 0x0B1ABC..0x0B1AC2 btst.b #$7, $1(a1) ; bne.w $b1b32 */
+                        goto L_0B1B32;
+                    }
+                    if ((rd8(m, a1 + 1u) & 0x40u) != 0u) { /* 0x0B1AC6..0x0B1ACC btst.b #$6, $1(a1) ; beq.w $b1b32 */
                         wr8(m, a1 + 1u, (uint8_t)(rd8(m, a1 + 1u) & ~0x40u)); /* 0x0B1AD0 */
                         wr8(m, a1 + 1u, (uint8_t)(rd8(m, a1 + 1u) | 0x80u));  /* 0x0B1AD6 */
 
@@ -240,6 +274,7 @@ int Pb_0B1970(const f3mem_t *m, f3regs_t *r)
                         r->a[3] = rd32(m, save_sp + 16u);
                         r->a[7] = save_sp + 20u;
                     }
+L_0B1B32:
                     a1 += 0x10u;                        /* 0x0B1B32 adda.l #$10, a1 */
                     d0w = (uint16_t)(d0w - 1u);         /* 0x0B1B38 dbra d0, $b1ab4 */
                     if (d0w == 0xFFFFu) {
@@ -249,22 +284,28 @@ int Pb_0B1970(const f3mem_t *m, f3regs_t *r)
             } while (rd8(m, 0x0041F827u) != 0u);        /* 0x0B1B3C..0x0B1B42 */
 
             wr8(m, 0x0041F825u, (uint8_t)(rd8(m, 0x0041F825u) + 1u)); /* 0x0B1B46 addi.b #$1, $41f825.l */
+            continue;                                   /* 0x0B1B4E bra.w $b19be */
         }
     }
 
     a1 = a4;                                            /* 0x0B19E6 movea.l a4, a1 */
     d0w = rd16(m, 0x0041F788u);                         /* 0x0B19E8 move.w $41f788.l, d0 */
     for (;;) {
-        if ((rd8(m, a1) & 0x80u) != 0u && (rd8(m, a1) & 0x02u) != 0u) { /* 0x0B19EE..0x0B19F8 */
+        if ((rd8(m, a1) & 0x80u) == 0u) {               /* 0x0B19EE..0x0B19F2 btst.b #$7, (a1) ; beq.b $b1a22 */
+            goto L_0B1A22;
+        }
+        if ((rd8(m, a1) & 0x02u) != 0u) {               /* 0x0B19F4..0x0B19F8 btst.b #$1, (a1) ; beq.b $b1a22 */
             uint8_t grp = rd8(m, a1 + 3u);              /* 0x0B19FA..0x0B1A02 */
             uint8_t cnt = rd8(m, 0x0041F78Eu + (uint32_t)grp);
             if (cnt < 3u) {                             /* 0x0B1A06..0x0B1A0C cmpi.b #$3, (a2, d1.w) ; bcc.b */
                 wr8(m, a1, (uint8_t)(rd8(m, a1) & ~0x02u)); /* 0x0B1A0E bclr.b #$1, (a1) */
+                goto L_0B1A22;                          /* 0x0B1A12 bra.b $b1a22 */
             } else {
                 wr8(m, a0 + 0x5Fu, cnt);                /* 0x0B1A14 move.b (a2, d1.w), $5f(a0) */
                 wr8(m, 0x0041F838u, (uint8_t)(rd8(m, 0x0041F838u) | 0x08u)); /* 0x0B1A1A bset #$3, $41f838.l */
             }
         }
+L_0B1A22:
         a1 += 0x10u;                                    /* 0x0B1A22 adda.l #$10, a1 */
         d0w = (uint16_t)(d0w - 1u);                     /* 0x0B1A28 dbra d0, $b19ee */
         if (d0w == 0xFFFFu) {

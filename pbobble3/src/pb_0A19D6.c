@@ -1,7 +1,7 @@
 /* ROM 0x0A19D6: tick continue timer at 0x41F7DA, trigger sound/clear hooks at 0xF0/0xF1 or end-of-timer at 0x1E0, and draw via Pb_0AA012. */
 #include "pb_auto.h"
 
-/* 0x003E00 (no capture reaches it yet, not counted) */
+/* ROM 0x003E00: dispatch sound-off command for channel arg0 via table A5-0x1B5C. */
 static int sub_003E00(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -92,7 +92,7 @@ static int sub_003E00(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x003F14 (no capture reaches it yet, not counted) */
+/* ROM 0x003F14: silence all active sound channels in A5-0x1B54 and reset FM channel cache. */
 static int sub_003F14(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -205,7 +205,7 @@ static int sub_003F14(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x0043F4 (no capture reaches it yet, not counted) */
+/* ROM 0x0043F4: write 0xFF command to sound DPRAM 0xC00488. */
 static int sub_0043F4(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
@@ -279,19 +279,18 @@ int Pb_0A19D6(const f3mem_t *m, f3regs_t *r)
 
     wr16(m, 0x0041F7DAu, timer);                    /* 0x0A19D6 addi.w #$1,$41f7da.l */
     if (timer == 0x00F0u) {                         /* 0x0A19DE..0x0A19E6 */
-        /* 0x0A1A42..0x0A1A56 (no capture reaches it yet, not counted) */
         push_long(m, r, 0x000A1A48u);               /* 0x0A1A42 jsr $3f14.l */
         if ((rc = sub_003F14(m, r)) < 0) return rc;
         push_word(m, r, 0u);                        /* 0x0A1A48 move.w #$0, -(a7) */
         push_long(m, r, 0x000A1A52u);               /* 0x0A1A4C jsr $3e00.l */
         if ((rc = sub_003E00(m, r)) < 0) return rc;
         r->a[7] += 2u;                              /* 0x0A1A52 lea.l $2(a7), a7 */
+        goto L_0A1A3A;                              /* 0x0A1A56 bra.b $a1a3a */
     } else if (timer == 0x00F1u) {                  /* 0x0A19E8..0x0A19F0 */
-        /* 0x0A1A58..0x0A1A5E (no capture reaches it yet, not counted) */
         push_long(m, r, 0x000A1A5Eu);               /* 0x0A1A58 jsr $43f4.l */
         if ((rc = sub_0043F4(m, r)) < 0) return rc;
+        goto L_0A1A3A;                              /* 0x0A1A5E bra.b $a1a3a */
     } else if (timer >= 0x01E0u) {                  /* 0x0A19F2..0x0A19FA */
-        /* 0x0A19FC..0x0A1A32 (no capture reaches it yet, not counted) */
         uint32_t save_sp = r->a[7] - 16u;
         uint8_t d0b;
 
@@ -329,6 +328,7 @@ int Pb_0A19D6(const f3mem_t *m, f3regs_t *r)
         wr16(m, 0x0041F772u, 0x000Du);              /* 0x0A1A32 move.w #$d, $41f772.l */
     }
 
+L_0A1A3A:
     push_long(m, r, 0x000A1A40u);                   /* 0x0A1A3A jsr $aa012.l */
     rc = sPb_0AA012_or_auto(m, r);
     if (rc < 0) {

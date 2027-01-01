@@ -54,6 +54,13 @@ Ghidra missed about 50 KB of real code; those rows (ADDR, size) are in extra_cod
 If pbobble3/work/night/grej/pb_FUNC.c exists, it is a draft that was refused: `gap.py check` says why. Reuse what is good in it, but
 start from the current pbobble3/src/pb_FUNC.c when there is one.
 
+## Ranges that cross branches no longer count (rule added 01-01 11:00)
+
+A comment `0xA..0xB` whose interior holds 2 or more branches / branch targets credits only the addresses written out, because one
+executed line cannot prove several paths. So `show` lists code "already translated" as open. Put each address (or short straight run)
+on the C line that really does it, inside each branch; if the paths were folded into a shared helper, annotate the helper's own lines.
+Then capture every branch that no capture runs.
+
 ## Honesty rules (drafts are reviewed)
 
 - Never put an address on a line that does not do that instruction. Never reword a mark to gain bytes. No fake ranges.

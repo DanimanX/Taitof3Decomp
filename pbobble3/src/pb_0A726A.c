@@ -73,9 +73,6 @@ static int sub_08C658(const f3mem_t *m, f3regs_t *r)
 int Pb_0A726A(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t mode;
-    uint16_t d1w;
-    uint16_t overlay;
-    uint32_t ret_base;
     int rc;
 
     wr16(m, 0x00407990u, 0u);                       /* 0x0A726A move.w #$0, $407990.l */
@@ -87,47 +84,54 @@ int Pb_0A726A(const f3mem_t *m, f3regs_t *r)
     wr16(m, 0x004079C0u, 0u);                       /* 0x0A729A move.w #$0, $4079c0.l */
     wr16(m, 0x004079C8u, 0u);                       /* 0x0A72A2 move.w #$0, $4079c8.l */
 
-    mode = rd16(m, 0x0041F76Eu);                    /* 0x0A72AA..0x0A72E2 */
-    if (mode == 1u) {
-        d1w = 2u;
-        overlay = 2u;
-        ret_base = 0x000A72BEu;
-    } else if (mode == 2u) {                        /* 0x0A72E2 (no capture reaches it yet, not counted) */
-        d1w = 1u;
-        overlay = 0u;
-        ret_base = 0x000A72F6u;
-    } else {                                        /* 0x0A731A (no capture reaches it yet, not counted) */
-        d1w = 0u;
-        overlay = 0u;
-        ret_base = 0x000A7324u;
+    mode = rd16(m, 0x0041F76Eu);                    /* 0x0A72AA cmpi.w #$1, $41f76e.l */
+    if (mode == 1u) {                               /* 0x0A72B2 bne.b $a72e2 */
+        r->d[0] = set_word(r->d[0], rd16(m, 0x0041F77Eu)); /* 0x0A72B4 move.w $41f77e.l, d0 */
+        r->d[1] = set_word(r->d[1], 2u);            /* 0x0A72BA move.w #$2, d1 */
+        push_long(m, r, 0x000A72C4u);               /* 0x0A72BE jsr $8cc16.l */
+        if ((rc = sub_08CC16(m, r)) < 0) return rc;
+        push_long(m, r, 0x000A72CAu);               /* 0x0A72C4 jsr $8cc02.l */
+        if ((rc = sub_08CC02(m, r)) < 0) return rc;
+        push_long(m, r, 0x000A72D0u);               /* 0x0A72CA jsr $8cd7c.l */
+        if ((rc = Pb_08CD7C(m, r)) < 0) return rc;
+        push_long(m, r, 0x000A72D6u);               /* 0x0A72D0 jsr $8cdaa.l */
+        if ((rc = Pb_08CDAA(m, r)) < 0) return rc;
+        r->d[0] = set_word(r->d[0], 2u);            /* 0x0A72D6 move.w #$2, d0 */
+        push_long(m, r, 0x000A72E0u);               /* 0x0A72DA jsr $8c658.l */
+        if ((rc = sub_08C658(m, r)) < 0) return rc;
+        r->a[7] += 4u;                              /* 0x0A72E0 rts */
+        return 0;
     }
-
-    r->d[0] = set_word(r->d[0], rd16(m, 0x0041F77Eu)); /* move.w $41f77e.l, d0 */
-    r->d[1] = set_word(r->d[1], d1w);
-
-    push_long(m, r, ret_base + 6u);                 /* jsr $8cc16.l */
-    if ((rc = sub_08CC16(m, r)) < 0) {
-        return rc;
+    if (mode == 2u) {                               /* 0x0A72E2 cmpi.w #$2, $41f76e.l ; 0x0A72EA bne.b $a731a */
+        r->d[0] = set_word(r->d[0], rd16(m, 0x0041F77Eu)); /* 0x0A72EC move.w $41f77e.l, d0 */
+        r->d[1] = set_word(r->d[1], 1u);            /* 0x0A72F2 move.w #$1, d1 */
+        push_long(m, r, 0x000A72FCu);               /* 0x0A72F6 jsr $8cc16.l */
+        if ((rc = sub_08CC16(m, r)) < 0) return rc;
+        push_long(m, r, 0x000A7302u);               /* 0x0A72FC jsr $8cc02.l */
+        if ((rc = sub_08CC02(m, r)) < 0) return rc;
+        push_long(m, r, 0x000A7308u);               /* 0x0A7302 jsr $8cd7c.l */
+        if ((rc = Pb_08CD7C(m, r)) < 0) return rc;
+        push_long(m, r, 0x000A730Eu);               /* 0x0A7308 jsr $8cdaa.l */
+        if ((rc = Pb_08CDAA(m, r)) < 0) return rc;
+        r->d[0] = set_word(r->d[0], 0u);            /* 0x0A730E move.w #$0, d0 */
+        push_long(m, r, 0x000A7318u);               /* 0x0A7312 jsr $8c658.l */
+        if ((rc = sub_08C658(m, r)) < 0) return rc;
+        r->a[7] += 4u;                              /* 0x0A7318 rts */
+        return 0;
     }
-    push_long(m, r, ret_base + 12u);                /* jsr $8cc02.l */
-    if ((rc = sub_08CC02(m, r)) < 0) {
-        return rc;
-    }
-    push_long(m, r, ret_base + 18u);                /* jsr $8cd7c.l */
-    if ((rc = Pb_08CD7C(m, r)) < 0) {
-        return rc;
-    }
-    push_long(m, r, ret_base + 24u);                /* jsr $8cdaa.l */
-    if ((rc = Pb_08CDAA(m, r)) < 0) {
-        return rc;
-    }
-
-    r->d[0] = set_word(r->d[0], overlay);
-    push_long(m, r, ret_base + 34u);                /* jsr $8c658.l */
-    if ((rc = sub_08C658(m, r)) < 0) {
-        return rc;
-    }
-
-    r->a[7] += 4u;                                  /* rts */
+    r->d[0] = set_word(r->d[0], rd16(m, 0x0041F77Eu)); /* 0x0A731A move.w $41f77e.l, d0 */
+    r->d[1] = set_word(r->d[1], 0u);                /* 0x0A7320 move.w #$0, d1 */
+    push_long(m, r, 0x000A732Au);                   /* 0x0A7324 jsr $8cc16.l */
+    if ((rc = sub_08CC16(m, r)) < 0) return rc;
+    push_long(m, r, 0x000A7330u);                   /* 0x0A732A jsr $8cc02.l */
+    if ((rc = sub_08CC02(m, r)) < 0) return rc;
+    push_long(m, r, 0x000A7336u);                   /* 0x0A7330 jsr $8cd7c.l */
+    if ((rc = Pb_08CD7C(m, r)) < 0) return rc;
+    push_long(m, r, 0x000A733Cu);                   /* 0x0A7336 jsr $8cdaa.l */
+    if ((rc = Pb_08CDAA(m, r)) < 0) return rc;
+    r->d[0] = set_word(r->d[0], 0u);                /* 0x0A733C move.w #$0, d0 */
+    push_long(m, r, 0x000A7346u);                   /* 0x0A7340 jsr $8c658.l */
+    if ((rc = sub_08C658(m, r)) < 0) return rc;
+    r->a[7] += 4u;                                  /* 0x0A7346 rts */
     return 0;
 }

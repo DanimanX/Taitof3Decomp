@@ -1,4 +1,4 @@
-/* ROM 0x05872C: UNVERIFIED (in unver_ok.tsv; calls 0x12BB50 which holds ROM data, not code): look up level tables via Pb_0587BC and 0x13A236/0x13A22E/0x13A2AE for A5+0x306E, store into A5+0x3066..0x306C, and call 0x12BB50. */
+/* ROM 0x05872C: look up level tables via Pb_0587BC and 0x13A236/0x13A22E/0x13A2AE for A5+0x306E, store into A5+0x3066..0x306C, and jump to 0x12BB50 (ROM data). */
 #include "pb_auto.h"
 
 int Pb_05872C(const f3mem_t *m, f3regs_t *r)
@@ -9,6 +9,13 @@ int Pb_05872C(const f3mem_t *m, f3regs_t *r)
     uint32_t a0;
     uint16_t d0w;
     int rc;
+
+    switch (r->pc) {
+    case 0x0005877Au:
+        goto L_05877A;
+    default:
+        break;
+    }
 
     r->a[7] = save_sp;                              /* 0x05872C movem.l d0/a0, -(a7) */
     wr32(m, save_sp + 0u, r->d[0]);
@@ -43,9 +50,12 @@ int Pb_05872C(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012BB50u;
     return 0;
 
+L_05877A:
     r->a[7] += 8u;                                  /* 0x05877A addq.w #$8, a7 */
-    r->d[0] = rd32(m, save_sp + 0u);                /* 0x05877C movem.l (a7)+, d0/a0 */
-    r->a[0] = rd32(m, save_sp + 4u);
-    r->a[7] = sp + 4u;                              /* 0x058780 rts */
+    r->d[0] = rd32(m, r->a[7] + 0u);                /* 0x05877C movem.l (a7)+, d0/a0 */
+    r->a[0] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+    r->pc = rd32(m, r->a[7]);                       /* 0x058780 rts */
+    r->a[7] += 4u;
     return 0;
 }

@@ -27,7 +27,7 @@ instruction address (0xADDR comment) that sits on a line no passing capture exec
         DIR/hold.txt: ADDRs to leave out; DIR/fail.txt: what failed
   gap.py unbatch LIST [SRCDIR]  put a whole safeall batch back (files changed since by others stay and are named)
   gap.py fulltest              (orchestrator) incremental full test"""
-import collections, fcntl, glob, hashlib, os, re, shutil, subprocess, sys, tempfile, time, resource
+import bisect, collections, fcntl, glob, hashlib, os, re, shutil, subprocess, sys, tempfile, time, resource
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + "/../../..")
 sys.path.insert(0, "scripts")
@@ -94,13 +94,34 @@ def insns():
     return out
 
 
+CF = None
+
+
+def multipath(b, e):
+    """the range covers several code paths (2 or more branches / branch targets inside): one executed line proves only one of them,
+    so such a range credits only the addresses written out"""
+    global CF
+    if CF is None:
+        br, tg = [], []
+        for a in insns():
+            i = next(md.disasm(G.rom[a:a + 12], a), None)
+            if not i: continue
+            m = i.mnemonic.split(".")[0]
+            if m.startswith("db") or (m[0] == "b" and len(m) == 3 and m != "bsr"):
+                g = re.search(r"\$([0-9a-f]+)$", i.op_str)
+                if g: br.append(a); tg.append(int(g[1], 16))
+            elif m in ("jmp", "rts", "rte"): br.append(a)
+        CF = (sorted(br), sorted(set(tg)))
+    return bisect.bisect_left(CF[0], e) - bisect.bisect_left(CF[0], b) + bisect.bisect_right(CF[1], e) - bisect.bisect_right(CF[1], b) >= 2
+
+
 def line_claims(l):
     """addresses one source line claims as translated (same rule as real_cov.py)"""
     if BAD.search(l): return set()
     s = {int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6})(?![0-9A-Fa-f])", l)}
     for b, e in re.findall(r"0x([0-9A-Fa-f]{6})\s*(?:\.\.|-)\s*0x([0-9A-Fa-f]{6})", l):
         b, e = int(b, 16), int(e, 16)
-        if 0 <= e - b <= 0x400: s |= set(range(b, e + 1))
+        if 0 <= e - b <= 0x400 and not multipath(b, e): s |= set(range(b, e + 1))
     return s
 
 

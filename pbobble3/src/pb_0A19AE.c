@@ -1163,7 +1163,7 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     r->d[0] = set_word(r->d[0], st);
-    r->a[0] = target;                               /* 0x0B651A jmp (a0) */
+    r->a[0] = target;                               /* 0x0B6516 nop ; 0x0B6518 nop ; 0x0B651A jmp (a0) */
 
     if (target == 0x000B652Cu) {                    /* 0x0B652C */
         wr16(m, 0x0041F816u, 0u);                   /* 0x0B652C */
@@ -1177,7 +1177,6 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
         rc = sPb_0B6C58(m, r);
         if (rc < 0) return rc;
         if ((uint16_t)r->d[0] == 0u) {              /* 0x0B656E..0x0B6570 */
-            /* 0x0B6622..0x0B662C (no capture reaches it yet, not counted) */
             wr16(m, 0x0041F7FCu, 0u);               /* 0x0B6622 */
             r->d[0] = set_word(r->d[0], 1u);        /* 0x0B6628 */
             r->a[7] += 4u;                          /* 0x0B662C rts */
@@ -1224,8 +1223,7 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
             wr16(m, 0x0041F774u, (uint16_t)(rd16(m, 0x0041F774u) + 1u)); /* 0x0B65E6 */
         }
     } else {
-        /* 0x0B660E (no capture reaches it yet, not counted) */
-        return Pb_0B660E(m, r);
+        return Pb_0B660E(m, r);                     /* 0x0B660E */
     }
 
     r->d[0] &= 0xFFFF0000u;                         /* 0x0B65EE clr.w d0 */
@@ -1234,7 +1232,7 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, 0x000B6608u);               /* 0x0B6604 bsr.w $b662e */
         rc = sPb_0B662E_or_0B6644(m, r, 1);
     } else {
-        push_long(m, r, 0x000B6608u);               /* 0x0B65FE bsr.w $b6644 */
+        push_long(m, r, 0x000B6602u);               /* 0x0B65FE bsr.w $b6644 */
         rc = sPb_0B662E_or_0B6644(m, r, 0);
     }
     if (rc < 0) return rc;
@@ -1244,7 +1242,7 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x003EAC (no capture reaches it yet, not counted): flush pending palette commands from A5-0x1B54. */
+/* ROM 0x003EAC: flush pending palette commands from A5-0x1B54. */
 static int sPb_003EAC(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -1309,7 +1307,7 @@ static int sPb_003EAC(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x003E00 (no capture reaches it yet, not counted): dispatch palette command for entry arg.w. */
+/* ROM 0x003E00: dispatch palette command for entry arg.w. */
 static int sPb_003E00(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -1384,7 +1382,7 @@ static int sPb_003E00(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* 0x0A3122 (no capture reaches it yet, not counted): flush or release palette slot 0x41F7F2. */
+/* ROM 0x0A3122: flush or release palette slot 0x41F7F2. */
 static int sPb_0A3122(const f3mem_t *m, f3regs_t *r)
 {
     int16_t slot = (int16_t)rd16(m, 0x0041F7F2u);   /* 0x0A3122 tst.w $41f7f2.l */
@@ -1416,7 +1414,6 @@ int Pb_0A19AE(const f3mem_t *m, f3regs_t *r)
         return rc;
     }
     if ((uint16_t)r->d[0] != 0u) {                  /* 0x0A19B4..0x0A19B6 tst.w d0 ; beq.b $a19d4 */
-        /* 0x0A19B8..0x0A19D0 (no capture reaches it yet, not counted) */
         wr16(m, 0x0041F774u, 0u);                   /* 0x0A19B8 clr.w $41f774.l */
         wr16(m, 0x0041F7DAu, 0u);                   /* 0x0A19BE clr.w $41f7da.l */
         wr16(m, 0x0041F772u, 0x0017u);              /* 0x0A19C4 move.w #$17, $41f772.l */
@@ -1424,6 +1421,10 @@ int Pb_0A19AE(const f3mem_t *m, f3regs_t *r)
         rc = sPb_0A3122(m, r);
         if (rc < 0) {
             return rc;
+        }
+        if (r->pc == 0x000A19AEu) {
+            r->pc = 0x000A0C98u;                    /* 0x0A19D0 bra.w $a0c98 */
+            return 0;
         }
         return Pb_0A0C98(m, r);                    /* 0x0A19D0 bra.w $a0c98 */
     }

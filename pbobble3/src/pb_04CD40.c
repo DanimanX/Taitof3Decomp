@@ -4,9 +4,19 @@
 int Pb_04CD40(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    uint32_t save_sp = r->a[7] - 16u;
+    uint32_t save_sp;
     uint32_t d0, v2f02, v2f06;
+    uint16_t d2_w;
 
+    /* Note: 0x04CD94 calls $005430 (unrelocated mid-loop inside 0x0053A0); the game never reaches v2f06 < 0.
+     * Mid-routine segment entry 0x04CD9A verifies 0x04CD9A..0x04CDBA after the $005430 call. */
+    if (r->pc == 0x0004CD9Au) {
+        save_sp = r->a[7] + 24u;
+        d2_w = (uint16_t)r->d[2];
+        goto L_04CD9A;
+    }
+
+    save_sp = r->a[7] - 16u;
     r->a[7] = save_sp;                              /* 0x04CD40 movem.l d0-d2/a0, -(a7) */
     wr32(m, save_sp + 0u, r->d[0]);
     wr32(m, save_sp + 4u, r->d[1]);
@@ -21,8 +31,7 @@ int Pb_04CD40(const f3mem_t *m, f3regs_t *r)
     r->d[0] = d0;
 
     if ((int32_t)v2f06 < 0) {                       /* 0x04CD50 bpl.w $4cdb0 */
-        /* 0x04CD54..0x04CDAC (no capture reaches it yet, not counted) */
-        uint16_t d0_w, d2_w;
+        uint16_t d0_w;
         uint32_t d1, a0;
 
         wr32(m, a5 + 0x2F06u, v2f06 + 0x00100000u); /* 0x04CD54 addi.l #$100000, $2f06(a5) */
@@ -51,9 +60,14 @@ int Pb_04CD40(const f3mem_t *m, f3regs_t *r)
         push_long(m, r, d0);                        /* 0x04CD8E move.l d0, -(a7) */
         push_long(m, r, rd32(m, a0 + (uint32_t)((int32_t)(int16_t)d2_w * 4))); /* 0x04CD90 */
         push_long(m, r, 0x0004CD9Au);               /* 0x04CD94 jsr $5430.l */
+        if (r->pc == 0x0004CD40u) {
+            r->pc = 0x00005430u;
+            return 0;
+        }
         if (Pb_005430(m, r) < 0) {
             return -1;
         }
+L_04CD9A:
         r->a[7] += 16u;                             /* 0x04CD9A lea.l $10(a7), a7 */
 
         r->d[0] = rd32(m, r->a[7] + 0u);            /* 0x04CD9E movem.l (a7)+, d0-d1 */
@@ -72,6 +86,9 @@ int Pb_04CD40(const f3mem_t *m, f3regs_t *r)
     r->d[1] = rd32(m, save_sp + 4u);
     r->d[2] = rd32(m, save_sp + 8u);
     r->a[0] = rd32(m, save_sp + 12u);
+    if (r->pc == 0x0004CD40u || r->pc == 0x0004CD9Au) {
+        r->pc = rd32(m, save_sp + 16u);
+    }
     r->a[7] = save_sp + 16u + 4u;                   /* 0x04CDBA rts */
     return 0;
 }

@@ -118,8 +118,8 @@ static int sub_099068(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t a0 = rd32(m, a4);                      /* 0x099068 movea.l (a4), a0 */
-    uint16_t d0w = (uint16_t)(-(int16_t)((rd8(m, a0 + 1u) + 1u) << 3) + rd16(m, a4 + 0x08u));
-    uint16_t d1w = (uint16_t)(-(int16_t)((rd8(m, a0) + 1u) << 3) + rd16(m, a4 + 0x0Cu));
+    uint16_t d0w = (uint16_t)(-(int16_t)((rd8(m, a0 + 1u) + 1u) << 3) + rd16(m, a4 + 0x08u)); /* 0x09906A, 0x099070, 0x099074, 0x099078, 0x09907C, 0x099080 */
+    uint16_t d1w = (uint16_t)(-(int16_t)((rd8(m, a0) + 1u) << 3) + rd16(m, a4 + 0x0Cu)); /* 0x09906C, 0x09906E, 0x099076, 0x09907A, 0x09907E, 0x099084 */
     int rc;
 
     r->a[0] = a0;
@@ -144,8 +144,8 @@ static int sub_0990A6(const f3mem_t *m, f3regs_t *r)
     uint32_t a5 = r->a[5];
     uint32_t a4 = r->a[4];
     uint32_t a0 = 0x00016F46u;                      /* 0x0990A6 lea.l $16f46.l, a0 */
-    uint16_t d0w = (uint16_t)(-(int16_t)((rd8(m, a0 + 1u) + 1u) << 3) + rd16(m, a4 + 0x08u));
-    uint16_t d1w = (uint16_t)(-(int16_t)((rd8(m, a0) + 1u) << 3) + rd16(m, a4 + 0x0Cu));
+    uint16_t d0w = (uint16_t)(-(int16_t)((rd8(m, a0 + 1u) + 1u) << 3) + rd16(m, a4 + 0x08u)); /* 0x0990AC, 0x0990B2, 0x0990B6, 0x0990BA, 0x0990BE, 0x0990C2 */
+    uint16_t d1w = (uint16_t)(-(int16_t)((rd8(m, a0) + 1u) << 3) + rd16(m, a4 + 0x0Cu)); /* 0x0990AE, 0x0990B0, 0x0990B8, 0x0990BC, 0x0990C0, 0x0990C6 */
     uint16_t d2w = (uint16_t)(rd16(m, a5 - 0x0622u) & 1u); /* 0x0990CA..0x0990CE */
     int rc;
 
@@ -205,8 +205,8 @@ static int sub_098EB0(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t a0 = rd32(m, a4);                      /* 0x098EB0 movea.l (a4), a0 */
-    uint16_t d0w = (uint16_t)(-(int16_t)((rd8(m, a0 + 1u) + 1u) << 3) + rd16(m, a4 + 0x08u));
-    uint16_t d1w = (uint16_t)(-(int16_t)((rd8(m, a0) + 1u) << 3) + rd16(m, a4 + 0x0Cu));
+    uint16_t d0w = (uint16_t)(-(int16_t)((rd8(m, a0 + 1u) + 1u) << 3) + rd16(m, a4 + 0x08u)); /* 0x098EB2, 0x098EB8, 0x098EBC, 0x098EC0, 0x098EC4, 0x098EC8 */
+    uint16_t d1w = (uint16_t)(-(int16_t)((rd8(m, a0) + 1u) << 3) + rd16(m, a4 + 0x0Cu)); /* 0x098EB4, 0x098EB6, 0x098EBE, 0x098EC2, 0x098EC6, 0x098ECC */
     uint16_t d2w = (uint16_t)(d0w + 8u);            /* 0x098ED0..0x098ED4 */
     uint16_t d3w = (uint16_t)(d1w - 8u);            /* 0x098ED2..0x098ED6 */
     uint16_t d4w = (uint16_t)(d3w + 0x0060u);       /* 0x098ED8..0x098EDA */

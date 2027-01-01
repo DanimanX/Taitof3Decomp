@@ -333,8 +333,34 @@ int Pb_0B5D60(const f3mem_t *m, f3regs_t *r)
         wr16(m, 0x0041F772u, 2u);                   /* 0x0B5DA0 move.w #$2, $41f772.l */
         mode = rd16(m, 0x0041F76Cu);                /* 0x0B5DA8..0x0B5DBA */
         if (mode == 3u || mode == 2u) {
-            /* 0x0B5DE8 jsr $a905c.l (no capture reaches it yet, not counted) */
-            return -1;
+            push_long(m, r, 0x000B5DEEu);           /* 0x0B5DE8 jsr $a905c.l */
+            if ((rc = Pb_0A905C(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5DF4u);           /* 0x0B5DEE jsr $a81e8.l */
+            if ((rc = Pb_0A81E8(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5DFAu);           /* 0x0B5DF4 jsr $afea6.l */
+            if ((rc = Pb_0AFEA6(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E00u);           /* 0x0B5DFA jsr $b04ca.l */
+            if ((rc = Pb_0B04CA(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E06u);           /* 0x0B5E00 jsr $a8f18.l */
+            if ((rc = Pb_0A8F18(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E0Cu);           /* 0x0B5E06 jsr $a8436.l */
+            if ((rc = Pb_0A8436(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E12u);           /* 0x0B5E0C jsr $a829e.l */
+            if ((rc = Pb_0A829E(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E18u);           /* 0x0B5E12 jsr $afea6.l */
+            if ((rc = Pb_0AFEA6(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E1Eu);           /* 0x0B5E18 jsr $b04ca.l */
+            if ((rc = Pb_0B04CA(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E24u);           /* 0x0B5E1E jsr $a8f18.l */
+            if ((rc = Pb_0A8F18(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E2Au);           /* 0x0B5E24 jsr $a8474.l */
+            if ((rc = Pb_0A8474(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E30u);           /* 0x0B5E2A jsr $aa012.l */
+            if ((rc = Pb_0AA012(m, r)) < 0) return rc;
+            push_long(m, r, 0x000B5E36u);           /* 0x0B5E30 jsr $aadec.l */
+            if ((rc = Pb_0AADEC(m, r)) < 0) return rc;
+            r->a[7] += 4u;                          /* 0x0B5E36 rts */
+            return 0;
         }
         push_long(m, r, 0x000B5DC2u);               /* 0x0B5DBC jsr $a81dc.l */
         if ((rc = sPb_0A81DC(m, r)) < 0) return rc;
@@ -354,24 +380,26 @@ int Pb_0B5D60(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    /* 0x0B5D6A..0x0B5D78 (no capture reaches it yet, not counted) */
     d0w = rd16(m, 0x0041F774u);                     /* 0x0B5D6A move.w $41f774.l, d0 */
     r->d[0] = set_word(r->d[0], d0w);
     if (d0w > 5u) {
         return -1;
     }
+    /* DATA 0x0B5D7A-0x0B5D91: 6-entry jump table read by 0x0B5D70 */
     a0 = rd32(m, 0x000B5D7Au + (uint32_t)d0w * 4u); /* 0x0B5D70 movea.l $b5d7a(pc, d0.w*4), a0 */
-    r->a[0] = a0;
+    r->a[0] = a0;                                   /* 0x0B5D74 nop ; 0x0B5D76 nop */
 
     switch (d0w) {                                  /* 0x0B5D78 jmp (a0) */
     case 0u:
         return Pb_0B5E8A(m, r);                     /* 0x0B5E8A */
+    case 1u:
+        return Pb_0B5F2C(m, r);                     /* 0x0B5F2C */
+    case 2u:
+    case 4u:
+        return Pb_0B6226(m, r);                     /* 0x0B6226 */
     case 3u:
     case 5u:
         return Pb_0B5E38(m, r);                     /* 0x0B5E38 */
-    case 1u:                                        /* 0x0B5F2C */
-    case 2u:                                        /* 0x0B6226 */
-    case 4u:                                        /* 0x0B6226 */
     default:
         return -1;
     }

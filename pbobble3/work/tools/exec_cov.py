@@ -37,7 +37,7 @@ c = subprocess.run(["cc", "-std=c11", "-O1", "-w", "--coverage", *gap.IQ, *gap.D
 if c.returncode: sys.exit(c.stderr[-2000:])
 with open(B + "/t.out", "wb") as fo: subprocess.run([B + "/t"], stdout=fo, stderr=subprocess.DEVNULL, timeout=3400)
 if "fn: PASS (0 failing" not in open(B + "/t.out", errors="replace").read()[-300:]: sys.exit("instrumented test fails")
-good = set()
+good = set(); gap.multipath(0, 0)     # built once, before the threads (capstone is not thread-safe)
 def cov(f):
     n = os.path.basename(f)[:-2]
     if not os.path.exists(f"{B}/{n}.gcda"): return set()

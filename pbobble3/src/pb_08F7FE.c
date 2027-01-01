@@ -1,4 +1,4 @@
-/* partial 0x08F7FE: advance credit/continue step at A5+0x2FDC when A5+0x2FE0 is set, and draw prompt strings via 0x08F8FA (or sprites if ROM 0x1FFFFE == 1). */
+/* ROM 0x08F7FE: advance credit/continue step at A5+0x2FDC when A5+0x2FE0 is set, and draw prompt strings via 0x08F8FA (or sprites if ROM 0x1FFFFE == 1). */
 #include "pb_auto.h"
 
 /* ROM 0x08F8FA: iterate null-terminated string pointer list at A0, calling Pb_08A8A8 and stepping Y (D1) by 0x10. */
@@ -26,6 +26,7 @@ static int sub_08F8FA(const f3mem_t *m, f3regs_t *r)
     }
 }
 
+/* DATA 0x08F87A-0x08F8A1: 10-entry sprite pointer table for region == 1 */
 int Pb_08F7FE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
@@ -37,42 +38,40 @@ int Pb_08F7FE(const f3mem_t *m, f3regs_t *r)
         idx = (uint16_t)(rd16(m, a5 + 0x2FDCu) + 1u);   /* 0x08F808 addq.w #$1, $2fdc(a5) */
         wr16(m, a5 + 0x2FDCu, idx);
         if ((int16_t)idx >= 0x000A) {                   /* 0x08F80C..0x08F812 cmpi.w #$a, $2fdc(a5) ; blt.b $8f81a */
-            /* 0x08F814 (no capture reaches it yet, not counted) */
-            wr16(m, a5 + 0x2FDCu, 0x0009u);
+            wr16(m, a5 + 0x2FDCu, 0x0009u);             /* 0x08F814 move.w #$9, $2fdc(a5) */
         }
     }
 
     if (rd16(m, 0x001FFFFEu) == 1u) {                   /* 0x08F81A..0x08F822 cmpi.w #$1, $1ffffe.l ; bne.w $8f8a2 */
-        /* 0x08F826 (no capture reaches it yet, not counted) */
-        push_word(m, r, 0x0000u);
-        push_word(m, r, 0x014Bu);
-        push_word(m, r, 0x0018u);
-        push_word(m, r, 0x00CCu);
-        push_word(m, r, 0x0000u);
-        push_long(m, r, 0x00014B60u);
-        push_long(m, r, 0x0008F846u);
+        push_word(m, r, 0x0000u);                       /* 0x08F826 move.w #$0, -(a7) */
+        push_word(m, r, 0x014Bu);                       /* 0x08F82A move.w #$14b, -(a7) */
+        push_word(m, r, 0x0018u);                       /* 0x08F82E move.w #$18, -(a7) */
+        push_word(m, r, 0x00CCu);                       /* 0x08F832 move.w #$cc, -(a7) */
+        push_word(m, r, 0x0000u);                       /* 0x08F836 move.w #$0, -(a7) */
+        push_long(m, r, 0x00014B60u);                   /* 0x08F83A move.l #$14b60, -(a7) */
+        push_long(m, r, 0x0008F846u);                   /* 0x08F840 jsr $2a70.l */
         if (Pb_002A70(m, r) != 0) {
             return -1;
         }
-        r->a[7] += 14u;
-        r->a[0] = 0x0008F87Au;
-        idx = rd16(m, a5 + 0x2FDCu);
-        ptr = rd32(m, 0x0008F87Au + (uint32_t)((int16_t)idx * 4));
+        r->a[7] += 14u;                                 /* 0x08F846 lea.l $e(a7), a7 */
+        r->a[0] = 0x0008F87Au;                          /* 0x08F84A lea.l $8f87a(pc), a0 */
+        idx = rd16(m, a5 + 0x2FDCu);                    /* 0x08F84E move.w $2fdc(a5), d0 */
+        ptr = rd32(m, 0x0008F87Au + (uint32_t)((int16_t)idx * 4)); /* 0x08F852 move.l (a0, d0.w * 4), d0 */
         r->d[0] = ptr;
-        if (ptr != 0u) {
-            push_word(m, r, 0x0000u);
-            push_word(m, r, 0x014Bu);
-            push_word(m, r, 0x0038u);
-            push_word(m, r, 0x00A4u);
-            push_word(m, r, 0x0000u);
-            push_long(m, r, ptr);
-            push_long(m, r, 0x0008F874u);
+        if (ptr != 0u) {                                /* 0x08F856 beq.b $8f878 */
+            push_word(m, r, 0x0000u);                   /* 0x08F858 move.w #$0, -(a7) */
+            push_word(m, r, 0x014Bu);                   /* 0x08F85C move.w #$14b, -(a7) */
+            push_word(m, r, 0x0038u);                   /* 0x08F860 move.w #$38, -(a7) */
+            push_word(m, r, 0x00A4u);                   /* 0x08F864 move.w #$a4, -(a7) */
+            push_word(m, r, 0x0000u);                   /* 0x08F868 move.w #$0, -(a7) */
+            push_long(m, r, ptr);                       /* 0x08F86C move.l d0, -(a7) */
+            push_long(m, r, 0x0008F874u);               /* 0x08F86E jsr $2a70.l */
             if (Pb_002A70(m, r) != 0) {
                 return -1;
             }
-            r->a[7] += 14u;
+            r->a[7] += 14u;                             /* 0x08F874 lea.l $e(a7), a7 */
         }
-        r->a[7] += 4u;
+        r->a[7] += 4u;                                  /* 0x08F878 rts */
         return 0;
     }
 

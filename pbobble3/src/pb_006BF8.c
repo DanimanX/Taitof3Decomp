@@ -1,4 +1,4 @@
-/* ROM 0x006BF8: UNVERIFIED (in unver_ok.tsv; 0x006BF8 starts mid-routine inside 0x006BDC..0x006C32 after 8 bytes of stack args, so 0x006C02 lea $a(a7),a7 pops the return address; inj.py gives 0 pairs): service-mode test submenu loop yielding via trap #$5. */
+/* ROM 0x006BF8: service-mode test submenu loop (0x006BDC..0x006C32) yielding via trap #$5. */
 #include "pb_auto.h"
 
 int Pb_006BF8(const f3mem_t *m, f3regs_t *r)
@@ -53,6 +53,10 @@ L_006BF8:
         r->a[7] += 4u;                              /* Pb_006DAA returned via 0x006E5A rts */
     } else if (r->pc == 0x00006DE6u || r->pc == 0x00006E58u) {
         uint32_t sp = r->a[7];
+        if (r->pc == 0x00006DE6u) {
+            /* Pb_006DAA does not update CCR (0x006DCC add.w clears X; 0x006DE2 clr.w sets Z=1, N=V=C=0). */
+            r->sr = (r->sr & 0xFFE0u) | 0x0004u;
+        }
         wr16(m, sp - 2u, 0x0094u);
         wr32(m, sp - 6u, r->pc + 2u);
         wr16(m, sp - 8u, r->sr);

@@ -144,18 +144,35 @@ L_0079A2:
 
     r->a[7] += 0x14u;                               /* 0x0079C2 lea.l $14(a7), a7 */
 
-    {                                               /* 0x0079C6..0x007A00 check inputs 407951/55/59/5D/61 */
-        static const uint32_t k_in[5] = {
-            0x00407951u, 0x00407955u, 0x00407959u, 0x0040795Du, 0x00407961u
-        };
+    {
         int any = 0;
-        int i;
-        for (i = 0; i < 5; i++) {
-            uint8_t b = rd8(m, k_in[i]);
-            r->d[0] = (r->d[0] & 0xFFFFFF00u) | b;
-            if (b != 0u) {
+        d0 = (r->d[0] & 0xFFFFFF00u) | rd8(m, 0x00407951u); /* 0x0079C6 move.b $407951.l, d0 */
+        r->d[0] = d0;                                       /* 0x0079CC andi.b #$ff, d0 */
+        if ((d0 & 0xFFu) != 0u) {                           /* 0x0079D0 bne.b $7a04 */
+            any = 1;
+        } else {
+            d0 = (d0 & 0xFFFFFF00u) | rd8(m, 0x00407955u);  /* 0x0079D2 move.b $407955.l, d0 */
+            r->d[0] = d0;                                   /* 0x0079D8 andi.b #$ff, d0 */
+            if ((d0 & 0xFFu) != 0u) {                       /* 0x0079DC bne.b $7a04 */
                 any = 1;
-                break;
+            } else {
+                d0 = (d0 & 0xFFFFFF00u) | rd8(m, 0x00407959u); /* 0x0079DE move.b $407959.l, d0 */
+                r->d[0] = d0;                                  /* 0x0079E4 andi.b #$ff, d0 */
+                if ((d0 & 0xFFu) != 0u) {                      /* 0x0079E8 bne.b $7a04 */
+                    any = 1;
+                } else {
+                    d0 = (d0 & 0xFFFFFF00u) | rd8(m, 0x0040795Du); /* 0x0079EA move.b $40795d.l, d0 */
+                    r->d[0] = d0;                                  /* 0x0079F0 andi.b #$ff, d0 */
+                    if ((d0 & 0xFFu) != 0u) {                      /* 0x0079F4 bne.b $7a04 */
+                        any = 1;
+                    } else {
+                        d0 = (d0 & 0xFFFFFF00u) | rd8(m, 0x00407961u); /* 0x0079F6 move.b $407961.l, d0 */
+                        r->d[0] = d0;                                  /* 0x0079FC andi.b #$ff, d0 */
+                        if ((d0 & 0xFFu) != 0u) {                      /* 0x007A00 beq.w $7a7a */
+                            any = 1;
+                        }
+                    }
+                }
             }
         }
         if (any) {                                  /* 0x007A04..0x007A78 */
@@ -187,15 +204,17 @@ L_0079A2:
                     r->d[0] = d0;
                     r->d[5] = ((d0 & 0xFFu) != 0u) ? 4u : 0xFFFFFFFFu;
                     break;
-                case 0x00007A62u:                   /* 0x007A62..0x007A78 */
-                    d0 = (r->d[0] & 0xFFFFFF00u) | (rd8(m, 0x00407955u) & 0x80u);
+                case 0x00007A62u:
+                    d0 = (r->d[0] & 0xFFFFFF00u) | rd8(m, 0x00407955u); /* 0x007A62 move.b $407955.l, d0 */
+                    d0 = (d0 & 0xFFFFFF00u) | (d0 & 0x80u);             /* 0x007A68 andi.b #$80, d0 */
                     r->d[0] = d0;
-                    if ((d0 & 0xFFu) != 0u) {
-                        r->d[5] = 5u;               /* 0x007A6E moveq #$5, d5 */
-                        push_long(m, r, 0x00007A76u); /* 0x007A70 jsr $5830.l */
+                    if ((d0 & 0xFFu) != 0u) {                           /* 0x007A6C beq.b $7a78 */
+                        r->d[5] = 5u;                                   /* 0x007A6E moveq #$5, d5 */
+                        push_long(m, r, 0x00007A76u);                   /* 0x007A70 jsr $5830.l */
                         if ((rc = Pb_005830(m, r)) < 0) return rc;
+                        goto L_007A7A;                                  /* 0x007A76 bra.b $7a7a */
                     } else {
-                        r->d[5] = 0xFFFFFFFFu;      /* 0x007A78 moveq #$ff, d5 */
+                        r->d[5] = 0xFFFFFFFFu;                          /* 0x007A78 moveq #$ff, d5 */
                     }
                     break;
                 default:
@@ -205,6 +224,7 @@ L_0079A2:
         }
     }
 
+L_007A7A:
     if ((r->d[5] & 0xFFu) == 5u) {                  /* 0x007A7A..0x007A7E cmpi.b #$5, d5 ; beq.w $7cdc */
         static const sw_item_t k_block2[] = {
             { 8u, 0x0186u, 0x0003178Fu, 0x0001u, 6u, 0u, 0x00007CDCu }, /* 0x007CDC..0x007CF7 */

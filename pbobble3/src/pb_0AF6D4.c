@@ -68,7 +68,7 @@ int Pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
     }
 
     s56 = rd8(m, a0 + 0x56u);                       /* 0x0AF6FA..0x0AF6FC */
-    a1 = rd32(m, 0x000AF83Au + (uint32_t)s56 * 4u); /* 0x0AF700 */
+    a1 = rd32(m, 0x000AF83Au + (uint32_t)s56 * 4u); /* 0x0AF700 ; 0x0AF706 nop */
     d1w = rd16(m, a1);                              /* 0x0AF708 */
     a1 += 4u;                                       /* 0x0AF70A */
     for (;;) {
@@ -76,7 +76,7 @@ int Pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
         if (d0w < d1w) {                            /* 0x0AF716..0x0AF718 */
             break;
         }
-        wr8(m, a0 + 0xC4u, 0u);                     /* 0x0AF71A */
+        wr8(m, a0 + 0xC4u, 0u);                     /* 0x0AF71A ; 0x0AF71E bra.b $af710 */
     }
     a1 = rd32(m, a1 + (uint32_t)d0w * 4u);          /* 0x0AF720 */
     r->a[1] = a1;
@@ -84,11 +84,11 @@ int Pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
     d0w = rd16(m, a0 + 0xC0u);                      /* 0x0AF724 */
     d1w = rd16(m, a0 + 0xC2u);                      /* 0x0AF728 */
     d5w = (uint16_t)rd8(m, a0 + 0x56u);             /* 0x0AF72C..0x0AF72E */
-    a2 = rd32(m, 0x000AF90Cu + (uint32_t)d5w * 4u); /* 0x0AF732 */
+    a2 = rd32(m, 0x000AF90Cu + (uint32_t)d5w * 4u); /* 0x0AF732 ; 0x0AF738 nop */
 
     if ((rd8(m, 0x0041F83Eu) & 0x80u) == 0u) {      /* 0x0AF73A..0x0AF742 */
         r->d[3] = (r->d[3] & 0xFFFFFF00u) | 1u;     /* 0x0AF744 */
-        d0w = (uint16_t)(d0w + rd16(m, a2));        /* 0x0AF748 */
+        d0w = (uint16_t)(d0w + rd16(m, a2));        /* 0x0AF748 ; 0x0AF74A bra.b $af752 */
     } else {
         r->d[3] &= 0xFFFFFF00u;                     /* 0x0AF74C */
         d0w = (uint16_t)(d0w + rd16(m, a2 + 2u));   /* 0x0AF74E */
@@ -99,12 +99,25 @@ int Pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
 
     s56 = rd8(m, a0 + 0x56u);
     s58 = rd8(m, a0 + 0x58u);
-    if ((s56 == 5u && s58 == 0u) ||
-        (s56 >= 2u && s56 < 7u && s58 >= 0x0Fu && s58 < 0x1Fu)) { /* 0x0AF75A..0x0AF78A */
-        if ((rd8(m, 0x0041F841u) & 0x10u) != 0u) {  /* 0x0AF78C..0x0AF794 */
-            d0w = (uint16_t)(d0w + 8u);             /* 0x0AF796 */
+    if (s56 == 5u) {                                /* 0x0AF75A cmpi.b #$5, $56(a0) ; 0x0AF760 bne.b $af76c */
+        if (s58 == 0u) {                            /* 0x0AF762 cmpi.b #$0, $58(a0) ; 0x0AF768 beq.b $af78c */
+            goto L_0AF78C;
+        }
+        goto L_0AF79A;                              /* 0x0AF76A bra.b $af79a */
+    }
+    if (s56 >= 2u) {                                /* 0x0AF76C cmpi.b #$2, $56(a0) ; 0x0AF772 bcs.b $af79a */
+        if (s56 < 7u) {                             /* 0x0AF774 cmpi.b #$7, $56(a0) ; 0x0AF77A bcc.b $af79a */
+            if (s58 >= 0x0Fu) {                     /* 0x0AF77C cmpi.b #$f, $58(a0) ; 0x0AF782 bcs.b $af79a */
+                if (s58 < 0x1Fu) {                  /* 0x0AF784 cmpi.b #$1f, $58(a0) ; 0x0AF78A bcc.b $af79a */
+L_0AF78C:
+                    if ((rd8(m, 0x0041F841u) & 0x10u) != 0u) { /* 0x0AF78C..0x0AF794 */
+                        d0w = (uint16_t)(d0w + 8u); /* 0x0AF796 */
+                    }
+                }
+            }
         }
     }
+L_0AF79A:
 
     if (s56 == 9u && s58 < 4u) {                    /* 0x0AF79A..0x0AF7A8 */
         /* skip offset table, go to 0AF824 */
@@ -131,9 +144,9 @@ int Pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
         }
         d5w = (uint16_t)rd8(m, a0 + 0xC7u);         /* 0x0AF7E0..0x0AF7E2 */
         if ((rd8(m, 0x0041F83Eu) & 0x80u) == 0u) {  /* 0x0AF7E6..0x0AF7EE */
-            d0w = (uint16_t)(d0w + d5w);            /* 0x0AF7F0 */
+            d0w = (uint16_t)(d0w + d5w);            /* 0x0AF7F0 ; 0x0AF7F2 bra.w $af824 */
         } else {
-            d0w = (uint16_t)(d0w - d5w);            /* 0x0AF7F6 */
+            d0w = (uint16_t)(d0w - d5w);            /* 0x0AF7F6 ; 0x0AF7F8 bra.w $af824 */
         }
     } else {
         d5w = rd16(m, a2);                          /* 0x0AF7FC */
@@ -145,7 +158,7 @@ int Pb_0AF6D4(const f3mem_t *m, f3regs_t *r)
                 if (d4w < d5w) {                    /* 0x0AF808..0x0AF80A */
                     break;
                 }
-                wr8(m, a0 + 0xC6u, 0u);             /* 0x0AF80C */
+                wr8(m, a0 + 0xC6u, 0u);             /* 0x0AF80C ; 0x0AF810 bra.b $af802 */
             }
             r->d[4] = (uint32_t)d4w;
             wr8(m, a0 + 0xC7u, 0u);                 /* 0x0AF812 */

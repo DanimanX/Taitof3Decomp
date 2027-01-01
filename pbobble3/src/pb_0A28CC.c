@@ -595,20 +595,26 @@ L_0A2966:
         wr8(m, 0x00407B90u, 0u);                    /* 0x0A297C */
         goto run_frame;                             /* 0x0A2982 bra.w $a2b0c */
     } else {
-        uint8_t st = rd8(m, 0x0041F85Eu);           /* 0x0A2996..0x0A29DE */
+        uint8_t st = rd8(m, 0x0041F85Eu);           /* 0x0A2996 cmpi.b #$3, $41f85e.l */
         int fast = 0;
 
-        if (st == 3u) {
-            if ((rd8(m, 0x00407955u) & 0x10u) != 0u || (rd8(m, 0x00407959u) & 0x10u) != 0u) {
+        if (st == 3u) {                             /* 0x0A299E beq.b $a29cc */
+            if ((rd8(m, 0x00407955u) & 0x10u) != 0u) { /* 0x0A29CC btst.b #$4, $407955.l ; 0x0A29D4 bne.b $a29ec */
+                fast = 1;
+            } else if ((rd8(m, 0x00407959u) & 0x10u) != 0u) { /* 0x0A29D6 btst.b #$4, $407959.l ; 0x0A29DE bne.b $a29ec */
                 fast = 1;
             }
-        } else if (st == 1u) {
-            if ((rd8(m, 0x00407955u) & 0x10u) != 0u) {
+        } else if (st == 1u) {                      /* 0x0A29A0 cmpi.b #$1, $41f85e.l ; 0x0A29A8 bne.b $a29b6 */
+            if ((rd8(m, 0x00407955u) & 0x10u) != 0u) { /* 0x0A29AA btst.b #$4, $407955.l ; 0x0A29B2 bne.b $a29ec */
                 fast = 1;
+            } else {
+                fast = 0;                           /* 0x0A29B4 bra.b $a29e0 */
             }
-        } else if (st == 2u) {
-            if ((rd8(m, 0x00407959u) & 0x10u) != 0u) {
+        } else if (st == 2u) {                      /* 0x0A29B6 cmpi.b #$2, $41f85e.l ; 0x0A29BE bne.b $a29e0 */
+            if ((rd8(m, 0x00407959u) & 0x10u) != 0u) { /* 0x0A29C0 btst.b #$4, $407959.l ; 0x0A29C8 bne.b $a29ec */
                 fast = 1;
+            } else {
+                fast = 0;                           /* 0x0A29CA bra.b $a29e0 */
             }
         }
 

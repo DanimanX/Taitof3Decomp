@@ -114,8 +114,16 @@ int Pb_0B3B1E(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a0 = r->a[0];
     uint32_t a2;
-    uint16_t d4w;
+    uint16_t d4w = (uint16_t)r->d[4];
     int rc;
+
+    /* Dead-code entry behind btst #$0, $5.w (ROM 0x000005 is 0x00, so Z=1 always). */
+    switch (r->pc) {
+    case 0x000B3B48u:
+        goto L_0B3B48;
+    default:
+        break;
+    }
 
     push_long(m, r, 0x000B3B22u);                   /* 0x0B3B1E bsr.w $b4cde */
     rc = Pb_0B4CDE(m, r);
@@ -128,11 +136,22 @@ int Pb_0B3B1E(const f3mem_t *m, f3regs_t *r)
     d4w = 0u;                                       /* 0x0B3B32 clr.w d4 */
     r->d[4] = set_word(r->d[4], d4w);
 
-    if ((rd8(m, 0x0041F838u) & 0x02u) == 0u) {      /* 0x0B3B34..0x0B3B52 */
-        a2 = ((rd8(m, 5u) & 0x01u) == 0u) ? 0x000B3BE8u : 0x000B3BD0u;
-    } else {
-        a2 = ((rd8(m, 5u) & 0x01u) == 0u) ? 0x000B3BD0u : 0x000B3BE8u;
+    if ((rd8(m, 0x0041F838u) & 0x02u) == 0u) {      /* 0x0B3B34 btst.b #$1, $41f838.l ; 0x0B3B3C bne.b $b3b4c */
+        if ((rd8(m, 5u) & 0x01u) == 0u) {           /* 0x0B3B3E btst.b #$0, $5.w ; 0x0B3B44 beq.w $b3b56 */
+            a2 = 0x000B3BE8u;                       /* 0x0B3B56 lea.l $b3be8.l, a2 */
+            goto L_0B3B66;                          /* 0x0B3B5C bra.w $b3b66 */
+        }
+L_0B3B48:
+        a2 = 0x000B3BD0u;                           /* 0x0B3B48 bra.w $b3b60 (dead in ROM; 0x5 is 0) */
+        goto L_0B3B60;
     }
+    if ((rd8(m, 5u) & 0x01u) == 0u) {               /* 0x0B3B4C btst.b #$0, $5.w ; 0x0B3B52 beq.w $b3b60 */
+L_0B3B60:
+        a2 = 0x000B3BD0u;                           /* 0x0B3B60 lea.l $b3bd0.l, a2 */
+    } else {
+        a2 = 0x000B3BE8u;
+    }
+L_0B3B66:
     r->a[2] = a2;
 
     for (;;) {
@@ -149,7 +168,17 @@ int Pb_0B3B1E(const f3mem_t *m, f3regs_t *r)
         r->d[0] = (r->d[0] & 0xFFFFFF00u) | col_b;
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | row_b;
 
-        if (row_b < 0x0Eu && (int8_t)col_b >= 0 && col_b < rd8(m, 0x0041F828u)) { /* 0x0B3B72..0x0B3B8E */
+        if (row_b >= 0x0Eu) {                       /* 0x0B3B72 cmpi.b #$e, d1 ; 0x0B3B76 bcc.w $b3bc0 */
+            goto L_0B3BC0;
+        }
+        /* 0x0B3B7A cmpi.b #$0, d1 ; 0x0B3B7E bcs.w $b3bc0 (unsigned < 0, never branches) */
+        if ((int8_t)col_b < 0) {                    /* 0x0B3B82 tst.b d0 ; 0x0B3B84 bmi.w $b3bc0 */
+            goto L_0B3BC0;
+        }
+        if (col_b >= rd8(m, 0x0041F828u)) {         /* 0x0B3B88 cmp.b $41f828.l, d0 ; 0x0B3B8E bcc.w $b3bc0 */
+            goto L_0B3BC0;
+        }
+        {
             uint32_t d2_sp = r->a[7] - 4u;          /* 0x0B3B92 movem.l d2, -(a7) */
             r->a[7] = d2_sp;
             wr32(m, d2_sp, r->d[2]);
@@ -180,11 +209,13 @@ int Pb_0B3B1E(const f3mem_t *m, f3regs_t *r)
                 r->d[0] = rd32(m, loop_sp + 0u);    /* 0x0B3BBA movem.l (a7)+, d0-d1/a2 */
                 r->d[1] = rd32(m, loop_sp + 4u);
                 r->a[2] = rd32(m, loop_sp + 8u);
+                r->pc = rd32(m, loop_sp + 12u);
                 r->a[7] = loop_sp + 12u + 4u;       /* 0x0B3BBE rts */
                 return 0;
             }
         }
 
+L_0B3BC0:
         r->d[0] = rd32(m, loop_sp + 0u);            /* 0x0B3BC0 movem.l (a7)+, d0-d1/a2 */
         r->d[1] = rd32(m, loop_sp + 4u);
         r->a[2] = rd32(m, loop_sp + 8u);
@@ -197,6 +228,7 @@ int Pb_0B3B1E(const f3mem_t *m, f3regs_t *r)
         }
     }
 
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                                  /* 0x0B3BCE rts */
     return 0;
 }

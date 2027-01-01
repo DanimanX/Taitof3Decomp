@@ -245,7 +245,7 @@ static int helper_0026C2(const f3mem_t *m, f3regs_t *r)
     if (helper_0026FE(m, r) < 0) {
         return -1;
     }
-    if (((r->d[3] >> bit) & 1u) != 0u) {
+    if (((r->d[3] >> bit) & 1u) != 0u) {        /* 0x0026C6 btst.l d2,d3 ; 0x0026C8 beq.b $26fc */
         wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) + 1u));
         push_long(m, r, 0x000026D4u);
         helper_002374(m, r);
@@ -282,13 +282,13 @@ static void helper_002716(const f3mem_t *m, f3regs_t *r)
 
     wr8(m, a0 + 2u, cnt);
     d0 = (uint8_t)(cnt - 5u);                   /* 0x00271A..0x00271E move.b 2(a0),d0; subq.b #5,d0 */
-    if ((int8_t)cnt < 5 && (int8_t)cnt >= (int8_t)-123) { /* bge $2726: 68k N^V == 0 */
-        wr8(m, a4, (uint8_t)(rd8(m, a4) | (1u << bit))); /* 0x002722 bset.b d1,(a4) */
+    if ((int8_t)cnt < 5 && (int8_t)cnt >= (int8_t)-123) { /* 0x002720 bge.b $2726 (68k N^V == 0) */
+        wr8(m, a4, (uint8_t)(rd8(m, a4) | (1u << bit))); /* 0x002722 bset.b d1,(a4) ; 0x002724 bra.b $2736 */
     } else {
         uint8_t d0b = (uint8_t)(d0 - 5u);       /* 0x002726 subq.b #5,d0 */
         d0 = d0b;
-        if ((int8_t)cnt >= 5 && (int8_t)cnt < 10) { /* bge $272e when >= 10 */
-            wr8(m, a4, (uint8_t)(rd8(m, a4) & ~(1u << bit))); /* 0x00272A bclr.b d1,(a4) */
+        if ((int8_t)cnt >= 5 && (int8_t)cnt < 10) { /* 0x002728 bge.b $272e */
+            wr8(m, a4, (uint8_t)(rd8(m, a4) & ~(1u << bit))); /* 0x00272A bclr.b d1,(a4) ; 0x00272C bra.b $2736 */
         } else {
             wr8(m, a0 + 2u, 0u);                /* 0x00272E clr.b 2(a0) */
             wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) - 1u)); /* 0x002732 subq.b #1,1(a0) */
@@ -302,12 +302,14 @@ int Pb_0025EE(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
 
-    if (rd8(m, a5 - 0x0697u) != 0u) {           /* 0x0025EE tst.b -$697(a5) */
-        if ((rd8(m, a5 - 0x06B0u) & 1u) != 0u) { /* 0x0025F4 btst #0,-$6b0(a5); bne $274e */
-            return -1;                          /* 0x274E tilt error halt (no capture reaches it yet, not counted) */
+    if (rd8(m, a5 - 0x0697u) != 0u) {           /* 0x0025EE tst.b -$697(a5) ; 0x0025F2 beq.b $2608 */
+        if ((rd8(m, a5 - 0x06B0u) & 1u) != 0u) { /* 0x0025F4 btst #0,-$6b0(a5) ; 0x0025FA bne.w $274e */
+            r->pc = 0x0000274Eu;
+            return 0;
         }
-        if (rd16(m, a5 - 0x2420u) > 9u) {       /* 0x0025FE cmpi.w #9,-$2420(a5); bhi $2738 */
-            return -1;                          /* 0x2738 coin error halt (no capture reaches it yet, not counted) */
+        if (rd16(m, a5 - 0x2420u) > 9u) {       /* 0x0025FE cmpi.w #9,-$2420(a5) ; 0x002604 bhi.w $2738 */
+            r->pc = 0x00002738u;
+            return 0;
         }
     }
 
@@ -347,16 +349,17 @@ int Pb_0025EE(const f3mem_t *m, f3regs_t *r)
         helper_00238A(m, r);
     }
 
-    if (rd8(m, a5 - 0x0697u) != 0u) {           /* 0x002662 tst.b -$697(a5) */
+    if (rd8(m, a5 - 0x0697u) != 0u) {           /* 0x002662 tst.b -$697(a5) ; 0x002666 beq.w $2696 */
         r->a[0] = a5 - 0x241Au;                 /* 0x00266A lea -$241a(a5),a0 */
-        if (rd8(m, r->a[0] + 1u) != 0u) {       /* 0x00266E tst.b 1(a0) */
+        if (rd8(m, r->a[0] + 1u) != 0u) {       /* 0x00266E tst.b 1(a0) ; 0x002672 beq.b $267e */
             r->a[4] = a5 - 0x069Cu;             /* 0x002674 lea -$69c(a5),a4 */
             r->d[1] = 2u;                       /* 0x002678 moveq #2,d1 */
             push_long(m, r, 0x0000267Eu);       /* 0x00267A bsr.w $2716 */
             helper_002716(m, r);
         }
         r->a[0] = a5 - 0x2416u;                 /* 0x00267E lea -$2416(a5),a0 */
-        if (rd8(m, r->a[0] + 1u) != 0u) {       /* 0x002682 tst.b 1(a0) */
+        if (rd8(m, r->a[0] + 1u) != 0u) {       /* 0x002682 tst.b 1(a0) ; 0x002686 beq.b $2696 */
+            r->a[0] = a5 - 0x2416u;             /* 0x002688 lea -$2416(a5),a0 */
             r->a[4] = a5 - 0x069Cu;             /* 0x00268C lea -$69c(a5),a4 */
             r->d[1] = 3u;                       /* 0x002690 moveq #3,d1 */
             push_long(m, r, 0x00002696u);       /* 0x002692 bsr.w $2716 */
@@ -364,16 +367,18 @@ int Pb_0025EE(const f3mem_t *m, f3regs_t *r)
         }
     }
 
-    if (rd8(m, a5 - 0x0697u) != 0u) {           /* 0x002696 tst.b -$697(a5) */
+    if (rd8(m, a5 - 0x0697u) != 0u) {           /* 0x002696 tst.b -$697(a5) ; 0x00269A beq.w $26c0 */
         uint8_t lockout = rd8(m, a5 - 0x069Cu);
         if (rd16(m, a5 - 0x2420u) >= 9u) {      /* 0x00269E..0x0026A4 bcs $26b4 */
-            lockout &= (uint8_t)~3u;            /* 0x0026A6..0x0026AC bclr #0/#1 */
+            lockout &= (uint8_t)~3u;            /* 0x0026A6 bclr #0,-$69c(a5) ; 0x0026AC bclr #1,-$69c(a5) */
+            wr8(m, a5 - 0x069Cu, lockout);      /* 0x0026B2 bra.b $26c0 */
         } else {
             lockout |= 3u;                      /* 0x0026B4..0x0026BA bset #0/#1 */
+            wr8(m, a5 - 0x069Cu, lockout);
         }
-        wr8(m, a5 - 0x069Cu, lockout);
     }
 
+    r->pc = rd32(m, r->a[7]);
     r->a[7] += 4u;                              /* 0x0026C0 rts */
     return 0;
 }

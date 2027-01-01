@@ -4,6 +4,9 @@
 0017C4	flip	full
 002558	d2	seg
 002558	dip	seg
+0025EE	halt	seg
+0025EE	halt2	seg
+0025EE	paths	full
 004CA2	paths	seg
 004CF4	paths	seg
 004DE2	paths	seg
@@ -11,6 +14,7 @@
 005C30	all	seg
 005E8E	init	full
 006388	main	seg
+006BF8	segs	seg
 006EB4	branches	seg
 0070E0	gauge	seg
 007962	d5to5	seg
@@ -41,6 +45,8 @@
 04C540	seg1	seg
 04C5C2	seg1	seg
 04CD40	segs	seg
+04CE7A	seg1	seg
+04CE7A	seg2	seg
 04CF26	p12	seg
 04CF26	p3	seg
 04CF9C	paths	seg
@@ -62,6 +68,7 @@
 05111A	segs	seg
 0511C6	segs	seg
 051378	segs	seg
+051436	segs	seg
 052C70	seg1	seg
 052E00	branches	full
 052F50	branches	full
@@ -73,9 +80,11 @@
 056EEA	segs	seg
 057E94	branches	full
 0585B6	segs	seg
+0586F0	loop	seg
 05872C	seg1	seg
 05872C	seg2	seg
 05882C	allsegs	seg
+058C5A	main	full
 058CE6	entry	full
 058F2E	segs	seg
 059DEC	entry	full
@@ -93,6 +102,7 @@
 05EA72	segs	seg
 05EDAE	segs	seg
 05F07C	segs	seg
+05FD8E	segs	seg
 06084C	paths	seg
 0632AC	mid	seg
 06380C	init	seg
@@ -103,9 +113,13 @@
 063C98	deadops	seg
 06416E	branches	full
 064376	dead	full
+0644D6	seg1	seg
+0644D6	seg2	seg
 064564	segs	seg
 064600	paths	seg
 0646E0	allsegs	seg
+064A6A	seg1	seg
+064A6A	seg2	seg
 064B4E	seg1	seg
 064B4E	seg2a	seg
 064B4E	seg2b	seg
@@ -126,6 +140,7 @@
 066964	seg1	seg
 066964	seg2	seg
 0669B6	paths	seg
+06734A	paths	seg
 0673E8	paths	seg
 06743A	paths	seg
 067528	all	seg
@@ -155,7 +170,9 @@
 089FC8	display	full
 08A10A	branches	full
 08A1AC	segs	seg
+08CA8C	branches	full
 08D306	loop	full
+08D7C0	branches	full
 08DF70	segs	seg
 08E000	segs	seg
 08F7FE	clamp	full
@@ -163,6 +180,7 @@
 08FDE6	main	full
 0903AE	entry	full
 091954	paths	full
+0919B8	main	full
 091A06	main	seg
 091ACC	main	full
 091C42	entry	full
@@ -181,6 +199,7 @@
 092A70	paths	seg
 092C7C	main	full
 092F78	branches	seg
+093032	branches	full
 0931D4	branches	full
 0938B8	main	full
 093922	branches	full
@@ -222,6 +241,7 @@
 09AE68	entry	full
 09AF78	t1	full
 09B0C2	branches	full
+09B130	paths	full
 09B16E	branches	full
 09B1D8	paths	full
 09B21E	paths	full
@@ -246,6 +266,7 @@
 09C8E8	main	full
 09CCF6	main	full
 09CF7A	branches	full
+09D062	paths	full
 09D09E	paths	seg
 09D0DC	paths	seg
 09D11C	branches	seg
@@ -269,13 +290,16 @@
 09DF98	entry	full
 09E0C6	paths	full
 09E10C	paths	full
+09E160	branches	full
 09E27C	main	full
 09E2DC	entry	full
 09E4AE	paths	full
 09E50C	branches	full
 09E5D2	main	full
+09E708	paths	full
 09E744	main	full
 09E790	paths	full
+09E7D6	branches	full
 09EA58	main	full
 09EC5C	paths	full
 09ECE6	branches	full
@@ -284,6 +308,7 @@
 09F062	branches	full
 09F0BE	branches	full
 09F45A	main	full
+09F49C	main	full
 09F4EE	main	full
 09F5C0	main	full
 09F62C	main	full
@@ -291,6 +316,7 @@
 09F6FC	branches	full
 09F772	main	full
 09F772	tail	seg
+09F7E0	paths	seg
 09F9E6	branches	seg
 09FA5E	main	full
 0A0190	draw	seg
@@ -360,6 +386,7 @@
 0A8FC4	branches	full
 0A8FC4	deadbra	seg
 0A9216	branches	full
+0A9F80	paths	full
 0AA012	branches	full
 0AA012	dead	seg
 0AA200	deadpaths	seg
@@ -429,7 +456,9 @@
 0B2B7E	branches	full
 0B2B7E	dead	seg
 0B342C	loop	full
+0B3816	parity2	full
 0B3816	paths	full
+0B3B1E	dead	seg
 0B4270	branches	full
 0B4302	dirs	full
 0B478A	branches	full

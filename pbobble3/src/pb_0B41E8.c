@@ -70,25 +70,35 @@ static int sub_0B1494(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* Probe one hex direction via sub_0B1494 and return the neighbor color byte in D1.b. */
+static uint8_t probe_neighbor(const f3mem_t *m, f3regs_t *r, uint8_t dir, uint32_t ret_pc)
+{
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | dir;
+    push_long(m, r, ret_pc);
+    sub_0B1494(m, r);
+    return (uint8_t)r->d[1];
+}
+
 int Pb_0B41E8(const f3mem_t *m, f3regs_t *r)
 {
-    static const uint8_t dirs[5] = { 1u, 3u, 0u, 4u, 5u };
-    static const uint32_t rets[5] = {
-        0x000B41F0u, 0x000B41FEu, 0x000B420Cu, 0x000B421Au, 0x000B4228u
-    };
     uint8_t mode, val;
     int set_flag;
-    int i;
 
-    for (i = 0; i < 5; i++) {                           /* 0x0B41E8..0x0B4228 */
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | dirs[i];
-        push_long(m, r, rets[i]);
-        sub_0B1494(m, r);
-        if (i < 4 && (uint8_t)r->d[1] == 0u) {
-            break;
-        }
+    if (probe_neighbor(m, r, 1u, 0x000B41F0u) == 0u) {  /* 0x0B41E8, 0x0B41EC, 0x0B41F0, 0x0B41F2 */
+        goto L_0B4346;
     }
+    if (probe_neighbor(m, r, 3u, 0x000B41FEu) == 0u) {  /* 0x0B41F6, 0x0B41FA, 0x0B41FE, 0x0B4200 */
+        goto L_0B4346;
+    }
+    if (probe_neighbor(m, r, 0u, 0x000B420Cu) == 0u) {  /* 0x0B4204, 0x0B4208, 0x0B420C, 0x0B420E */
+        goto L_0B4346;
+    }
+    if (probe_neighbor(m, r, 4u, 0x000B421Au) == 0u) {  /* 0x0B4212, 0x0B4216, 0x0B421A, 0x0B421C */
+        goto L_0B4346;
+    }
+    probe_neighbor(m, r, 5u, 0x000B4228u);              /* 0x0B4220, 0x0B4224, 0x0B4228 */
 
+L_0B4346:
     if ((rd8(m, r->a[2]) & 0x80u) != 0u) {              /* 0x0B4346..0x0B434A (no capture reaches it yet, not counted) */
         return -1;
     }

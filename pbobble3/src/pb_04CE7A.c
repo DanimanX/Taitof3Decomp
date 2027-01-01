@@ -1,15 +1,20 @@
-/* ROM 0x04CE7A: UNVERIFIED (in unver_ok.tsv; inj.py gives 0 pairs because 0x12D770 holds ROM data, not code): accumulate A5+0x2F1E into A5+0x2F1A and push frame/position args to call 0x12D770. */
+/* ROM 0x04CE7A: accumulate A5+0x2F1E into A5+0x2F1A and push frame/position args to call 0x12D770 (dead code; 0x12D770 holds ROM data, not code). */
 #include "pb_auto.h"
 
 int Pb_04CE7A(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a5 = r->a[5];
-    uint32_t sp = r->a[7];
-    uint32_t save_sp = sp - 4u;
+    int seg = 1;
     uint32_t d0;
 
-    r->a[7] = save_sp;                              /* 0x04CE7A movem.l d0, -(a7) */
-    wr32(m, save_sp, r->d[0]);
+    switch (r->pc) {
+    case 0x0004CE7Au: goto L_04CE7A;
+    case 0x0004CEAAu: goto L_04CEAA;
+    default: seg = 0; break;
+    }
+
+L_04CE7A:
+    push_long(m, r, r->d[0]);                       /* 0x04CE7A movem.l d0, -(a7) */
 
     d0 = rd32(m, a5 + 0x2F1Eu);                     /* 0x04CE7E move.l $2f1e(a5), d0 */
     r->d[0] = d0;
@@ -26,8 +31,13 @@ int Pb_04CE7A(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012D770u;
     return 0;
 
+L_04CEAA:
     r->a[7] += 0x14u;                               /* 0x04CEAA lea.l $14(a7), a7 */
-    r->d[0] = rd32(m, save_sp);                     /* 0x04CEAE movem.l (a7)+, d0 */
-    r->a[7] = sp + 4u;                              /* 0x04CEB2 rts */
+    r->d[0] = rd32(m, r->a[7]);                     /* 0x04CEAE movem.l (a7)+, d0 */
+    r->a[7] += 4u;
+    if (seg) {
+        r->pc = rd32(m, r->a[7]);
+    }
+    r->a[7] += 4u;                                  /* 0x04CEB2 rts */
     return 0;
 }

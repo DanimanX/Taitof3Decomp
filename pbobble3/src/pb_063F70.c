@@ -1,4 +1,4 @@
-/* partial 0x063F70: initialize the 16-entry 0x100-byte object slot free-list stack at 0x401F54 (pointing to 0x401F94..0x402E94) and store head pointer at A5-0x60D0. */
+/* ROM 0x063F70: initialize the 16-entry 0x100-byte object slot free-list stack at 0x401F54 (pointing to 0x401F94..0x402E94) and store head pointer at A5-0x60D0. */
 #include "pb_auto.h"
 
 int Pb_063F70(const f3mem_t *m, f3regs_t *r)

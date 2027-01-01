@@ -1,4 +1,4 @@
-/* partial 0x08E64E: decrement frame countdown D7.w until -1, re-arming A5-0x3DA to 0x08E64E, then set A5-0x3F0 = 0xFF and advance A5-0x3DA to 0x08E660. */
+/* ROM 0x08E64E: decrement frame countdown D7.w until -1, re-arming A5-0x3DA to 0x08E64E, then set A5-0x3F0 = 0xFF and advance A5-0x3DA to 0x08E660. */
 #include "pb_auto.h"
 
 int Pb_08E64E(const f3mem_t *m, f3regs_t *r)
@@ -13,8 +13,8 @@ int Pb_08E64E(const f3mem_t *m, f3regs_t *r)
         return 0;
     }
 
-    wr8(m, a5 - 0x03F0u, 0xFFu);                        /* 0x08E652..0x08E65E (no capture reaches it yet, not counted) */
-    wr32(m, a5 - 0x03DAu, 0x0008E660u);
-    r->a[7] += 4u;
+    wr8(m, a5 - 0x03F0u, 0xFFu);                        /* 0x08E652 st.b -$3f0(a5) */
+    wr32(m, a5 - 0x03DAu, 0x0008E660u);                 /* 0x08E656 move.l #$8e660, -$3da(a5) */
+    r->a[7] += 4u;                                      /* 0x08E65E rts */
     return 0;
 }

@@ -1,4 +1,4 @@
-/* ROM 0x007962: service-menu switch test setup/teardown wrapper (clears fix RAM, exits when 0x40794D bits 3..4 are set). */
+/* partial 0x007962: service-menu switch test setup/teardown wrapper (clears fix RAM, exits when 0x40794D bits 3..4 are set). */
 #include "pb_auto.h"
 
 int Pb_007962(const f3mem_t *m, f3regs_t *r)

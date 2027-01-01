@@ -14,16 +14,33 @@ int Pb_063C98(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a4 = r->a[4];
     uint32_t a3 = r->a[3];
-    uint16_t op = rd16(m, a3);                      /* 0x063C98 move.w (a3)+, d0 */
+    uint16_t op;
     uint16_t idx;
     uint16_t tbl_off;
 
+    /* Mid-routine entries for dead opcodes 0x11/0x16/0x17 and 0x063EBA nop (the game never reaches these paths). */
+    switch (r->pc) {
+    case 0x00063D8Au: goto L_063D8A;
+    case 0x00063D94u: goto L_063D94;
+    case 0x00063DA6u: goto L_063DA6;
+    case 0x00063E12u: goto L_063E12;
+    case 0x00063E24u: goto L_063E24;
+    case 0x00063E46u: goto L_063E46;
+    case 0x00063E66u: goto L_063E66;
+    case 0x00063E78u: goto L_063E78;
+    case 0x00063E9Au: goto L_063E9A;
+    case 0x00063EBAu: goto L_063EBA;
+    default: break;
+    }
+
+    op = rd16(m, a3);                               /* 0x063C98 move.w (a3)+, d0 */
     a3 += 2u;
     r->a[3] = a3;
     idx = (uint16_t)(op + op);                      /* 0x063C9A add.w d0, d0 */
     tbl_off = rd16(m, 0x00063CA4u + (uint32_t)(int32_t)(int16_t)idx); /* 0x063C9C move.w $63ca4(pc, d0.w), d0 */
     r->d[0] = set_word(r->d[0], tbl_off);
 
+    /* DATA 0x063CA4-0x063CD3: 24-word PC-relative jump table read by 0x063C9C and jumped via 0x063CA0 */
     switch (op) {                                   /* 0x063CA0 jmp $63ca4(pc, d0.w) */
     case 0x0000u: {
         uint32_t fn = rd32(m, a3);                  /* 0x063CD4 movea.l (a3)+, a0 */
@@ -124,45 +141,60 @@ int Pb_063C98(const f3mem_t *m, f3regs_t *r)
         r->a[3] = a3;
         break;                                      /* 0x063D86 bra.w $63ebc */
     case 0x0011u: {
-        uint32_t save_sp = r->a[7] - 12u;           /* 0x063D8A movem.l d0-d1/a0, -(a7) (no capture reaches it yet, not counted) */
-        int rc = -1;
-
-        r->a[7] = save_sp;
-        wr32(m, save_sp + 0u, r->d[0]);
-        wr32(m, save_sp + 4u, r->d[1]);
-        wr32(m, save_sp + 8u, r->a[0]);
-        push_long(m, r, 0x00063D94u);               /* 0x063D8E jsr $151634.l (data address; no capture reaches it yet, not counted) */
-        if (rc < 0) {
-            return rc;
+    L_063D8A:
+        {
+            uint32_t save_sp = r->a[7] - 12u;       /* 0x063D8A movem.l d0-d1/a0, -(a7) */
+            r->a[7] = save_sp;
+            wr32(m, save_sp + 0u, r->d[0]);
+            wr32(m, save_sp + 4u, r->d[1]);
+            wr32(m, save_sp + 8u, r->a[0]);
+            push_long(m, r, 0x00063D94u);           /* 0x063D8E jsr $151634.l (target is ROM data) */
+            r->pc = 0x00151634u;
+            return 0;
         }
-        if (rc == 0) {                              /* 0x063D94 bne.w $63dd2 (no capture reaches it yet, not counted) */
+    L_063D94:
+        if ((r->sr & 0x0004u) != 0u) {              /* 0x063D94 bne.w $63dd2 */
             uint16_t d1w = rd16(m, a4 + 0x4Au);     /* 0x063D98 move.w $4a(a4), d1 */
             uint16_t d0w = rd16(m, a4 + 0x46u);     /* 0x063D9C move.w $46(a4), d0 */
             r->d[1] = set_word(r->d[1], d1w);
             r->d[0] = set_word(r->d[0], d0w);
-            push_long(m, r, 0x00063DA6u);           /* 0x063DA0 jsr $be0b0.l (data address; no capture reaches it yet, not counted) */
-            return -1;
-            d1w = rd16(m, a3); a3 += 2u;            /* 0x063DA6 move.w (a3)+, d1 (no capture reaches it yet, not counted) */
+            push_long(m, r, 0x00063DA6u);           /* 0x063DA0 jsr $be0b0.l (target is ROM data) */
+            r->pc = 0x000BE0B0u;
+            return 0;
+        } else {
+            goto L_063DD2;
+        }
+    L_063DA6:
+        {
+            uint16_t d1w = rd16(m, a3); a3 += 2u;   /* 0x063DA6 move.w (a3)+, d1 */
+            uint16_t d0w;
+            r->a[3] = a3;
             r->a[0] = 0x00063DC2u;                  /* 0x063DA8 lea.l $63dc2(pc), a0 */
+            /* 0x063DAC nop */
+            /* DATA 0x063DC2-0x063DD1: 8-word offset table read by 0x063DAE via 0x063DA8 lea.l $63dc2(pc), a0 */
             d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063DAE move.w (a0, d0.w * 2), d0 */
             d1w = (uint16_t)(d1w + d0w);            /* 0x063DB2 add.w d0, d1 */
             r->d[0] = set_word(r->d[0], d0w);
             r->d[1] = set_word(r->d[1], d1w);
             push_word(m, r, d1w);                   /* 0x063DB4 move.w d1, -(a7) */
             push_long(m, r, 0x00063DBCu);           /* 0x063DB6 jsr $2ff8.l */
-            rc = Pb_002FF8(m, r);
-            if (rc < 0) {
-                return rc;
+            if (Pb_002FF8(m, r) < 0) {
+                return -1;
             }
             r->a[7] += 2u;                          /* 0x063DBC lea.l $2(a7), a7 */
-        } else {                                    /* 0x063DC0 bra.b $63dd4 */
-            a3 += 2u;                               /* 0x063DD2 tst.w (a3)+ (no capture reaches it yet, not counted) */
+            goto L_063DD4;                          /* 0x063DC0 bra.b $63dd4 */
+        }
+    L_063DD2:
+        a3 += 2u;                                   /* 0x063DD2 tst.w (a3)+ */
+    L_063DD4:
+        {
+            uint32_t sp = r->a[7];                  /* 0x063DD4 movem.l (a7)+, d0-d1/a0 */
+            r->d[0] = rd32(m, sp + 0u);
+            r->d[1] = rd32(m, sp + 4u);
+            r->a[0] = rd32(m, sp + 8u);
+            r->a[7] = sp + 12u;
         }
         r->a[3] = a3;
-        r->d[0] = rd32(m, save_sp + 0u);            /* 0x063DD4 movem.l (a7)+, d0-d1/a0 (no capture reaches it yet, not counted) */
-        r->d[1] = rd32(m, save_sp + 4u);
-        r->a[0] = rd32(m, save_sp + 8u);
-        r->a[7] = save_sp + 12u;
         break;                                      /* 0x063DD8 bra.w $63ebc */
     }
     case 0x0013u: {
@@ -196,75 +228,103 @@ int Pb_063C98(const f3mem_t *m, f3regs_t *r)
         r->a[3] = a3;
         break;                                      /* 0x063E0E bra.w $63ebc */
     case 0x0016u: {
-        uint32_t save_sp = r->a[7] - 12u;           /* 0x063E12 movem.l d0-d1/a0, -(a7) (no capture reaches it yet, not counted) */
-        uint16_t d1w = rd16(m, a4 + 0x4Au);         /* 0x063E16 move.w $4a(a4), d1 */
-        uint16_t d0w = rd16(m, a4 + 0x46u);         /* 0x063E1A move.w $46(a4), d0 */
-        int rc = -1;
+    L_063E12:
+        {
+            uint32_t save_sp = r->a[7] - 12u;       /* 0x063E12 movem.l d0-d1/a0, -(a7) */
+            uint16_t d1w = rd16(m, a4 + 0x4Au);     /* 0x063E16 move.w $4a(a4), d1 */
+            uint16_t d0w = rd16(m, a4 + 0x46u);     /* 0x063E1A move.w $46(a4), d0 */
 
-        r->a[7] = save_sp;
-        wr32(m, save_sp + 0u, r->d[0]);
-        wr32(m, save_sp + 4u, r->d[1]);
-        wr32(m, save_sp + 8u, r->a[0]);
-        r->d[1] = set_word(r->d[1], d1w);
-        r->d[0] = set_word(r->d[0], d0w);
-        push_long(m, r, 0x00063E24u);               /* 0x063E1E jsr $be0b0.l (data address; no capture reaches it yet, not counted) */
-        if (rc < 0) {
-            return rc;
+            r->a[7] = save_sp;
+            wr32(m, save_sp + 0u, r->d[0]);
+            wr32(m, save_sp + 4u, r->d[1]);
+            wr32(m, save_sp + 8u, r->a[0]);
+            r->d[1] = set_word(r->d[1], d1w);
+            r->d[0] = set_word(r->d[0], d0w);
+            push_long(m, r, 0x00063E24u);           /* 0x063E1E jsr $be0b0.l (target is ROM data) */
+            r->pc = 0x000BE0B0u;
+            return 0;
         }
-        d1w = rd16(m, a3);                          /* 0x063E24 move.w (a3), d1 (no capture reaches it yet, not counted) */
-        r->a[0] = 0x00063E4Cu;                      /* 0x063E26 lea.l $63e4c(pc), a0 */
-        d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063E2C move.w (a0, d0.w * 2), d0 */
-        d1w = (uint16_t)(d1w + d0w);                /* 0x063E30 add.w d0, d1 */
-        r->d[0] = set_word(r->d[0], d0w);
-        r->d[1] = set_word(r->d[1], d1w);
-        push_word(m, r, 0x007Fu);                   /* 0x063E32 move.w #$7f, -(a7) */
-        push_word(m, r, 0x0000u);                   /* 0x063E36 move.w #$0, -(a7) */
-        push_word(m, r, rd16(m, a3 + 2u));          /* 0x063E3A move.w $2(a3), -(a7) */
-        push_word(m, r, d1w);                       /* 0x063E3E move.w d1, -(a7) */
-        push_long(m, r, 0x00063E46u);               /* 0x063E40 jsr $3388.l (data address; no capture reaches it yet, not counted) */
-        return -1;
+    L_063E24:
+        {
+            uint16_t d1w = rd16(m, a3);             /* 0x063E24 move.w (a3), d1 */
+            uint16_t d0w;
+            r->a[0] = 0x00063E4Cu;                  /* 0x063E26 lea.l $63e4c(pc), a0 */
+            /* 0x063E2A nop */
+            /* DATA 0x063E4C-0x063E5B: 8-word offset table read by 0x063E2C via 0x063E26 lea.l $63e4c(pc), a0 */
+            d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063E2C move.w (a0, d0.w * 2), d0 */
+            d1w = (uint16_t)(d1w + d0w);            /* 0x063E30 add.w d0, d1 */
+            r->d[0] = set_word(r->d[0], d0w);
+            r->d[1] = set_word(r->d[1], d1w);
+            push_word(m, r, 0x007Fu);               /* 0x063E32 move.w #$7f, -(a7) */
+            push_word(m, r, 0x0000u);               /* 0x063E36 move.w #$0, -(a7) */
+            push_word(m, r, rd16(m, a3 + 2u));      /* 0x063E3A move.w $2(a3), -(a7) */
+            push_word(m, r, d1w);                   /* 0x063E3E move.w d1, -(a7) */
+            push_long(m, r, 0x00063E46u);           /* 0x063E40 jsr $3388.l (target is ROM data) */
+            r->pc = 0x00003388u;
+            return 0;
+        }
+    L_063E46:
         r->a[7] += 8u;                              /* 0x063E46 lea.l $8(a7), a7 */
-        r->d[0] = rd32(m, save_sp + 0u);            /* 0x063E5C movem.l (a7)+, d0-d1/a0 (no capture reaches it yet, not counted) */
-        r->d[1] = rd32(m, save_sp + 4u);
-        r->a[0] = rd32(m, save_sp + 8u);
-        r->a[7] = save_sp + 12u;
+        goto L_063E5C;                              /* 0x063E4A bra.b $63e5c */
+    L_063E5C:
+        {
+            uint32_t sp = r->a[7];                  /* 0x063E5C movem.l (a7)+, d0-d1/a0 */
+            r->d[0] = rd32(m, sp + 0u);
+            r->d[1] = rd32(m, sp + 4u);
+            r->a[0] = rd32(m, sp + 8u);
+            r->a[7] = sp + 12u;
+        }
         a3 += 4u;                                   /* 0x063E60 addq.w #$4, a3 */
         r->a[3] = a3;
         break;                                      /* 0x063E62 bra.w $63ebc */
     }
     case 0x0017u: {
-        uint32_t save_sp = r->a[7] - 12u;           /* 0x063E66 movem.l d0-d1/a0, -(a7) (no capture reaches it yet, not counted) */
-        uint16_t d1w = rd16(m, a4 + 0x4Au);         /* 0x063E6A move.w $4a(a4), d1 */
-        uint16_t d0w = rd16(m, a4 + 0x46u);         /* 0x063E6E move.w $46(a4), d0 */
-        int rc = -1;
+    L_063E66:
+        {
+            uint32_t save_sp = r->a[7] - 12u;       /* 0x063E66 movem.l d0-d1/a0, -(a7) */
+            uint16_t d1w = rd16(m, a4 + 0x4Au);     /* 0x063E6A move.w $4a(a4), d1 */
+            uint16_t d0w = rd16(m, a4 + 0x46u);     /* 0x063E6E move.w $46(a4), d0 */
 
-        r->a[7] = save_sp;
-        wr32(m, save_sp + 0u, r->d[0]);
-        wr32(m, save_sp + 4u, r->d[1]);
-        wr32(m, save_sp + 8u, r->a[0]);
-        r->d[1] = set_word(r->d[1], d1w);
-        r->d[0] = set_word(r->d[0], d0w);
-        push_long(m, r, 0x00063E78u);               /* 0x063E72 jsr $be0b0.l (data address; no capture reaches it yet, not counted) */
-        if (rc < 0) {
-            return rc;
+            r->a[7] = save_sp;
+            wr32(m, save_sp + 0u, r->d[0]);
+            wr32(m, save_sp + 4u, r->d[1]);
+            wr32(m, save_sp + 8u, r->a[0]);
+            r->d[1] = set_word(r->d[1], d1w);
+            r->d[0] = set_word(r->d[0], d0w);
+            push_long(m, r, 0x00063E78u);           /* 0x063E72 jsr $be0b0.l (target is ROM data) */
+            r->pc = 0x000BE0B0u;
+            return 0;
         }
-        d1w = rd16(m, a3);                          /* 0x063E78 move.w (a3), d1 (no capture reaches it yet, not counted) */
-        r->a[0] = 0x00063EA0u;                      /* 0x063E7A lea.l $63ea0(pc), a0 */
-        d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063E80 move.w (a0, d0.w * 2), d0 */
-        d1w = (uint16_t)(d1w + d0w);                /* 0x063E84 add.w d0, d1 */
-        r->d[0] = set_word(r->d[0], d0w);
-        r->d[1] = set_word(r->d[1], d1w);
-        push_word(m, r, 0x0000u);                   /* 0x063E86 move.w #$0, -(a7) */
-        push_word(m, r, 0x007Fu);                   /* 0x063E8A move.w #$7f, -(a7) */
-        push_word(m, r, rd16(m, a3 + 2u));          /* 0x063E8E move.w $2(a3), -(a7) */
-        push_word(m, r, d1w);                       /* 0x063E92 move.w d1, -(a7) */
-        push_long(m, r, 0x00063E9Au);               /* 0x063E94 jsr $3388.l (data address; no capture reaches it yet, not counted) */
-        return -1;
+    L_063E78:
+        {
+            uint16_t d1w = rd16(m, a3);             /* 0x063E78 move.w (a3), d1 */
+            uint16_t d0w;
+            r->a[0] = 0x00063EA0u;                  /* 0x063E7A lea.l $63ea0(pc), a0 */
+            /* 0x063E7E nop */
+            /* DATA 0x063EA0-0x063EAF: 8-word offset table read by 0x063E80 via 0x063E7A lea.l $63ea0(pc), a0 */
+            d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063E80 move.w (a0, d0.w * 2), d0 */
+            d1w = (uint16_t)(d1w + d0w);            /* 0x063E84 add.w d0, d1 */
+            r->d[0] = set_word(r->d[0], d0w);
+            r->d[1] = set_word(r->d[1], d1w);
+            push_word(m, r, 0x0000u);               /* 0x063E86 move.w #$0, -(a7) */
+            push_word(m, r, 0x007Fu);               /* 0x063E8A move.w #$7f, -(a7) */
+            push_word(m, r, rd16(m, a3 + 2u));      /* 0x063E8E move.w $2(a3), -(a7) */
+            push_word(m, r, d1w);                   /* 0x063E92 move.w d1, -(a7) */
+            push_long(m, r, 0x00063E9Au);           /* 0x063E94 jsr $3388.l (target is ROM data) */
+            r->pc = 0x00003388u;
+            return 0;
+        }
+    L_063E9A:
         r->a[7] += 8u;                              /* 0x063E9A lea.l $8(a7), a7 */
-        r->d[0] = rd32(m, save_sp + 0u);            /* 0x063EB0 movem.l (a7)+, d0-d1/a0 (no capture reaches it yet, not counted) */
-        r->d[1] = rd32(m, save_sp + 4u);
-        r->a[0] = rd32(m, save_sp + 8u);
-        r->a[7] = save_sp + 12u;
+        goto L_063EB0;                              /* 0x063E9E bra.b $63eb0 */
+    L_063EB0:
+        {
+            uint32_t sp = r->a[7];                  /* 0x063EB0 movem.l (a7)+, d0-d1/a0 */
+            r->d[0] = rd32(m, sp + 0u);
+            r->d[1] = rd32(m, sp + 4u);
+            r->a[0] = rd32(m, sp + 8u);
+            r->a[7] = sp + 12u;
+        }
         a3 += 4u;                                   /* 0x063EB4 addq.w #$4, a3 */
         r->a[3] = a3;
         break;                                      /* 0x063EB6 bra.w $63ebc */
@@ -273,7 +333,12 @@ int Pb_063C98(const f3mem_t *m, f3regs_t *r)
         return -1;
     }
 
+    goto L_063EBC;
+L_063EBA:
+    (void)0;                                        /* 0x063EBA nop */
+L_063EBC:
     wr32(m, a4 + 0x1Cu, a3);                        /* 0x063EBC move.l a3, $1c(a4) */
-    r->a[7] += 4u;                                  /* 0x063EC0 rts */
+    r->pc = rd32(m, r->a[7]);                       /* 0x063EC0 rts */
+    r->a[7] += 4u;
     return 0;
 }

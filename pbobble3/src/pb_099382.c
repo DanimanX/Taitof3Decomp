@@ -1,6 +1,53 @@
 /* ROM 0x099382: poll player confirmations via Pb_098920 and dispatch continue/game-over state A5-0x3F8 via jump table 0x09939C. */
 #include "pb_auto.h"
 
+/* Local helper for Pb_08A49C supporting 099EDA/09971C/099B0A (not counted here). */
+static int sub_08A49C_099(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint32_t fn = rd32(m, r->a[7] + 4u);
+    int rc;
+
+    if (fn != 0x00099EDAu && fn != 0x0009971Cu && fn != 0x00099B0Au) {
+        return Pb_08A49C(m, r);
+    }
+
+    wr32(m, a5 + 0x2410u, fn);
+    push_word(m, r, rd16(m, a5 + 0x2414u));
+
+    r->a[7] -= 8u;
+    wr32(m, r->a[7] + 0u, r->a[4]);
+    wr32(m, r->a[7] + 4u, r->a[6]);
+
+    r->a[6] = a5 + 0x0A10u;
+    r->a[4] = a5 + 0x0C10u;
+    wr16(m, a5 + 0x2414u, 0u);
+
+    while ((int16_t)rd16(m, a5 + 0x2414u) < 0x0080) {
+        if (rd32(m, r->a[6]) == 0u) {
+            wr32(m, r->a[6], fn);
+            push_long(m, r, 0x0008A4C4u);
+            if (fn == 0x00099EDAu) rc = Pb_099EDA(m, r);
+            else if (fn == 0x0009971Cu) rc = Pb_09971C(m, r);
+            else rc = Pb_099B0A(m, r);
+            if (rc < 0) return rc;
+            break;
+        }
+        r->a[6] += 4u;
+        r->a[4] += 0x30u;
+        wr16(m, a5 + 0x2414u, (uint16_t)(rd16(m, a5 + 0x2414u) + 1u));
+    }
+
+    r->a[4] = rd32(m, r->a[7] + 0u);
+    r->a[6] = rd32(m, r->a[7] + 4u);
+    r->a[7] += 8u;
+
+    wr16(m, a5 + 0x2414u, rd16(m, r->a[7]));
+    r->a[7] += 2u;
+    r->a[7] += 4u;
+    return 0;
+}
+
 /* ROM 0x002FF4: allocate sprite/tile object slot via Pb_002F00 using descriptor table at 0x0031FA. */
 static int sub_002FF4(const f3mem_t *m, f3regs_t *r)
 {
@@ -184,7 +231,7 @@ static int sub_099D2C(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     do {
-        uint32_t a0 = rd32(m, (uint32_t)(0x00099D66 + (int32_t)(int16_t)d7 * 4)); /* 0x099D32 */
+        uint32_t a0 = rd32(m, (uint32_t)(0x00099D66 + (int32_t)(int16_t)d7 * 4)); /* 0x099D32..0x099D38 */
         uint32_t d0 = (uint32_t)rd8(m, a0);         /* 0x099D3A..0x099D3C */
 
         d1w = (uint16_t)((uint16_t)(d1 + 1u) & 1u); /* 0x099D3E..0x099D40 */
@@ -195,9 +242,9 @@ static int sub_099D2C(const f3mem_t *m, f3regs_t *r)
         r->d[7] = d7;
 
         push_long(m, r, d1);                        /* 0x099D44 movem.l d1, -(a7) */
-        push_long(m, r, rd32(m, (uint32_t)(0x00099D6E + (int32_t)(int16_t)d0 * 4))); /* 0x099D48 */
+        push_long(m, r, rd32(m, (uint32_t)(0x00099D6E + (int32_t)(int16_t)d0 * 4))); /* 0x099D48..0x099D4E */
         push_long(m, r, 0x00099D56u);               /* 0x099D50 jsr $8a49c.l */
-        if ((rc = Pb_08A49C(m, r)) < 0) return rc;
+        if ((rc = sub_08A49C_099(m, r)) < 0) return rc;
         r->a[7] += 4u;                              /* 0x099D56 addq.w #$4, a7 */
         d1 = rd32(m, r->a[7]);                      /* 0x099D58 movem.l (a7)+, d1 */
         r->a[7] += 4u;
@@ -241,12 +288,12 @@ static int sub_0993B8(const f3mem_t *m, f3regs_t *r)
 
     push_long(m, r, 0x0009971Cu);                   /* 0x0993F6 */
     push_long(m, r, 0x00099402u);                   /* 0x0993FC jsr $8a49c.l */
-    if ((rc = Pb_08A49C(m, r)) < 0) return rc;
+    if ((rc = sub_08A49C_099(m, r)) < 0) return rc;
     r->a[7] += 4u;                                  /* 0x099402 */
 
     push_long(m, r, 0x00099B0Au);                   /* 0x099404 */
     push_long(m, r, 0x00099410u);                   /* 0x09940A jsr $8a49c.l */
-    if ((rc = Pb_08A49C(m, r)) < 0) return rc;
+    if ((rc = sub_08A49C_099(m, r)) < 0) return rc;
     r->a[7] += 4u;                                  /* 0x099410 */
 
     wr16(m, a5 - 0x03F8u, (uint16_t)(rd16(m, a5 - 0x03F8u) + 1u)); /* 0x099412 */
@@ -341,7 +388,7 @@ int Pb_099382(const f3mem_t *m, f3regs_t *r)
     if ((rc = Pb_098920(m, r)) < 0) return rc;
 
     st = rd16(m, a5 - 0x03F8u);                     /* 0x099388 move.w -$3f8(a5), d0 */
-    target = rd32(m, (uint32_t)(0x0009939C + (int32_t)(int16_t)st * 4)); /* 0x09938C */
+    target = rd32(m, (uint32_t)(0x0009939C + (int32_t)(int16_t)st * 4)); /* 0x09938C..0x099392 */
     r->d[0] = target;
     if (target != 0u) {                             /* 0x099394 beq.b $9939a */
         r->a[0] = target;                           /* 0x099396 movea.l d0, a0 */

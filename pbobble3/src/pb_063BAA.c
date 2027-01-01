@@ -91,8 +91,9 @@ int Pb_063BAA(const f3mem_t *m, f3regs_t *r)
                 }
             }
         }
-        push_long(m, r, 0x00063C90u);
-        return -1;                                  /* 0x063C8A jsr $4954.l: data / Line-A 0xA12A at 0x004966 (no capture reaches it yet, not counted) */
+        push_long(m, r, 0x00063C90u);               /* 0x063C8A jsr $4954.l (ROM data / Line-A 0xA12A at 0x004966) */
+        r->pc = 0x00004954u;
+        return 0;
     }
 
     r->a[6] = 0x00063B78u;                          /* 0x063C90 bra.w $63b70 ; 0x063B70 lea.l $63b78(pc), a6 */

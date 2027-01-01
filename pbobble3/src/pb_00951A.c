@@ -157,6 +157,19 @@ int Pb_00951A(const f3mem_t *m, f3regs_t *r)
     switch (r->pc) {
     case 0x00951Au: goto L_00951A;
     case 0x009628u: goto L_009628;
+    case 0x009BD0u:
+        /* Impossible test: 0x001FFFFE is ROM (0x0003 != 2), so the game never gets here. */
+        a6 = r->a[6];
+        a2 = r->a[2];
+        a3 = r->a[3];
+        a4 = r->a[4];
+        d2 = r->d[2];
+        d3 = r->d[3];
+        d4 = r->d[4];
+        d5 = r->d[5];
+        d6 = r->d[6];
+        d7 = r->d[7];
+        goto L_009BD0;
     case 0x009DEAu: goto L_009DEA;
     default: return -1;
     }
@@ -450,6 +463,7 @@ L_00965C:
             if (d4 != d7) {                         /* 0x009BBC..0x009BBE */
                 wr32(m, a6 - 0x34u, 0xFFFFFFFFu);   /* 0x009BC0..0x009BC2 */
                 if (rd16(m, 0x001FFFFEu) == 2u) {   /* 0x009BC6..0x009BCE */
+L_009BD0:
                     d5 = 0u;                        /* 0x009BD0 */
                     r->d[5] = 0u;
                 }

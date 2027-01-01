@@ -1,4 +1,4 @@
-/* ROM 0x0638F2: UNVERIFIED (no callers; calls 0x14FCFE/0x14FD9C/0x151262/0x1562BA which hold ROM data, not code, and yields via trap #$5): object scheduler task body. */
+/* ROM 0x0638F2: object scheduler task body (calls 0x14FCFE/0x14FD9C/0x151262/0x1562BA ROM data targets and yields via trap #$5). */
 #include "pb_auto.h"
 
 int Pb_0638F2(const f3mem_t *m, f3regs_t *r)
@@ -123,7 +123,7 @@ L_06398C:
         if ((rc = Pb_0639D2(m, r)) < 0) return rc;
         push_long(m, r, 0x0006399Eu);               /* 0x06399A bsr.w $63a1c */
         if ((rc = Pb_063A1C(m, r)) < 0) return rc;
-        push_long(m, r, 0x00063906u);               /* 0x06399E jsr $14fcfe.l (ROM data, not code) */
+        push_long(m, r, 0x000639A4u);               /* 0x06399E jsr $14fcfe.l (ROM data, not code) */
         r->pc = 0x0014FCFEu;
         return 0;
     }

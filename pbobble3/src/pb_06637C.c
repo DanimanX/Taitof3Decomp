@@ -9,6 +9,11 @@ int Pb_06637C(const f3mem_t *m, f3regs_t *r)
     uint32_t d0, d1, sp;
     int rc;
 
+    switch (r->pc) {
+    case 0x0006639Au: goto L_06639A;
+    default: break;
+    }
+
     r->a[7] -= 12u;                                 /* 0x06637C movem.l a2-a4, -(a7) */
     wr32(m, r->a[7] + 0u, r->a[2]);
     wr32(m, r->a[7] + 4u, r->a[3]);
@@ -16,7 +21,7 @@ int Pb_06637C(const f3mem_t *m, f3regs_t *r)
 
     r->a[2] = a2;                                   /* 0x066380 movea.l #$4001f0, a2 */
     r->a[3] = a3;                                   /* 0x066386 movea.l #$40013e, a3 */
-    r->a[4] = a4;                                   /* 0x06638C movea.l #$40cfdc, a4 */
+    r->a[4] = a4;                                   /* 0x06638C movea.l #$400cfdc, a4 */
 
     push_long(m, r, a2);                            /* 0x066392 move.l a2, -(a7) */
     r->sr &= ~0x000Fu;                              /* move.l a2, -(a7) clears N,Z,V,C */
@@ -34,7 +39,10 @@ int Pb_06637C(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x00001108u;
     return 0;
 
-    /* 0x06639A..0x0664A2 (no capture reaches it yet, not counted) */
+L_06639A:
+    a2 = r->a[2];
+    a3 = r->a[3];
+    a4 = r->a[4];
     r->a[7] += 4u;                                  /* 0x06639A addq.l #$4, a7 */
 
     d0 = ((rd8(m, a2 + 0x0Au) & 0x80u) != 0u) ? 0x0000FFFFu : 0u; /* 0x06639C..0x0663A8 */
@@ -96,14 +104,16 @@ int Pb_06637C(const f3mem_t *m, f3regs_t *r)
 
     if ((rd8(m, a2 + 0x0Au) & 0x40u) == 0u) {       /* 0x066484..0x06648A */
         wr8(m, 0x004000CFu, 1u);                    /* 0x06648C move.b #$1, $4000cf.l */
-    } else {
-        wr8(m, 0x004000CFu, 0u);                    /* 0x066496 clr.b $4000cf.l */
+        goto L_06649C;                              /* 0x066494 bra.b $6649c */
     }
+    wr8(m, 0x004000CFu, 0u);                        /* 0x066496 clr.b $4000cf.l */
 
+L_06649C:
     r->a[2] = rd32(m, r->a[7] + 0u);                /* 0x06649C movea.l (a7)+, a2 */
     r->a[3] = rd32(m, r->a[7] + 4u);                /* 0x06649E movea.l (a7)+, a3 */
     r->a[4] = rd32(m, r->a[7] + 8u);                /* 0x0664A0 movea.l (a7)+, a4 */
     r->a[7] += 12u;
-    r->a[7] += 4u;                                  /* 0x0664A2 rts */
+    r->pc = rd32(m, r->a[7]);                       /* 0x0664A2 rts */
+    r->a[7] += 4u;
     return 0;
 }

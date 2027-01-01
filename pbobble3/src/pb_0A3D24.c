@@ -210,6 +210,7 @@ int Pb_0A3D24(const f3mem_t *m, f3regs_t *r)
         goto case_done_both;
     }
 
+    /* DATA 0x0A3D40-0x0A3D77: 14-entry opcode jump table read by 0x0A3D3A */
     a3 = rd32(m, 0x000A3D40u + (uint32_t)(int32_t)(int16_t)(uint16_t)d1 * 4u); /* 0x0A3D34..0x0A3D3A */
     switch (a3) {                                   /* 0x0A3D3E jmp (a3) */
     case 0x000A431Eu:                               /* op 0x00 */
@@ -250,6 +251,8 @@ int Pb_0A3D24(const f3mem_t *m, f3regs_t *r)
         wr16(m, 0x0041F7DAu, (uint16_t)(rd16(m, 0x0041F7DAu) + 1u)); /* 0x0A4274 addi.w #$1, $41f7da.l */
         if (limit < rd16(m, 0x0041F7DAu)) {         /* 0x0A427C..0x0A4282 cmp.w $41f7da.l, d2 ; bcs.w $a431e */
             set_done = 1;
+        } else {
+            set_done = 0;                           /* 0x0A4286 bra.w $a432c */
         }
         break;
     }
@@ -273,12 +276,21 @@ int Pb_0A3D24(const f3mem_t *m, f3regs_t *r)
                                       : 0x000A4268u;
             uint16_t flags;
 
-            wr16(m, sx_addr, rd16(m, a1));          /* 0x0A419C/D2/08/40 */
-            a1 += 2u;
-            wr16(m, sy_addr, rd16(m, a1));          /* 0x0A41A2/D8/0E/46 */
-            a1 += 2u;
-            flags = (uint16_t)(rd16(m, a1) | (0x0020u + ch)); /* 0x0A41A8..0x0A41AA */
-            a1 += 2u;
+            if (ch == 3u) {                         /* 0x0A4240..0x0A426C */
+                wr16(m, sx_addr, rd16(m, a1));
+                a1 += 2u;
+                wr16(m, sy_addr, rd16(m, a1));
+                a1 += 2u;
+                flags = (uint16_t)(rd16(m, a1) | (0x0020u + ch));
+                a1 += 2u;
+            } else {
+                wr16(m, sx_addr, rd16(m, a1));      /* 0x0A419C/D2/08 */
+                a1 += 2u;
+                wr16(m, sy_addr, rd16(m, a1));      /* 0x0A41A2/D8/0E */
+                a1 += 2u;
+                flags = (uint16_t)(rd16(m, a1) | (0x0020u + ch)); /* 0x0A41A8..0x0A41AA */
+                a1 += 2u;
+            }
             d1 = set_word(d1, flags);
             push_word(m, r, 0u);
             push_word(m, r, 0u);
@@ -306,23 +318,25 @@ int Pb_0A3D24(const f3mem_t *m, f3regs_t *r)
         wr16(m, 0x0041F7DAu, (uint16_t)(rd16(m, 0x0041F7DAu) + 1u)); /* 0x0A4274 */
         if (limit < rd16(m, 0x0041F7DAu)) {         /* 0x0A427C..0x0A4282 */
             set_done = 1;
+        } else {
+            set_done = 0;                           /* 0x0A4286 bra.w $a432c */
         }
         break;
     }
 
     case 0x000A3EEEu:                               /* op 0x06: fade-in + velocity params */
-        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3EEE */
+        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3EEE..0x0A3EF0 */
         a3 = rd32(m, a1);                           /* 0x0A3EF2 */
         a1 += 4u;
         wr8(m, a2 + 7u, rd8(m, a1++));              /* 0x0A3EF4 */
         wr8(m, a2 + 6u, rd8(m, a1++));              /* 0x0A3EF8 */
         wr8(m, a2 + 8u, rd8(m, a1++));              /* 0x0A3EFC */
         wr8(m, a2 + 10u, rd8(m, a1++));             /* 0x0A3F00 */
-        goto fade_in_common;
+        goto fade_in_common;                        /* 0x0A3F04 bra.b $a3f14 */
 
     case 0x000A3F06u: {                             /* op 0x04: fade-in palette via 002FF4 */
         uint16_t ch;
-        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3F06 */
+        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3F06..0x0A3F08 */
         a3 = rd32(m, a1);                           /* 0x0A3F0A */
         a1 += 4u;
         wr8(m, a2 + 7u, rd8(m, a1++));              /* 0x0A3F0C */
@@ -360,19 +374,19 @@ fade_in_common:
     }
 
     case 0x000A3FBAu:                               /* op 0x07: fade-out + velocity params */
-        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3FBA */
+        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3FBA..0x0A3FBC */
         a3 = rd32(m, a1);                           /* 0x0A3FBE */
         a1 += 4u;
         wr8(m, a2 + 7u, rd8(m, a1++));              /* 0x0A3FC0 */
         wr8(m, a2 + 6u, rd8(m, a1++));              /* 0x0A3FC4 */
         wr8(m, a2 + 8u, rd8(m, a1++));              /* 0x0A3FC8 */
         wr8(m, a2 + 10u, rd8(m, a1++));             /* 0x0A3FCC */
-        goto fade_out_common;
+        goto fade_out_common;                       /* 0x0A3FD0 bra.b $a3fe0 */
 
     case 0x000A3FD2u: {                             /* op 0x05: fade-out palettes via Pb_003020 */
         uint32_t save_blk;
         uint16_t ch;
-        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3FD2 */
+        d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1++);     /* 0x0A3FD2..0x0A3FD4 */
         a3 = rd32(m, a1);                           /* 0x0A3FD6 */
         a1 += 4u;
         wr8(m, a2 + 7u, rd8(m, a1++));              /* 0x0A3FD8 */
@@ -405,6 +419,7 @@ fade_out_common:
             if (rd8(m, 0x0041F85Eu) != 1u) {
                 off = (uint16_t)(off + 4u);
             }
+            /* DATA 0x0A4114-0x0A4153: 16-entry palette pointer table read by 0x0A4030 */
             pal_ptr = rd32(m, 0x000A4114u + (uint32_t)(int32_t)(int16_t)off);
             push_word(m, r, 0x0010u);
             push_word(m, r, 5u);
@@ -495,6 +510,8 @@ fade_out_common:
             wr8(m, a2 + 7u, c7);
             if (c7 == 0u) {                         /* 0x0A417E beq.w $a431e */
                 set_done = 1;
+            } else {
+                set_done = 0;                       /* 0x0A4182 bra.w $a432c */
             }
         }
         break;
@@ -572,7 +589,7 @@ fade_out_common:
         wr16(m, a2 + 0xEu, (uint16_t)(y1 - y2));    /* 0x0A3E62..0x0A3E64 */
         d0 = rd32(m, save_d0);                      /* 0x0A3E68 movem.l (a7)+, d0 */
         r->a[7] += 4u;
-        set_done = 1;
+        set_done = 1;                               /* 0x0A3E6C bra.w $a431e */
         break;
     }
 
@@ -609,14 +626,14 @@ fade_out_common:
         r->a[7] += 10u;                             /* 0x0A3ECA lea.l $a(a7), a7 */
         d0 = rd32(m, save_d0);                      /* 0x0A3ECE movem.l (a7)+, d0 */
         r->a[7] += 4u;
-        set_done = 1;
+        set_done = 1;                               /* 0x0A3ED2 bra.w $a431e */
         break;
     }
 
     case 0x000A3ED6u:                               /* op 0x0C: increment 0x41F7DA until >= 0x20 */
         wr16(m, 0x0041F7DAu, (uint16_t)(rd16(m, 0x0041F7DAu) + 1u)); /* 0x0A3ED6 */
         if (rd16(m, 0x0041F7DAu) >= 0x0020u) {      /* 0x0A3EDE..0x0A3EE6 cmpi.w #$20, $41f7da.l ; bcs.w $a432c */
-            set_done = 1;
+            set_done = 1;                           /* 0x0A3EEA bra.w $a431e */
         }
         break;
 

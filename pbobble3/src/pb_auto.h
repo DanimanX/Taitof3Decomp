@@ -1227,5 +1227,6 @@ int Pb_063B98(const f3mem_t *m, f3regs_t *r); /* ROM 0x063B98 */
 int Pb_0640EE(const f3mem_t *m, f3regs_t *r); /* ROM 0x0640EE */
 int Pb_00158E(const f3mem_t *m, f3regs_t *r); /* ROM 0x00158E */
 int Pb_063C94(const f3mem_t *m, f3regs_t *r); /* ROM 0x063C94 */
+int Pb_064B4E(const f3mem_t *m, f3regs_t *r); /* ROM 0x064B4E */
 /* END generated */
 #endif

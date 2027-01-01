@@ -1,4 +1,4 @@
-/* partial 0x063C98: bytecode script dispatcher for object A4 using script cursor A3. */
+/* ROM 0x063C98: bytecode script dispatcher for object A4 using script cursor A3. */
 #include "pb_auto.h"
 
 static void sub_063EC2(const f3mem_t *m, f3regs_t *r, uint32_t ret_pc)
@@ -123,8 +123,48 @@ int Pb_063C98(const f3mem_t *m, f3regs_t *r)
         wr16(m, a4 + 0x8Au, rd16(m, a3)); a3 += 2u; /* 0x063D82 move.w (a3)+, $8a(a4) */
         r->a[3] = a3;
         break;                                      /* 0x063D86 bra.w $63ebc */
-    case 0x0011u:
-        return -1;                                  /* 0x063D8A..0x063DD8 calls data addresses 0x151634, 0x0BE0B0 (no capture reaches it yet, not counted) */
+    case 0x0011u: {
+        uint32_t save_sp = r->a[7] - 12u;           /* 0x063D8A movem.l d0-d1/a0, -(a7) (no capture reaches it yet, not counted) */
+        int rc = -1;
+
+        r->a[7] = save_sp;
+        wr32(m, save_sp + 0u, r->d[0]);
+        wr32(m, save_sp + 4u, r->d[1]);
+        wr32(m, save_sp + 8u, r->a[0]);
+        push_long(m, r, 0x00063D94u);               /* 0x063D8E jsr $151634.l (data address; no capture reaches it yet, not counted) */
+        if (rc < 0) {
+            return rc;
+        }
+        if (rc == 0) {                              /* 0x063D94 bne.w $63dd2 (no capture reaches it yet, not counted) */
+            uint16_t d1w = rd16(m, a4 + 0x4Au);     /* 0x063D98 move.w $4a(a4), d1 */
+            uint16_t d0w = rd16(m, a4 + 0x46u);     /* 0x063D9C move.w $46(a4), d0 */
+            r->d[1] = set_word(r->d[1], d1w);
+            r->d[0] = set_word(r->d[0], d0w);
+            push_long(m, r, 0x00063DA6u);           /* 0x063DA0 jsr $be0b0.l (data address; no capture reaches it yet, not counted) */
+            return -1;
+            d1w = rd16(m, a3); a3 += 2u;            /* 0x063DA6 move.w (a3)+, d1 (no capture reaches it yet, not counted) */
+            r->a[0] = 0x00063DC2u;                  /* 0x063DA8 lea.l $63dc2(pc), a0 */
+            d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063DAE move.w (a0, d0.w * 2), d0 */
+            d1w = (uint16_t)(d1w + d0w);            /* 0x063DB2 add.w d0, d1 */
+            r->d[0] = set_word(r->d[0], d0w);
+            r->d[1] = set_word(r->d[1], d1w);
+            push_word(m, r, d1w);                   /* 0x063DB4 move.w d1, -(a7) */
+            push_long(m, r, 0x00063DBCu);           /* 0x063DB6 jsr $2ff8.l */
+            rc = Pb_002FF8(m, r);
+            if (rc < 0) {
+                return rc;
+            }
+            r->a[7] += 2u;                          /* 0x063DBC lea.l $2(a7), a7 */
+        } else {                                    /* 0x063DC0 bra.b $63dd4 */
+            a3 += 2u;                               /* 0x063DD2 tst.w (a3)+ (no capture reaches it yet, not counted) */
+        }
+        r->a[3] = a3;
+        r->d[0] = rd32(m, save_sp + 0u);            /* 0x063DD4 movem.l (a7)+, d0-d1/a0 (no capture reaches it yet, not counted) */
+        r->d[1] = rd32(m, save_sp + 4u);
+        r->a[0] = rd32(m, save_sp + 8u);
+        r->a[7] = save_sp + 12u;
+        break;                                      /* 0x063DD8 bra.w $63ebc */
+    }
     case 0x0013u: {
         uint16_t dx0 = rd16(m, a3);                 /* 0x063DDC move.w (a3)+, d0 */
         uint16_t dx1;
@@ -155,10 +195,80 @@ int Pb_063C98(const f3mem_t *m, f3regs_t *r)
         wr16(m, a4 + 0x82u, rd16(m, a3)); a3 += 2u; /* 0x063E0A move.w (a3)+, $82(a4) */
         r->a[3] = a3;
         break;                                      /* 0x063E0E bra.w $63ebc */
-    case 0x0016u:
-        return -1;                                  /* 0x063E12..0x063E62 calls data addresses 0x0BE0B0, 0x003388 (no capture reaches it yet, not counted) */
-    case 0x0017u:
-        return -1;                                  /* 0x063E66..0x063EB6 calls data addresses 0x0BE0B0, 0x003388 (no capture reaches it yet, not counted) */
+    case 0x0016u: {
+        uint32_t save_sp = r->a[7] - 12u;           /* 0x063E12 movem.l d0-d1/a0, -(a7) (no capture reaches it yet, not counted) */
+        uint16_t d1w = rd16(m, a4 + 0x4Au);         /* 0x063E16 move.w $4a(a4), d1 */
+        uint16_t d0w = rd16(m, a4 + 0x46u);         /* 0x063E1A move.w $46(a4), d0 */
+        int rc = -1;
+
+        r->a[7] = save_sp;
+        wr32(m, save_sp + 0u, r->d[0]);
+        wr32(m, save_sp + 4u, r->d[1]);
+        wr32(m, save_sp + 8u, r->a[0]);
+        r->d[1] = set_word(r->d[1], d1w);
+        r->d[0] = set_word(r->d[0], d0w);
+        push_long(m, r, 0x00063E24u);               /* 0x063E1E jsr $be0b0.l (data address; no capture reaches it yet, not counted) */
+        if (rc < 0) {
+            return rc;
+        }
+        d1w = rd16(m, a3);                          /* 0x063E24 move.w (a3), d1 (no capture reaches it yet, not counted) */
+        r->a[0] = 0x00063E4Cu;                      /* 0x063E26 lea.l $63e4c(pc), a0 */
+        d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063E2C move.w (a0, d0.w * 2), d0 */
+        d1w = (uint16_t)(d1w + d0w);                /* 0x063E30 add.w d0, d1 */
+        r->d[0] = set_word(r->d[0], d0w);
+        r->d[1] = set_word(r->d[1], d1w);
+        push_word(m, r, 0x007Fu);                   /* 0x063E32 move.w #$7f, -(a7) */
+        push_word(m, r, 0x0000u);                   /* 0x063E36 move.w #$0, -(a7) */
+        push_word(m, r, rd16(m, a3 + 2u));          /* 0x063E3A move.w $2(a3), -(a7) */
+        push_word(m, r, d1w);                       /* 0x063E3E move.w d1, -(a7) */
+        push_long(m, r, 0x00063E46u);               /* 0x063E40 jsr $3388.l (data address; no capture reaches it yet, not counted) */
+        return -1;
+        r->a[7] += 8u;                              /* 0x063E46 lea.l $8(a7), a7 */
+        r->d[0] = rd32(m, save_sp + 0u);            /* 0x063E5C movem.l (a7)+, d0-d1/a0 (no capture reaches it yet, not counted) */
+        r->d[1] = rd32(m, save_sp + 4u);
+        r->a[0] = rd32(m, save_sp + 8u);
+        r->a[7] = save_sp + 12u;
+        a3 += 4u;                                   /* 0x063E60 addq.w #$4, a3 */
+        r->a[3] = a3;
+        break;                                      /* 0x063E62 bra.w $63ebc */
+    }
+    case 0x0017u: {
+        uint32_t save_sp = r->a[7] - 12u;           /* 0x063E66 movem.l d0-d1/a0, -(a7) (no capture reaches it yet, not counted) */
+        uint16_t d1w = rd16(m, a4 + 0x4Au);         /* 0x063E6A move.w $4a(a4), d1 */
+        uint16_t d0w = rd16(m, a4 + 0x46u);         /* 0x063E6E move.w $46(a4), d0 */
+        int rc = -1;
+
+        r->a[7] = save_sp;
+        wr32(m, save_sp + 0u, r->d[0]);
+        wr32(m, save_sp + 4u, r->d[1]);
+        wr32(m, save_sp + 8u, r->a[0]);
+        r->d[1] = set_word(r->d[1], d1w);
+        r->d[0] = set_word(r->d[0], d0w);
+        push_long(m, r, 0x00063E78u);               /* 0x063E72 jsr $be0b0.l (data address; no capture reaches it yet, not counted) */
+        if (rc < 0) {
+            return rc;
+        }
+        d1w = rd16(m, a3);                          /* 0x063E78 move.w (a3), d1 (no capture reaches it yet, not counted) */
+        r->a[0] = 0x00063EA0u;                      /* 0x063E7A lea.l $63ea0(pc), a0 */
+        d0w = rd16(m, r->a[0] + (uint32_t)(int32_t)(int16_t)((uint16_t)r->d[0] * 2u)); /* 0x063E80 move.w (a0, d0.w * 2), d0 */
+        d1w = (uint16_t)(d1w + d0w);                /* 0x063E84 add.w d0, d1 */
+        r->d[0] = set_word(r->d[0], d0w);
+        r->d[1] = set_word(r->d[1], d1w);
+        push_word(m, r, 0x0000u);                   /* 0x063E86 move.w #$0, -(a7) */
+        push_word(m, r, 0x007Fu);                   /* 0x063E8A move.w #$7f, -(a7) */
+        push_word(m, r, rd16(m, a3 + 2u));          /* 0x063E8E move.w $2(a3), -(a7) */
+        push_word(m, r, d1w);                       /* 0x063E92 move.w d1, -(a7) */
+        push_long(m, r, 0x00063E9Au);               /* 0x063E94 jsr $3388.l (data address; no capture reaches it yet, not counted) */
+        return -1;
+        r->a[7] += 8u;                              /* 0x063E9A lea.l $8(a7), a7 */
+        r->d[0] = rd32(m, save_sp + 0u);            /* 0x063EB0 movem.l (a7)+, d0-d1/a0 (no capture reaches it yet, not counted) */
+        r->d[1] = rd32(m, save_sp + 4u);
+        r->a[0] = rd32(m, save_sp + 8u);
+        r->a[7] = save_sp + 12u;
+        a3 += 4u;                                   /* 0x063EB4 addq.w #$4, a3 */
+        r->a[3] = a3;
+        break;                                      /* 0x063EB6 bra.w $63ebc */
+    }
     default:
         return -1;
     }

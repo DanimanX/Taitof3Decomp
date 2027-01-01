@@ -1,4 +1,4 @@
-/* partial 0x04F700: queue fade-out-to-white slots for A4+0x08 via 0x003090 and four 4-slot groups at A4+0x0C..0x18 via Pb_04F7EA. */
+/* ROM 0x04F700: queue fade-out-to-white slots for A4+0x08 via 0x003090 and four 4-slot groups at A4+0x0C..0x18 via Pb_04F7EA. */
 #include "pb_auto.h"
 
 /* ROM 0x003090: mid-function entry of 0x003078; set target to white table 0x32FA, shift D0.w, call Pb_002F00, and unwind A6 frame. */
@@ -35,10 +35,10 @@ int Pb_04F700(const f3mem_t *m, f3regs_t *r)
         uint16_t d1_val;
         uint32_t ret_pc;
     } groups[4] = {
-        { 0x0Cu, 0x0020u, 0x0004F72Au },
-        { 0x10u, 0x0024u, 0x0004F73Au },
-        { 0x14u, 0x0028u, 0x0004F74Au },
-        { 0x18u, 0x002Cu, 0x0004F75Au }
+        { 0x0Cu, 0x0020u, 0x0004F72Au },            /* 0x04F71A..0x04F726 */
+        { 0x10u, 0x0024u, 0x0004F73Au },            /* 0x04F72A..0x04F736 */
+        { 0x14u, 0x0028u, 0x0004F74Au },            /* 0x04F73A..0x04F746 */
+        { 0x18u, 0x002Cu, 0x0004F75Au }             /* 0x04F74A..0x04F756 */
     };
     uint32_t a4 = r->a[4];
     int i;

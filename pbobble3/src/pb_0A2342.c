@@ -863,6 +863,170 @@ static int sub_0ACFDA_p2(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* partial 0x0ABBF2: wrapper calling Pb_0AE492 directly instead of pb_0ABBF2's stale internal helper. */
+static int sub_0ABBF2_wrap(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a0 = r->a[0];
+    uint32_t d2 = (uint32_t)rd8(m, a0 + 0x56u);
+    int rc;
+
+    r->d[2] = d2;
+    if ((uint8_t)d2 != rd8(m, a0 + 0x57u)) {
+        if (rd8(m, a0 + 0x3Fu) == 5u && (uint8_t)d2 >= 2u && (uint8_t)d2 < 5u) {
+            wr8(m, 0x0041F841u, (uint8_t)(rd8(m, 0x0041F841u) & ~0x01u));
+            wr8(m, a0 + 0xC8u, 0u);
+            wr8(m, a0 + 0xC9u, 0u);
+            wr8(m, a0 + 0xCAu, 0u);
+        }
+        wr8(m, a0 + 0x57u, (uint8_t)d2);
+        wr8(m, a0 + 0x58u, 0u);
+        wr8(m, a0 + 0x59u, 0u);
+        wr8(m, a0 + 0x5Cu, 0u);
+        wr8(m, a0 + 0x5Du, 0u);
+        wr8(m, a0 + 0xC4u, 0u);
+        wr8(m, a0 + 0xC5u, 0u);
+        wr8(m, a0 + 0xC6u, 0u);
+        wr8(m, a0 + 0xC7u, 0u);
+    }
+
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a0 + 6u);
+    r->d[1] = (r->d[1] & 0xFFFFFF00u) | rd8(m, a0 + 7u);
+    wr8(m, a0 + 6u, rd8(m, a0 + 0x58u));
+    wr8(m, a0 + 7u, rd8(m, a0 + 0x59u));
+
+    push_long(m, r, 0x000ABC68u);
+    if ((rc = Pb_0AE492(m, r)) < 0) return rc;
+
+    wr8(m, a0 + 0x58u, rd8(m, a0 + 6u));
+    wr8(m, a0 + 0x59u, rd8(m, a0 + 7u));
+    wr8(m, a0 + 6u, (uint8_t)(r->d[0] & 0xFFu));
+    wr8(m, a0 + 7u, (uint8_t)(r->d[1] & 0xFFu));
+
+    if ((rd8(m, a0) & 0x04u) != 0u) {
+        uint8_t st = rd8(m, a0 + 0x56u);
+        if (st != 8u && st != 9u && st != 10u) {
+            if ((rd8(m, 0x0041F83Eu) & 0x02u) != 0u) {
+                wr8(m, a0 + 0x56u, 7u);
+            } else if (rd16(m, 0x0041F76Cu) == 1u) {
+                wr8(m, a0 + 0x56u, 1u);
+            } else {
+                uint8_t b = ((rd8(m, 0x0041F83Eu) & 0x80u) != 0u) ? rd8(m, 0x0041F83Cu) : rd8(m, 0x0041F83Du);
+                wr8(m, a0 + 0x56u, ((b & 0x02u) != 0u) ? 6u : 1u);
+            }
+        }
+    }
+
+    r->a[7] += 4u;
+    return 0;
+}
+
+/* partial 0x0AA012: handle w772 == 0x0A where Pb_0AA012 returns -1, else delegate to Pb_0AA012. */
+static int sub_0AA012_wrap(const f3mem_t *m, f3regs_t *r)
+{
+    int rc;
+
+    if (rd16(m, 0x0041F772u) != 0x000Au) {
+        return Pb_0AA012(m, r);
+    }
+
+    r->a[7] -= 20u;
+    wr32(m, r->a[7] + 0u, r->a[0]);
+    wr32(m, r->a[7] + 4u, r->a[1]);
+    wr32(m, r->a[7] + 8u, r->a[2]);
+    wr32(m, r->a[7] + 12u, r->a[3]);
+    wr32(m, r->a[7] + 16u, r->a[4]);
+
+    if (rd16(m, 0x0041F76Cu) == 3u) {
+        wr16(m, 0x0040AF9Cu, 0x0018u);
+        push_long(m, r, 0x000AA120u);
+        if ((rc = Pb_08D282(m, r)) < 0) return rc;
+    } else {
+        wr16(m, 0x0040AF9Cu, 0x0028u);
+        push_long(m, r, 0x000AA132u);
+        if ((rc = Pb_08D282(m, r)) < 0) return rc;
+        if (rd16(m, 0x001FFFFEu) == 2u) {
+            r->d[2] = set_word(r->d[2], 0x0070u);
+            r->d[1] = set_word(r->d[1], 0x0090u);
+            r->a[1] = 0x000AA38Au;
+            push_long(m, r, 0x000AA14Eu);
+            if ((rc = Pb_0A9BF8(m, r)) < 0) return rc;
+        } else {
+            uint16_t d0w = 0u, d1w = 0x0060u, d2w = 0x0068u, d3w = 0x0130u;
+            r->d[0] = set_word(r->d[0], d0w);
+            r->d[1] = set_word(r->d[1], d1w);
+            r->d[2] = set_word(r->d[2], d2w);
+            r->d[3] = set_word(r->d[3], d3w);
+            while (d0w < 8u) {
+                r->a[7] -= 16u;
+                wr32(m, r->a[7] + 0u, r->d[0]);
+                wr32(m, r->a[7] + 4u, r->d[1]);
+                wr32(m, r->a[7] + 8u, r->d[2]);
+                wr32(m, r->a[7] + 12u, r->d[3]);
+                r->a[1] = 0x000AA62Au;
+                r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[1] + d0w);
+                r->d[1] = (r->d[1] & 0xFFFFFF00u) | 2u;
+                push_long(m, r, 0x000AA174u);
+                if ((rc = Pb_0A9326(m, r)) < 0) return rc;
+                r->d[0] = rd32(m, r->a[7] + 0u);
+                r->d[1] = rd32(m, r->a[7] + 4u);
+                r->d[2] = rd32(m, r->a[7] + 8u);
+                r->d[3] = rd32(m, r->a[7] + 12u);
+                r->a[7] += 16u;
+                push_word(m, r, 0u);
+                push_word(m, r, (uint16_t)r->d[3]);
+                push_word(m, r, (uint16_t)r->d[2]);
+                push_word(m, r, (uint16_t)r->d[1]);
+                push_word(m, r, 0u);
+                push_long(m, r, r->a[1]);
+                push_long(m, r, 0x000AA18Eu);
+                if ((rc = Pb_002A70(m, r)) < 0) return rc;
+                r->a[7] += 14u;
+                d1w = (uint16_t)(r->d[1] + 0x10u);
+                d0w = (uint16_t)(r->d[0] + 1u);
+                r->d[1] = set_word(r->d[1], d1w);
+                r->d[0] = set_word(r->d[0], d0w);
+            }
+        }
+        r->d[1] = set_word(r->d[1], 0x0090u);
+        r->d[2] = set_word(r->d[2], 0x0090u);
+        r->d[3] = set_word(r->d[3], 0x0124u);
+        r->a[7] -= 12u;
+        wr32(m, r->a[7] + 0u, r->d[1]);
+        wr32(m, r->a[7] + 4u, r->d[2]);
+        wr32(m, r->a[7] + 8u, r->d[3]);
+        {
+            int16_t off = (int16_t)(int8_t)rd8(m, 0x0041F85Bu);
+            r->a[1] = 0x000AA634u;
+            r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, r->a[1] + (uint32_t)(int32_t)off);
+        }
+        r->d[1] = (r->d[1] & 0xFFFFFF00u) | 3u;
+        push_long(m, r, 0x000AA1CAu);
+        if ((rc = Pb_0A9326(m, r)) < 0) return rc;
+        r->d[1] = rd32(m, r->a[7] + 0u);
+        r->d[2] = rd32(m, r->a[7] + 4u);
+        r->d[3] = rd32(m, r->a[7] + 8u);
+        r->a[7] += 12u;
+        push_word(m, r, 0u);
+        push_word(m, r, (uint16_t)r->d[3]);
+        push_word(m, r, (uint16_t)r->d[2]);
+        push_word(m, r, (uint16_t)r->d[1]);
+        push_word(m, r, 0u);
+        push_long(m, r, r->a[1]);
+        push_long(m, r, 0x000AA1E4u);
+        if ((rc = Pb_002A70(m, r)) < 0) return rc;
+        r->a[7] += 14u;
+    }
+
+    r->a[0] = rd32(m, r->a[7] + 0u);
+    r->a[1] = rd32(m, r->a[7] + 4u);
+    r->a[2] = rd32(m, r->a[7] + 8u);
+    r->a[3] = rd32(m, r->a[7] + 12u);
+    r->a[4] = rd32(m, r->a[7] + 16u);
+    r->a[7] += 20u;
+    r->a[7] += 4u;
+    return 0;
+}
+
 /* partial 0x0A8F18 (0x0A8F2C branch when 0x41F772 != 1 && != 2; Pb_0A8F18 returns -1 there). */
 static int sub_0A8F2C(const f3mem_t *m, f3regs_t *r)
 {
@@ -882,7 +1046,7 @@ static int sub_0A8F2C(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, 0x000A8F52u); if ((rc = Pb_0ACD18(m, r)) < 0) return rc; /* 0x0A8F4C */
     push_long(m, r, 0x000A8F58u); if ((rc = Pb_0ACFB6(m, r)) < 0) return rc; /* 0x0A8F52 */
     push_long(m, r, 0x000A8F5Eu); if ((rc = Pb_0AD2D4(m, r)) < 0) return rc; /* 0x0A8F58 */
-    push_long(m, r, 0x000A8F64u); if ((rc = Pb_0ABBF2(m, r)) < 0) return rc; /* 0x0A8F5E */
+    push_long(m, r, 0x000A8F64u); if ((rc = sub_0ABBF2_wrap(m, r)) < 0) return rc; /* 0x0A8F5E */
     push_long(m, r, 0x000A8F6Au); if ((rc = Pb_0AD526(m, r)) < 0) return rc; /* 0x0A8F64 */
     push_long(m, r, 0x000A8F70u); if ((rc = Pb_0AFA34(m, r)) < 0) return rc; /* 0x0A8F6A */
     push_long(m, r, 0x000A8F76u); if ((rc = Pb_0A9F80(m, r)) < 0) return rc; /* 0x0A8F70 */
@@ -1022,7 +1186,7 @@ tail_0A2B0C:
     }
     push_long(m, r, 0x000A2B60u); if ((rc = Pb_0B462E(m, r)) < 0) return rc; /* 0x0A2B5A */
     push_long(m, r, 0x000A2B66u); if ((rc = Pb_0A8474(m, r)) < 0) return rc; /* 0x0A2B60 */
-    push_long(m, r, 0x000A2B6Cu); if ((rc = Pb_0AA012(m, r)) < 0) return rc; /* 0x0A2B66 */
+    push_long(m, r, 0x000A2B6Cu); if ((rc = sub_0AA012_wrap(m, r)) < 0) return rc; /* 0x0A2B66 */
     push_long(m, r, 0x000A2B72u); if ((rc = Pb_0AADEC(m, r)) < 0) return rc; /* 0x0A2B6C */
     push_long(m, r, 0x000A2B76u); if ((rc = Pb_0A2D66(m, r)) < 0) return rc; /* 0x0A2B72 */
 

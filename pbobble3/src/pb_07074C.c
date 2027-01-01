@@ -1,4 +1,4 @@
-/* ROM 0x07074C: UNVERIFIED (dead code in unver_ok.tsv, seg.py inj pairs=0; calls mid-instruction 0x006B44, 0x006EF0, 0x000D2E and yields via trap #$5): test-mode task menu loop. */
+/* ROM 0x07074C: test-mode task menu loop (dead code; captured segment-by-segment). */
 #include "pb_auto.h"
 
 /* helper 0x000F9E: TRAP #2 handler (clear task bits in A5-0x29B8 matching mask at SP+8). */
@@ -41,12 +41,24 @@ int Pb_07074C(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     switch (r->pc) {
+    case 0x00070762u: goto L_070762;
     case 0x0007076Au: goto L_07076A;
+    case 0x00070784u: goto L_070784;
+    case 0x000707A0u: goto L_0707A0;
+    case 0x000707BCu: goto L_0707BC;
+    case 0x000707D8u: goto L_0707D8;
+    case 0x000707F4u: goto L_0707F4;
+    case 0x00070810u: goto L_070810;
+    case 0x0007082Cu: goto L_07082C;
+    case 0x00070878u: goto L_070878;
     case 0x00070894u: goto L_070894;
-    default: goto L_07074C;
+    case 0x0007089Eu: goto L_07089E;
+    case 0x000708B4u: goto L_0708B4;
+    case 0x000708B8u: goto L_0708B8;
+    case 0x000708C2u: goto L_0708C2;
+    default: break;
     }
 
-L_07074C:
     push_word(m, r, 0x0005u);                       /* 0x07074C move.w #$5, -(a7) */
     push_long(m, r, 0x0061C214u);                   /* 0x070750 pea.l $61c214.l */
     push_long(m, r, 0x000708F0u);                   /* 0x070756..0x07075A pea.l $708f0(pc) ; nop */
@@ -54,6 +66,7 @@ L_07074C:
     r->pc = 0x00006B44u;
     return 0;
 
+L_070762:
     r->a[7] += 10u;                                 /* 0x070762 lea.l $a(a7), a7 */
     r->d[7] = set_word(r->d[7], 0u);                /* 0x070766 clr.w d7 */
 
@@ -72,8 +85,9 @@ L_07076A:
     push_long(m, r, 0x00070784u);                   /* 0x07077E jsr $6b44.l (mid-insn 0x01CE of 0x006B42) */
     r->pc = 0x00006B44u;
     return 0;
-    r->a[7] += 10u;                                 /* 0x070784 lea.l $a(a7), a7 */
 
+L_070784:
+    r->a[7] += 10u;                                 /* 0x070784 lea.l $a(a7), a7 */
     push_long(m, r, 0x0007078Cu);                   /* 0x070788 bsr.w $708c4 */
     if ((rc = Pb_0708C4(m, r)) < 0) return rc;
     push_word(m, r, (uint16_t)r->d[2]);             /* 0x07078C move.w d2, -(a7) */
@@ -82,8 +96,9 @@ L_07076A:
     push_long(m, r, 0x000707A0u);                   /* 0x07079A jsr $6b44.l (mid-insn 0x01CE of 0x006B42) */
     r->pc = 0x00006B44u;
     return 0;
-    r->a[7] += 10u;                                 /* 0x0707A0 lea.l $a(a7), a7 */
 
+L_0707A0:
+    r->a[7] += 10u;                                 /* 0x0707A0 lea.l $a(a7), a7 */
     push_long(m, r, 0x000707A8u);                   /* 0x0707A4 bsr.w $708c4 */
     if ((rc = Pb_0708C4(m, r)) < 0) return rc;
     push_word(m, r, (uint16_t)r->d[2]);             /* 0x0707A8 move.w d2, -(a7) */
@@ -92,8 +107,9 @@ L_07076A:
     push_long(m, r, 0x000707BCu);                   /* 0x0707B6 jsr $6b44.l (mid-insn 0x01CE of 0x006B42) */
     r->pc = 0x00006B44u;
     return 0;
-    r->a[7] += 10u;                                 /* 0x0707BC lea.l $a(a7), a7 */
 
+L_0707BC:
+    r->a[7] += 10u;                                 /* 0x0707BC lea.l $a(a7), a7 */
     push_long(m, r, 0x000707C4u);                   /* 0x0707C0 bsr.w $708c4 */
     if ((rc = Pb_0708C4(m, r)) < 0) return rc;
     push_word(m, r, (uint16_t)r->d[2]);             /* 0x0707C4 move.w d2, -(a7) */
@@ -102,8 +118,9 @@ L_07076A:
     push_long(m, r, 0x000707D8u);                   /* 0x0707D2 jsr $6b44.l (mid-insn 0x01CE of 0x006B42) */
     r->pc = 0x00006B44u;
     return 0;
-    r->a[7] += 10u;                                 /* 0x0707D8 lea.l $a(a7), a7 */
 
+L_0707D8:
+    r->a[7] += 10u;                                 /* 0x0707D8 lea.l $a(a7), a7 */
     push_long(m, r, 0x000707E0u);                   /* 0x0707DC bsr.w $708c4 */
     if ((rc = Pb_0708C4(m, r)) < 0) return rc;
     push_word(m, r, (uint16_t)r->d[2]);             /* 0x0707E0 move.w d2, -(a7) */
@@ -112,8 +129,9 @@ L_07076A:
     push_long(m, r, 0x000707F4u);                   /* 0x0707EE jsr $6b44.l (mid-insn 0x01CE of 0x006B42) */
     r->pc = 0x00006B44u;
     return 0;
-    r->a[7] += 10u;                                 /* 0x0707F4 lea.l $a(a7), a7 */
 
+L_0707F4:
+    r->a[7] += 10u;                                 /* 0x0707F4 lea.l $a(a7), a7 */
     push_long(m, r, 0x000707FCu);                   /* 0x0707F8 bsr.w $708c4 */
     if ((rc = Pb_0708C4(m, r)) < 0) return rc;
     push_word(m, r, (uint16_t)r->d[2]);             /* 0x0707FC move.w d2, -(a7) */
@@ -122,8 +140,9 @@ L_07076A:
     push_long(m, r, 0x00070810u);                   /* 0x07080A jsr $6b44.l (mid-insn 0x01CE of 0x006B42) */
     r->pc = 0x00006B44u;
     return 0;
-    r->a[7] += 10u;                                 /* 0x070810 lea.l $a(a7), a7 */
 
+L_070810:
+    r->a[7] += 10u;                                 /* 0x070810 lea.l $a(a7), a7 */
     push_long(m, r, 0x00070818u);                   /* 0x070814 bsr.w $708c4 */
     if ((rc = Pb_0708C4(m, r)) < 0) return rc;
     push_word(m, r, (uint16_t)r->d[2]);             /* 0x070818 move.w d2, -(a7) */
@@ -132,8 +151,9 @@ L_07076A:
     push_long(m, r, 0x0007082Cu);                   /* 0x070826 jsr $6b44.l (mid-insn 0x01CE of 0x006B42) */
     r->pc = 0x00006B44u;
     return 0;
-    r->a[7] += 10u;                                 /* 0x07082C lea.l $a(a7), a7 */
 
+L_07082C:
+    r->a[7] += 10u;                                 /* 0x07082C lea.l $a(a7), a7 */
     d2b = rd8(m, a5 - 0x7F47u);                     /* 0x070830 move.b -$7f47(a5), d2 */
     d2b |= rd8(m, a5 - 0x7F43u);                    /* 0x070834 or.b -$7f43(a5), d2 */
     r->d[2] = (r->d[2] & 0xFFFFFF00u) | (uint32_t)d2b;
@@ -157,11 +177,7 @@ L_07076A:
         goto L_070768;                              /* 0x070862 bra.w $70768 */
     }
     if (d7w == 6u) {                                /* 0x070866..0x07086A cmpi.w #$6, d7 ; beq.w $708bc */
-        push_long(m, r, 0x000708C2u);               /* 0x0708BC jsr $6ef0.l (mid-insn 0x000A of 0x006EEE) */
-        r->pc = 0x00006EF0u;
-        return 0;
-        r->pc = 0x000708C2u;                        /* 0x0708C2 rts */
-        return 0;
+        goto L_0708BC;
     }
 
     d2w = (uint16_t)(d7w << 2);                     /* 0x07086E..0x070870 move.w d7, d2 ; lsl.w #$2, d2 */
@@ -170,13 +186,16 @@ L_07076A:
     r->pc = 0x00006EF0u;
     return 0;
 
+L_070878:
+    d2w = (uint16_t)r->d[2];
     r->a[2] = 0x000108D8u;                          /* 0x070878 movea.l #$108d8, a2 */
     r->d[2] = rd32(m, r->a[2] + (uint32_t)(int32_t)(int16_t)d2w); /* 0x07087E move.l (a2, d2.w), d2 */
     if (r->d[2] == 0u) {                            /* 0x070882 beq.b $708b8 */
-        goto L_070768;                              /* 0x0708B8 bra.w $70768 */
+        goto L_0708B8;
     }
     r->a[2] = r->d[2];                              /* 0x070884 movea.l d2, a2 */
     push_long(m, r, 0x0000000Du);                   /* 0x070886 move.l #$d, -(a7) */
+    r->sr &= ~0x000Fu;                              /* move.l #imm,-(a7) clears N,Z,V,C */
     push_long(m, r, r->a[2]);                       /* 0x07088C pea.l (a2) */
     push_word(m, r, 0x0084u);                       /* 0x07088E trap #$1 (vec 33 -> 0x001006) */
     push_long(m, r, 0x00070890u);
@@ -199,20 +218,38 @@ L_070894:
         return 0;
     }
 
+L_07089E:
     if ((rd8(m, a5 - 0x7F48u) & 0x80u) != 0u) {     /* 0x07089E..0x0708A4 btst.b #$7, -$7f48(a5) ; bne.b $70892 */
         goto L_070892;
     }
 
     push_long(m, r, 0x00003FFEu);                   /* 0x0708A6 move.l #$3ffe, -(a7) */
+    r->sr &= ~0x000Fu;                              /* move.l #imm,-(a7) clears N,Z,V,C */
     trap2_07074C(m, r, 0x000708AEu);                /* 0x0708AC trap #$2 */
     r->a[7] += 4u;                                  /* 0x0708AE addq.l #$4, a7 */
 
+    saved_pc = r->pc;
     push_long(m, r, 0x000708B4u);                   /* 0x0708B0 jsr $4f34.w */
     if ((rc = Pb_004F34(m, r)) < 0) return rc;
+    if (r->pc != saved_pc) {
+        return 0;
+    }
 
+L_0708B4:
     push_long(m, r, 0x000708B8u);                   /* 0x0708B4 jsr $6ef0.w (mid-insn 0x000A of 0x006EEE) */
     r->pc = 0x00006EF0u;
     return 0;
 
+L_0708B8:
     goto L_070768;                                  /* 0x0708B8 bra.w $70768 */
+
+L_0708BC:
+    push_long(m, r, 0x000708C2u);                   /* 0x0708BC jsr $6ef0.l (mid-insn 0x000A of 0x006EEE) */
+    r->pc = 0x00006EF0u;
+    return 0;
+
+L_0708C2:
+    r->pc = rd32(m, r->a[7]);                       /* 0x0708C2 rts */
+    r->a[7] += 4u;
+    return 0;
 }

@@ -39,6 +39,21 @@ It still counts and can be validated: MAME runs whatever you inject.
 Often the C already does the work but the line has no address (an `rts`, `nop`, `bra`, a `movem` restore). Read the instruction and
 the C: if that line really does it, add the 0xADDR to that line's comment. The line must be inside the function body and executed.
 
+## Routines without a C file (pbobble3/work/extra_code.tsv)
+
+Ghidra missed about 50 KB of real code; those rows (ADDR, size) are in extra_code.tsv and most have no C yet. `show ADDR` names no file.
+- If ADDR is an entry of its own (something calls it or a table points to it): write a new pb_ADDR.c with `/* ROM 0xADDR: what it does */`.
+- If it is the continuation of the routine just before (after a `trap #$5`, or a branch target): write it as its own pb_ADDR.c too, task
+  style (r->pc in, r->pc out, MODE=seg), unless the parent's C already has the code; then extend the parent's file.
+- Many are screens, menus or test modes nobody calls in the save states: inject them. Row limits are static guesses: a tail may
+  belong to the next row, or be data (then mark it DATA with the instruction that reads it).
+- Look in pbobble3/src/pb_auto.h before translating a callee. A missing callee that is listed too may be done as its own draft.
+
+## Earlier tries
+
+If pbobble3/work/night/grej/pb_FUNC.c exists, it is a draft that was refused: `gap.py check` says why. Reuse what is good in it, but
+start from the current pbobble3/src/pb_FUNC.c when there is one.
+
 ## Honesty rules (drafts are reviewed)
 
 - Never put an address on a line that does not do that instruction. Never reword a mark to gain bytes. No fake ranges.

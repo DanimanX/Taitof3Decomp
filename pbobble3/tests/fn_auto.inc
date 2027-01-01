@@ -1309,3 +1309,4 @@
     { "Pb 0x0077FE seg 007884", "pbobble3/work/ram/seg_007884", Pb_0077FE, SEGREGS },
     { "Pb 0x0077FE seg 00788C", "pbobble3/work/ram/seg_00788C", Pb_0077FE, SEGREGS },
     { "Pb 0x0AAB56 auto", "pbobble3/work/ram/fn_0AAB56", Pb_0AAB56, FULLREGS },
+    { "Pb 0x063ED2 seg 063EE8", "pbobble3/work/ram/seg_063EE8", Pb_063ED2, SEGREGS },

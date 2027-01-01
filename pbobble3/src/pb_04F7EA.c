@@ -1,4 +1,4 @@
-/* partial 0x04F7EA: start 4 sequential palette-fade slots via mid-entry 0x003090, advancing A0 by $40 and D1.w by 1 between calls. */
+/* ROM 0x04F7EA: start 4 sequential palette-fade slots via mid-entry 0x003090, advancing A0 by $40 and D1.w by 1 between calls. */
 #include "pb_auto.h"
 
 /* ROM 0x003090: mid-function entry of 0x003078; set target to white table 0x32FA, shift D0.w, call Pb_002F00, and unwind A6 frame. */
@@ -37,18 +37,18 @@ int Pb_04F7EA(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     for (i = 0u; i < 4u; i++) {
-        push_word(m, r, 0x0010u);                   /* 0x04F7EA / 04F804 / 04F81E / 04F838 move.w #$10, -(a7) */
-        push_word(m, r, (uint16_t)r->d[2]);         /* 0x04F7EE / 04F808 / 04F822 / 04F83C move.w d2, -(a7) */
-        push_word(m, r, (uint16_t)r->d[1]);         /* 0x04F7F0 / 04F80A / 04F824 / 04F83E move.w d1, -(a7) */
-        push_long(m, r, r->a[0]);                   /* 0x04F7F2 / 04F80C / 04F826 / 04F840 move.l a0, -(a7) */
-        push_long(m, r, ret_pcs[i]);                /* 0x04F7F4 / 04F80E / 04F828 / 04F842 jsr $3090.l */
+        push_word(m, r, 0x0010u);                   /* 0x04F7EA / 0x04F804 / 0x04F81E / 0x04F838 move.w #$10, -(a7) */
+        push_word(m, r, (uint16_t)r->d[2]);         /* 0x04F7EE / 0x04F808 / 0x04F822 / 0x04F83C move.w d2, -(a7) */
+        push_word(m, r, (uint16_t)r->d[1]);         /* 0x04F7F0 / 0x04F80A / 0x04F824 / 0x04F83E move.w d1, -(a7) */
+        push_long(m, r, r->a[0]);                   /* 0x04F7F2 / 0x04F80C / 0x04F826 / 0x04F840 move.l a0, -(a7) */
+        push_long(m, r, ret_pcs[i]);                /* 0x04F7F4 / 0x04F80E / 0x04F828 / 0x04F842 jsr $3090.l */
         if ((rc = sub_003090(m, r)) < 0) {
             return rc;
         }
-        r->a[7] += 10u;                             /* 0x04F7FA / 04F814 / 04F82E / 04F848 lea.l $a(a7), a7 */
+        r->a[7] += 10u;                             /* 0x04F7FA / 0x04F814 / 0x04F82E / 0x04F848 lea.l $a(a7), a7 */
         if (i < 3u) {
-            r->a[0] += 0x40u;                       /* 0x04F7FE / 04F818 / 04F832 adda.w #$40, a0 */
-            r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + 1u)); /* 0x04F802 / 04F81C / 04F836 addq.w #$1, d1 */
+            r->a[0] += 0x40u;                       /* 0x04F7FE / 0x04F818 / 0x04F832 adda.w #$40, a0 */
+            r->d[1] = set_word(r->d[1], (uint16_t)((uint16_t)r->d[1] + 1u)); /* 0x04F802 / 0x04F81C / 0x04F836 addq.w #$1, d1 */
         }
     }
 

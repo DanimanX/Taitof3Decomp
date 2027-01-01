@@ -1188,3 +1188,6 @@
     { "Pb 0x08F69E seg 08F6DA", "pbobble3/work/ram/seg_08F6DA", Pb_08F69E, SEGREGS },
     { "Pb 0x08F69E seg 08F712", "pbobble3/work/ram/seg_08F712", Pb_08F69E, SEGREGS },
     { "Pb 0x095838 seg 095838", "pbobble3/work/ram/seg_095838", Pb_095838, SEGREGS },
+    { "Pb 0x00629C seg 00629E", "pbobble3/work/ram/seg_00629E", Pb_00629C, SEGREGS },
+    { "Pb 0x080534 seg 080534", "pbobble3/work/ram/seg_080534", Pb_080534, SEGREGS },
+    { "Pb 0x08E000 seg 08E000", "pbobble3/work/ram/seg_08E000", Pb_08E000, SEGREGS },

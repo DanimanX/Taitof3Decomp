@@ -1325,3 +1325,4 @@
     { "Pb 0x0004C0 auto", "pbobble3/work/ram/fn_0004C0", Pb_0004C0, FULLREGS },
     { "Pb 0x00616A seg 00616A", "pbobble3/work/ram/seg_00616A", Pb_00616A, SEGREGS },
     { "Pb 0x00616A seg 00618C", "pbobble3/work/ram/seg_00618C", Pb_00616A, SEGREGS },
+    { "Pb 0x002C42 auto", "pbobble3/work/ram/fn_002C42", Pb_002C42, FULLREGS },

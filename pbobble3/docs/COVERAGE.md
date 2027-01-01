@@ -1,13 +1,13 @@
 # Decompilation coverage — Puzzle Bobble 3 (maincpu)
 
-**86.4% decompiled · 13.6% remaining**  
+**86.5% decompiled · 13.5% remaining**  
 `███████████████████████████████████░░░░░`
 
 | | functions | code bytes | % of code in functions |
 |---|---:|---:|---:|
-| Decompiled to C | 1483 / 1669 | 137,082 / 158,688 | **86.4%** |
-| …of which verified bit-exact vs MAME | 1217 | 117,548 | 74.1% |
-| **Remaining** | 186 | 21,606 | **13.6%** |
+| Decompiled to C | 1484 / 1669 | 137,234 / 158,688 | **86.5%** |
+| …of which verified bit-exact vs MAME | 1218 | 117,700 | 74.2% |
+| **Remaining** | 185 | 21,454 | **13.5%** |
 
 ## Map by 64 KiB ROM bank
 
@@ -15,7 +15,7 @@
 
 | ROM bank | functions (done/total) | code bytes | decompiled | map |
 |---|---:|---:|---:|---|
-| `0x000000` | 315/344 | 29,434 |  84.9% | `█████████████████░░░` |
+| `0x000000` | 316/344 | 29,434 |  85.4% | `█████████████████░░░` |
 | `0x010000` | 0/2 | 362 |   0.0% | `░░░░░░░░░░░░░░░░░░░░` |
 | `0x040000` | 93/118 | 7,508 |  75.2% | `███████████████░░░░░` |
 | `0x050000` | 16/40 | 4,038 |  41.6% | `████████░░░░░░░░░░░░` |

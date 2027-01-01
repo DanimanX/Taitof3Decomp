@@ -1212,3 +1212,5 @@
     { "Pb 0x080744 seg 080744", "pbobble3/work/ram/seg_080744", Pb_080744, SEGREGS },
     { "Pb 0x080744 seg 08074C", "pbobble3/work/ram/seg_08074C", Pb_080744, SEGREGS },
     { "Pb 0x080744 seg 080750", "pbobble3/work/ram/seg_080750", Pb_080744, SEGREGS },
+    { "Pb 0x000F4C auto", "pbobble3/work/ram/fn_000F4C", Pb_000F4C, FULLREGS },
+    { "Pb 0x005D84 seg 005D86", "pbobble3/work/ram/seg_005D86", Pb_005D84, SEGREGS },

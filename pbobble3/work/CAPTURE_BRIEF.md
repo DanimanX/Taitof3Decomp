@@ -31,8 +31,7 @@ You make captures yourself, then translate until BIT-EXACT.
   ("weak capture"); choose inputs so the routine does real work, and cover
   its main branches (more pairs, several arg sets). A routine whose inputs
   make it crash or never return: skip it.
-- Skip routines using Line-A opcodes ($Axxx), input ports 0x4A0000, or waits
-  for VBlank (see AGENT_BRIEF.md).
+- Routines with `trap #$5` (task yield) are done by segments, see TRAMOS below. Trap/exception handlers: F3_INJECT_EXC=1.
 - Callees: only call functions declared in pbobble3/src/pb_auto.h. Untranslated
   callee in a reached path: translate it too inside your draft as a static
   function with its own `/* ROM 0xSUB: */` header, or `return -1` there.
@@ -46,3 +45,17 @@ Also keep every successful recipe (inj.py logs it to pbobble3/work/inj_recipes.t
 pbobble3 save states: A_attract1000 A_attract2400 A_attract4000 (demo), P_select
 (mode select), P_play2500 P_play3500 P_play5000 P_play7000 (1P game),
 V_vs3000 V_vs6000 (2P versus).
+
+## TRAMOS: task bodies that yield with `trap #$5`
+
+These never return, so cap.py/inj.py give 0 pairs. Use `python3 pbobble3/work/tools/seg.py` (run `cat` on it: the header
+documents everything).
+1. `seg.py list FUNC`: resume PCs (entry + after each trap #$5) and exits.
+2. `seg.py cap FUNC all N=20 MAXF=1500 [STATES="..."]`: natural capture. pbobble3/work/survey/hit_<STATE>.tsv tells the
+   first frame each PC ran in each state. If the task never runs, inject each resume PC:
+   `seg.py inj FUNC RESUME P_play2500 0803CC N=12 F3_INJECT_REGS=... [F3_POKE8=..]`. One capture per RESUME; all of them
+   are checked together, so make them for as many resume PCs as you can.
+3. C: `switch (r->pc) { case 0xFUNC: goto L_FUNC; case 0x<resume>: goto L_<resume>; default: return -1; }`. At each
+   `trap #$5`, rts or rte: `r->pc = 0x<address of that instruction>u; return 0;` WITHOUT pushing or popping. If a callee
+   is the one that yields, the segment ends at 001108 with the exception frame pushed.
+4. `seg.py check FUNC draft.c` until `RESULT FUNC: BIT-EXACT on N segments`. At least 3 pairs in total.

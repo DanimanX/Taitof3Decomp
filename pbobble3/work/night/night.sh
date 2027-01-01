@@ -55,6 +55,7 @@ quota_check() { # tool log -> sets pause file, returns 0 if quota was hit
 # --- verify / accept / commit ------------------------------------------------
 undo_accept() { # addr
   local A=$1
+  if [ -f $N/old/pb_$A.c ]; then mv $N/old/pb_$A.c pbobble3/src/pb_$A.c; return; fi   # a replaced partial file: put it back
   rm -f pbobble3/src/pb_$A.c
   sed -i "/^int Pb_$A(const f3mem_t \*m, f3regs_t \*r); \/\* ROM 0x$A \*\/$/d" pbobble3/src/pb_auto.h
   sed -i "/\"Pb 0x$A auto\"/d; /\"Pb 0x$A seg /d" pbobble3/tests/fn_auto.inc
@@ -65,18 +66,14 @@ verify_dir() { # dir [keep]: accept every bit-exact draft, then ONE full test;
   for f in "$d"/pb_*.c; do
     [ -f "$f" ] || continue
     a=$(basename "$f" .c); a=${a#pb_}
-    if grep -q "	$a\$" pbobble3/work/seg_map.tsv 2>/dev/null; then   # task body verified by segments (seg.py)
-      r=$(timeout 1800 python3 pbobble3/work/tools/seg.py accept "$a" "$f" 2>&1 | grep -E '^(RESULT|ACCEPTED|REFUSED)' | tr '\n' ' ')
-    else
-      r=$(GAME=pbobble3 timeout 600 python3 scripts/check_ea.py accept "$a" "$f" 2>&1 | grep -E '^(RESULT|ACCEPTED|REFUSED)' | tr '\n' ' ')
-    fi
+    r=$(timeout 2400 python3 pbobble3/work/tools/install.py "$a" "$f" 2>&1 | grep -E '(RESULT|ACCEPTED|REFUSED)' | tr '\n' ' ')
     case "$r" in
       *ACCEPTED*) new+=("$a"); mv "$f" $N/done/; say "ACCEPT $a ($(basename $d)) $r" ;;
       *) [ -n "$keep" ] && continue; mv "$f" $N/rejected/; say "REJECT $a ($(basename $d)) $r" ;;
     esac
   done
   [ ${#new[@]} -eq 0 ] && return 0
-  make -s test-pbobble3 > $N/.test 2>&1 && grep -q "PASS" $N/.test && return 0
+  if make -s test-pbobble3 > $N/.test 2>&1 && grep -q "PASS" $N/.test; then rm -f $N/old/pb_*.c; return 0; fi
   local bad=() x; for x in "${new[@]}"; do grep -q "0x$x" $N/.test && bad+=("$x"); done
   [ ${#bad[@]} -eq 0 ] && bad=("${new[@]}")
   for x in "${bad[@]}"; do undo_accept "$x"; mv $N/done/pb_$x.c $N/rejected/ 2>/dev/null; say "UNDO $x: full test failed"; done
@@ -92,7 +89,7 @@ commit_push() {
     : > pbobble3/work/inj_recipes.tsv
   fi
   local n; n=$(git status --short pbobble3/src | grep -c '^??')
-  git add README.md pbobble3/docs pbobble3/src pbobble3/tests pbobble3/work/capture_recipes.tsv
+  git add pbobble3/work/seg_map.tsv pbobble3/work/seg_recipes.tsv pbobble3/work/functions.tsv pbobble3/work/not_code.tsv 2>/dev/null; git add README.md pbobble3/docs pbobble3/src pbobble3/tests pbobble3/work/capture_recipes.tsv
   git -c user.name=DanimanX -c user.email=danimanx@protonmail.ch commit -qm "pbobble3: ${pct}%: $n more routines (drafted by ${TOOL:-agy}, verified bit-exact)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
@@ -114,7 +111,7 @@ backup_ram() { # one tar.zst of pbobble3/work/ram per hour at most
   ) 7>$N/.block
 }
 # --- lanes -------------------------------------------------------------------
-PROMPT_TAIL='No ejecutes git. PROHIBIDO borrar o mover archivos de pbobble3/work/ram/ salvo las capturas de tus propias funciones (cap.py/inj.py); nunca uses rm con comodines ni rm -r. No recapturar funciones que ya existen en pbobble3/src (sus capturas son las pruebas del repo). Si una es imposible (Line-A $Axxx, puertos 0x4A0000, espera de VBlank, tabla de datos), sigue con la siguiente. Al final, reporte corto con la línea RESULT de cada una.'
+PROMPT_TAIL='No ejecutes git. PROHIBIDO borrar o mover archivos de pbobble3/work/ram/ salvo las capturas de tus propias funciones (cap.py/inj.py); nunca uses rm con comodines ni rm -r. No recapturar funciones que ya existen en pbobble3/src (sus capturas son las pruebas del repo). Si tras intentarlo de verdad una es imposible de capturar (tabla de datos, sin llamadores), sigue con la siguiente y explica por qué con direcciones. Al final, reporte corto con la línea RESULT de cada una.'
 PROMPT_TAIL="$PROMPT_TAIL ${PROMPT_EXTRA:-}"
 run_tool() { # tool dir log addrs...
   local t=$1 d=$2 log=$3; shift 3
@@ -133,7 +130,7 @@ run_tool() { # tool dir log addrs...
       "Lee pbobble3/work/CAPTURE_BRIEF.md y pbobble3/work/AGENT_BRIEF.md y síguelos (recetas de ejemplo en pbobble3/work/capture_recipes.tsv; traducciones en pbobble3/src/; puedes llamar a lo declarado en pbobble3/src/pb_auto.h). Primero intenta captura normal (cap.py); si no hay pares o la captura es débil (una función vacía la pasaría), usa inyección (inj.py) con entradas que hagan trabajo real. Funciones a capturar y traducir hasta BIT-EXACT, una por una: $*. Escribe los drafts SOLO en $d/ (no en drafts/codex). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   else
     timeout 10800 agy --model "${AGY_MODEL:-gemini-4-hydrogen-high}" --mode accept-edits --sandbox --settings pbobble3/work/agy_settings.json -p \
-      "Lee pbobble3/work/AGENT_BRIEF.md (reglas) y pbobble3/work/CAPTURE_BRIEF.md (cómo capturar con python3 pbobble3/work/tools/cap.py y python3 pbobble3/work/tools/inj.py; recetas de ejemplo en pbobble3/work/capture_recipes.tsv). Para cada función: si chk.py listing no muestra pares, captura con cap.py (si da 0 pares o la captura es débil, con inj.py) y traduce hasta BIT-EXACT; la captura debe hacer trabajo real. Funciones: $*. Escribe los drafts SOLO en $d/ (no en drafts/agy). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
+      "Lee pbobble3/work/AGENT_BRIEF.md (reglas) y pbobble3/work/CAPTURE_BRIEF.md (cómo capturar con python3 pbobble3/work/tools/cap.py y python3 pbobble3/work/tools/inj.py; recetas de ejemplo en pbobble3/work/capture_recipes.tsv). Para cada función: si chk.py listing no muestra pares, captura con cap.py (si da 0 pares o la captura es débil, con inj.py) y traduce hasta BIT-EXACT; la captura debe hacer trabajo real. Si la función contiene trap #\$5 (o cap.py da 0 pares porque nunca retorna) usa pbobble3/work/tools/seg.py (sección TRAMOS). Si pbobble3/src/pb_ADDR.c ya existe está INCOMPLETA: parte de una copia y traduce todas las ramas que faltan (sección Incompletas). Funciones: $*. Escribe los drafts SOLO en $d/ (no en drafts/agy). $PROMPT_TAIL" < /dev/null > "$log" 2>&1
   fi
 }
 lane() { # name preferred-tool

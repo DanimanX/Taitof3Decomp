@@ -10,7 +10,7 @@ while [ ! -f $N/STOP ]; do
       | grep -vxFf <(cat $N/fed.txt; echo none) > $N/.new || true
     cat $N/.new >> $N/queue.txt; cat $N/.new >> $N/fed.txt
     # queue empty: requeue every untranslated routine (biggest first), at most 6 more passes
-    if [ ! -s $N/queue.txt ] && [ "$(cat $N/.passes 2>/dev/null || echo 0)" -lt 6 ]; then
+    if [ ! -s $N/queue.txt ] && [ "$(cat $N/.passes 2>/dev/null || echo 0)" -lt 15 ]; then
       bash $N/bigq.sh > $N/queue.txt
       echo $(( $(cat $N/.passes 2>/dev/null || echo 0) + 1 )) > $N/.passes
       echo "$(date '+%m-%d %H:%M') feed: queue empty, requeued $(wc -l < $N/queue.txt) untranslated (pass $(cat $N/.passes))" >> $N/night.log

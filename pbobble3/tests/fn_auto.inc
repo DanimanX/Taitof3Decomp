@@ -1365,3 +1365,5 @@
     { "Pb 0x0956F0 seg 095704", "pbobble3/work/ram/seg_095704", Pb_0956F0, SEGREGS },
     { "Pb 0x0A2580 auto", "pbobble3/work/ram/fn_0A2580", Pb_0A2580, FULLREGS },
     { "Pb 0x0638CA auto", "pbobble3/work/ram/fn_0638CA", Pb_0638CA, FULLREGS },
+    { "Pb 0x0A667A branches gap", "pbobble3/work/ram/gap_0A667A_branches", Pb_0A667A, FULLREGS },
+    { "Pb 0x007962 swloop gap", "pbobble3/work/ram/gap_007962_swloop", Pb_007962, SEGREGS },

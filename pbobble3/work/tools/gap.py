@@ -9,7 +9,7 @@ instruction address (0xADDR comment) that sits on a line no passing capture exec
         run by a passing capture; as of the last exec_cov.py), its C file, its captures
   gap.py cap FUNC TAG STATE HOOK|- [MODE=full|seg] [EXIT=ret|PC,PC] [N=12] [MAXF=300] [F3_xxx=..]
         extra capture pbobble3/work/ram/gap_FUNC_TAG_* (never touches the old captures).
-        HOOK = PC where FUNC is injected (000276 = per frame); "-" = natural entry at FUNC.
+        HOOK = PC where FUNC is injected (0803CC = per frame); "-" = natural entry at FUNC.
         TAG = lowercase letters/digits. MODE=seg: the C sets r->pc to the exit (task bodies,
         explicit exits); it adds F3_EXITPC=1. MODE=full: rts-style, PC not compared.
         With an EXIT list and a HOOK, F3_INJECT_ABORT=1 is added.
@@ -258,7 +258,8 @@ def accept(func, src, fix=False, safe=False):
     dst = f"pbobble3/src/pb_{func}.c"; isnew = not os.path.exists(dst)
     if isnew:
         stub = f"build/gapnull_{func}_{os.getpid()}.c"; weak = False
-        for body in ("push_long(m, r, 0u); r->pc = 0x000A86u;", "r->a[7] += 4u;"):
+        import seg
+        for body in ["r->a[7] += 4u;"] + [f"r->pc = 0x{x}u;" for x in seg.exits_of(int(func, 16)).split(",")]:
             open(stub, "w").write(f'#include "pb_auto.h"\nint Pb_{func}(const f3mem_t *m, f3regs_t *r) {{ (void)m; {body} return 0; }}\n')
             res, _, _ = run_all(func, stub, cov=False)
             weak |= bool(res) and all(n and a == n for a, n, *_ in res.values())
@@ -286,7 +287,7 @@ def cap(func, tag, state, hook, args):
     if not re.fullmatch(r"[a-z0-9]{1,12}", tag): sys.exit("TAG: lowercase letters/digits")
     pfx = f"{RAM}/gap_{func}_{tag}"
     if f'"{pfx}"' in open(INC).read(): sys.exit(f"{tag} is already an installed test of {func}: use another TAG")
-    env = dict(os.environ, F3_GAME="pbobble3", F3_FRAMEVAR="40810E", F3_GFX="1", F3_SPR="1", F3_DPRAM="1")
+    env = dict(os.environ, F3_GAME="pbobble3", F3_FRAMEVAR="4079DE", F3_GFX="1", F3_SPR="1", F3_DPRAM="1")
     o = dict(MODE="full", EXIT="ret", N="12", MAXF="300")
     for kv in args:
         k, v = kv.split("=", 1)

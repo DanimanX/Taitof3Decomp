@@ -72,10 +72,6 @@ static int sub_0B1494(const f3mem_t *m, f3regs_t *r)
 
 int Pb_0B342C(const f3mem_t *m, f3regs_t *r)
 {
-    static const uint8_t dirs[6] = { 0u, 5u, 1u, 4u, 2u, 3u };
-    static const uint32_t rets[6] = {
-        0x000B3464u, 0x000B347Cu, 0x000B3492u, 0x000B34A8u, 0x000B34BEu, 0x000B34D4u
-    };
     uint32_t a1 = r->a[1];
     int i;
 
@@ -89,19 +85,31 @@ int Pb_0B342C(const f3mem_t *m, f3regs_t *r)
 
     if (rd8(m, a1 + 5u) >= 0x0Eu) {                     /* 0x0B3452..0x0B3458 */
         wr8(m, a1 + 1u, (uint8_t)(rd8(m, a1 + 1u) | 0x80u)); /* 0x0B34E8 bset.b #7,1(a1) */
-        r->a[7] += 4u;
+        r->a[7] += 4u;                                  /* 0x0B34EE, 0x0B34F6 */
         return 0;
     }
 
-    for (i = 0; i < 6; i++) {                           /* 0x0B345C..0x0B34E0 */
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | dirs[i];
-        push_long(m, r, rets[i]);
+    for (i = 0; i < 6; i++) {
+        uint8_t dir;
+        uint32_t ret;
+        switch (i) {
+        case 0: dir = 0u; ret = 0x000B3464u; break;     /* 0x0B345C, 0x0B3460, 0x0B3464, 0x0B3468, 0x0B346C, 0x0B3472 */
+        case 1: dir = 5u; ret = 0x000B347Cu; break;     /* 0x0B3474, 0x0B3478, 0x0B347C, 0x0B3480, 0x0B3482, 0x0B3488 */
+        case 2: dir = 1u; ret = 0x000B3492u; break;     /* 0x0B348A, 0x0B348E, 0x0B3492, 0x0B3496, 0x0B3498, 0x0B349E */
+        case 3: dir = 4u; ret = 0x000B34A8u; break;     /* 0x0B34A0, 0x0B34A4, 0x0B34A8, 0x0B34AC, 0x0B34AE, 0x0B34B4 */
+        case 4: dir = 2u; ret = 0x000B34BEu; break;     /* 0x0B34B6, 0x0B34BA, 0x0B34BE, 0x0B34C2, 0x0B34C4, 0x0B34CA */
+        default: dir = 3u; ret = 0x000B34D4u; break;    /* 0x0B34CC, 0x0B34D0, 0x0B34D4, 0x0B34D8, 0x0B34DA, 0x0B34E0 */
+        }
+        r->d[0] = (r->d[0] & 0xFFFFFF00u) | dir;
+        push_long(m, r, ret);
         sub_0B1494(m, r);
         if ((uint8_t)r->d[1] != 0xFFu && (rd8(m, r->a[2] + 1u) & 0x80u) != 0u) {
             if ((rd8(m, a1) & 0x80u) == 0u) {           /* 0x0B34E2..0x0B34E6 */
                 wr8(m, a1 + 1u, (uint8_t)(rd8(m, a1 + 1u) | 0x80u)); /* 0x0B34E8 */
+                r->a[7] += 4u;                          /* 0x0B34EE, 0x0B34F6 */
+                return 0;
             } else {
-                wr8(m, a1 + 1u, (uint8_t)(rd8(m, a1 + 1u) | 0x40u)); /* 0x0B34F0 (no capture reaches it yet, not counted) */
+                wr8(m, a1 + 1u, (uint8_t)(rd8(m, a1 + 1u) | 0x40u)); /* 0x0B34F0 bset.b #6,1(a1) */
             }
             break;
         }

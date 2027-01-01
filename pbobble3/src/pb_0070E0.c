@@ -114,6 +114,7 @@ L_0070F0:
             push_long(m, r, 0x000071A8u);           /* 0x0071A2 jsr $573c.l */
             if (Pb_00573C(m, r) < 0) return -1;
             r->a[7] += 12u;                         /* 0x0071A8 lea.l $c(a7), a7 */
+            goto L_0071C6;                          /* 0x0071AC bra.w $71c6 */
         } else {
             push_word(m, r, 0x0003u);               /* 0x0071B0 move.w #$3, -(a7) */
             push_long(m, r, d3);                    /* 0x0071B4 move.l d3, -(a7) */
@@ -123,6 +124,7 @@ L_0070F0:
             r->a[7] += 10u;                         /* 0x0071C2 lea.l $a(a7), a7 */
         }
 
+L_0071C6:
         a0 = rd32(m, a5 - 0x4B4u);                  /* 0x0071C6 movea.l -$4b4(a5), a0 */
         r->a[0] = a0;
         wr16(m, a0 + 0x0Au, (uint16_t)r->d[1]);     /* 0x0071CA move.w d1, $a(a0) */
@@ -147,6 +149,7 @@ L_0070F0:
     }
 
 L_007200:
-    r->pc = 0x00007200u;                            /* 0x007200 rts (no capture reaches it yet, not counted) */
+    r->pc = rd32(m, r->a[7]);                       /* 0x007200 rts */
+    r->a[7] += 4u;
     return 0;
 }

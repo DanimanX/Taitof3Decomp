@@ -72,16 +72,21 @@ static int sub_0B1494(const f3mem_t *m, f3regs_t *r)
 
 int Pb_0B4302(const f3mem_t *m, f3regs_t *r)
 {
-    static const uint8_t dirs[5] = { 4u, 0u, 3u, 1u, 2u };
-    static const uint32_t rets[5] = {
-        0x000B430Au, 0x000B4318u, 0x000B4326u, 0x000B4334u, 0x000B4342u
-    };
     uint32_t a2;
     uint8_t mode, val, flag;
 
-    for (int i = 0; i < 5; i++) {                   /* 0x0B4302..0x0B4342 */
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | dirs[i];
-        push_long(m, r, rets[i]);
+    for (int i = 0; i < 5; i++) {
+        uint8_t dir;
+        uint32_t ret;
+        switch (i) {
+        case 0: dir = 4u; ret = 0x000B430Au; break;     /* 0x0B4302, 0x0B4306, 0x0B430A, 0x0B430C */
+        case 1: dir = 0u; ret = 0x000B4318u; break;     /* 0x0B4310, 0x0B4314, 0x0B4318, 0x0B431A */
+        case 2: dir = 3u; ret = 0x000B4326u; break;     /* 0x0B431E, 0x0B4322, 0x0B4326, 0x0B4328 */
+        case 3: dir = 1u; ret = 0x000B4334u; break;     /* 0x0B432C, 0x0B4330, 0x0B4334, 0x0B4336 */
+        default: dir = 2u; ret = 0x000B4342u; break;    /* 0x0B433A, 0x0B433E, 0x0B4342 */
+        }
+        r->d[0] = (r->d[0] & 0xFFFFFF00u) | dir;
+        push_long(m, r, ret);
         if (sub_0B1494(m, r) < 0) {
             return -1;
         }
@@ -96,31 +101,33 @@ int Pb_0B4302(const f3mem_t *m, f3regs_t *r)
     }
 
     wr32(m, 0x0041F694u, a2);                       /* 0x0B434C move.l a2, $41f694.l */
-    mode = rd8(m, 0x0041F82Eu);                     /* 0x0B4352..0x0B4382 */
+    mode = rd8(m, 0x0041F82Eu);                     /* 0x0B4352 cmpi.b #$0, $41f82e.l */
     val = rd8(m, 0x0041F855u);
 
-    switch (mode) {
-    case 0u:
-        flag = (val >= 0x2Au) ? 1u : 0u;            /* 0x0B4390 */
-        break;
-    case 1u:
-        flag = (rd8(m, 0x0041F82Bu) != 0u) ? 1u : 0u; /* 0x0B439C..0x0B43BA */
-        break;
-    case 2u:
-        flag = (val >= 0xD6u) ? 1u : 0u;            /* 0x0B43BC */
-        break;
-    case 3u:
-        flag = (val >= 0xAAu) ? 1u : 0u;            /* 0x0B43C8 */
-        break;
-    case 4u:
-        flag = (val >= 0x80u) ? 1u : 0u;            /* 0x0B43D4 */
-        break;
-    default:
-        flag = (val >= 0x56u) ? 1u : 0u;            /* 0x0B4384 */
-        break;
+    if (mode == 0u) {                               /* 0x0B435A beq.b $b4390 */
+        flag = (val >= 0x2Au) ? 1u : 0u;            /* 0x0B4390, 0x0B4398, 0x0B439A */
+    } else if (mode == 1u) {                        /* 0x0B435C, 0x0B4364 */
+        if (rd8(m, 0x0041F82Bu) != 0u) {            /* 0x0B439C, 0x0B43A2 */
+            flag = 1u;                              /* 0x0B43A4, 0x0B43AC, 0x0B43AE */
+        } else {
+            flag = 0u;                              /* 0x0B43B0, 0x0B43B8 */
+            /* 0x0B43BA bra.b $b43de (unreachable after cmpi.b #$0 / bcc, not counted) */
+        }
+    } else if (mode == 2u) {                        /* 0x0B4366, 0x0B436E */
+        flag = (val >= 0xD6u) ? 1u : 0u;            /* 0x0B43BC, 0x0B43C4, 0x0B43C6 */
+    } else if (mode == 3u) {                        /* 0x0B4370, 0x0B4378 */
+        flag = (val >= 0xAAu) ? 1u : 0u;            /* 0x0B43C8, 0x0B43D0, 0x0B43D2 */
+    } else if (mode == 4u) {                        /* 0x0B437A, 0x0B4382 */
+        flag = (val >= 0x80u) ? 1u : 0u;            /* 0x0B43D4, 0x0B43DC */
+    } else {
+        flag = (val >= 0x56u) ? 1u : 0u;            /* 0x0B4384, 0x0B438C, 0x0B438E */
     }
 
-    wr8(m, 0x0041F857u, flag);                      /* 0x0B43DE / 0x0B43E8 */
+    if (flag != 0u) {
+        wr8(m, 0x0041F857u, 1u);                    /* 0x0B43DE, 0x0B43E6 */
+    } else {
+        wr8(m, 0x0041F857u, 0u);                    /* 0x0B43E8 */
+    }
     r->a[7] += 4u;                                  /* 0x0B43EE rts */
     return 0;
 }

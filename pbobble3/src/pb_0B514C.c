@@ -11,21 +11,21 @@ int Pb_0B514C(const f3mem_t *m, f3regs_t *r)
     uint16_t d1w, d3w;
     uint8_t d0b, d2b;
 
-    if (flip) {                                     /* 0x0B514C..0x0B51AA */
-        if (mode == 0u) {
-            a2 = 0x001170C0u;                       /* 0x0B5172 */
-        } else if (mode == 1u) {
-            a2 = 0x00180404u;                       /* 0x0B517A */
+    if (flip) {                                     /* 0x0B514C..0x0B5154 btst.b #1, $41f838.l ; beq.b $b5182 */
+        if (mode == 0u) {                           /* 0x0B5156..0x0B515E cmpi.w #0, $41f76e.l ; beq.b $b5172 */
+            a2 = 0x001170C0u;                       /* 0x0B5172..0x0B5178 */
+        } else if (mode == 1u) {                    /* 0x0B5160..0x0B5168 cmpi.w #1, $41f76e.l ; beq.b $b517a */
+            a2 = 0x00180404u;                       /* 0x0B517A..0x0B5180 */
         } else {
-            a2 = 0x001540E4u;                       /* 0x0B516A */
+            a2 = 0x001540E4u;                       /* 0x0B516A..0x0B5170 */
         }
     } else {
-        if (mode == 0u) {
-            a2 = 0x001172BCu;                       /* 0x0B519E */
-        } else if (mode == 1u) {
+        if (mode == 0u) {                           /* 0x0B5182..0x0B518A cmpi.w #0, $41f76e.l ; beq.b $b519e */
+            a2 = 0x001172BCu;                       /* 0x0B519E..0x0B51A4 */
+        } else if (mode == 1u) {                    /* 0x0B518C..0x0B5194 cmpi.w #1, $41f76e.l ; beq.b $b51a6 */
             a2 = 0x00180600u;                       /* 0x0B51A6 */
         } else {
-            a2 = 0x001542E0u;                       /* 0x0B5196 */
+            a2 = 0x001542E0u;                       /* 0x0B5196..0x0B519C */
         }
     }
 
@@ -69,7 +69,7 @@ int Pb_0B514C(const f3mem_t *m, f3regs_t *r)
     do {
         uint32_t save_sp = r->a[7] - 20u;           /* 0x0B5210 movem.l d0-d2/a1-a2, -(a7) */
         uint32_t ray;
-        uint16_t step = 0u;
+        uint16_t step = 0u;                         /* 0x0B521E clr.w d1 */
         int hit = 0;
 
         r->a[7] = save_sp;
@@ -88,12 +88,12 @@ int Pb_0B514C(const f3mem_t *m, f3regs_t *r)
                 break;
             }
             a3 = a4 + (uint32_t)(int32_t)(int16_t)cell_off; /* 0x0B5226..0x0B5228 */
-            if ((rd8(m, a3) & 0x80u) != 0u) {       /* 0x0B522A btst.b #$7, (a3) */
+            if ((rd8(m, a3) & 0x80u) != 0u) {       /* 0x0B522A..0x0B522E btst.b #$7, (a3) ; bne.b $b523c */
                 hit = 1;
                 break;
             }
             step = (uint16_t)(step + 1u);           /* 0x0B5230 addi.w #$1, d1 */
-            ray += 8u;                              /* 0x0B5234 adda.l #$8, a2 */
+            ray += 8u;                              /* 0x0B5234..0x0B523A adda.l #$8, a2 ; bra.b $b5220 */
         }
 
         if (!hit) {                                 /* 0x0B5320..0x0B5336 */
@@ -118,21 +118,21 @@ int Pb_0B514C(const f3mem_t *m, f3regs_t *r)
             wr16(m, a1 + 8u, rd16(m, ray));         /* 0x0B526A move.w (a2), $8(a1) */
             wr8(m, a1 + 4u, (uint8_t)((((uint16_t)rd8(m, a3 + 5u) << 4) + rd8(m, a3 + 4u)) & 0xFFu)); /* 0x0B526E..0x0B5278 */
 
-            if (flip) {                             /* 0x0B527C..0x0B52DC */
-                if (mode == 0u) {
-                    a2b = 0x00132308u;              /* 0x0B52A2 */
-                } else if (mode == 1u) {
-                    a2b = 0x001A4DDCu;              /* 0x0B52AA */
+            if (flip) {                             /* 0x0B527C..0x0B5284 btst.b #1, $41f838.l ; beq.b $b52b2 */
+                if (mode == 0u) {                   /* 0x0B5286..0x0B528E cmpi.w #0, $41f76e.l ; beq.b $b52a2 */
+                    a2b = 0x00132308u;              /* 0x0B52A2..0x0B52A8 */
+                } else if (mode == 1u) {            /* 0x0B5290..0x0B5298 cmpi.w #1, $41f76e.l ; beq.b $b52aa */
+                    a2b = 0x001A4DDCu;              /* 0x0B52AA..0x0B52B0 */
                 } else {
-                    a2b = 0x00167B9Cu;              /* 0x0B529A */
+                    a2b = 0x00167B9Cu;              /* 0x0B529A..0x0B52A0 */
                 }
             } else {
-                if (mode == 0u) {
-                    a2b = 0x00132504u;              /* 0x0B52CE */
-                } else if (mode == 1u) {
+                if (mode == 0u) {                   /* 0x0B52B2..0x0B52BA cmpi.w #0, $41f76e.l ; beq.b $b52ce */
+                    a2b = 0x00132504u;              /* 0x0B52CE..0x0B52D4 */
+                } else if (mode == 1u) {            /* 0x0B52BC..0x0B52C4 cmpi.w #1, $41f76e.l ; beq.b $b52d6 */
                     a2b = 0x001A4FD8u;              /* 0x0B52D6 */
                 } else {
-                    a2b = 0x00167D98u;              /* 0x0B52C6 */
+                    a2b = 0x00167D98u;              /* 0x0B52C6..0x0B52CC */
                 }
             }
             a2b = rd32(m, a2b + (uint32_t)(int32_t)(int16_t)(int8_t)rd8(m, a1) * 4u); /* 0x0B52DC..0x0B52E4 */

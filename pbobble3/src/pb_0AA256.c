@@ -1,4 +1,4 @@
-/* ROM 0x0AA256: draw continue-screen character portrait (Pb_0AA4E8 / 0x0AA226) and continue countdown overlay (exits at 0x0AA00C). */
+/* ROM 0x0AA256: draw continue-screen character portrait (Pb_0AA4E8 / 0AA226) and continue countdown overlay (exits at 0AA00C). */
 #include "pb_auto.h"
 
 /* ROM 0x0AA390: draw player character sprites from 0x0AA640 or 0x0AA718 via 0x0AA3BA..0x0AA4E6. */
@@ -145,8 +145,19 @@ int Pb_0AA256(const f3mem_t *m, f3regs_t *r)
     uint16_t w76c = rd16(m, 0x0041F76Cu);
     int rc;
 
+    switch (r->pc) {
+    case 0x000AA272u:
+        goto L_0AA272;
+    case 0x000AA2B0u:
+        goto L_0AA2B0;
+    default:
+        break;
+    }
+
     if (w76c == 3u) {                               /* 0x0AA256..0x0AA25E */
+    L_0AA28A:
         if ((rd8(m, 0x0041F83Eu) & 0x80u) != 0u) {  /* 0x0AA28A..0x0AA292 */
+        L_0AA296:
             push_long(m, r, 0x000AA29Au);           /* 0x0AA296 bsr.w $aa4e8 */
             if ((rc = Pb_0AA4E8(m, r)) < 0) return rc;
 
@@ -155,14 +166,19 @@ int Pb_0AA256(const f3mem_t *m, f3regs_t *r)
                 int8_t d0b;
                 uint8_t ch;
 
-                if (rd16(m, 0x001FFFFEu) == 2u) {   /* 0x0AA2A6..0x0AA2D0 (no capture reaches it yet, not counted) */
-                    d2w = 0x0060u;
-                    d1w = (rd8(m, 0x0041F873u) == 1u) ? 0x00D8u : 0x0048u;
+                if (rd16(m, 0x001FFFFEu) == 2u) {   /* 0x0AA2A6..0x0AA2AE cmpi.w #$2, $1ffffe.l ; bne.b $aa2d2 (ROM 0x1FFFFE=3, never equal) */
+                L_0AA2B0:
+                    d2w = 0x0060u;                  /* 0x0AA2B0 move.w #$60, d2 */
+                    d1w = 0x00D8u;                  /* 0x0AA2B4 move.w #$d8, d1 */
+                    if (rd8(m, 0x0041F873u) != 1u) { /* 0x0AA2B8..0x0AA2C0 cmpi.b #$1, $41f873.l ; beq.b $aa2c6 */
+                        d1w = 0x0048u;              /* 0x0AA2C2 move.w #$48, d1 */
+                    }
                     r->d[2] = set_word(r->d[2], d2w);
                     r->d[1] = set_word(r->d[1], d1w);
-                    r->a[1] = 0x000AA38Au;
+                    r->a[1] = 0x000AA38Au;          /* 0x0AA2C6 lea.l $aa38a.l, a1 */
                     push_long(m, r, 0x000AA2D0u);   /* 0x0AA2CC bsr.w $a9bf8 */
                     if ((rc = Pb_0A9BF8(m, r)) < 0) return rc;
+                    goto L_0AA330;                  /* 0x0AA2D0 bra.b $aa330 */
                 } else {
                     d0w = 0u;                       /* 0x0AA2D2 clr.w d0 */
                     d2w = 0x0050u;                  /* 0x0AA2D4 */
@@ -210,6 +226,7 @@ int Pb_0AA256(const f3mem_t *m, f3regs_t *r)
                     }
                 }
 
+            L_0AA330:
                 d2w = 0x0078u;                      /* 0x0AA330 */
                 d1w = (rd8(m, 0x0041F873u) == 1u) ? 0x00D8u : 0x0048u; /* 0x0AA334..0x0AA344 */
                 d3w = 0x0124u;                      /* 0x0AA346 */
@@ -250,8 +267,22 @@ int Pb_0AA256(const f3mem_t *m, f3regs_t *r)
     } else if (w76c == 2u) {                        /* 0x0AA260..0x0AA268 */
         push_long(m, r, 0x000AA26Eu);               /* 0x0AA26C bsr.b $aa226 */
         if ((rc = sub_0AA226(m, r)) < 0) return rc;
+        r->pc = 0x000AA00Cu;                        /* 0x0AA26E bra.w $aa00c */
+        return 0;
     }
 
+    r->pc = 0x000AA00Cu;
     /* stops at 0x0AA00C (F3_EXIT=0AA00C F3_INJECT_ABORT=1), SP stays at entry_SP */
     return 0;
+
+L_0AA272:
+    /* Dead code (game never jumps to 0x0AA272); reached via mid-routine capture PC=0x0AA272. */
+    if (rd8(m, 0x0041F873u) != 1u) {                /* 0x0AA272..0x0AA27A cmpi.b #$1, $41f873.l ; bne.b $aa28a */
+        goto L_0AA28A;
+    }
+    if ((rd8(m, 0x0041F83Eu) & 0x80u) != 0u) {      /* 0x0AA27C..0x0AA284 btst.b #$7, $41f83e.l ; bne.w $aa00c */
+        r->pc = 0x000AA00Cu;
+        return 0;
+    }
+    goto L_0AA296;                                  /* 0x0AA288 bra.b $aa296 */
 }

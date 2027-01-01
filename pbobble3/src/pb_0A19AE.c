@@ -469,7 +469,7 @@ static int sPb_0A74A6(const f3mem_t *m, f3regs_t *r)
         r->d[5] = rd32(m, r->a[7] + 20u);
         r->d[6] = rd32(m, r->a[7] + 24u);
         r->a[0] = rd32(m, r->a[7] + 28u);
-        r->a[7] += 32u;
+        r->a[7] += 32u;                             /* 0x0A74F2 bra.b $a7534 */
     } else {
         push_word(m, r, 0x0040u);                   /* 0x0A74F4 */
         push_word(m, r, 0x0024u);                   /* 0x0A74F8 */
@@ -537,41 +537,55 @@ static int sPb_0B6C58(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t a1 = r->a[1];
     uint32_t a0;
-    uint16_t d0w = 0u;
-    int i;
+    uint16_t d0w = 0u;                              /* 0x0B6C70 clr.w d0 */
 
     r->a[2] = a1;                                   /* 0x0B6C58 movea.l a1,a2 */
     a0 = (rd8(m, 0x0041F85Eu) == 1u) ? 0x00413410u : 0x00413510u; /* 0x0B6C5A..0x0B6C6E */
     r->a[0] = a0;
 
-    for (d0w = 0u; d0w < 5u; d0w++) {               /* 0x0B6C70..0x0B6CB2 */
-        int gt = 0, lt = 0;
-        for (i = 0; i < 4; i++) {
-            uint8_t sc = rd8(m, a0 + 0x78u + (uint32_t)i);
-            uint8_t tb = rd8(m, a1 + (uint32_t)i);
+    for (d0w = 0u; d0w < 5u; d0w++) {               /* 0x0B6C70, 0x0B6CAE..0x0B6CB2 */
+        int hit = 0;
+        uint8_t sc = rd8(m, a0 + 0x78u);            /* 0x0B6C72 move.b $78(a0),d1 */
+        uint8_t tb = rd8(m, a1 + 0u);
+        r->d[1] = (r->d[1] & 0xFFFFFF00u) | sc;
+        if (sc == tb) {                             /* 0x0B6C76..0x0B6C78 cmp.b (a1),d1 ; beq.b $b6c7e */
+            sc = rd8(m, a0 + 0x79u);                /* 0x0B6C7E move.b $79(a0),d1 */
+            tb = rd8(m, a1 + 1u);
             r->d[1] = (r->d[1] & 0xFFFFFF00u) | sc;
-            if (sc > tb) { gt = 1; break; }
-            if (sc < tb) { lt = 1; break; }
-        }
-        if (gt || (!lt && i == 4)) {
-            /* 0x0B6CB8 */
+            if (sc == tb) {                         /* 0x0B6C82..0x0B6C86 cmp.b $1(a1),d1 ; beq.b $b6c8c */
+                sc = rd8(m, a0 + 0x7Au);            /* 0x0B6C8C move.b $7a(a0),d1 */
+                tb = rd8(m, a1 + 2u);
+                r->d[1] = (r->d[1] & 0xFFFFFF00u) | sc;
+                if (sc == tb) {                     /* 0x0B6C90..0x0B6C94 cmp.b $2(a1),d1 ; beq.b $b6c9a */
+                    sc = rd8(m, a0 + 0x7Bu);        /* 0x0B6C9A move.b $7b(a0),d1 */
+                    tb = rd8(m, a1 + 3u);
+                    r->d[1] = (r->d[1] & 0xFFFFFF00u) | sc;
+                    if (sc >= tb) hit = 1;          /* 0x0B6C9E..0x0B6CA2 cmp.b $3(a1),d1 ; bcc.b $b6cb8 */
+                } else if (sc > tb) {
+                    hit = 1;                        /* 0x0B6C96 bcc.b $b6cb8 */
+                }                                   /* 0x0B6C98 bra.b $b6ca4 */
+            } else if (sc > tb) {
+                hit = 1;                            /* 0x0B6C88 bcc.b $b6cb8 */
+            }                                       /* 0x0B6C8A bra.b $b6ca4 */
+        } else if (sc > tb) {
+            hit = 1;                                /* 0x0B6C7A bcc.b $b6cb8 */
+        }                                           /* 0x0B6C7C bra.b $b6ca4 */
+
+        if (hit) {
             r->d[0] = set_word(r->d[0], d0w);
-            if (d0w != 4u) {                        /* 0x0B6CB8..0x0B6CBC */
-                uint16_t d1w = d0w;
-                uint32_t src = r->a[2] + 0x30u;
-                uint32_t dst = r->a[2] + 0x40u;
-                r->a[3] = r->a[2];
-                r->a[2] = src;
-                r->a[3] = dst;
+            if (d0w != 4u) {                        /* 0x0B6CB8..0x0B6CBC cmpi.w #$4,d0 ; beq.b $b6cf8 */
+                uint16_t d1w = d0w;                 /* 0x0B6CBE move.w d0,d1 */
+                uint32_t src = r->a[2] + 0x30u;     /* 0x0B6CC0..0x0B6CC2 movea.l a2,a3 ; adda.l #$30,a2 */
+                uint32_t dst = r->a[2] + 0x40u;     /* 0x0B6CC8 adda.l #$40,a3 */
                 do {                                /* 0x0B6CCE..0x0B6CF6 */
-                    wr32(m, dst + 0u, rd32(m, src + 0u));
-                    wr32(m, dst + 4u, rd32(m, src + 4u));
-                    wr32(m, dst + 8u, rd32(m, src + 8u));
-                    wr32(m, dst + 12u, rd32(m, src + 12u));
-                    src -= 0x10u;
-                    dst -= 0x10u;
-                    d1w++;
-                } while (d1w < 5u);
+                    wr32(m, dst + 0u, rd32(m, src + 0u));   /* 0x0B6CCE */
+                    wr32(m, dst + 4u, rd32(m, src + 4u));   /* 0x0B6CD0 */
+                    wr32(m, dst + 8u, rd32(m, src + 8u));   /* 0x0B6CD6 */
+                    wr32(m, dst + 12u, rd32(m, src + 12u)); /* 0x0B6CDC */
+                    src -= 0x10u;                   /* 0x0B6CE2 suba.l #$10,a2 */
+                    dst -= 0x10u;                   /* 0x0B6CE8 suba.l #$10,a3 */
+                    d1w++;                          /* 0x0B6CEE addi.w #$1,d1 */
+                } while (d1w < 5u);                 /* 0x0B6CF2..0x0B6CF6 cmpi.w #$5,d1 ; bcs.b $b6cce */
                 r->a[2] = src;
                 r->a[3] = dst;
                 r->d[1] = set_word(r->d[1], d1w);
@@ -579,17 +593,14 @@ static int sPb_0B6C58(const f3mem_t *m, f3regs_t *r)
             wr32(m, a1, rd32(m, a0 + 0x78u));      /* 0x0B6CF8 */
             {
                 uint16_t rnd = (uint16_t)(rd16(m, 0x0041F776u) + 1u);
-                if (rd16(m, 0x0041F76Cu) == 1u) {   /* 0x0B6CFC..0x0B6D2E */
-                    if (rnd >= 0x1Fu) {
-                        r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0x1Fu;
-                    } else {
-                        r->d[1] = set_word(r->d[1], rnd);
+                r->d[1] = set_word(r->d[1], rnd);
+                if (rd16(m, 0x0041F76Cu) == 1u) {   /* 0x0B6CFC..0x0B6D04 cmpi.w #$1,$41f76c.l ; beq.b $b6d1c */
+                    if (rnd >= 0x1Fu) {             /* 0x0B6D1C..0x0B6D2A */
+                        r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0x1Fu; /* 0x0B6D2C move.b #$1f,d1 */
                     }
                 } else {
-                    if (rnd >= 0x0Bu) {
-                        r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0x0Bu;
-                    } else {
-                        r->d[1] = set_word(r->d[1], rnd);
+                    if (rnd >= 0x0Bu) {             /* 0x0B6D06..0x0B6D14 */
+                        r->d[1] = (r->d[1] & 0xFFFFFF00u) | 0x0Bu; /* 0x0B6D16..0x0B6D1A move.b #$b,d1 ; bra.b $b6d30 */
                     }
                 }
             }
@@ -610,7 +621,7 @@ static int sPb_0B6C58(const f3mem_t *m, f3regs_t *r)
             r->a[7] += 4u;                          /* 0x0B6D6C rts */
             return 0;
         }
-        a1 += 0x10u;
+        a1 += 0x10u;                                /* 0x0B6CA4 adda.l #$10,a1 */
     }
     r->a[1] = a1;
     r->d[0] &= 0xFFFF0000u;                         /* 0x0B6CB4 clr.w d0 */

@@ -33,24 +33,48 @@ static int call_5ab0(const f3mem_t *m, f3regs_t *r, uint32_t ptr, uint32_t ret_p
 
 int Pb_04D05C(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t entry_pc = r->pc;
     uint16_t d4w = (uint16_t)r->d[5];
     int rc;
 
+    /* Mid-routine entries for D5 == 0 segment captures (split across Pb_005AB0 calls because D0.w == 0xFFFF after the first call runs 65536-iteration loops on later calls). */
+    switch (entry_pc) {
+    case 0x04D0B4u:
+        goto L_04D0B4;
+    case 0x04D0CAu:
+        goto L_04D0CA;
+    default:
+        break;
+    }
+
     r->d[4] = set_word(r->d[4], d4w);               /* 0x04D05C move.w d5, d4 */
     if (d4w == 0u) {                                /* 0x04D05E beq.w $4d09a */
-        /* 0x04D09A..0x04D0DE (no capture reaches it yet, not counted) */
-        wr8(m, r->a[5] - 0x04E8u, 0xFFu);           /* 0x04D09A st.b -$4e8(a5) (no capture reaches it yet, not counted) */
-        rc = call_5ab0(m, r, 0x0012EA9Du, 0x0004D0AEu); /* 0x04D09E..0x04D0B2 (no capture reaches it yet, not counted) */
+        wr8(m, r->a[5] - 0x04E8u, 0xFFu);           /* 0x04D09A st.b -$4e8(a5) */
+        rc = call_5ab0(m, r, 0x0012EA9Du, 0x0004D0AEu); /* 0x04D09E..0x04D0B2 */
         if (rc < 0) {
             return rc;
         }
-        rc = call_5ab0(m, r, 0x0012EAA3u, 0x0004D0C4u); /* 0x04D0B4..0x04D0C8 (no capture reaches it yet, not counted) */
+        if (entry_pc == 0x04D05Cu) {
+            r->pc = 0x04D0B4u;
+            return 0;
+        }
+L_04D0B4:
+        rc = call_5ab0(m, r, 0x0012EAA3u, 0x0004D0C4u); /* 0x04D0B4..0x04D0C8 */
         if (rc < 0) {
             return rc;
         }
-        rc = call_5ab0(m, r, 0x0012EAAAu, 0x0004D0DAu); /* 0x04D0CA..0x04D0DE (no capture reaches it yet, not counted) */
+        if (entry_pc == 0x04D0B4u) {
+            r->pc = 0x04D0CAu;
+            return 0;
+        }
+L_04D0CA:
+        rc = call_5ab0(m, r, 0x0012EAAAu, 0x0004D0DAu); /* 0x04D0CA..0x04D0DE */
         if (rc < 0) {
             return rc;
+        }
+        if (entry_pc == 0x04D0CAu) {
+            r->pc = 0x04D0E0u;
+            return 0;
         }
     } else {
         uint16_t d6w = (uint16_t)r->d[6];
@@ -84,8 +108,10 @@ int Pb_04D05C(const f3mem_t *m, f3regs_t *r)
             r->d[3] = set_word(r->d[3], (uint16_t)sum); /* 0x04D094 addq.w #$1, d3 */
             set_x(r, sum > 0xFFFFu);
         }
+        goto L_04D0E0;                              /* 0x04D096 bra.w $4d0e0 */
     }
 
+L_04D0E0:
     /* 0x04D0E0..0x04D0F4 */
     rc = call_5ab0(m, r, 0x0012EAB2u, 0x0004D0F0u);
     if (rc < 0) {

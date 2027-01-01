@@ -156,12 +156,15 @@ int Pb_0AB07E(const f3mem_t *m, f3regs_t *r)
     uint8_t b41f84c;
 
     r->d[1] = set_word(r->d[1], 8u);                /* 0x0AB07E move.w #$8,d1 */
-    if (rd8(m, 0x40796Fu) == 0u                     /* 0x0AB082 */
-        && rd8(m, 0x40AFE5u) == 0u                  /* 0x0AB08A (no capture reaches it yet, not counted) */
-        && rd8(m, 0x40AFE4u) == 0u                  /* 0x0AB094 (no capture reaches it yet, not counted) */
-        && rd16(m, 0x41F772u) != 0x000Au) {         /* 0x0AB09E (no capture reaches it yet, not counted) */
-        r->a[7] += 4u;                              /* 0x0AB124 rts */
-        return 0;
+    if (rd8(m, 0x40796Fu) == 0u) {                  /* 0x0AB082, 0x0AB088 */
+        if (rd8(m, 0x40AFE5u) == 0u) {              /* 0x0AB08A, 0x0AB090 */
+            if (rd8(m, 0x40AFE4u) == 0u) {          /* 0x0AB094, 0x0AB09A */
+                if (rd16(m, 0x41F772u) != 0x000Au) { /* 0x0AB09E, 0x0AB0A6 */
+                    r->a[7] += 4u;                  /* 0x0AB124 rts */
+                    return 0;
+                }
+            }
+        }
     }
 
     r->d[2] = set_word(r->d[2], 0u);                /* 0x0AB0AA move.w #$0,d2 */
@@ -169,38 +172,39 @@ int Pb_0AB07E(const f3mem_t *m, f3regs_t *r)
     w41f772 = rd16(m, 0x41F772u);
     b41f84c = rd8(m, 0x41F84Cu);
 
-    if (w41f76c == 8u) {                            /* 0x0AB0AE (no capture reaches it yet, not counted) */
-        if (rd16(m, 0x405BE0u) != 0u) {             /* 0x0AB108 */
-            if ((b41f84c & 0x20u) == 0u) {          /* 0x0AB110 */
-                r->a[7] += 4u;                      /* 0x0AB124 rts */
-                return 0;
-            }
-            r->a[1] = 0x000AB13Cu;                  /* 0x0AB11A lea $ab13c,a1 */
-            return sub_0A9C68(m, r);                /* 0x0AB120 bra.w $a9c68 */
-        }
-        /* fall through to 0AB0F0 */
-    } else if (w41f772 == 1u || w41f772 == 2u) {    /* 0x0AB0BA..0x0AB0CC */
-        /* goto 0AB0F0 */
-    } else if (w41f772 == 0x0Au) {                  /* 0x0AB0CE (no capture reaches it yet, not counted) */
-        if ((b41f84c & 0x20u) == 0u) {              /* 0x0AB0D8 */
-            r->a[1] = 0x000AB130u;                  /* 0x0AB0E6 lea $ab130,a1 */
-        }
-        return sub_0A9C68(m, r);                    /* 0x0AB0E2 / 0x0AB0EC bra.w $a9c68 */
-    } else {
-        /* 0x0AB108 (no capture reaches it yet, not counted) */
-        if (rd16(m, 0x405BE0u) != 0u) {
-            if ((b41f84c & 0x20u) == 0u) {
-                r->a[7] += 4u;                      /* 0x0AB124 rts */
-                return 0;
-            }
-            r->a[1] = 0x000AB13Cu;
-            return sub_0A9C68(m, r);
-        }
+    if (w41f76c == 8u) {                            /* 0x0AB0AE, 0x0AB0B6 */
+        goto L_0AB108;
     }
+    if (w41f772 == 1u) {                            /* 0x0AB0BA, 0x0AB0C2 */
+        goto L_0AB0F0;
+    }
+    if (w41f772 == 2u) {                            /* 0x0AB0C4, 0x0AB0CC */
+        goto L_0AB0F0;
+    }
+    if (w41f772 != 0x0Au) {                         /* 0x0AB0CE, 0x0AB0D6 */
+        goto L_0AB108;
+    }
+    if ((b41f84c & 0x20u) == 0u) {                  /* 0x0AB0D8, 0x0AB0E0 */
+        r->a[1] = 0x000AB130u;                      /* 0x0AB0E6 lea $ab130,a1 */
+        return sub_0A9C68(m, r);                    /* 0x0AB0EC bra.w $a9c68 */
+    }
+    return sub_0A9C68(m, r);                        /* 0x0AB0E2 bra.w $a9c68 */
 
-    /* 0x0AB0F0: */
-    if ((b41f84c & 0x20u) == 0u) {                  /* 0x0AB0F0..0x0AB0F8 */
+L_0AB0F0:
+    if ((b41f84c & 0x20u) == 0u) {                  /* 0x0AB0F0, 0x0AB0F8 */
         r->a[1] = 0x000AB126u;                      /* 0x0AB0FE lea $ab126,a1 */
+        return sub_0A9C68(m, r);                    /* 0x0AB104 bra.w $a9c68 */
     }
-    return sub_0A9C68(m, r);                        /* 0x0AB0FA / 0x0AB104 bra.w $a9c68 */
+    return sub_0A9C68(m, r);                        /* 0x0AB0FA bra.w $a9c68 */
+
+L_0AB108:
+    if (rd16(m, 0x405BE0u) == 0u) {                 /* 0x0AB108, 0x0AB10E */
+        goto L_0AB0F0;
+    }
+    if ((b41f84c & 0x20u) == 0u) {                  /* 0x0AB110, 0x0AB118 */
+        r->a[7] += 4u;                              /* 0x0AB124 rts */
+        return 0;
+    }
+    r->a[1] = 0x000AB13Cu;                          /* 0x0AB11A lea $ab13c,a1 */
+    return sub_0A9C68(m, r);                        /* 0x0AB120 bra.w $a9c68 */
 }

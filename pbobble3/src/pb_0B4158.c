@@ -112,27 +112,30 @@ static int sub_0B4346(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+static int probe_dir(const f3mem_t *m, f3regs_t *r, uint8_t dir, uint32_t ret_pc)
+{
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | dir;
+    push_long(m, r, ret_pc);
+    sub_0B1494(m, r);
+    return (uint8_t)r->d[1] == 0u;
+}
+
 int Pb_0B4158(const f3mem_t *m, f3regs_t *r)
 {
-    static const uint8_t dirs[2][5] = {
-        { 2u, 0u, 3u, 5u, 4u },                     /* 0x0B41A4..0x0B41E0 (0x41F82B == 0) */
-        { 0u, 2u, 5u, 3u, 4u }                      /* 0x0B4160..0x0B419C (0x41F82B != 0) */
-    };
-    static const uint32_t ret_pcs[2][5] = {
-        { 0x000B41ACu, 0x000B41BAu, 0x000B41C8u, 0x000B41D6u, 0x000B41E4u },
-        { 0x000B4168u, 0x000B4176u, 0x000B4184u, 0x000B4192u, 0x000B41A0u }
-    };
-    uint32_t side = (rd8(m, 0x0041F82Bu) != 0u) ? 1u : 0u; /* 0x0B4158..0x0B415E */
-    uint32_t i;
-
-    for (i = 0u; i < 5u; i++) {
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | dirs[side][i];
-        push_long(m, r, ret_pcs[side][i]);          /* bsr.w $b1494 */
-        sub_0B1494(m, r);
-        if ((uint8_t)r->d[1] == 0u) {               /* tst.b d1 ; beq.w $b4346 */
-            break;
-        }
+    if (rd8(m, 0x0041F82Bu) != 0u) {                /* 0x0B4158..0x0B415E tst.b $41f82b.l ; beq.b $b41a4 */
+        if (probe_dir(m, r, 0u, 0x000B4168u)) goto done; /* 0x0B4160..0x0B416A */
+        if (probe_dir(m, r, 2u, 0x000B4176u)) goto done; /* 0x0B416E..0x0B4178 */
+        if (probe_dir(m, r, 5u, 0x000B4184u)) goto done; /* 0x0B417C..0x0B4186 */
+        if (probe_dir(m, r, 3u, 0x000B4192u)) goto done; /* 0x0B418A..0x0B4194 */
+        (void)probe_dir(m, r, 4u, 0x000B41A0u);          /* 0x0B4198..0x0B41A0 */
+    } else {
+        if (probe_dir(m, r, 2u, 0x000B41ACu)) goto done; /* 0x0B41A4..0x0B41AE */
+        if (probe_dir(m, r, 0u, 0x000B41BAu)) goto done; /* 0x0B41B2..0x0B41BC */
+        if (probe_dir(m, r, 3u, 0x000B41C8u)) goto done; /* 0x0B41C0..0x0B41CA */
+        if (probe_dir(m, r, 5u, 0x000B41D6u)) goto done; /* 0x0B41CE..0x0B41D8 */
+        (void)probe_dir(m, r, 4u, 0x000B41E4u);          /* 0x0B41DC..0x0B41E4 */
     }
 
+done:
     return sub_0B4346(m, r);                        /* 0x0B41A0 / 0x0B41E4 / beq.w $b4346 */
 }

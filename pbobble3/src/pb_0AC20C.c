@@ -189,8 +189,15 @@ static int sub_0AC426(const f3mem_t *m, f3regs_t *r)
 
 int Pb_0AC20C(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t entry_pc = r->pc;
     uint32_t a0 = r->a[0];
-    uint8_t type;
+    uint8_t type = rd8(m, a0 + 2u);
+
+    switch (entry_pc) {
+    case 0x000AC294u: goto L_0AC294;
+    case 0x000AC2A6u: goto L_0AC2A6;
+    default: break;
+    }
 
     if (rd16(m, 0x0041F76Eu) == 2u) {                   /* 0x0AC20C..0x0AC214 cmpi.w #2,$41f76e ; beq $ac3d2 */
         push_long(m, r, r->d[0]);                       /* 0x0AC3D2 movem.l d0,-(a7) */
@@ -225,30 +232,45 @@ int Pb_0AC20C(const f3mem_t *m, f3regs_t *r)
             if (type >= 9u) {                           /* 0x0AC230..0x0AC23A */
                 goto L_0AC2A8;
             }
-            r->d[2] = (uint32_t)(uint16_t)((uint16_t)type - 1u + 0x0098u); /* 0x0AC23C..0x0AC240 */
+            r->d[2] = (uint32_t)(uint16_t)((uint16_t)type - 1u + 0x0098u); /* 0x0AC23C subi.w #$1, d2 ; 0x0AC240 addi.w #$98, d2 */
             push_long(m, r, 0x000AC24Au);               /* 0x0AC244 jsr $ae0e8 */
             sub_0AE0E8(m, r);
-            if ((rd8(m, a0) & 0x04u) == 0u)             /* 0x0AC24A..0x0AC24E */
+            if ((rd8(m, a0) & 0x04u) == 0u)             /* 0x0AC24A btst.b #$2, (a0) ; 0x0AC24E beq.w $ac2d4 */
                 goto L_0AC2D4;
-            wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) & ~0x20u)); /* 0x0AC252 */
-            wr8(m, a0 + 6u, 0u);                        /* 0x0AC258 */
-            wr8(m, a0 + 7u, 0u);                        /* 0x0AC25C */
+            wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) & ~0x20u)); /* 0x0AC252 bclr.b #$5, $1(a0) */
+            wr8(m, a0 + 6u, 0u);                        /* 0x0AC258 clr.b $6(a0) */
+            wr8(m, a0 + 7u, 0u);                        /* 0x0AC25C clr.b $7(a0) */
         }
         if (type >= 9u) {                               /* 0x0AC260..0x0AC26A */
             goto L_0AC2A8;
         }
         r->d[2] = (uint32_t)(uint16_t)((uint16_t)type + 0x008Fu); /* 0x0AC26C */
+L_0AC270:
         if ((rd8(m, a0 + 1u) & 0x10u) != 0u) {          /* 0x0AC270..0x0AC276 */
             push_long(m, r, 0x000AC27Eu);               /* 0x0AC278 jsr $ae0e8 */
             sub_0AE0E8(m, r);
-            if ((rd8(m, a0) & 0x04u) != 0u) {           /* 0x0AC27E..0x0AC282 */
-                wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) & ~0x10u)); /* 0x0AC284 */
+            if ((rd8(m, a0) & 0x04u) == 0u) {           /* 0x0AC27E btst.b #$2, (a0) ; 0x0AC282 beq.b $ac2d4 */
+                goto L_0AC2D4;
             }
-        } else {
-            push_long(m, r, 0x000AC292u);               /* 0x0AC28C jsr $ae0be */
-            sub_0AE0BE(m, r);
+            wr8(m, a0 + 1u, (uint8_t)(rd8(m, a0 + 1u) & ~0x10u)); /* 0x0AC284 bclr.b #$4, $1(a0) */
+            goto L_0AC2D4;                              /* 0x0AC28A bra.b $ac2d4 */
         }
-        goto L_0AC2D4;
+        push_long(m, r, 0x000AC292u);                   /* 0x0AC28C jsr $ae0be */
+        sub_0AE0BE(m, r);
+        goto L_0AC2D4;                                  /* 0x0AC292 bra.b $ac2d4 */
+    }
+
+    /* Unreachable dead code in ROM (no caller or branch targets 0x0AC294 or 0x0AC2A6). */
+    if (0) {
+L_0AC294:
+        r->d[2] = (uint32_t)rd8(m, a0 + 2u);            /* 0x0AC294 moveq #$0, d2 ; 0x0AC296 move.b $2(a0), d2 */
+        if ((uint8_t)r->d[2] >= 9u) {                   /* 0x0AC29A cmpi.b #$9, d2 ; 0x0AC29E bcc.b $ac2a8 */
+            goto L_0AC2A8;
+        }
+        r->d[2] = set_word(r->d[2], (uint16_t)((uint16_t)r->d[2] + 0x00CFu)); /* 0x0AC2A0 addi.w #$cf, d2 */
+        goto L_0AC270;                                  /* 0x0AC2A4 bra.b $ac270 */
+L_0AC2A6:
+        goto L_0AC2CE;                                  /* 0x0AC2A6 bra.b $ac2ce */
     }
 
 L_0AC2A8:
@@ -256,9 +278,12 @@ L_0AC2A8:
         r->d[2] = (uint32_t)(uint8_t)(type - 1u);       /* 0x0AC2CA subi.b #1,d2 */
     } else if (type < 0x25u) {                          /* 0x0AC2B4..0x0AC2B8 */
         r->d[2] = (uint32_t)(uint16_t)((uint16_t)type - 0x0018u); /* 0x0AC2C4 subi.w #$18,d2 */
+        goto L_0AC2CE;                                  /* 0x0AC2C8 bra.b $ac2ce */
     } else {
         r->d[2] = (uint32_t)(uint8_t)((uint8_t)(type - 0x25u) + 0xD8u); /* 0x0AC2BA..0x0AC2BE */
+        goto L_0AC2CE;                                  /* 0x0AC2C2 bra.b $ac2ce */
     }
+L_0AC2CE:
     push_long(m, r, 0x000AC2D4u);                       /* 0x0AC2CE jsr $ae0e8 */
     sub_0AE0E8(m, r);
 
@@ -266,8 +291,10 @@ L_0AC2D4:
     type = rd8(m, a0 + 2u);                             /* 0x0AC2D4 move.b $2(a0),d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | type;
     if (type < 0x30u) {                                 /* 0x0AC2D8..0x0AC2E2 */
-        if ((rd8(m, a0 + 1u) & 0x01u) != 0u && (rd8(m, 0x0041F84Cu) & 0x02u) != 0u) { /* 0x0AC2E4..0x0AC2FA */
-            r->d[2] = set_word(r->d[2], 0x014Fu);       /* 0x0AC2F6 */
+        if ((rd8(m, a0 + 1u) & 0x01u) != 0u) {          /* 0x0AC2E4 btst.b #$0, $1(a0) ; 0x0AC2EA beq.b $ac2fa */
+            if ((rd8(m, 0x0041F84Cu) & 0x02u) != 0u) {  /* 0x0AC2EC btst.b #$1, $41f84c.l ; 0x0AC2F4 beq.b $ac2fa */
+                r->d[2] = set_word(r->d[2], 0x014Fu);   /* 0x0AC2F6 move.w #$14f, d2 */
+            }
         }
         if (rd16(m, 0x0041F772u) >= 6u) {               /* 0x0AC2FA..0x0AC302 */
             uint16_t d0w = rd16(m, 0x0041F7BAu);        /* 0x0AC304 */
@@ -280,6 +307,10 @@ L_0AC2D4:
     }
 
     r->d[1] = set_word(r->d[1], (uint16_t)(r->d[2] & 0x00FFu)); /* 0x0AC314..0x0AC316 */
+    if (entry_pc == 0x000AC294u || entry_pc == 0x000AC2A6u) {
+        r->pc = 0x000AC31Au;
+        return 0;
+    }
     r->d[0] = rd32(m, r->a[7]);                         /* 0x0AC31A movem.l (a7)+,d0 */
     r->a[7] += 4u;
     r->a[7] += 4u;                                      /* 0x0AC31E rts */

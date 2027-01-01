@@ -182,6 +182,52 @@ int Pb_0AA200(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     switch (r->pc) {
+    case 0x000AA26Eu:
+        r->pc = 0x000AA00Cu;                        /* 0x0AA26E bra.w $aa00c */
+        return 0;
+    case 0x000AA272u:
+        /* Dead code (no branch or jump targets 0x0AA272); validated via PC=0x0AA272 */
+        if (rd8(m, 0x0041F873u) == 1u) {            /* 0x0AA272 cmpi.b #$1, $41f873.l */
+            if ((rd8(m, 0x0041F83Eu) & 0x80u) != 0u) { /* 0x0AA27C btst.b #$7, $41f83e.l */
+                r->pc = 0x000AA00Cu;                /* 0x0AA284 bne.w $aa00c */
+                return 0;
+            }
+            goto L_0AA296;                            /* 0x0AA288 bra.b $aa296 */
+        }
+        if ((rd8(m, 0x0041F83Eu) & 0x80u) == 0u) {  /* 0x0AA27A bne.b $aa28a ; 0x0AA28A btst.b #$7, $41f83e.l */
+            r->pc = 0x000AA00Cu;                    /* 0x0AA292 beq.w $aa00c */
+            return 0;
+        }
+L_0AA296:
+        push_long(m, r, 0x000AA29Au);               /* 0x0AA296 bsr.w $aa4e8 */
+        if ((rc = Pb_0AA4E8(m, r)) < 0) return rc;
+        if (rd16(m, 0x0041F772u) == 0x001Au) {      /* 0x0AA29A cmpi.w #$1a, $41f772.l */
+            r->pc = 0x000AA00Cu;                    /* 0x0AA2A2 beq.w $aa00c */
+            return 0;
+        }
+        /* fall through */
+    case 0x000AA2A6u:
+        if (rd16(m, 0x001FFFFEu) != 2u) {           /* 0x0AA2A6 cmpi.w #$2, $1ffffe.l */
+            r->pc = 0x000AA2D2u;                    /* 0x0AA2AE bne.b $aa2d2 */
+            return 0;
+        }
+        /* fall through */
+    case 0x000AA2B0u:
+        /* Unreachable naturally (ROM 0x1FFFFE == 3 != 2); validated via PC=0x0AA2B0 */
+        r->d[2] = set_word(r->d[2], 0x0060u);       /* 0x0AA2B0 move.w #$60, d2 */
+        r->d[1] = set_word(r->d[1], 0x00D8u);       /* 0x0AA2B4 move.w #$d8, d1 */
+        if (rd8(m, 0x0041F873u) != 1u) {            /* 0x0AA2B8 cmpi.b #$1, $41f873.l ; 0x0AA2C0 beq.b $aa2c6 */
+            r->d[1] = set_word(r->d[1], 0x0048u);   /* 0x0AA2C2 move.w #$48, d1 */
+        }
+        /* DATA 0x0AA38A-0x0AA38F: "TIME\0" string + 0xFF pad read via Pb_0A9BF8 at 0x0AA2C6 */
+        r->a[1] = 0x000AA38Au;                      /* 0x0AA2C6 lea.l $aa38a.l, a1 */
+        push_long(m, r, 0x000AA2D0u);               /* 0x0AA2CC bsr.w $a9bf8 */
+        if ((rc = Pb_0A9BF8(m, r)) < 0) return rc;
+        r->pc = 0x000AA330u;                        /* 0x0AA2D0 bra.b $aa330 */
+        return 0;
+    case 0x000AA386u:
+        r->pc = 0x000AA00Cu;                        /* 0x0AA386 bra.w $aa00c */
+        return 0;
     case 0x000AA390u:
         if ((rc = sub_0AA390(m, r)) < 0) return rc;
         r->pc = 0x000803CCu;

@@ -11,6 +11,7 @@ int Pb_000A60(const f3mem_t *m, f3regs_t *r)
     uint32_t d0, d1;
     uint32_t a0;
     int rc;
+    int seg_mode = (r->pc == 0x000A60u);
 
     r->a[7] = save_sp;                              /* 0x000A60 movem.l a2-a4, -(a7) */
     wr32(m, save_sp + 0u, r->a[2]);
@@ -25,13 +26,30 @@ int Pb_000A60(const f3mem_t *m, f3regs_t *r)
     if ((rc = Pb_004518(m, r)) < 0) return rc;
     r->a[7] += 4u;                                  /* 0x000A7E addq.l #$4, a7 */
 
-    for (uint32_t i = 0u; i < 5u; i++) {            /* 0x000A80..0x000AB4 compare 5 header bytes */
-        uint8_t b = rd8(m, a2 + i);
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | b;
-        if (b != rd8(m, a3 + i)) {
-            /* 0x000B60 (no capture reaches it yet, not counted) */
-            return Pb_000B60(m, r);
-        }
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a2 + 0u); /* 0x000A80 move.b (a2), d0 */
+    if ((uint8_t)r->d[0] != rd8(m, a3 + 0u)) {      /* 0x000A82 cmp.b (a3), d0 ; 0x000A84 bne.w $b60 */
+        /* 0x000B60 (no capture reaches it yet, not counted) */
+        return Pb_000B60(m, r);
+    }
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a2 + 1u); /* 0x000A88 move.b $1(a2), d0 */
+    if ((uint8_t)r->d[0] != rd8(m, a3 + 1u)) {      /* 0x000A8C cmp.b $1(a3), d0 ; 0x000A90 bne.w $b60 */
+        /* 0x000B60 (no capture reaches it yet, not counted) */
+        return Pb_000B60(m, r);
+    }
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a2 + 2u); /* 0x000A94 move.b $2(a2), d0 */
+    if ((uint8_t)r->d[0] != rd8(m, a3 + 2u)) {      /* 0x000A98 cmp.b $2(a3), d0 ; 0x000A9C bne.w $b60 */
+        /* 0x000B60 (no capture reaches it yet, not counted) */
+        return Pb_000B60(m, r);
+    }
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a2 + 3u); /* 0x000AA0 move.b $3(a2), d0 */
+    if ((uint8_t)r->d[0] != rd8(m, a3 + 3u)) {      /* 0x000AA4 cmp.b $3(a3), d0 ; 0x000AA8 bne.w $b60 */
+        /* 0x000B60 (no capture reaches it yet, not counted) */
+        return Pb_000B60(m, r);
+    }
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | rd8(m, a2 + 4u); /* 0x000AAC move.b $4(a2), d0 */
+    if ((uint8_t)r->d[0] != rd8(m, a3 + 4u)) {      /* 0x000AB0 cmp.b $4(a3), d0 ; 0x000AB4 bne.w $b60 */
+        /* 0x000B60 (no capture reaches it yet, not counted) */
+        return Pb_000B60(m, r);
     }
 
     d0 = (uint32_t)rd8(m, a2 + 5u);                 /* 0x000AB8..0x000ABA moveq #$0, d0 ; move.b $5(a2), d0 */
@@ -62,9 +80,12 @@ int Pb_000A60(const f3mem_t *m, f3regs_t *r)
     r->d[0] = d0;
     r->d[1] = d1;
     if (d0 != d1) {                                 /* 0x000AEC..0x000AEE cmp.l d1, d0 ; bne.b $b48 */
-        /* 0x000B48 (no capture reaches it yet, not counted) */
         push_long(m, r, 0x00000B4Eu);               /* 0x000B48 jsr $ba4.l */
         if ((rc = Pb_000BA4(m, r)) < 0) return rc;
+        if (seg_mode) {
+            r->pc = 0x000B66u;
+            return 0;
+        }
         return Pb_000B4E(m, r);
     }
 
@@ -73,9 +94,12 @@ int Pb_000A60(const f3mem_t *m, f3regs_t *r)
     r->d[0] = d0;
     r->d[1] = d1;
     if (d0 != d1) {                                 /* 0x000AFE..0x000B00 cmp.l d1, d0 ; bne.b $b48 */
-        /* 0x000B48 (no capture reaches it yet, not counted) */
         push_long(m, r, 0x00000B4Eu);               /* 0x000B48 jsr $ba4.l */
         if ((rc = Pb_000BA4(m, r)) < 0) return rc;
+        if (seg_mode) {
+            r->pc = 0x000B66u;
+            return 0;
+        }
         return Pb_000B4E(m, r);
     }
 
@@ -90,8 +114,17 @@ int Pb_000A60(const f3mem_t *m, f3regs_t *r)
     r->d[0] = d0;
     r->d[1] = d1;
     if (d0 != d1) {                                 /* 0x000B18..0x000B1A cmp.l d1, d0 ; bne.b $b40 */
-        /* 0x000B40 (no capture reaches it yet, not counted) */
-        return -1;
+        push_long(m, r, 0x00000B46u);               /* 0x000B40 jsr $b76.l */
+        if ((rc = Pb_000B76(m, r)) < 0) return rc;
+        if (r->a[7] != save_sp) {
+            if (seg_mode) {
+                r->pc = 0x000EBCu;
+                return 0;
+            }
+            return 0;
+        }
+        /* 0x000B46 bra.b $b66 (no capture reaches it yet, not counted) */
+        return Pb_000B66(m, r);
     }
 
     push_long(m, r, 0x0000005Eu);                   /* 0x000B1C pea.l $5e.w */
@@ -105,9 +138,12 @@ int Pb_000A60(const f3mem_t *m, f3regs_t *r)
     r->d[0] = d0;
     r->d[1] = d1;
     if (d0 != d1) {                                 /* 0x000B34..0x000B36 cmp.l d1, d0 ; beq.b $b68 */
-        /* 0x000B38 (no capture reaches it yet, not counted) */
         push_long(m, r, 0x00000B3Eu);               /* 0x000B38 jsr $c28.l */
         if ((rc = Pb_000C28(m, r)) < 0) return rc;
+        if (seg_mode) {
+            r->pc = 0x000B66u;                      /* 0x000B3E bra.b $b66 */
+            return 0;
+        }
         return Pb_000B66(m, r);                    /* 0x000B3E bra.b $b66 */
     }
 

@@ -1,4 +1,4 @@
-/* ROM 0x04C5C2: UNVERIFIED (unreferenced in unver_ok.tsv; calls data table 0x12D482, inj.py gives 0 pairs): clear bit 6 at A5+0x2E68 and call 0x12D482 twice. */
+/* ROM 0x04C5C2: clear bit 6 at A5+0x2E68 and call 0x12D482 twice (mid-routine segments via r->pc). */
 #include "pb_auto.h"
 
 int Pb_04C5C2(const f3mem_t *m, f3regs_t *r)
@@ -7,6 +7,12 @@ int Pb_04C5C2(const f3mem_t *m, f3regs_t *r)
     uint32_t sp;
     uint32_t a0;
     uint16_t d0w, d1w;
+
+    switch (r->pc) {
+    case 0x0004C5F2u: goto L_04C5F2;
+    case 0x0004C608u: goto L_04C608;
+    default: break;
+    }
 
     sp = r->a[7] - 12u;                             /* 0x04C5C2 movem.l d0-d1/a0, -(a7) */
     r->a[7] = sp;
@@ -39,6 +45,7 @@ int Pb_04C5C2(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012D482u;                            /* 0x12D482 holds data table (034f 0650...) */
     return 0;
 
+L_04C5F2:
     r->a[7] += 6u;                                  /* 0x04C5F2 lea.l $6(a7), a7 */
     push_word(m, r, 0x00E7u);                       /* 0x04C5F6 move.w #$e7, -(a7) */
     push_word(m, r, 0x0000u);                       /* 0x04C5FA move.w #$0, -(a7) */
@@ -47,7 +54,9 @@ int Pb_04C5C2(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012D482u;                            /* 0x12D482 holds data table (034f 0650...) */
     return 0;
 
+L_04C608:
     r->a[7] += 6u;                                  /* 0x04C608 lea.l $6(a7), a7 */
-    r->a[7] += 4u;                                  /* 0x04C60C rts */
+    r->pc = rd32(m, r->a[7]);                       /* 0x04C60C rts */
+    r->a[7] += 4u;
     return 0;
 }

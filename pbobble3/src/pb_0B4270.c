@@ -110,38 +110,52 @@ static int tail_0B4346(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+static int probe_dir(const f3mem_t *m, f3regs_t *r, uint8_t dir, uint32_t ret_pc)
+{
+    r->d[0] = (r->d[0] & 0xFFFFFF00u) | dir;
+    push_long(m, r, ret_pc);
+    return sub_0B1494(m, r);
+}
+
 int Pb_0B4270(const f3mem_t *m, f3regs_t *r)
 {
-    static const uint8_t dirs_nz[5] = { 5u, 3u, 0u, 2u, 1u };
-    static const uint32_t rets_nz[5] = {
-        0x000B4282u, 0x000B4290u, 0x000B429Eu, 0x000B42ACu, 0x000B42BAu
-    };
-    static const uint8_t dirs_z[5] = { 3u, 5u, 2u, 0u, 1u };
-    static const uint32_t rets_z[5] = {
-        0x000B42C6u, 0x000B42D4u, 0x000B42E2u, 0x000B42F0u, 0x000B42FEu
-    };
-    const uint8_t *dirs;
-    const uint32_t *rets;
-    int i;
-
-    if (rd8(m, 0x0041F82Bu) != 0u) {                    /* 0x0B4270..0x0B4276 tst.b $41f82b.l ; beq.w $b42be */
-        dirs = dirs_nz;                                 /* 0x0B427A..0x0B42BA probe {5,3,0,2,1} */
-        rets = rets_nz;
+    if (rd8(m, 0x0041F82Bu) != 0u) {                    /* 0x0B4270 0x0B4276 */
+        if (probe_dir(m, r, 5u, 0x000B4282u) < 0) return -1; /* 0x0B427A 0x0B427E */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B4282 */
+            goto done;                                  /* 0x0B4284 */
+        }
+        if (probe_dir(m, r, 3u, 0x000B4290u) < 0) return -1; /* 0x0B4288 0x0B428C */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B4290 */
+            goto done;                                  /* 0x0B4292 */
+        }
+        if (probe_dir(m, r, 0u, 0x000B429Eu) < 0) return -1; /* 0x0B4296 0x0B429A */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B429E */
+            goto done;                                  /* 0x0B42A0 */
+        }
+        if (probe_dir(m, r, 2u, 0x000B42ACu) < 0) return -1; /* 0x0B42A4 0x0B42A8 */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B42AC */
+            goto done;                                  /* 0x0B42AE */
+        }
+        if (probe_dir(m, r, 1u, 0x000B42BAu) < 0) return -1; /* 0x0B42B2 0x0B42B6 */
     } else {
-        dirs = dirs_z;                                  /* 0x0B42BE..0x0B42FE probe {3,5,2,0,1} */
-        rets = rets_z;
-    }
-
-    for (i = 0; i < 5; i++) {
-        r->d[0] = (r->d[0] & 0xFFFFFF00u) | dirs[i];    /* 0x0B427A/0B4288/0B4296/0B42A4/0B42B2 (nz) or 0B42BE/0B42CC/0B42DA/0B42E8/0B42F6 (z) */
-        push_long(m, r, rets[i]);                       /* 0x0B427E/0B428C/0B429A/0B42A8/0B42B6 (nz) or 0B42C2/0B42D0/0B42DE/0B42EC/0B42FA (z) */
-        if (sub_0B1494(m, r) < 0) {
-            return -1;
+        if (probe_dir(m, r, 3u, 0x000B42C6u) < 0) return -1; /* 0x0B42BE 0x0B42C2 */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B42C6 */
+            goto done;                                  /* 0x0B42C8 */
         }
-        if (i < 4 && (uint8_t)r->d[1] == 0u) {          /* 0x0B4282..0x0B42AE / 0x0B42C6..0x0B42F2 tst.b d1 ; beq.w $b4346 */
-            break;
+        if (probe_dir(m, r, 5u, 0x000B42D4u) < 0) return -1; /* 0x0B42CC 0x0B42D0 */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B42D4 */
+            goto done;                                  /* 0x0B42D6 */
         }
+        if (probe_dir(m, r, 2u, 0x000B42E2u) < 0) return -1; /* 0x0B42DA 0x0B42DE */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B42E2 */
+            goto done;                                  /* 0x0B42E4 */
+        }
+        if (probe_dir(m, r, 0u, 0x000B42F0u) < 0) return -1; /* 0x0B42E8 0x0B42EC */
+        if ((uint8_t)r->d[1] == 0u) {                   /* 0x0B42F0 */
+            goto done;                                  /* 0x0B42F2 */
+        }
+        if (probe_dir(m, r, 1u, 0x000B42FEu) < 0) return -1; /* 0x0B42F6 0x0B42FA */
     }
-
-    return tail_0B4346(m, r);                           /* 0x0B42BA / 0x0B42FE bra.w $b4346 */
+done:
+    return tail_0B4346(m, r);                           /* 0x0B42BA 0x0B42FE */
 }

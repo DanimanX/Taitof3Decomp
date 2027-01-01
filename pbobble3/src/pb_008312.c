@@ -570,7 +570,8 @@ L_008318:
 
         r->d[0] = r->d[5];                          /* 0x0083DC move.l d5, d0 */
         if (r->d[0] <= 3u) {                        /* 0x0083DE..0x0083E0 */
-            switch (r->d[0]) {                      /* 0x0083E4..0x0083EE */
+            /* DATA 0x0083EE-0x0083F5: 4-word switch table read by 0x0083E4 move.w $83f4(pc,d0.w),d0 */
+            switch (r->d[0]) {                      /* 0x0083E4..0x0083EA */
             case 0u:
                 if (r->d[5] == r->d[4]) {           /* 0x0083F6..0x0083F8 */
                     push_word(m, r, 1u);            /* 0x0083FA */

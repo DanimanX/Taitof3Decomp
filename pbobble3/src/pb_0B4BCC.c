@@ -1,4 +1,4 @@
-/* ROM 0x0B4BCC: UNVERIFIED (no callers in unver_ok.tsv; unreachable dead duplicate after 0x0B4BCA rts with unbalanced stack push at 0x0B4C10, while 0x0B4C52..0x0B4C59 is already handled by 0x0B49D8): probe neighbor bubble colors via 0x0B1494 and queue sprite via Pb_002A70. */
+/* ROM 0x0B4BCC: unreachable dead duplicate after 0x0B4BCA rts with unbalanced stack push at 0x0B4C10, while 0x0B4C52..0x0B4C59 is already handled by 0x0B49D8: probe neighbor bubble colors via 0x0B1494 and queue sprite via Pb_002A70. */
 #include "pb_auto.h"
 
 /* helper 0x0B4CBE: compute board cell pointer A1 = A4 + (D2.w * width + D1.w) * 16. */
@@ -73,6 +73,7 @@ static int sub_0B1494(const f3mem_t *m, f3regs_t *r)
 
 int Pb_0B4BCC(const f3mem_t *m, f3regs_t *r)
 {
+    uint32_t entry_pc = r->pc;
     uint32_t a0 = r->a[0];
     uint32_t a1, a2;
     uint8_t dir = 0u;
@@ -81,7 +82,7 @@ int Pb_0B4BCC(const f3mem_t *m, f3regs_t *r)
     int matched = 0;
     int rc;
 
-    if (r->pc == 0x000B4C52u) {
+    if (entry_pc == 0x000B4C52u) {
         goto L_0B4C52;
     }
 
@@ -113,8 +114,7 @@ int Pb_0B4BCC(const f3mem_t *m, f3regs_t *r)
     } else {
         uint8_t d1b = (uint8_t)(rd8(m, a0 + 2u) - 1u); /* 0x0B4BF0..0x0B4BF4 move.b $2(a0), d1 ; subi.b #1, d1 */
         r->d[1] = (r->d[1] & 0xFFFFFF00u) | d1b;
-        d3w = (uint16_t)((int16_t)(int8_t)d1b + 0x0108); /* 0x0B4BF8..0x0B4BFC move.b d1, d3 ; ext.w d3 ; addi.w #$108, d3 */
-        /* 0x0B4C00 bra.b $b4c10 */
+        d3w = (uint16_t)((int16_t)(int8_t)d1b + 0x0108); /* 0x0B4BF8..0x0B4C00 move.b d1, d3 ; ext.w d3 ; addi.w #$108, d3 ; bra.b $b4c10 */
     }
     r->d[3] = set_word(r->d[3], d3w);
 
@@ -140,6 +140,10 @@ int Pb_0B4BCC(const f3mem_t *m, f3regs_t *r)
         return rc;
     }
     r->a[7] += 14u;                                 /* 0x0B4C4E lea.l $e(a7), a7 */
+    if (entry_pc == 0x000B4BCCu) {
+        r->pc = 0x000B4C52u;
+        return 0;
+    }
 
 L_0B4C52:
     r->d[1] = rd32(m, r->a[7]);                     /* 0x0B4C52 movem.l (a7)+, d1 */

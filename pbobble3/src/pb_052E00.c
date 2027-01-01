@@ -1,4 +1,4 @@
-/* ROM 0x052E00: UNVERIFIED (unreferenced in unver_ok.tsv; 0x052E00 is mid-instruction of 0x052DFE move.w #$7, d2 in routine 0x052DE8..0x052E84): select palette/color indices A5+0x2FB0/A5+0x2FB2 from 0x41F848/0x41F849 via table 0x052E86. */
+/* ROM 0x052E00: (0x052E00 is mid-instruction of 0x052DFE move.w #$7, d2 in routine 0x052DE8..0x052E84): select palette/color indices A5+0x2FB0/A5+0x2FB2 from 0x41F848/0x41F849 via table 0x052E86. */
 #include "pb_auto.h"
 
 int Pb_052E00(const f3mem_t *m, f3regs_t *r)
@@ -45,8 +45,7 @@ int Pb_052E00(const f3mem_t *m, f3regs_t *r)
     r->d[7] = d7;
     if (d2w == d1w) {                               /* 0x052E5E..0x052E60 cmp.w d1, d2 ; bne.b $52e74 */
         if ((rd8(m, a5 + 0x2FB6u) & 0x01u) != 0u) { /* 0x052E62..0x052E68 btst.b #$0, $2fb6(a5) ; beq.w $52e72 */
-            d1w = (uint16_t)(d1w - 1u);             /* 0x052E6C subq.w #$1, d1 */
-            /* 0x052E6E bra.w $52e74 */
+            d1w = (uint16_t)(d1w - 1u);             /* 0x052E6C..0x052E6E subq.w #$1, d1 ; bra.w $52e74 */
         } else {
             d2w = (uint16_t)(d2w + 1u);             /* 0x052E72 addq.w #$1, d2 */
         }

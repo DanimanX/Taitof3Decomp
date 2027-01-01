@@ -1,4 +1,4 @@
-/* ROM 0x05E8EE: UNVERIFIED (unreferenced in unver_ok.tsv; 0x05E8EE is mid-instruction of 0x05E8EC bsr.w $60412 in routine 0x05E8B0..0x05E964, which calls mid-insns 0x060412/0x000EA6 and tail-branches to 0x05E82A): increment 0x41F7DA, transition on timer/input at 0x64/0x190, latch stage/char 0x41F80C/0x41F80E, and tail-call 0x05E82A. */
+/* ROM 0x05E8EE: (mid-instruction of 0x05E8EC bsr.w $60412 in routine 0x05E8B0..0x05E964, which calls mid-insns 0x060412/0x000EA6 and tail-branches to 0x05E82A): increment 0x41F7DA, transition on timer/input at 0x64/0x190, latch stage/char 0x41F80C/0x41F80E, and tail-call 0x05E82A. */
 #include "pb_auto.h"
 
 /* partial 0x05E82A: call Pb_05E86A then jump to data table 0x146C48. */
@@ -16,9 +16,16 @@ static int sub_05E82A(const f3mem_t *m, f3regs_t *r)
 
 int Pb_05E8EE(const f3mem_t *m, f3regs_t *r)
 {
-    uint16_t t = (uint16_t)(rd16(m, 0x0041F7DAu) + 1u); /* 0x05E8B0 addi.w #$1, $41f7da.l */
+    uint16_t t;
     uint16_t d0w;
 
+    switch (r->pc) {
+    case 0x0005E8F0u: goto L_05E8F0;
+    case 0x0005E920u: goto L_05E920;
+    default: break;
+    }
+
+    t = (uint16_t)(rd16(m, 0x0041F7DAu) + 1u);      /* 0x05E8B0 addi.w #$1, $41f7da.l */
     wr16(m, 0x0041F7DAu, t);
     if (t < 0x0064u) {                              /* 0x05E8B8..0x05E8C0 cmpi.w #$64, $41f7da.l ; bcs.w $5e964 */
         return sub_05E82A(m, r);                    /* 0x05E964 bra.w $5e82a */
@@ -43,6 +50,7 @@ L_05E8EC:
     r->pc = 0x00060412u;                            /* 0x060412 is mid-loop inside 0x060402 */
     return 0;
 
+L_05E8F0:
     wr16(m, 0x0041F7DAu, 0u);                       /* 0x05E8F0 clr.w $41f7da.l */
     wr16(m, 0x0041F774u, 0u);                       /* 0x05E8F6 clr.w $41f774.l */
     if (rd16(m, 0x0040AFD4u) == 0u) {               /* 0x05E8FC..0x05E902 tst.w $40afd4.l ; bne.b $5e90e */
@@ -56,15 +64,17 @@ L_05E8EC:
         push_long(m, r, 0x0005E920u);               /* 0x05E91A jsr $ea6.l */
         r->pc = 0x00000EA6u;                        /* 0x000EA6 is mid-instruction (09a2) of 0x000EA4 pea.l $9a2(a3) */
         return 0;
-
-        d0w = (uint16_t)(r->d[0] & 0x0007u);        /* 0x05E920 andi.w #$7, d0 */
-        r->d[0] = set_word(r->d[0], d0w);
-        /* 0x05E924 bra.b $5e92a */
-    } else {
-        d0w = (uint16_t)(d0w - 0x0014u);            /* 0x05E926 subi.w #$14, d0 */
-        r->d[0] = set_word(r->d[0], d0w);
     }
+    d0w = (uint16_t)(d0w - 0x0014u);                /* 0x05E926 subi.w #$14, d0 */
+    r->d[0] = set_word(r->d[0], d0w);
+    goto L_05E92A;
 
+L_05E920:
+    d0w = (uint16_t)(r->d[0] & 0x0007u);            /* 0x05E920 andi.w #$7, d0 */
+    r->d[0] = set_word(r->d[0], d0w);
+    /* 0x05E924 bra.b $5e92a */
+
+L_05E92A:
     wr16(m, 0x0041F80Cu, d0w);                      /* 0x05E92A move.w d0, $41f80c.l */
     r->a[0] = 0x00413410u;                          /* 0x05E930 lea.l $413410.l, a0 */
     if (rd8(m, 0x0041F84Eu) != 0u) {                /* 0x05E936..0x05E93C tst.b $41f84e.l ; beq.b $5e944 */

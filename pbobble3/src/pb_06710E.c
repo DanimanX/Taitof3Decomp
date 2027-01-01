@@ -374,6 +374,7 @@ int Pb_06710E(const f3mem_t *m, f3regs_t *r)
                     d2 = 0u - d2;                   /* 0x067532 neg.l d2 */
                     if ((int32_t)d2 < 0) {          /* 0x067534 bpl.b $6756e */
                         d0 = 0x0Au;                 /* 0x067536 moveq #$a, d0 */
+                        /* DATA 0x0675AE-0x0675BB: ASCII "2147483648-+ \0" read by 0x067538, 0x06752E, 0x06755C, 0x06756A, 0x0676D4 */
                         a0 = 0x000675AEu;           /* 0x067538 lea.l $675ae(pc), a0 */
                         break;                      /* 0x06753C bra.w $67794 */
                     }
@@ -420,41 +421,41 @@ int Pb_06710E(const f3mem_t *m, f3regs_t *r)
                 break;
 
             case 0x000675BCu: /* 'u' */
-                if ((int8_t)(uint8_t)d3 < 0) {
-                    d1 = rd32(m, a4); a4 += 4u;
-                    d2 = (uint16_t)d1;
+                if ((int8_t)(uint8_t)d3 < 0) {      /* 0x0675BC..0x0675BE tst.b d3 ; bpl.b $675c8 */
+                    d1 = rd32(m, a4); a4 += 4u;     /* 0x0675C0 move.l (a4)+, d1 */
+                    d2 = (uint16_t)d1;              /* 0x0675C2..0x0675C6 moveq #$0, d2 ; move.w d1, d2 ; bra.b $675ca */
                 } else {
-                    d2 = rd32(m, a4); a4 += 4u;
+                    d2 = rd32(m, a4); a4 += 4u;     /* 0x0675C8 move.l (a4)+, d2 */
                 }
-                if (d2 == 0u && ((uint16_t)d3 & 0x08u) != 0u && (uint16_t)d5 == 0u) {
-                    d0 = 0u;
-                    d1 = 0u;
-                    break;
+                if (d2 == 0u && ((uint16_t)d3 & 0x08u) != 0u && (uint16_t)d5 == 0u) { /* 0x0675CA..0x0675D4 bne.b $675de ; moveq #$8, d1 ; and.w d3, d1 ; beq.b $675de ; tst.w d5 ; bne.b $675de */
+                    d0 = 0u;                        /* 0x0675D6 moveq #$0, d0 */
+                    d1 = 0u;                        /* 0x0675D8 move.l d0, d1 */
+                    break;                          /* 0x0675DA bra.w $67794 */
                 }
                 a0 = a6 - 2u;                       /* 0x0675DE lea.l -$2(a6), a0 */
                 push_long(m, r, a0);                /* 0x0675E2 move.l a0, -(a7) */
-                while (d2 > 9u) {                   /* 0x067610..0x067614 */
-                    uint16_t lsb = (uint16_t)(d2 & 1u);
-                    uint32_t half = d2 >> 1;
-                    uint32_t hi = half >> 16;
-                    uint16_t q_hi = (uint16_t)(hi / 5u);
+                while (d2 > 9u) {                   /* 0x0675E4 bra.b $67610 ; 0x067610..0x067614 moveq #$9, d0 ; cmp.l d2, d0 ; bcs.b $675e6 */
+                    uint16_t lsb = (uint16_t)(d2 & 1u); /* 0x0675E6..0x0675E8 moveq #$1, d1 ; and.w d2, d1 */
+                    uint32_t half = d2 >> 1;        /* 0x0675EA lsr.l #$1, d2 */
+                    uint32_t hi = half >> 16;       /* 0x0675EC..0x0675F0 move.l d2, d0 ; clr.w d0 ; swap d0 */
+                    uint16_t q_hi = (uint16_t)(hi / 5u); /* 0x0675F2 divu.w #$5, d0 */
                     uint16_t rem_hi = (uint16_t)(hi % 5u);
-                    uint32_t lo_val = ((uint32_t)rem_hi << 16) | (half & 0xFFFFu);
+                    uint32_t lo_val = ((uint32_t)rem_hi << 16) | (half & 0xFFFFu); /* 0x0675F8 move.w d2, d0 */
                     uint16_t q_lo = (uint16_t)(lo_val / 5u);
-                    uint16_t rem_lo = (uint16_t)(lo_val % 5u);
-                    uint16_t dig = (uint16_t)(rem_lo * 2u + lsb + 0x30u);
-                    a1 = ((uint32_t)rem_hi << 16) | q_hi;
+                    uint16_t rem_lo = (uint16_t)(lo_val % 5u); /* 0x0675FA..0x0675FE divu.w #$5, d0 ; swap d0 */
+                    uint16_t dig = (uint16_t)(rem_lo * 2u + lsb + 0x30u); /* 0x067600..0x067604 add.w d0, d0 ; add.w d1, d0 ; addi.b #$30, d0 */
+                    a1 = ((uint32_t)rem_hi << 16) | q_hi; /* 0x0675F6 movea.l d0, a1 */
                     a0 -= 1u;
-                    wr8(m, a0, (uint8_t)dig);
-                    d2 = ((uint32_t)q_hi << 16) | q_lo;
+                    wr8(m, a0, (uint8_t)dig);       /* 0x067608 move.b d0, -(a0) */
+                    d2 = ((uint32_t)q_hi << 16) | q_lo; /* 0x06760A..0x06760E move.w a1, d0 ; swap d0 ; move.l d0, d2 */
                 }
-                d2 = (d2 & 0xFFFFFF00u) | (uint8_t)(d2 + 0x30u);
+                d2 = (d2 & 0xFFFFFF00u) | (uint8_t)(d2 + 0x30u); /* 0x067616 addi.b #$30, d2 */
                 a0 -= 1u;
-                wr8(m, a0, (uint8_t)d2);
-                d0 = rd32(m, r->a[7]); r->a[7] += 4u;
-                d0 -= a0;
-                d1 = 0u;
-                break;
+                wr8(m, a0, (uint8_t)d2);            /* 0x06761A move.b d2, -(a0) */
+                d0 = rd32(m, r->a[7]); r->a[7] += 4u; /* 0x06761C move.l (a7)+, d0 */
+                d0 -= a0;                           /* 0x06761E sub.l a0, d0 */
+                d1 = 0u;                            /* 0x067620 moveq #$0, d1 */
+                break;                              /* 0x067622 bra.w $67794 */
 
             case 0x00067626u: /* 'B' */
             {

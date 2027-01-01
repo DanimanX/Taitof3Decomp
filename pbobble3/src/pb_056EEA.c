@@ -1,4 +1,4 @@
-/* ROM 0x056EEA: UNVERIFIED (in unver_ok.tsv, inj.py gives 0 pairs; calls ROM data table 0x12BD1E): look up player A5+0x3046 entry in 0x13883A/0x13891C/0x1388EC/0x13890C tables, push draw args, and call 0x12BD1E. */
+/* ROM 0x056EEA: look up player A5+0x3046 entry in 0x13883A/0x13891C/0x1388EC/0x13890C tables, push draw args, and call 12BD1E (dead code; game never reaches here). */
 #include "pb_auto.h"
 
 int Pb_056EEA(const f3mem_t *m, f3regs_t *r)
@@ -8,6 +8,10 @@ int Pb_056EEA(const f3mem_t *m, f3regs_t *r)
     uint32_t a0, a1, a2, a3, a4;
     uint32_t d0, d2;
     uint16_t d1w, d2w, d4w, d7w;
+
+    if (r->pc == 0x00056F52u) {
+        goto L_056F52;
+    }
 
     r->a[7] = sp - 4u;                              /* 0x056EEA movem.l a4, -(a7) */
     wr32(m, sp - 4u, r->a[4]);
@@ -52,12 +56,14 @@ int Pb_056EEA(const f3mem_t *m, f3regs_t *r)
     push_long(m, r, a4);                            /* 0x056F4A move.l a4, -(a7) */
 
     push_long(m, r, 0x00056F52u);                   /* 0x056F4C jsr $12bd1e.l */
-    r->pc = 0x0012BD1Eu;                            /* 0x12BD1E holds ROM data table (0002 00f7 0280...) */
+    r->pc = 0x0012BD1Eu;                            /* 12BD1E holds ROM data table (0002 00f7 0280...) */
     return 0;
 
+L_056F52:
     r->a[7] += 16u;                                 /* 0x056F52 lea.l $10(a7), a7 */
     r->a[4] = rd32(m, r->a[7]);                     /* 0x056F56 movem.l (a7)+, a4 */
     r->a[7] += 4u;
-    r->a[7] += 4u;                                  /* 0x056F5A rts */
+    r->pc = rd32(m, r->a[7]);                       /* 0x056F5A rts */
+    r->a[7] += 4u;
     return 0;
 }

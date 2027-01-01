@@ -778,31 +778,62 @@ static int sub_0A8FC4(const f3mem_t *m, f3regs_t *r)
 int Pb_0A1FBE(const f3mem_t *m, f3regs_t *r)
 {
     int rc;
+    int seg = 0;
+
+    /* Reachable via MODE=seg mid-routine injection for 0x0A2024 (41F76C==3 check). */
+    switch (r->pc) {
+    case 0x000A2024u: seg = 1; goto L_0A2024;
+    default: break;
+    }
 
     if ((rd8(m, 0x0041F837u) & 0x01u) == 0u) {      /* 0x0A1FBE..0x0A1FC6 btst.b #$0, $41f837.l ; bne.b $a1ff2 */
         uint8_t b;
-        wr8(m, 0x0041F83Du, (uint8_t)(rd8(m, 0x0041F83Du) | 0x10u)); /* 0x0A1FC8 bset.b #$4, $41f83d.l (no capture reaches it yet, not counted) */
-        r->a[0] = 0x00413510u;                      /* 0x0A1FD0 lea.l $413510.l, a0 (no capture reaches it yet, not counted) */
-        wr8(m, 0x0041F851u, (uint8_t)(rd8(m, 0x0041F851u) + 1u)); /* 0x0A1FD6 addi.b #$1, $41f851.l (no capture reaches it yet, not counted) */
-        b = rd8(m, 0x0041F853u);                    /* 0x0A1FDE..0x0A1FE8 addi.b #$1, $41f853.l ; bcc.b $a2024 ; move.b #$ff, $41f853.l (no capture reaches it yet, not counted) */
-        wr8(m, 0x0041F853u, (b == 0xFFu) ? 0xFFu : (uint8_t)(b + 1u));
+        wr8(m, 0x0041F83Du, (uint8_t)(rd8(m, 0x0041F83Du) | 0x10u)); /* 0x0A1FC8 bset.b #$4, $41f83d.l */
+        r->a[0] = 0x00413510u;                      /* 0x0A1FD0 lea.l $413510.l, a0 */
+        wr8(m, 0x0041F851u, (uint8_t)(rd8(m, 0x0041F851u) + 1u)); /* 0x0A1FD6 addi.b #$1, $41f851.l */
+        b = rd8(m, 0x0041F853u);                    /* 0x0A1FDE addi.b #$1, $41f853.l */
+        if (b == 0xFFu) {                           /* 0x0A1FE6 bcc.b $a2024 */
+            wr8(m, 0x0041F853u, 0xFFu);             /* 0x0A1FE8 move.b #$ff, $41f853.l */
+            goto L_0A2024;                          /* 0x0A1FF0 bra.b $a2024 */
+        }
+        wr8(m, 0x0041F853u, (uint8_t)(b + 1u));
+        goto L_0A2024;
     } else if ((rd8(m, 0x0041F836u) & 0x01u) == 0u) { /* 0x0A1FF2..0x0A1FFA btst.b #$0, $41f836.l ; bne.b $a2024 */
         uint8_t b;
-        wr8(m, 0x0041F83Cu, (uint8_t)(rd8(m, 0x0041F83Cu) | 0x10u)); /* 0x0A1FFC bset.b #$4, $41f83c.l (no capture reaches it yet, not counted) */
-        r->a[0] = 0x00413410u;                      /* 0x0A2004 lea.l $413410.l, a0 (no capture reaches it yet, not counted) */
-        wr8(m, 0x0041F850u, (uint8_t)(rd8(m, 0x0041F850u) + 1u)); /* 0x0A200A addi.b #$1, $41f850.l (no capture reaches it yet, not counted) */
-        b = rd8(m, 0x0041F852u);                    /* 0x0A2012..0x0A201C addi.b #$1, $41f852.l ; bcc.b $a2024 ; move.b #$ff, $41f852.l (no capture reaches it yet, not counted) */
-        wr8(m, 0x0041F852u, (b == 0xFFu) ? 0xFFu : (uint8_t)(b + 1u));
-    }
-
-    if (rd16(m, 0x0041F76Cu) == 3u) {               /* 0x0A2024..0x0A202C cmpi.w #$3, $41f76c.l ; bne.b $a2062 */
-        uint8_t p = rd8(m, 0x0041F85Eu);            /* 0x0A202E..0x0A205A (no capture reaches it yet, not counted) */
-        if ((p == 1u && (rd8(m, 0x0041F83Cu) & 0x10u) != 0u) ||
-            (p == 2u && (rd8(m, 0x0041F83Du) & 0x10u) != 0u)) {
-            wr16(m, 0x0041F7F2u, 0x00B3u);          /* 0x0A205A move.w #$b3, $41f7f2.l (no capture reaches it yet, not counted) */
+        wr8(m, 0x0041F83Cu, (uint8_t)(rd8(m, 0x0041F83Cu) | 0x10u)); /* 0x0A1FFC bset.b #$4, $41f83c.l */
+        r->a[0] = 0x00413410u;                      /* 0x0A2004 lea.l $413410.l, a0 */
+        wr8(m, 0x0041F850u, (uint8_t)(rd8(m, 0x0041F850u) + 1u)); /* 0x0A200A addi.b #$1, $41f850.l */
+        b = rd8(m, 0x0041F852u);                    /* 0x0A2012 addi.b #$1, $41f852.l */
+        if (b == 0xFFu) {                           /* 0x0A201A bcc.b $a2024 */
+            wr8(m, 0x0041F852u, 0xFFu);             /* 0x0A201C move.b #$ff, $41f852.l */
+        } else {
+            wr8(m, 0x0041F852u, (uint8_t)(b + 1u));
         }
     }
 
+L_0A2024:
+    if (rd16(m, 0x0041F76Cu) == 3u) {               /* 0x0A2024..0x0A202C cmpi.w #$3, $41f76c.l ; bne.b $a2062 */
+        uint8_t p = rd8(m, 0x0041F85Eu);
+        if (p == 1u) {                              /* 0x0A202E..0x0A2036 cmpi.b #$1, $41f85e.l ; bne.b $a2044 */
+            if ((rd8(m, 0x0041F83Cu) & 0x10u) != 0u) { /* 0x0A2038..0x0A2040 btst.b #$4, $41f83c.l ; bne.b $a205a */
+                wr16(m, 0x0041F7F2u, 0x00B3u);      /* 0x0A205A move.w #$b3, $41f7f2.l */
+            } else {
+                goto L_0A2062;                      /* 0x0A2042 bra.b $a2062 */
+            }
+        } else if (p == 2u) {                       /* 0x0A2044..0x0A204C cmpi.b #$2, $41f85e.l ; bne.b $a2062 */
+            if ((rd8(m, 0x0041F83Du) & 0x10u) != 0u) { /* 0x0A204E..0x0A2056 btst.b #$4, $41f83d.l ; bne.b $a205a */
+                wr16(m, 0x0041F7F2u, 0x00B3u);      /* 0x0A205A move.w #$b3, $41f7f2.l */
+            } else {
+                goto L_0A2062;                      /* 0x0A2058 bra.b $a2062 */
+            }
+        }
+    }
+
+L_0A2062:
+    if (seg) {
+        r->pc = 0x000A2062u;
+        return 0;
+    }
     push_long(m, r, 0x000A2068u);                   /* 0x0A2062 jsr $a636c.l */
     if ((rc = Pb_0A636C(m, r)) < 0) return rc;
     push_long(m, r, 0x000A206Eu);                   /* 0x0A2068 jsr $a5c7c.l */

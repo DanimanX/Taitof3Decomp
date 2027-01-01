@@ -22,15 +22,14 @@ int Pb_0B3816(const f3mem_t *m, f3regs_t *r)
                 if (rd8(m, a1 + 0x12u) == 0u) {     /* 0x0B382E..0x0B3832 */
                     goto left_next;
                 }
-                a1 += 0x10u;                        /* 0x0B3834 (no capture reaches it yet, not counted) */
-                d0 = (d0 & 0xFFFFFF00u) | 5u;       /* 0x0B383A */
-                d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1 + 2u); /* 0x0B383E */
-                goto found_bubble;                  /* 0x0B3842 */
+                a1 += 0x10u;                        /* 0x0B3834 adda.l #$10, a1 */
+            L_0B383A:
+                d0 = (d0 & 0xFFFFFF00u) | 5u;       /* 0x0B383A move.b #$5, d0 */
+                d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1 + 2u); /* 0x0B383E move.b $2(a1), d1 */
+                goto found_bubble;                  /* 0x0B3842 bra.w $b38f0 */
             }
-            if (rd8(m, a1 + 2u) != 0u) {            /* 0x0B3846..0x0B384A */
-                d0 = (d0 & 0xFFFFFF00u) | 5u;       /* 0x0B383A */
-                d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1 + 2u); /* 0x0B383E */
-                goto found_bubble;
+            if (rd8(m, a1 + 2u) != 0u) {            /* 0x0B3846..0x0B384A tst.b $2(a1) ; bne.b $b383a */
+                goto L_0B383A;
             }
         }
     left_next:
@@ -52,10 +51,9 @@ int Pb_0B3816(const f3mem_t *m, f3regs_t *r)
 
     scan_top:
         if (rd8(m, a1 + 2u) != 0u) {                /* 0x0B3894..0x0B3898 */
-            /* 0x0B389A..0x0B38A2 (no capture reaches it yet, not counted) */
-            d0 = (d0 & 0xFFFFFF00u) | 4u;
-            d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1 + 2u); /* 0x0B389E */
-            goto found_bubble;                      /* 0x0B38A2 */
+            d0 = (d0 & 0xFFFFFF00u) | 4u;           /* 0x0B389A move.b #$4, d0 */
+            d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1 + 2u); /* 0x0B389E move.b $2(a1), d1 */
+            goto found_bubble;                      /* 0x0B38A2 bra.w $b38f0 */
         }
         {
             uint8_t lim = (uint8_t)(rd8(m, 0x0041F828u) - 2u); /* 0x0B38A6..0x0B38AC */
@@ -72,10 +70,9 @@ int Pb_0B3816(const f3mem_t *m, f3regs_t *r)
 
     scan_right:
         if (rd8(m, a1 + 2u) != 0u) {                /* 0x0B38C8..0x0B38CC */
-            /* 0x0B38CE..0x0B38D6 (no capture reaches it yet, not counted) */
-            d0 = (d0 & 0xFFFFFF00u) | 2u;
-            d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1 + 2u); /* 0x0B38D2 */
-            goto found_bubble;                      /* 0x0B38D6 */
+            d0 = (d0 & 0xFFFFFF00u) | 2u;           /* 0x0B38CE move.b #$2, d0 */
+            d1 = (d1 & 0xFFFFFF00u) | rd8(m, a1 + 2u); /* 0x0B38D2 move.b $2(a1), d1 */
+            goto found_bubble;                      /* 0x0B38D6 bra.w $b38f0 */
         }
         if ((uint8_t)d2 == 0x0Eu) {                 /* 0x0B38DA..0x0B38DE */
             break;
@@ -144,7 +141,9 @@ int Pb_0B3816(const f3mem_t *m, f3regs_t *r)
                     {
                         uint8_t nd = (uint8_t)((uint8_t)d0 + 4u); /* 0x0B3942 */
                         if (nd >= 6u) {             /* 0x0B3946..0x0B394A */
-                            nd = (uint8_t)(nd - 6u); /* 0x0B394E */
+                            nd = (uint8_t)(nd - 6u); /* 0x0B394E subi.b #$6, d0 */
+                            d0 = (d0 & 0xFFFFFF00u) | nd;
+                            goto L_0B396A;          /* 0x0B3952 bra.w $b396a */
                         }
                         d0 = (d0 & 0xFFFFFF00u) | nd;
                     }
@@ -163,11 +162,11 @@ int Pb_0B3816(const f3mem_t *m, f3regs_t *r)
                 }
             }
 
+        L_0B396A:
             d4 = (d4 & 0xFFFFFF00u) | 1u;           /* 0x0B396A..0x0B396E */
             if (rd8(m, a1 + 5u) == 1u && (uint8_t)d0 == 2u) { /* 0x0B3972..0x0B397C */
-                /* 0x0B397E..0x0B3982 (no capture reaches it yet, not counted) */
-                d2 = (d2 & 0xFFFFFF00u) | rd8(m, a1 + 4u);
-                goto step_right;                    /* 0x0B3982 */
+                d2 = (d2 & 0xFFFFFF00u) | rd8(m, a1 + 4u); /* 0x0B397E move.b $4(a1), d2 */
+                goto step_right;                    /* 0x0B3982 bra.w $b38be */
             }
             {
                 uint8_t lim = (uint8_t)(rd8(m, 0x0041F828u) - 2u); /* 0x0B3986..0x0B398C */
@@ -180,15 +179,19 @@ int Pb_0B3816(const f3mem_t *m, f3regs_t *r)
             {
                 uint8_t parity = (uint8_t)((rd8(m, 0x0041F838u) >> 1) & 1u); /* 0x0B39A4..0x0B39BE */
                 if (parity != (rd8(m, a1 + 5u) & 1u)) {
-                    if (rd8(m, a1 + 4u) == 1u && (uint8_t)d0 == 4u) { /* 0x0B39C2..0x0B39D0 (no capture reaches it yet, not counted) */
-                        a1 -= 0x10u;                /* 0x0B39D4 */
-                        d2 = (d2 & 0xFFFFFF00u) | rd8(m, a1 + 5u); /* 0x0B39EC */
-                        goto step_up;               /* 0x0B39F0 */
+                    if (rd8(m, a1 + 4u) == 1u) {    /* 0x0B39C2..0x0B39C8 cmpi.b #$1, $4(a1) ; bne.w $b390e */
+                        if ((uint8_t)d0 == 4u) {    /* 0x0B39CC..0x0B39D0 cmpi.b #$4, d0 ; bne.w $b390e */
+                            a1 -= 0x10u;            /* 0x0B39D4 suba.l #$10, a1 */
+                            goto L_0B39EC;          /* 0x0B39DA bra.b $b39ec */
+                        }
                     }
                 } else {
-                    if (rd8(m, a1 + 4u) == 0u && (uint8_t)d0 == 4u) { /* 0x0B39DC..0x0B39E8 (no capture reaches it yet, not counted) */
-                        d2 = (d2 & 0xFFFFFF00u) | rd8(m, a1 + 5u); /* 0x0B39EC */
-                        goto step_up;               /* 0x0B39F0 */
+                    if (rd8(m, a1 + 4u) == 0u) {    /* 0x0B39DC..0x0B39E0 tst.b $4(a1) ; bne.w $b390e */
+                        if ((uint8_t)d0 == 4u) {    /* 0x0B39E4..0x0B39E8 cmpi.b #$4, d0 ; bne.w $b390e */
+                        L_0B39EC:
+                            d2 = (d2 & 0xFFFFFF00u) | rd8(m, a1 + 5u); /* 0x0B39EC move.b $5(a1), d2 */
+                            goto step_up;           /* 0x0B39F0 bra.w $b3884 */
+                        }
                     }
                 }
             }

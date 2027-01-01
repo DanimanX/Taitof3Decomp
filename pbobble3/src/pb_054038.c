@@ -1,21 +1,35 @@
-/* ROM 0x054038: UNVERIFIED (dead code in unver_ok.tsv; calls data at 0x12BFE4 and mid-instruction 0x002AE0): draw timer/digit sprites from 0x135A70 and 0x135A48 tables. */
+/* ROM 0x054038: draw timer/digit sprites from 0x135A70 and 0x135A48 tables (mid-routine segments via r->pc; calls data at 0x12BFE4 and mid-instruction 0x002AE0). */
 #include "pb_auto.h"
 
 int Pb_054038(const f3mem_t *m, f3regs_t *r)
 {
-    uint32_t d0, d1, d2;
-    uint32_t a0;
+    uint32_t entry_pc = r->pc;
+    uint32_t d0 = r->d[0];
+    uint32_t d1 = r->d[1];
+    uint32_t d2 = r->d[2];
+    uint32_t a0 = r->a[0];
     uint32_t q;
 
+    switch (entry_pc) {
+    case 0x00054050u:
+        goto L_054050;
+    case 0x00054090u:
+        goto L_054090;
+    case 0x000540B2u:
+        goto L_0540B2;
+    default:
+        break;
+    }
+
     r->a[7] -= 12u;                                 /* 0x054038 movem.l d0-d2, -(a7) */
-    wr32(m, r->a[7] + 0u, r->d[0]);
-    wr32(m, r->a[7] + 4u, r->d[1]);
-    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 0u, d0);
+    wr32(m, r->a[7] + 4u, d1);
+    wr32(m, r->a[7] + 8u, d2);
 
     a0 = 0x00135A70u;                               /* 0x05403C lea.l $135a70.l, a0 */
-    d0 = set_word(r->d[0], (uint16_t)r->d[1]);      /* 0x054042 move.w d1, d0 */
-    d1 = set_word(r->d[1], (uint16_t)r->d[2]);      /* 0x054044 move.w d2, d1 */
-    d2 = set_word(r->d[2], 0x01B6u);                /* 0x054046 move.w #$1b6, d2 */
+    d0 = set_word(d0, (uint16_t)d1);                /* 0x054042 move.w d1, d0 */
+    d1 = set_word(d1, (uint16_t)d2);                /* 0x054044 move.w d2, d1 */
+    d2 = set_word(d2, 0x01B6u);                     /* 0x054046 move.w #$1b6, d2 */
     r->a[0] = a0;
     r->d[0] = d0;
     r->d[1] = d1;
@@ -25,14 +39,14 @@ int Pb_054038(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012BFE4u;
     return 0;
 
-    r->d[0] = rd32(m, r->a[7] + 0u);                /* 0x054050 movem.l (a7)+, d0-d2 */
-    r->d[1] = rd32(m, r->a[7] + 4u);
-    r->d[2] = rd32(m, r->a[7] + 8u);
+L_054050:
+    d0 = rd32(m, r->a[7] + 0u);                     /* 0x054050 movem.l (a7)+, d0-d2 */
+    d1 = rd32(m, r->a[7] + 4u);
+    d2 = rd32(m, r->a[7] + 8u);
     r->a[7] += 12u;
 
-    d0 = r->d[0];
-    d1 = set_word(r->d[1], (uint16_t)(r->d[1] + 0x0010u)); /* 0x054054 addi.w #$10, d1 */
-    d2 = set_word(r->d[2], (uint16_t)(r->d[2] + 0x0010u)); /* 0x054058 addi.w #$10, d2 */
+    d1 = set_word(d1, (uint16_t)(d1 + 0x0010u));    /* 0x054054 addi.w #$10, d1 */
+    d2 = set_word(d2, (uint16_t)(d2 + 0x0010u));    /* 0x054058 addi.w #$10, d2 */
     a0 = 0x00135A48u;                               /* 0x05405C lea.l $135a48.l, a0 */
     d1 = set_word(d1, (uint16_t)(d1 - 4u));         /* 0x054062 subq.w #$4, d1 */
 
@@ -64,6 +78,7 @@ int Pb_054038(const f3mem_t *m, f3regs_t *r)
         r->pc = 0x00002AE0u;
         return 0;
 
+L_054090:
         r->a[7] += 14u;                             /* 0x054090 lea.l $e(a7), a7 */
         d1 = set_word(d1, (uint16_t)(d1 + 8u));     /* 0x054094 addq.w #$8, d1 */
     }
@@ -83,7 +98,11 @@ int Pb_054038(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x00002AE0u;
     return 0;
 
+L_0540B2:
     r->a[7] += 14u;                                 /* 0x0540B2 lea.l $e(a7), a7 */
+    if (entry_pc != 0u) {
+        r->pc = rd32(m, r->a[7]);
+    }
     r->a[7] += 4u;                                  /* 0x0540B6 rts */
     return 0;
 }

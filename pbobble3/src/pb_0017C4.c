@@ -23,7 +23,6 @@ static int s0029A0(const f3mem_t *m, f3regs_t *r)
 
 static void neg_scroll_planes(const f3mem_t *m, uint32_t a5)
 {
-    /* 0x0017E2 / 0x0018A2 (no capture reaches it yet, not counted) */
     static const uint16_t offs[12] = {
         0x066Cu, 0x0668u, 0x0664u,
         0x065Cu, 0x0658u, 0x0654u,
@@ -31,7 +30,7 @@ static void neg_scroll_planes(const f3mem_t *m, uint32_t a5)
         0x063Cu, 0x0638u, 0x0634u
     };
     for (int i = 0; i < 12; i++) {
-        wr32(m, a5 - offs[i], (uint32_t)(-(int32_t)rd32(m, a5 - offs[i])));
+        wr32(m, a5 - offs[i], (uint32_t)(0u - rd32(m, a5 - offs[i])));
     }
 }
 
@@ -51,8 +50,8 @@ int Pb_0017C4(const f3mem_t *m, f3regs_t *r)
     a0 = 0x407978u;                             /* 0x0017D0 lea $407978.l,a0 */
     r->d[1] = 10u;                              /* 0x0017D6 moveq #$a,d1 */
     r->d[2] = 9u;                               /* 0x0017D8 moveq #$9,d2 */
-    if (rd16(m, a5 - 0x0628u) != 0u) {          /* 0x0017DA tst.w -$628(a5) */
-        neg_scroll_planes(m, a5);               /* 0x0017E2 (no capture reaches it yet, not counted) */
+    if (rd16(m, a5 - 0x0628u) != 0u) {          /* 0x0017DA..0x0017DE tst.w -$628(a5) ; beq.w $1812 */
+        neg_scroll_planes(m, a5);               /* 0x0017E2..0x00180E neg.l -$66c..-$634(a5) */
     }
     for (int i = 0; i < 4; i++) {               /* 0x001812-0x001894 four playfield planes */
         uint16_t base = (uint16_t)(0x066Cu - (uint16_t)(i * 0x10));
@@ -69,8 +68,8 @@ int Pb_0017C4(const f3mem_t *m, f3regs_t *r)
         a0 += 2u;
         wr16(m, 0x660008u + (uint32_t)(i * 2), (uint16_t)d0);
     }
-    if (rd16(m, a5 - 0x0628u) != 0u) {          /* 0x00189A tst.w -$628(a5) */
-        neg_scroll_planes(m, a5);               /* 0x0018A2 (no capture reaches it yet, not counted) */
+    if (rd16(m, a5 - 0x0628u) != 0u) {          /* 0x00189A..0x00189E tst.w -$628(a5) ; beq.w $18d2 */
+        neg_scroll_planes(m, a5);               /* 0x0018A2..0x0018CE neg.l -$66c..-$634(a5) */
     }
     wr32(m, a5 - 0x066Cu, rd32(m, a5 - 0x0670u)); /* 0x0018D2 */
     wr32(m, a5 - 0x065Cu, rd32(m, a5 - 0x0660u)); /* 0x0018D8 */
@@ -78,10 +77,10 @@ int Pb_0017C4(const f3mem_t *m, f3regs_t *r)
     wr32(m, a5 - 0x063Cu, rd32(m, a5 - 0x0640u)); /* 0x0018E4 */
 
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(rd16(m, a5 - 0x0630u) + rd16(m, a0)); /* 0x0018EA */
-    a0 += 2u;
+    a0 += 2u;                                   /* 0x0018EE add.w (a0)+, d0 */
     wr16(m, 0x660018u, (uint16_t)d0);           /* 0x0018F0 */
     d0 = (d0 & 0xFFFF0000u) | (uint16_t)(rd16(m, a5 - 0x062Cu) + rd16(m, a0)); /* 0x0018F6 */
-    a0 += 2u;
+    a0 += 2u;                                   /* 0x0018FA add.w (a0)+, d0 */
     wr16(m, 0x66001Au, (uint16_t)d0);           /* 0x0018FC */
     r->d[0] = d0;
     r->a[0] = a0;

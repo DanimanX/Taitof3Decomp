@@ -1,4 +1,4 @@
-/* ROM 0x064376: UNVERIFIED (in unver_ok.tsv; 0x064376-0x0643A5 is a ROM word table read by Pb_064324 so inj.py gives 0 pairs, followed by dead routine 0x0643A6..0x0643F6 and Pb_0643F8): find closest active slot in 0x401F94..0x402E94 (stride 0x100) within dy in [-0x20,0] of D1.w, returning dx from D0.w in D0.w (0x7FFF if none). */
+/* ROM 0x064376: 0x064376-0x0643A5 is a ROM word table read by Pb_064324, followed by dead routine 0x0643A6..0x0643F6 and Pb_0643F8: find closest active slot in 0x401F94..0x402E94 (stride 0x100) within dy in [-0x20,0] of D1.w, returning dx from D0.w in D0.w (0x7FFF if none). */
 #include "pb_auto.h"
 
 static int sub16_gt(uint16_t lhs, uint16_t rhs)
@@ -50,9 +50,8 @@ int Pb_064376(const f3mem_t *m, f3regs_t *r)
                     if ((int16_t)adx < 0) {         /* 0x0643D8 bge.b $643dc */
                         adx = (uint16_t)(0u - adx); /* 0x0643DA neg.w d4 */
                     }
-                    /* 0x0643DC..0x0643E0 move.w d2, d5 ; bge.b $643e2 ; neg.w d5 */
-                    if ((int16_t)best_abs < 0) {
-                        best_abs = (uint16_t)(0u - best_abs);
+                    if ((int16_t)best_abs < 0) {    /* 0x0643DC..0x0643DE move.w d2, d5 ; bge.b $643e2 */
+                        best_abs = (uint16_t)(0u - best_abs); /* 0x0643E0 neg.w d5 */
                     }
                     if (!sub16_ge(adx, best_abs)) { /* 0x0643E2..0x0643E4 cmp.w d5, d4 ; bge.b $643e8 */
                         d2w = dx;                   /* 0x0643E6 move.w d3, d2 */

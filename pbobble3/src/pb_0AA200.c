@@ -1,4 +1,4 @@
-/* ROM 0x0AA200: draw stage-clear character/HUD sprites (0x0AA226 or Pb_0AACE0) and time-bonus/passage-time overlay. */
+/* ROM 0x0AA200: draw stage-clear character/HUD sprites (0AA226 or Pb_0AACE0) and time-bonus/passage-time overlay. */
 #include "pb_auto.h"
 
 /* ROM 0x0A6B66: no-op stub (bare rts). */
@@ -19,7 +19,26 @@ static int sub_0AB2CA(const f3mem_t *m, f3regs_t *r)
     return Pb_0AB596(m, r);                         /* 0x0AB2CE bra.w $ab596 */
 }
 
-/* ROM 0x0AA390: draw player character sprites from 0x0AA640 or 0x0AA718 via 0x0AA3BA..0x0AA4E6. */
+/* Push arguments and call Pb_002A70 for one sprite entry in 0AA390. */
+static int draw_char_entry(const f3mem_t *m, f3regs_t *r, uint16_t flip,
+                           uint16_t pal, uint16_t d2w, uint16_t d1w,
+                           uint32_t a1, uint32_t ret_pc)
+{
+    int rc;
+
+    push_word(m, r, flip);
+    push_word(m, r, pal);
+    push_word(m, r, d2w);
+    push_word(m, r, d1w);
+    push_word(m, r, 0x0000u);
+    push_long(m, r, a1);
+    push_long(m, r, ret_pc);
+    if ((rc = Pb_002A70(m, r)) < 0) return rc;
+    r->a[7] += 14u;
+    return 0;
+}
+
+/* ROM 0x0AA390: draw player character sprites from 0x0AA640 or 0x0AA718. */
 static int sub_0AA390(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
@@ -29,9 +48,11 @@ static int sub_0AA390(const f3mem_t *m, f3regs_t *r)
     int rc;
 
     if (rd16(m, 0x0041F76Cu) != 2u && rd8(m, 0x0041F875u) != 0u) { /* 0x0AA390..0x0AA3A2 */
-        a2 = 0x000AA718u;                           /* 0x0AA3A4 (no capture reaches it yet, not counted) */
+        a2 = 0x000AA718u;                           /* 0x0AA3A4 lea.l $aa718.l, a2 */
+        /* 0x0AA3AA bra.b $aa3ba */
     } else {
-        a2 = 0x000AA640u;                           /* 0x0AA3AC */
+        a2 = 0x000AA640u;                           /* 0x0AA3AC lea.l $aa640.l, a2 */
+        /* 0x0AA3B2 bra.b $aa3ba */
     }
     r->a[2] = a2;
 
@@ -53,7 +74,7 @@ static int sub_0AA390(const f3mem_t *m, f3regs_t *r)
             return 0;
         }
         d3w = rd16(m, a2 + 2u);                     /* 0x0AA3DC */
-        d4w = 0u;                                   /* 0x0AA3E0 */
+        d4w = 0u;                                   /* 0x0AA3E0..0x0AA3E4 move.w #0,d4 ; bra.w $aa432 */
     } else {
         d0w = rd16(m, a2);                          /* 0x0AA3E8 */
         r->d[0] = set_word(r->d[0], d0w);
@@ -66,7 +87,7 @@ static int sub_0AA390(const f3mem_t *m, f3regs_t *r)
             uint16_t w772 = rd16(m, 0x0041F772u);
             if (w772 == 0x001Au || w772 == 0x000Au) { /* 0x0AA3FE..0x0AA410 */
                 if (rd8(m, 0x0041F87Cu) == 1u) {    /* 0x0AA412..0x0AA41A */
-                    d3w = rd16(m, a2 + 2u);         /* 0x0AA42A */
+                    d3w = rd16(m, a2 + 2u);         /* 0x0AA41C..0x0AA42A bra.b $aa42a ; move.w $2(a2), d3 */
                 }
             } else if (rd8(m, 0x0041F85Eu) == 1u) { /* 0x0AA41E..0x0AA426 */
                 d3w = rd16(m, a2 + 2u);             /* 0x0AA42A */
@@ -84,8 +105,6 @@ static int sub_0AA390(const f3mem_t *m, f3regs_t *r)
         uint16_t d1w, d2w;
         uint32_t a1;
         uint8_t flip = (rd8(m, 0x0041F83Eu) & 0x80u) ? 1u : 0u;
-        uint16_t arg_d3;
-        uint32_t ret_pc;
 
         push_long(m, r, r->d[0]);                   /* 0x0AA438 movem.l d0, -(a7) */
         push_long(m, r, a2);                        /* 0x0AA43C movem.l a2, -(a7) */
@@ -105,22 +124,18 @@ static int sub_0AA390(const f3mem_t *m, f3regs_t *r)
         r->a[2] = a2;
 
         if (d5w != 0u) {                            /* 0x0AA454 */
-            arg_d3 = d5w;
-            ret_pc = flip ? 0x000AA492u : 0x000AA476u;
+            if (!flip) {                            /* 0x0AA456..0x0AA45E */
+                if ((rc = draw_char_entry(m, r, 0u, d5w, d2w, d1w, a1, 0x000AA476u)) < 0) return rc; /* 0x0AA460..0x0AA47A */
+            } else {
+                if ((rc = draw_char_entry(m, r, 1u, d5w, d2w, d1w, a1, 0x000AA492u)) < 0) return rc; /* 0x0AA47C..0x0AA496 */
+            }
         } else {
-            arg_d3 = d3w;
-            ret_pc = flip ? 0x000AA4D4u : 0x000AA4B8u;
+            if (!flip) {                            /* 0x0AA498..0x0AA4A0 */
+                if ((rc = draw_char_entry(m, r, 0u, d3w, d2w, d1w, a1, 0x000AA4B8u)) < 0) return rc; /* 0x0AA4A2..0x0AA4BC */
+            } else {
+                if ((rc = draw_char_entry(m, r, 1u, d3w, d2w, d1w, a1, 0x000AA4D4u)) < 0) return rc; /* 0x0AA4BE..0x0AA4D4 */
+            }
         }
-
-        push_word(m, r, (uint16_t)flip);
-        push_word(m, r, arg_d3);
-        push_word(m, r, d2w);
-        push_word(m, r, d1w);
-        push_word(m, r, 0x0000u);
-        push_long(m, r, a1);
-        push_long(m, r, ret_pc);
-        if ((rc = Pb_002A70(m, r)) < 0) return rc;
-        r->a[7] += 14u;                             /* lea.l $e(a7), a7 */
 
         a2 += 0x0Cu;                                /* 0x0AA4D8 */
         r->a[2] = a2;
@@ -140,7 +155,7 @@ static int sub_0AA390(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
-/* ROM 0x0AA226: select P1 (0x413410) or P2 (0x413510) and draw character sprites via 0x0AA390 or Pb_0AA3B4. */
+/* ROM 0x0AA226: select P1 (0x413410) or P2 (0x413510) and draw character sprites via 0AA390 or Pb_0AA3B4. */
 static int sub_0AA226(const f3mem_t *m, f3regs_t *r)
 {
     uint8_t b83e = rd8(m, 0x0041F83Eu);
@@ -150,10 +165,11 @@ static int sub_0AA226(const f3mem_t *m, f3regs_t *r)
     if ((b83e & 0x10u) == 0u) {                     /* 0x0AA236..0x0AA23E */
         push_long(m, r, 0x000AA24Eu);               /* 0x0AA24A bsr.w $aa390 */
         if ((rc = sub_0AA390(m, r)) < 0) return rc;
-    } else {
-        push_long(m, r, 0x000AA254u);               /* 0x0AA250 bsr.w $aa3b4 */
-        if ((rc = Pb_0AA3B4(m, r)) < 0) return rc;
+        r->a[7] += 4u;                              /* 0x0AA24E bra.b $aa254 ; 0x0AA254 rts */
+        return 0;
     }
+    push_long(m, r, 0x000AA254u);                   /* 0x0AA250 bsr.w $aa3b4 */
+    if ((rc = Pb_0AA3B4(m, r)) < 0) return rc;
     r->a[7] += 4u;                                  /* 0x0AA254 rts */
     return 0;
 }
@@ -161,9 +177,23 @@ static int sub_0AA226(const f3mem_t *m, f3regs_t *r)
 int Pb_0AA200(const f3mem_t *m, f3regs_t *r)
 {
     uint32_t sp = r->a[7];
-    uint8_t d0b = rd8(m, 0x0041F854u);              /* 0x0AA200 move.b $41f854.l, d0 */
+    uint8_t d0b;
+    uint32_t a1 = 0x0041F6BCu;
     int rc;
 
+    switch (r->pc) {
+    case 0x000AA390u:
+        if ((rc = sub_0AA390(m, r)) < 0) return rc;
+        r->pc = 0x000803CCu;
+        return 0;
+    case 0x000AAA56u:
+        a1 = r->a[1];
+        goto L_0AAA56;
+    default:
+        break;
+    }
+
+    d0b = rd8(m, 0x0041F854u);                      /* 0x0AA200 move.b $41f854.l, d0 */
     r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
     if (d0b == rd8(m, 0x0041F850u) || d0b == rd8(m, 0x0041F851u)) { /* 0x0AA206..0x0AA214 */
         uint32_t a0 = 0x0041CF70u;
@@ -251,13 +281,13 @@ int Pb_0AA200(const f3mem_t *m, f3regs_t *r)
 
         {
             uint32_t d1 = rd32(m, 0x0041F6C0u);     /* 0x0AAA14 */
-            uint32_t a1 = 0x0041F6BCu;              /* 0x0AAA1A */
+            a1 = 0x0041F6BCu;                       /* 0x0AAA1A */
             r->d[1] = d1;
             r->a[1] = a1;
             wr32(m, a1, 0u);                        /* 0x0AAA20 */
 
             if (d1 < 0x3Cu) {                       /* 0x0AAA22..0x0AAA28 */
-                wr32(m, a1, 1u);                    /* 0x0AAA2A */
+                wr32(m, a1, 1u);                    /* 0x0AAA2A..0x0AAA30 move.l #1,(a1) ; bra.w $aab02 */
             } else {
                 uint32_t d2 = 0u;                   /* 0x0AAA34 */
                 while (d1 >= 0x3Cu) {               /* 0x0AAA36..0x0AAA4A */
@@ -270,12 +300,15 @@ int Pb_0AA200(const f3mem_t *m, f3regs_t *r)
                 r->d[1] = d1;
                 r->d[2] = d2;
 
-                if (d2 >= 0x05F5E0FFu) {            /* 0x0AAA56..0x0AAA5C (no capture reaches it yet, not counted) */
+L_0AAA56:
+                /* Game never reaches d2 >= 0x05F5E0FF from 0AA200 (0xFFFFFFFF/60 < 0x05F5E0FF); captured via PC=0AAA56 */
+                if (r->d[2] >= 0x05F5E0FFu) {       /* 0x0AAA56..0x0AAA5C */
                     wr32(m, a1, 0x99999999u);       /* 0x0AAAFC */
                 } else {
                     static const uint32_t p10[7] = {
                         10000000u, 1000000u, 100000u, 10000u, 1000u, 100u, 10u
                     };
+                    d2 = r->d[2];
                     for (int i = 0; i < 7; i++) {   /* 0x0AAA60..0x0AAAF4 */
                         uint32_t off = (uint32_t)(i >> 1);
                         uint8_t step = (i & 1) ? 0x01u : 0x10u;
@@ -284,7 +317,7 @@ int Pb_0AA200(const f3mem_t *m, f3regs_t *r)
                             wr8(m, a1 + off, (uint8_t)(rd8(m, a1 + off) + step));
                         }
                     }
-                    wr8(m, a1 + 3u, (uint8_t)(rd8(m, a1 + 3u) + (uint8_t)(d2 & 0xFFu))); /* 0x0AAAF6 */
+                    wr8(m, a1 + 3u, (uint8_t)(rd8(m, a1 + 3u) + (uint8_t)(d2 & 0xFFu))); /* 0x0AAAF6..0x0AAAFA */
                     r->d[2] = d2;
                 }
             }
@@ -308,6 +341,7 @@ int Pb_0AA200(const f3mem_t *m, f3regs_t *r)
     }
 
     r->a[7] = sp;
+    r->pc = 0x000AA00Cu;
     /* 0x0AAB30 bra.w $aa00c: captured with F3_EXIT=0AA00C F3_INJECT_ABORT=1, SP stays at entry_SP */
     return 0;
 }

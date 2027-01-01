@@ -1,4 +1,4 @@
-/* ROM 0x04C540: UNVERIFIED (unreferenced in unver_ok.tsv; calls data tables 0x12DB82 and 0x12DC0A, inj.py gives 0 pairs): set bit 6 at A5+0x2E68 and call tile/sprite helpers at 0x12DB82 and 0x12DC0A. */
+/* ROM 0x04C540: set bit 6 at A5+0x2E68 and call data tables at 0x12DB82 and 0x12DC0A (mid-routine segments via r->pc). */
 #include "pb_auto.h"
 
 int Pb_04C540(const f3mem_t *m, f3regs_t *r)
@@ -7,6 +7,13 @@ int Pb_04C540(const f3mem_t *m, f3regs_t *r)
     uint32_t sp;
     uint32_t a0;
     uint16_t d0w, d1w;
+
+    switch (r->pc) {
+    case 0x04C578u: goto L_04C578;
+    case 0x04C59Au: goto L_04C59A;
+    case 0x04C5BCu: goto L_04C5BC;
+    default: break;
+    }
 
     sp = r->a[7] - 12u;                             /* 0x04C540 movem.l d0-d1/a0, -(a7) */
     r->a[7] = sp;
@@ -41,6 +48,7 @@ int Pb_04C540(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012DB82u;                            /* 0x12DB82 holds data table (0288 0370...) */
     return 0;
 
+L_04C578:
     r->a[7] += 10u;                                 /* 0x04C578 lea.l $a(a7), a7 */
     push_word(m, r, 0x0000u);                       /* 0x04C57C move.w #$0, -(a7) */
     push_word(m, r, 0x0000u);                       /* 0x04C580 move.w #$0, -(a7) */
@@ -52,6 +60,7 @@ int Pb_04C540(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012DC0Au;                            /* 0x12DC0A holds data table (0391 fff0...) */
     return 0;
 
+L_04C59A:
     r->a[7] += 12u;                                 /* 0x04C59A lea.l $c(a7), a7 */
     push_word(m, r, 0x0000u);                       /* 0x04C59E move.w #$0, -(a7) */
     push_word(m, r, 0x0001u);                       /* 0x04C5A2 move.w #$1, -(a7) */
@@ -63,7 +72,9 @@ int Pb_04C540(const f3mem_t *m, f3regs_t *r)
     r->pc = 0x0012DC0Au;                            /* 0x12DC0A holds data table (0391 fff0...) */
     return 0;
 
+L_04C5BC:
     r->a[7] += 12u;                                 /* 0x04C5BC lea.l $c(a7), a7 */
-    r->a[7] += 4u;                                  /* 0x04C5C0 rts */
+    r->pc = rd32(m, r->a[7]);                       /* 0x04C5C0 rts */
+    r->a[7] += 4u;
     return 0;
 }

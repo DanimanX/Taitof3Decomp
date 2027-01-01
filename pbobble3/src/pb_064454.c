@@ -1,4 +1,4 @@
-/* partial 0x064454: check proximity of active slots to P1/P2 anchors via Pb_0643F8 and flag A1+0x846 when |dx| <= 0x16. */
+/* ROM 0x064454: check proximity of active slots to P1/P2 anchors via Pb_0643F8 and flag A1+0x846 when |dx| <= 0x16. */
 #include "pb_auto.h"
 
 static int sub16_gt_064454(uint16_t lhs, uint16_t rhs)

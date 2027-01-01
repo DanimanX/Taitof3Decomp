@@ -1,4 +1,4 @@
-/* partial 0x0AD2D4: update and draw mode-2 playfield ceiling bar, chain/pulley sprites, and drop/rise motion. */
+/* ROM 0x0AD2D4: update and draw mode-2 playfield ceiling bar, chain/pulley sprites, and drop/rise motion. */
 #include "pb_auto.h"
 
 /* ROM 0x0AE0E8: advance animation timer/frame on object A0 for table entry D2.w -> A1/D2.w. */
@@ -186,6 +186,69 @@ static int sub_0AD750(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+static int draw_ceiling_side(const f3mem_t *m, f3regs_t *r,
+                             uint16_t x_bar, uint16_t x_head, uint16_t x_cap,
+                             uint32_t ret1, uint32_t ret2, uint32_t ret3, uint32_t ret4)
+{
+    uint16_t d0w, d1w;
+
+    push_word(m, r, 0u);
+    push_word(m, r, 0x0100u);
+    push_word(m, r, 0x0010u);
+    push_word(m, r, x_bar);
+    push_word(m, r, 0u);
+    push_long(m, r, 0x00024054u);
+    push_long(m, r, ret1);
+    if (Pb_002A70(m, r) < 0)
+        return -1;
+    r->a[7] += 14u;
+
+    d0w = (uint16_t)r->d[0];
+    if (rd16(m, 0x0041F772u) == 1u) {
+        uint8_t cur = rd8(m, 0x0041F879u);
+        d0w = cur;
+        d1w = (uint16_t)(rd16(m, 0x0041F802u) + 1u);
+        r->d[0] = (uint32_t)d0w;
+        r->d[1] = set_word(r->d[1], d1w);
+        if (d0w >= d1w)
+            wr8(m, 0x0041F879u, (uint8_t)(cur - 2u));
+    }
+
+    push_word(m, r, 0u);
+    push_word(m, r, 0x0130u);
+    push_word(m, r, d0w);
+    push_word(m, r, x_head);
+    push_word(m, r, 0u);
+    push_long(m, r, 0x0002401Eu);
+    push_long(m, r, ret2);
+    if (Pb_002A70(m, r) < 0)
+        return -1;
+    r->a[7] += 14u;
+
+    push_word(m, r, 0u);
+    push_word(m, r, 0x0100u);
+    push_word(m, r, 0x0008u);
+    push_word(m, r, x_cap);
+    push_word(m, r, 0u);
+    push_long(m, r, 0x00023FF6u);
+    push_long(m, r, ret3);
+    if (Pb_002A70(m, r) < 0)
+        return -1;
+    r->a[7] += 14u;
+
+    push_word(m, r, 0u);
+    push_word(m, r, 0x0101u);
+    push_word(m, r, 0x00D8u);
+    push_word(m, r, x_cap);
+    push_word(m, r, 0u);
+    push_long(m, r, 0x00024010u);
+    push_long(m, r, ret4);
+    if (Pb_002A70(m, r) < 0)
+        return -1;
+    r->a[7] += 14u;
+    return 0;
+}
+
 int Pb_0AD2D4(const f3mem_t *m, f3regs_t *r)
 {
     uint16_t d0w, d1w, d2w;
@@ -213,7 +276,7 @@ int Pb_0AD2D4(const f3mem_t *m, f3regs_t *r)
         d1w = (uint16_t)(d1w - 2u);                     /* 0x0AD2FC */
     d1l = set_word(r->d[1], d1w);
     if (d1w >= d0w) {                                   /* 0x0AD300..0x0AD302 */
-        d1w = 0x0080u;                                  /* 0x0AD304 */
+        d1w = 0x0080u;                                  /* 0x0AD304..0x0AD308 */
         d1l = set_word(d1l, d1w);
     } else {
         d2w = 0x0080u;                                  /* 0x0AD30A */
@@ -244,72 +307,16 @@ int Pb_0AD2D4(const f3mem_t *m, f3regs_t *r)
     r->a[7] += 4u;
     push_long(m, r, r->d[0]);                           /* 0x0AD32E movem.l d0,-(a7) */
 
-    {
-        uint16_t x_bar, x_head, x_cap;
-        if ((rd8(m, 0x0041F83Eu) & 0x80u) == 0u) {      /* 0x0AD332..0x0AD33A */
-            x_bar = 0x001Eu;
-            x_head = 0x0026u;
-            x_cap = 0x0018u;
-        } else {
-            x_bar = 0x0106u;
-            x_head = 0x010Eu;
-            x_cap = 0x0100u;
-        }
-
-        push_word(m, r, 0u);                            /* 0x0AD33E / 0x0AD3F8 */
-        push_word(m, r, 0x0100u);
-        push_word(m, r, 0x0010u);
-        push_word(m, r, x_bar);
-        push_word(m, r, 0u);
-        push_long(m, r, 0x00024054u);
-        push_long(m, r, (x_bar == 0x001Eu) ? 0x000AD35Eu : 0x000AD418u);
-        if (Pb_002A70(m, r) < 0)
+    if ((rd8(m, 0x0041F83Eu) & 0x80u) == 0u) {          /* 0x0AD332..0x0AD33A btst.b #$7,$41f83e ; bne.w $ad3f8 */
+        /* 0x0AD33E..0x0AD3F4: draw P1-side ceiling bar, pulley head, and cap sprites */
+        if (draw_ceiling_side(m, r, 0x001Eu, 0x0026u, 0x0018u,
+                              0x000AD35Eu, 0x000AD3A8u, 0x000AD3CCu, 0x000AD3F0u) < 0)
             return -1;
-        r->a[7] += 14u;
-
-        d0w = (uint16_t)r->d[0];
-        if (rd16(m, 0x0041F772u) == 1u) {               /* 0x0AD362 / 0x0AD41C */
-            uint8_t cur = rd8(m, 0x0041F879u);          /* 0x0AD36E / 0x0AD428 */
-            d0w = cur;
-            d1w = (uint16_t)(rd16(m, 0x0041F802u) + 1u);
-            r->d[0] = (uint32_t)d0w;
-            r->d[1] = set_word(r->d[1], d1w);
-            if (d0w >= d1w)                             /* 0x0AD37E / 0x0AD438 */
-                wr8(m, 0x0041F879u, (uint8_t)(cur - 2u));
-        }
-
-        push_word(m, r, 0u);                            /* 0x0AD38A / 0x0AD444 */
-        push_word(m, r, 0x0130u);
-        push_word(m, r, d0w);
-        push_word(m, r, x_head);
-        push_word(m, r, 0u);
-        push_long(m, r, 0x0002401Eu);
-        push_long(m, r, (x_bar == 0x001Eu) ? 0x000AD3A8u : 0x000AD462u);
-        if (Pb_002A70(m, r) < 0)
+    } else {
+        /* 0x0AD3F8..0x0AD4AA: draw P2-side ceiling bar, pulley head, and cap sprites */
+        if (draw_ceiling_side(m, r, 0x0106u, 0x010Eu, 0x0100u,
+                              0x000AD418u, 0x000AD462u, 0x000AD486u, 0x000AD4AAu) < 0)
             return -1;
-        r->a[7] += 14u;
-
-        push_word(m, r, 0u);                            /* 0x0AD3AC / 0x0AD466 */
-        push_word(m, r, 0x0100u);
-        push_word(m, r, 0x0008u);
-        push_word(m, r, x_cap);
-        push_word(m, r, 0u);
-        push_long(m, r, 0x00023FF6u);
-        push_long(m, r, (x_bar == 0x001Eu) ? 0x000AD3CCu : 0x000AD486u);
-        if (Pb_002A70(m, r) < 0)
-            return -1;
-        r->a[7] += 14u;
-
-        push_word(m, r, 0u);                            /* 0x0AD3D0 / 0x0AD48A */
-        push_word(m, r, 0x0101u);
-        push_word(m, r, 0x00D8u);
-        push_word(m, r, x_cap);
-        push_word(m, r, 0u);
-        push_long(m, r, 0x00024010u);
-        push_long(m, r, (x_bar == 0x001Eu) ? 0x000AD3F0u : 0x000AD4AAu);
-        if (Pb_002A70(m, r) < 0)
-            return -1;
-        r->a[7] += 14u;
     }
 
     r->d[0] = rd32(m, r->a[7]);                         /* 0x0AD4AE movem.l (a7)+,d0 */
@@ -318,14 +325,16 @@ int Pb_0AD2D4(const f3mem_t *m, f3regs_t *r)
     {
         uint16_t st = rd16(m, 0x0041F772u);             /* 0x0AD4B2..0x0AD4C4 */
         if (st == 4u || st == 5u) {
-            uint8_t idx = rd8(m, 0x0041F879u);          /* 0x0AD4E0 */
+            uint8_t idx = rd8(m, 0x0041F879u);          /* 0x0AD4DE..0x0AD4E0 */
             int16_t dy;
-            a0 = ((rd8(m, 0x0041F83Eu) & 0x80u) == 0u) ? 0x00413410u : 0x00413510u; /* 0x0AD4C6..0x0AD4D8 */
-            dy = (int16_t)rd16(m, 0x000AD66Cu + (uint32_t)idx * 2u); /* 0x0AD4E8..0x0AD4EE */
+            a0 = ((rd8(m, 0x0041F83Eu) & 0x80u) == 0u)
+                ? 0x00413410u                           /* 0x0AD4C6..0x0AD4D6 */
+                : 0x00413510u;                          /* 0x0AD4D8 */
+            dy = (int16_t)rd16(m, 0x000AD66Cu + (uint32_t)idx * 2u); /* 0x0AD4E6..0x0AD4EE */
             d0w = (uint16_t)(rd16(m, 0x0041F802u) + (uint16_t)dy); /* 0x0AD4F2..0x0AD4F8 */
             if (dy >= 0 && d0w >= 0x0098u) {            /* 0x0AD4FA..0x0AD502 */
                 d0w = 0x0098u;                          /* 0x0AD506 */
-                wr8(m, a0 + 0x56u, 8u);                 /* 0x0AD50A */
+                wr8(m, a0 + 0x56u, 8u);                 /* 0x0AD50A..0x0AD510 */
             } else {
                 wr8(m, 0x0041F879u, (uint8_t)(idx + 1u)); /* 0x0AD512 */
             }

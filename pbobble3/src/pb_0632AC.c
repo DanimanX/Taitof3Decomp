@@ -1,4 +1,4 @@
-/* partial 0x0632AC: flush active slots in A5-0x6152 / A5-0x6171 by queueing 0x058F packets via Pb_062F4A into sound DPRAM 0xC00000. */
+/* ROM 0x0632AC: flush active slots in A5-0x6152 / A5-0x6171 by queueing 0x058F packets via Pb_062F4A into sound DPRAM 0xC00000 (skips unreferenced dead sibling entry 0x0632BE..0x063304 via 0x0632BC bra.b $63308). */
 #include "pb_auto.h"
 
 int Pb_0632AC(const f3mem_t *m, f3regs_t *r)
@@ -26,7 +26,7 @@ int Pb_0632AC(const f3mem_t *m, f3regs_t *r)
     r->a[1] = dpram;
     r->d[1] = set_word(r->d[1], d1w);
 
-    /* 0x0632BC bra.b $63308 */
+    /* 0x0632BC bra.b $63308 (0x0632BE..0x063304 unreferenced dead sibling entry, no callers in ROM) */
     d2w = 1u;                                       /* 0x063308 move.w #$1, d2 */
     d4w = 4u;                                       /* 0x06330C move.w #$4, d4 */
     for (;;) {                                      /* 0x063310 bra.b $63352 */

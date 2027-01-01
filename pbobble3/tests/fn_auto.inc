@@ -1197,3 +1197,4 @@
     { "Pb 0x08030C seg 08036C", "pbobble3/work/ram/seg_08036C", Pb_08030C, SEGREGS },
     { "Pb 0x08030C seg 08036E", "pbobble3/work/ram/seg_08036E", Pb_08030C, SEGREGS },
     { "Pb 0x099F2C auto", "pbobble3/work/ram/fn_099F2C", Pb_099F2C, FULLREGS },
+    { "Pb 0x054D16 auto", "pbobble3/work/ram/fn_054D16", Pb_054D16, FULLREGS },

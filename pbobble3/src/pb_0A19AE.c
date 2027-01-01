@@ -1,4 +1,4 @@
-/* partial 0x0A19AE: tick high-score name entry via Pb_0B650C and advance to state 0x17 on completion. */
+/* ROM 0x0A19AE: tick high-score name entry via Pb_0B650C and advance to state 0x17 on completion. */
 #include "pb_auto.h"
 
 /* ROM 0x0A9326: map ASCII character D0.b and font style D1.b to sprite data pointer A1. */
@@ -18,12 +18,13 @@ static int sPb_0A9326(const f3mem_t *m, f3regs_t *r)
 
     if (d1b == 3u) {                                /* 0x0A9338..0x0A933C */
         /* 0x0A933E..0x0A934E (no capture reaches it yet, not counted) */
-        if (d0b < 0x30u || d0b >= 0x3Au) {
+        d0b = (uint8_t)(d0b - 0x30u);
+        r->d[0] = (r->d[0] & 0xFFFFFF00u) | d0b;
+        if (d0b >= 0x0Au) {
             r->a[1] = 0x00017E24u;
             r->a[7] += 4u;
             return 0;
         }
-        d0b = (uint8_t)(d0b - 0x30u);
     } else if (d0b >= 0x30u && d0b < 0x3Au) {       /* 0x0A9352..0x0A9362 */
         d0b = (uint8_t)(d0b - 0x30u);
     } else if (d0b >= 0x41u && d0b < 0x5Bu) {       /* 0x0A9366..0x0A937A */
@@ -362,9 +363,13 @@ static int sPb_08A73E(const f3mem_t *m, f3regs_t *r)
     d6hi = (uint16_t)((uint16_t)rd8(m, r->a[0] + 0u) + 1u); /* 0x08A74A..0x08A750 */
     r->d[6] = ((uint32_t)d6hi << 16) | d6lo;
 
-    if (d0w != 2u) {                                /* 0x08A752 */
+    uint32_t vram_base, ret_addr;
+
+    if (d0w >= 4u) {                                /* 0x08A752 */
         return -1;
     }
+    vram_base = 0x00610000u + (uint32_t)d0w * 0x1000u; /* 0x08A770/08A7BE/08A80C/08A85A (0,1,3: no capture reaches it yet, not counted) */
+    ret_addr = 0x0008A7A4u + (uint32_t)d0w * 0x4Eu;
     push_long(m, r, 0x0008A758u);
     /* 0x08A80C..0x08A858 */
     d1w = (uint16_t)r->d[1];
@@ -389,12 +394,12 @@ static int sPb_08A73E(const f3mem_t *m, f3regs_t *r)
             d1w = (uint16_t)((int16_t)d1w << 2);    /* 0x08A828 */
             d2w = (uint16_t)((int16_t)d2w << 7);    /* 0x08A82A */
             d1w = (uint16_t)(d1w + d2w);            /* 0x08A82C */
-            vram = (uint32_t)(int32_t)(int16_t)d1w + 0x00612000u; /* 0x08A82E..0x08A830 */
+            vram = (uint32_t)(int32_t)(int16_t)d1w + vram_base; /* 0x08A82E..0x08A830 */
             r->d[1] = vram;
             r->d[2] = set_word(r->d[2], d2w);
             push_long(m, r, vram);                  /* 0x08A836 */
             push_long(m, r, r->a[0]);               /* 0x08A838 */
-            push_long(m, r, 0x0008A840u);           /* 0x08A83A jsr $53a0.l */
+            push_long(m, r, ret_addr);              /* 0x08A83A jsr $53a0.l */
             rc = Pb_0053A0(m, r);
             if (rc < 0) return rc;
             r->a[7] += 16u;                         /* 0x08A840 */
@@ -1173,7 +1178,10 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
         if (rc < 0) return rc;
         if ((uint16_t)r->d[0] == 0u) {              /* 0x0B656E..0x0B6570 */
             /* 0x0B6622..0x0B662C (no capture reaches it yet, not counted) */
-            return -1;
+            wr16(m, 0x0041F7FCu, 0u);               /* 0x0B6622 */
+            r->d[0] = set_word(r->d[0], 1u);        /* 0x0B6628 */
+            r->a[7] += 4u;                          /* 0x0B662C rts */
+            return 0;
         }
         wr8(m, 0x0041F870u, (uint8_t)r->d[0]);      /* 0x0B6574 */
         push_long(m, r, 0x000B6580u);               /* 0x0B657A jsr $a74a6.l */
@@ -1217,7 +1225,7 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
         }
     } else {
         /* 0x0B660E (no capture reaches it yet, not counted) */
-        return -1;
+        return Pb_0B660E(m, r);
     }
 
     r->d[0] &= 0xFFFF0000u;                         /* 0x0B65EE clr.w d0 */
@@ -1236,6 +1244,168 @@ static int sPb_0B650C(const f3mem_t *m, f3regs_t *r)
     return 0;
 }
 
+/* 0x003EAC (no capture reaches it yet, not counted): flush pending palette commands from A5-0x1B54. */
+static int sPb_003EAC(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint32_t a1 = 0x00C00000u;
+    uint16_t d1w, d2w, d3w;
+    uint32_t sp;
+    int rc;
+
+    r->a[7] -= 32u;                                 /* 0x003EAC movem.l d0-d4/a0-a2, -(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 12u, r->d[3]);
+    wr32(m, r->a[7] + 16u, r->d[4]);
+    wr32(m, r->a[7] + 20u, r->a[0]);
+    wr32(m, r->a[7] + 24u, r->a[1]);
+    wr32(m, r->a[7] + 28u, r->a[2]);
+    sp = r->a[7];
+
+    d1w = (uint16_t)(rd16(m, a1 + 0x480u) >> 1);    /* 0x003EB0..0x003EBA */
+    r->a[1] = a1;
+    r->d[1] = set_word(r->d[1], d1w);
+    r->d[3] = 0u;                                   /* 0x003EBC */
+    r->d[0] = 0u;                                   /* 0x003EBE */
+    d3w = 0u;
+    d2w = 0x7Fu;                                    /* 0x003EC0 */
+    do {
+        uint8_t d4b = rd8(m, a5 - 0x1B54u + (int16_t)d3w); /* 0x003EC2..0x003EC6 */
+        r->d[4] = (r->d[4] & 0xFFFFFF00u) | d4b;
+        if (d4b != 0u) {                            /* 0x003ECA */
+            wr8(m, a5 - 0x1B54u + (int16_t)d3w, 0u); /* 0x003ECC */
+            wr16(m, a5 - 0x1AD4u, 0x0486u);         /* 0x003ED0..0x003ED4 */
+            wr8(m, a5 - 0x1AD2u, d4b);              /* 0x003ED8 */
+            wr8(m, a5 - 0x1AD1u, 0u);               /* 0x003EDA */
+            r->a[2] = a5 - 0x1AD0u;
+            push_long(m, r, 0x00003EE2u);           /* 0x003EDE bsr.w $3c32 */
+            rc = Pb_003C32(m, r);
+            if (rc < 0) return rc;
+            wr16(m, a5 - 0x1AD4u, 0x0382u);         /* 0x003EE2..0x003EE6 */
+            wr8(m, a5 - 0x1AD2u, d4b);              /* 0x003EEA */
+            r->a[2] = a5 - 0x1AD1u;
+            push_long(m, r, 0x00003EF0u);           /* 0x003EEC bsr.w $3c32 */
+            rc = Pb_003C32(m, r);
+            if (rc < 0) return rc;
+        }
+        d3w = (uint16_t)(d3w + 1u);                 /* 0x003EF0 */
+        d2w = (uint16_t)(d2w - 1u);                 /* 0x003EF2 dbra d2, $3ec2 */
+    } while (d2w != 0xFFFFu);
+
+    d1w = (uint16_t)((uint16_t)r->d[1] << 1);       /* 0x003EF6 */
+    wr16(m, a1 + 0x480u, d1w);                      /* 0x003EF8 */
+
+    r->d[0] = rd32(m, sp + 0u);                     /* 0x003EFC movem.l (a7)+, d0-d4/a0-a2 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->d[2] = rd32(m, sp + 8u);
+    r->d[3] = rd32(m, sp + 12u);
+    r->d[4] = rd32(m, sp + 16u);
+    r->a[0] = rd32(m, sp + 20u);
+    r->a[1] = rd32(m, sp + 24u);
+    r->a[2] = rd32(m, sp + 28u);
+    r->a[7] = sp + 32u + 4u;                        /* 0x003F00 rts */
+    return 0;
+}
+
+/* 0x003E00 (no capture reaches it yet, not counted): dispatch palette command for entry arg.w. */
+static int sPb_003E00(const f3mem_t *m, f3regs_t *r)
+{
+    uint32_t a5 = r->a[5];
+    uint32_t a1 = 0x00C00000u;
+    uint16_t arg, d1w;
+    uint8_t cmd;
+    uint32_t a0, sp;
+    int rc;
+
+    r->a[7] -= 24u;                                 /* 0x003E00 movem.l d0-d2/a0-a2, -(a7) */
+    wr32(m, r->a[7] + 0u, r->d[0]);
+    wr32(m, r->a[7] + 4u, r->d[1]);
+    wr32(m, r->a[7] + 8u, r->d[2]);
+    wr32(m, r->a[7] + 12u, r->a[0]);
+    wr32(m, r->a[7] + 16u, r->a[1]);
+    wr32(m, r->a[7] + 20u, r->a[2]);
+    sp = r->a[7];
+
+    arg = rd16(m, sp + 0x1Cu);                      /* 0x003E04 move.w $1c(a7), d0 */
+    d1w = (uint16_t)(rd16(m, a1 + 0x480u) >> 1);    /* 0x003E08..0x003E12 */
+    a0 = rd32(m, a5 - 0x1B5Cu);                     /* 0x003E14 */
+    a0 = rd32(m, a0 + (uint32_t)(int32_t)(int16_t)arg * 4u); /* 0x003E18 */
+    cmd = rd8(m, a0);                               /* 0x003E1C..0x003E1E */
+    a0 += 1u;
+    r->a[0] = a0;
+    r->a[1] = a1;
+    r->d[1] = set_word(r->d[1], d1w);
+
+    if (cmd >= 5u) {
+        return -1;
+    }
+    if (cmd == 0u || cmd == 1u) {                   /* 0x003E20..0x003E28 -> 0x003E42 */
+        uint8_t idx = (uint8_t)(rd8(m, a0) & 0x7Fu);
+        uint8_t v = rd8(m, a5 - 0x1B54u + idx);
+        push_long(m, r, 0x00003E2Cu);
+        r->d[0] = idx;
+        r->d[2] = (r->d[2] & 0xFFFFFF00u) | v;
+        if (v != 0u) {                              /* 0x003E52 */
+            wr8(m, a5 - 0x1B54u + idx, 0u);         /* 0x003E54 */
+            wr16(m, a5 - 0x1AD4u, 0x0486u);         /* 0x003E58..0x003E5C */
+            wr8(m, a5 - 0x1AD2u, v);                /* 0x003E60 */
+            wr8(m, a5 - 0x1AD1u, 0u);               /* 0x003E62 */
+            r->a[2] = a5 - 0x1AD0u;
+            push_long(m, r, 0x00003E6Au);           /* 0x003E66 bsr.w $3c32 */
+            rc = Pb_003C32(m, r);
+            if (rc < 0) return rc;
+            wr16(m, a5 - 0x1AD4u, 0x0382u);         /* 0x003E6A..0x003E6E */
+            wr8(m, a5 - 0x1AD2u, v);                /* 0x003E72 */
+            r->a[2] = a5 - 0x1AD1u;
+            push_long(m, r, 0x00003E78u);           /* 0x003E74 bsr.w $3c32 */
+            rc = Pb_003C32(m, r);
+            if (rc < 0) return rc;
+        }
+        r->a[7] += 4u;                              /* 0x003E78 rts */
+    } else if (cmd == 2u) {                         /* 0x003E28 -> 0x003E7A */
+        r->d[0] = rd16(m, 0x00003E38u + 4u);
+        push_long(m, r, 0x00003E2Cu);
+        rc = Pb_003E7A(m, r);
+        if (rc < 0) return rc;
+    }
+
+    d1w = (uint16_t)((uint16_t)r->d[1] << 1);       /* 0x003E2C add.w d1, d1 */
+    wr16(m, a1 + 0x480u, d1w);                      /* 0x003E2E move.w d1, $480(a1) */
+
+    r->d[0] = rd32(m, sp + 0u);                     /* 0x003E32 movem.l (a7)+, d0-d2/a0-a2 */
+    r->d[1] = rd32(m, sp + 4u);
+    r->d[2] = rd32(m, sp + 8u);
+    r->a[0] = rd32(m, sp + 12u);
+    r->a[1] = rd32(m, sp + 16u);
+    r->a[2] = rd32(m, sp + 20u);
+    r->a[7] = sp + 24u + 4u;                        /* 0x003E36 rts */
+    return 0;
+}
+
+/* 0x0A3122 (no capture reaches it yet, not counted): flush or release palette slot 0x41F7F2. */
+static int sPb_0A3122(const f3mem_t *m, f3regs_t *r)
+{
+    int16_t slot = (int16_t)rd16(m, 0x0041F7F2u);   /* 0x0A3122 tst.w $41f7f2.l */
+    int rc;
+
+    if (slot <= 0) {                                /* 0x0A3128..0x0A312A bmi/beq $a311a */
+        push_long(m, r, 0x000A3120u);               /* 0x0A311A jsr $3eac.l */
+        rc = sPb_003EAC(m, r);
+        if (rc < 0) return rc;
+        r->a[7] += 4u;                              /* 0x0A3120 rts */
+        return 0;
+    }
+    push_word(m, r, (uint16_t)slot);                /* 0x0A312C move.w $41f7f2.l, -(a7) */
+    push_long(m, r, 0x000A3138u);                   /* 0x0A3132 jsr $3e00.l */
+    rc = sPb_003E00(m, r);
+    if (rc < 0) return rc;
+    r->a[7] += 2u;                                  /* 0x0A3138 lea.l $2(a7), a7 */
+    r->a[7] += 4u;                                  /* 0x0A313C..0x0A3120 rts */
+    return 0;
+}
+
 int Pb_0A19AE(const f3mem_t *m, f3regs_t *r)
 {
     int rc;
@@ -1247,7 +1417,15 @@ int Pb_0A19AE(const f3mem_t *m, f3regs_t *r)
     }
     if ((uint16_t)r->d[0] != 0u) {                  /* 0x0A19B4..0x0A19B6 tst.w d0 ; beq.b $a19d4 */
         /* 0x0A19B8..0x0A19D0 (no capture reaches it yet, not counted) */
-        return -1;
+        wr16(m, 0x0041F774u, 0u);                   /* 0x0A19B8 clr.w $41f774.l */
+        wr16(m, 0x0041F7DAu, 0u);                   /* 0x0A19BE clr.w $41f7da.l */
+        wr16(m, 0x0041F772u, 0x0017u);              /* 0x0A19C4 move.w #$17, $41f772.l */
+        push_long(m, r, 0x000A19D0u);               /* 0x0A19CC bsr.w $a3122 */
+        rc = sPb_0A3122(m, r);
+        if (rc < 0) {
+            return rc;
+        }
+        return Pb_0A0C98(m, r);                    /* 0x0A19D0 bra.w $a0c98 */
     }
     r->a[7] += 4u;                                  /* 0x0A19D4 rts */
     return 0;

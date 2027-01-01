@@ -61,3 +61,5 @@
 150EA8	data table or text, not instructions (starts 0001000a00fc1911)
 151DFE	data table or text, not instructions (starts 1713042000030006)
 1526F6	data table or text, not instructions (starts 000000ff7c040ad0)
+001A74	table of 32-bit jump pointers indexed by 001A64 (001A6E-001AAD)
+060074	old exception vector table (32-bit pointers, 060000-0601FF)

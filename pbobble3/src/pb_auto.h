@@ -1168,5 +1168,6 @@ int Pb_08E79A(const f3mem_t *m, f3regs_t *r); /* ROM 0x08E79A */
 int Pb_090D18(const f3mem_t *m, f3regs_t *r); /* ROM 0x090D18 */
 int Pb_09884A(const f3mem_t *m, f3regs_t *r); /* ROM 0x09884A */
 int Pb_066D8E(const f3mem_t *m, f3regs_t *r); /* ROM 0x066D8E */
+int Pb_095918(const f3mem_t *m, f3regs_t *r); /* ROM 0x095918 */
 /* END generated */
 #endif
